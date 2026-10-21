@@ -1,0 +1,449 @@
+{
+  "project": "review-evidence/final_native_v2",
+  "result": "PASS",
+  "models_checked": 20,
+  "errors": [],
+  "results": [
+    {
+      "model": "${KIPRJMOD}/models3d/drawing_derived/ITS1105V_CANDIDATE_DERIVED_at_SW_origin.step",
+      "sha256": "9a4ee4d094ed1d322e031d73b911df6bce585fea8b13eb3fd447ab33209b2f0a",
+      "null": false,
+      "valid": true,
+      "solids": 6,
+      "faces": 21,
+      "volume_mm3": 225.72933952748997,
+      "bounds_mm": [
+        -0.75,
+        -4.0,
+        -3.0,
+        6.4,
+        4.0,
+        7.0
+      ],
+      "size_mm": [
+        7.15,
+        8.0,
+        10.0
+      ]
+    },
+    {
+      "model": "${KIPRJMOD}/models3d/drawing_derived/MSP2807_V12_DERIVED_at_J2_gap12.step",
+      "sha256": "4136b8b14df9a8fab4292d59d55d44ba7689a76f233502c6d2bf9347372765fe",
+      "null": false,
+      "valid": true,
+      "solids": 18,
+      "faces": 112,
+      "volume_mm3": 20995.767713963574,
+      "bounds_mm": [
+        -2.0,
+        -41.51,
+        3.62,
+        84.0,
+        8.490000000000002,
+        17.62
+      ],
+      "size_mm": [
+        86.0,
+        50.0,
+        14.0
+      ]
+    },
+    {
+      "model": "${KIPRJMOD}/models3d/drawing_derived/REV_D_J3_SENSOR_ENVELOPE_ESTIMATED.step",
+      "sha256": "3f7609c9034ea73913bfa802f0ff2d3f39ffa65ab97bb510582793a592d19a6d",
+      "null": false,
+      "valid": true,
+      "solids": 1,
+      "faces": 14,
+      "volume_mm3": 689.1469035085124,
+      "bounds_mm": [
+        -2.0,
+        -20.0,
+        4.0,
+        17.0,
+        3.0,
+        5.6
+      ],
+      "size_mm": [
+        19.0,
+        23.0,
+        1.5999999999999996
+      ]
+    },
+    {
+      "model": "${KIPRJMOD}/models3d/drawing_derived/REV_D_J4_SENSOR_ENVELOPE_ESTIMATED.step",
+      "sha256": "c9fd787b34cfd186118a83f06bf33f783d035ad539edd2be61ffa77d56d6e5be",
+      "null": false,
+      "valid": true,
+      "solids": 7,
+      "faces": 47,
+      "volume_mm3": 504.2543746928204,
+      "bounds_mm": [
+        -14.17,
+        -12.03,
+        -0.73,
+        -4.19,
+        1.8700000000000003,
+        17.77
+      ],
+      "size_mm": [
+        9.98,
+        13.9,
+        18.5
+      ]
+    },
+    {
+      "model": "${KIPRJMOD}/models3d/drawing_derived/REV_D_J5_SENSOR_ENVELOPE_ESTIMATED.step",
+      "sha256": "f306e848393ba73f9d2484cb1c67b48ac1d74dc628ca4dc83d064197af227ec8",
+      "null": false,
+      "valid": true,
+      "solids": 8,
+      "faces": 54,
+      "volume_mm3": 600.9772496313838,
+      "bounds_mm": [
+        -14.17,
+        -16.0,
+        -1.73,
+        -4.19,
+        2.0,
+        15.27
+      ],
+      "size_mm": [
+        9.98,
+        18.0,
+        17.0
+      ]
+    },
+    {
+      "model": "${KIPRJMOD}/models3d/drawing_derived/REV_E_ADAFRUIT3006_OFFICIAL_BOARD_WITH_REFERENCE_TERMINAL.step",
+      "sha256": "4ea8219a014f10f68f09628bd3b3b88964fffef6463a3a6090c03d7621b7d878",
+      "null": false,
+      "valid": true,
+      "solids": 30,
+      "faces": 387,
+      "volume_mm3": 1064.8904105899446,
+      "bounds_mm": [
+        -22.47,
+        -16.51,
+        -1.29,
+        -4.02,
+        1.2700000000000002,
+        17.804
+      ],
+      "size_mm": [
+        18.45,
+        17.78,
+        19.093999999999998
+      ]
+    },
+    {
+      "model": "${KIPRJMOD}/models3d/drawing_derived/REV_E_P1542_CUT7_SOCKET_DRAWING_DERIVED.step",
+      "sha256": "2cbc2cdbded4b573fd1cac26559b873005a8e2446e1d0c6dfd2dd6723ccab773",
+      "null": false,
+      "valid": true,
+      "solids": 15,
+      "faces": 125,
+      "volume_mm3": 429.92617000000007,
+      "bounds_mm": [
+        -9.86,
+        -17.78,
+        -3.2,
+        0.2000000000000001,
+        2.540000000000001,
+        2.5
+      ],
+      "size_mm": [
+        10.059999999999999,
+        20.32,
+        5.7
+      ]
+    },
+    {
+      "model": "${KIPRJMOD}/models3d/kicad_generic/CP_Elec_6.3x5.4.step",
+      "sha256": "46f919e715e7690f361feabe141d4bd6686ba8f411c7ff5092774b828dd02c71",
+      "null": false,
+      "valid": true,
+      "solids": 1,
+      "faces": 41,
+      "volume_mm3": 168.9688330374098,
+      "bounds_mm": [
+        -3.9,
+        -4.301676360939,
+        0.0,
+        4.705833357266,
+        4.301676360911,
+        5.4
+      ],
+      "size_mm": [
+        8.605833357266,
+        8.603352721850001,
+        5.4
+      ]
+    },
+    {
+      "model": "${KIPRJMOD}/models3d/kicad_generic/C_0805_2012Metric.step",
+      "sha256": "9a669c1a2f1ea25b88b401acef6efeaa80a067bd7da9db6993de719a7fbe155c",
+      "null": false,
+      "valid": true,
+      "solids": 1,
+      "faces": 28,
+      "volume_mm3": 2.889933096491487,
+      "bounds_mm": [
+        -1.0,
+        -0.625,
+        0.0,
+        1.0,
+        0.625,
+        1.25
+      ],
+      "size_mm": [
+        2.0,
+        1.25,
+        1.25
+      ]
+    },
+    {
+      "model": "${KIPRJMOD}/models3d/kicad_generic/Fuse_1210_3225Metric.step",
+      "sha256": "a2f37cb6e4b6f7a8f2d2ebbbf7feddc654cfba27f38f8a8a35d303017fabf2ba",
+      "null": false,
+      "valid": true,
+      "solids": 1,
+      "faces": 26,
+      "volume_mm3": 12.090123859659496,
+      "bounds_mm": [
+        -1.6,
+        -1.25,
+        -1.1102230246251565e-16,
+        1.6,
+        1.25,
+        1.6
+      ],
+      "size_mm": [
+        3.2,
+        2.5,
+        1.6
+      ]
+    },
+    {
+      "model": "${KIPRJMOD}/models3d/kicad_generic/LED_0805_2012Metric.step",
+      "sha256": "0aa8b791804f5d72a2fc7d1bf231dd9959207d83df8ad801176fbc459f575b98",
+      "null": false,
+      "valid": true,
+      "solids": 1,
+      "faces": 50,
+      "volume_mm3": 2.1103243338471076,
+      "bounds_mm": [
+        -1.0,
+        -0.625,
+        -6.938893903907228e-18,
+        1.0,
+        0.625,
+        1.1
+      ],
+      "size_mm": [
+        2.0,
+        1.25,
+        1.1
+      ]
+    },
+    {
+      "model": "${KIPRJMOD}/models3d/kicad_generic/PinHeader_1x02_P2.54mm_Vertical.step",
+      "sha256": "ea4d0799007ebdd3945072bf255d673d2fe87eb05fda85fd8d7993ad9397da41",
+      "null": false,
+      "valid": true,
+      "solids": 1,
+      "faces": 52,
+      "volume_mm3": 39.382218773333506,
+      "bounds_mm": [
+        -1.27,
+        -3.81,
+        -3.00000000000022,
+        1.27,
+        1.27,
+        8.54000000000022
+      ],
+      "size_mm": [
+        2.54,
+        5.08,
+        11.54000000000044
+      ]
+    },
+    {
+      "model": "${KIPRJMOD}/models3d/kicad_generic/PinHeader_1x03_P2.54mm_Vertical.step",
+      "sha256": "b91b4ac5acf1a0d28a676703db972d17b8f11ef26a85b58d60786a69246b921b",
+      "null": false,
+      "valid": true,
+      "solids": 1,
+      "faces": 76,
+      "volume_mm3": 59.07332816000024,
+      "bounds_mm": [
+        -1.27,
+        -6.35,
+        -3.00000000000022,
+        1.27,
+        1.27,
+        8.54000000000022
+      ],
+      "size_mm": [
+        2.54,
+        7.619999999999999,
+        11.54000000000044
+      ]
+    },
+    {
+      "model": "${KIPRJMOD}/models3d/kicad_generic/PinHeader_1x08_P2.54mm_Vertical.step",
+      "sha256": "081e2b47a2d73a4502efc64d77b9002c9a28047b5776a46043c3d9ca37bac9e1",
+      "null": false,
+      "valid": true,
+      "solids": 1,
+      "faces": 196,
+      "volume_mm3": 157.52887509334425,
+      "bounds_mm": [
+        -1.2700000000000002,
+        -19.05,
+        -3.000000000002443,
+        1.2700000000000007,
+        1.27,
+        8.540000000002443
+      ],
+      "size_mm": [
+        2.540000000000001,
+        20.32,
+        11.540000000004886
+      ]
+    },
+    {
+      "model": "${KIPRJMOD}/models3d/kicad_generic/PinSocket_1x05_P2.54mm_Horizontal.step",
+      "sha256": "58bd51f4d5534eb5ef6b913efe90c1bbc61647c23a45db70b01c24dcdf30a121",
+      "null": false,
+      "valid": true,
+      "solids": 1,
+      "faces": 160,
+      "volume_mm3": 260.2525088925461,
+      "bounds_mm": [
+        -10.030000000000001,
+        -11.43,
+        -3.3000000000000362,
+        0.10000000000000007,
+        1.270000000000001,
+        2.540000000000001
+      ],
+      "size_mm": [
+        10.13,
+        12.700000000000001,
+        5.840000000000037
+      ]
+    },
+    {
+      "model": "${KIPRJMOD}/models3d/kicad_generic/PinSocket_1x06_P2.54mm_Horizontal.step",
+      "sha256": "2004306d2eb7f4914be64755016facc6a8a2be0f220ab6024b7692835adaf914",
+      "null": false,
+      "valid": true,
+      "solids": 1,
+      "faces": 190,
+      "volume_mm3": 312.3030106710555,
+      "bounds_mm": [
+        -10.030000000000001,
+        -13.97,
+        -3.3000000000000362,
+        0.10000000000000007,
+        1.270000000000001,
+        2.540000000000001
+      ],
+      "size_mm": [
+        10.13,
+        15.240000000000002,
+        5.840000000000037
+      ]
+    },
+    {
+      "model": "${KIPRJMOD}/models3d/kicad_generic/PinSocket_1x14_P2.54mm_Vertical.step",
+      "sha256": "8e565f2f4e43be0a8820194d8ed2365b945516a5104d6508286d8ee85c85189a",
+      "null": false,
+      "valid": true,
+      "solids": 1,
+      "faces": 374,
+      "volume_mm3": 722.9724133333234,
+      "bounds_mm": [
+        -1.270000000000004,
+        -34.29,
+        -3.100000000000037,
+        1.270000000000004,
+        1.2700000000000031,
+        8.5
+      ],
+      "size_mm": [
+        2.540000000000008,
+        35.56,
+        11.600000000000037
+      ]
+    },
+    {
+      "model": "${KIPRJMOD}/models3d/kicad_generic/PinSocket_2x20_P2.54mm_Vertical.step",
+      "sha256": "964ca9c969824b42d3f7412f7b3692eaecd9c9e99f66ed085d9548475f676d5a",
+      "null": false,
+      "valid": true,
+      "solids": 1,
+      "faces": 1050,
+      "volume_mm3": 2065.63546666665,
+      "bounds_mm": [
+        -3.810000000000006,
+        -49.53,
+        -3.100000000000038,
+        1.2700000000000056,
+        1.2700000000000031,
+        8.500000000000002
+      ],
+      "size_mm": [
+        5.080000000000012,
+        50.800000000000004,
+        11.60000000000004
+      ]
+    },
+    {
+      "model": "${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step",
+      "sha256": "ded342cdb394fb45395227beaaa75cc390613cf2581b29cd6d22c12abd6103b2",
+      "null": false,
+      "valid": true,
+      "solids": 1,
+      "faces": 26,
+      "volume_mm3": 1.000228140296446,
+      "bounds_mm": [
+        -1.0,
+        -0.6,
+        -2.775557561563e-17,
+        1.0,
+        0.6,
+        0.45
+      ],
+      "size_mm": [
+        2.0,
+        1.2,
+        0.45000000000000007
+      ]
+    },
+    {
+      "model": "${KIPRJMOD}/models3d/kicad_generic/SOT-23.step",
+      "sha256": "9fe9af3cc6cf3d3bc3bd3da71731af2037c67f690245102a20e1e39a33e9ade4",
+      "null": false,
+      "valid": true,
+      "solids": 1,
+      "faces": 76,
+      "volume_mm3": 4.4090953161139845,
+      "bounds_mm": [
+        -1.25,
+        -1.5000000000000002,
+        0.0,
+        1.25,
+        1.5000000000000002,
+        1.2
+      ],
+      "size_mm": [
+        2.5,
+        3.0000000000000004,
+        1.2
+      ]
+    }
+  ],
+  "scope": "Actual OpenCascade/FreeCAD STEP re-import, geometric validity and nonempty-solid check; not a fit or source-authenticity certification."
+}

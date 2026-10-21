@@ -1,0 +1,3941 @@
+{
+  "status": "BOUNDED_NOMINAL_HARDWARE_CLEAR_WITH_UNSELECTED_PART_GATES",
+  "scope": "Exact official Pi reference port BREP versus nominal unselected hardware envelope. Computational geometry, not measured fit or thermal/structural validation.",
+  "native_fcstd_sha256": "1a283c3f2bfe2d6e8ca100fed4224d4ff6943b3d1481b4bc761187d29f726c0e",
+  "pi_source_sha256": "78164070c1cc7ab854382950d2e85926c6e35432f1e5a146b733397a7c6afb44",
+  "coordinate_system": "X=KiCadX,Y=-KiCadY,PiPCBtopZ0",
+  "carrier_bottom_Z": 25.0,
+  "carrier_top_Z": 26.6,
+  "lcd_rear_Z": 38.6,
+  "hardware_selection": {
+    "topology": "Round female-female insulating12mm spacer. Bottom screw inserted upward through carrier; top screw inserted downward through LCD. No washers,nuts,downward studs.",
+    "spacer_outside_diameter_max_mm": 5.5,
+    "screw_shaft_diameter_nominal_mm": 3.0,
+    "screw_shaft_length_nominal_mm": 6.0,
+    "head_diameter_nominal_mm": 5.4,
+    "head_height_nominal_mm": 2.4,
+    "conservative_head_diameter_max_mm": 5.5,
+    "conservative_head_height_max_mm": 3.0,
+    "thread_engagement_per_end_mm": 4.4,
+    "separation_between_opposing_screw_tips_mm": 3.2,
+    "bottom_nominal_head_Z_min_mm": 22.6,
+    "bottom_3mm_head_Z_min_mm": 22.0,
+    "nuts_washers_or_hanging_studs_installed": false,
+    "exact_hardware_selected_or_verified": false,
+    "warning": "5.5mm is actual maximum overall diameter including any hex corners, NOT across-flats. Threads simplified as smooth clearance cylinders; actual torque/thread depth/strength/tolerance unresolved."
+  },
+  "posts": [
+    {
+      "number": 1,
+      "xy_kicad": [
+        86.2,
+        9.1
+      ],
+      "hardware_vs_ports": {
+        "spacer": {
+          "nearest": {
+            "port": "USB2_dual_type_A",
+            "distance_mm": 10.574999228600003,
+            "intersection_volume_mm3": 0.0,
+            "closest_points_xyz": [
+              [
+                [
+                  87.479999164533,
+                  -11.533947850467392,
+                  26.6
+                ],
+                [
+                  87.479999164533,
+                  -11.53394785046739,
+                  16.0250007714
+                ]
+              ]
+            ]
+          },
+          "all_ports": [
+            {
+              "port": "USB3_dual_type_A",
+              "distance_mm": 14.170126468393075,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    86.53515969747161,
+                    -11.829499583658283,
+                    26.6
+                  ],
+                  [
+                    87.69999999125301,
+                    -21.315816467489576,
+                    16.138383337180883
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB2_dual_type_A",
+              "distance_mm": 10.574999228600003,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    87.479999164533,
+                    -11.533947850467392,
+                    26.6
+                  ],
+                  [
+                    87.479999164533,
+                    -11.53394785046739,
+                    16.0250007714
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "RJ45_ethernet",
+              "distance_mm": 29.20883503985825,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    86.2,
+                    -11.85,
+                    26.6
+                  ],
+                  [
+                    86.2,
+                    -37.80505150276883,
+                    13.202561966022444
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI0",
+              "distance_mm": 71.45428283652916,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    83.95399512513853,
+                    -10.686808779311008,
+                    26.6
+                  ],
+                  [
+                    28.973972279266114,
+                    -49.53035,
+                    2.6398053224376317
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI1",
+              "distance_mm": 61.71490015989812,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    84.17816747531432,
+                    -10.964052907543978,
+                    26.6
+                  ],
+                  [
+                    42.34749115564103,
+                    -49.53035,
+                    2.6925921739445906
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB_C_power",
+              "distance_mm": 82.40303911950014,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    83.81870399963103,
+                    -10.475474230448084,
+                    26.6
+                  ],
+                  [
+                    15.599440029195105,
+                    -49.88,
+                    2.440607864878468
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "bottom_head_nominal": {
+          "nearest": {
+            "port": "USB2_dual_type_A",
+            "distance_mm": 6.574999228600003,
+            "intersection_volume_mm3": 0.0,
+            "closest_points_xyz": [
+              [
+                [
+                  87.479999164533,
+                  -11.477309853341552,
+                  22.6
+                ],
+                [
+                  87.479999164533,
+                  -11.477309853341552,
+                  16.0250007714
+                ]
+              ]
+            ]
+          },
+          "all_ports": [
+            {
+              "port": "USB3_dual_type_A",
+              "distance_mm": 11.400952850032859,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    86.2,
+                    -11.8,
+                    22.6
+                  ],
+                  [
+                    86.2,
+                    -20.565476417486103,
+                    15.309722291766427
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB2_dual_type_A",
+              "distance_mm": 6.574999228600003,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    87.479999164533,
+                    -11.477309853341552,
+                    22.6
+                  ],
+                  [
+                    87.479999164533,
+                    -11.477309853341552,
+                    16.0250007714
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "RJ45_ethernet",
+              "distance_mm": 27.649438100687554,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    86.2,
+                    -11.8,
+                    22.6
+                  ],
+                  [
+                    86.2,
+                    -37.79576553745138,
+                    13.181316365563191
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI0",
+              "distance_mm": 70.2612082204893,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    83.9950010834354,
+                    -10.658197605552289,
+                    22.6
+                  ],
+                  [
+                    28.987180760215605,
+                    -49.53035,
+                    2.6066798126435904
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI1",
+              "distance_mm": 60.324292010091405,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    84.21531924009821,
+                    -10.930585229175534,
+                    22.6
+                  ],
+                  [
+                    42.36629235163513,
+                    -49.53035,
+                    2.656647356964008
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB_C_power",
+              "distance_mm": 81.36721003645007,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    83.8621650378572,
+                    -10.450750787444793,
+                    22.6
+                  ],
+                  [
+                    15.619319505612106,
+                    -49.88,
+                    2.379435979376505
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "bottom_shank_up": {
+          "nearest": {
+            "port": "USB2_dual_type_A",
+            "distance_mm": 8.974999228600002,
+            "intersection_volume_mm3": 0.0,
+            "closest_points_xyz": [
+              [
+                [
+                  87.7,
+                  -9.1,
+                  25.0
+                ],
+                [
+                  87.7,
+                  -9.1,
+                  16.0250007714
+                ]
+              ]
+            ]
+          },
+          "all_ports": [
+            {
+              "port": "USB3_dual_type_A",
+              "distance_mm": 13.89862586458947,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    86.2,
+                    -10.6,
+                    25.0
+                  ],
+                  [
+                    86.2,
+                    -20.590489355475043,
+                    15.337602607945831
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB2_dual_type_A",
+              "distance_mm": 8.974999228600002,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    87.7,
+                    -9.1,
+                    25.0
+                  ],
+                  [
+                    87.7,
+                    -9.1,
+                    16.0250007714
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "RJ45_ethernet",
+              "distance_mm": 29.6524927721436,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    86.2,
+                    -10.6,
+                    25.0
+                  ],
+                  [
+                    86.2,
+                    -37.79988808536311,
+                    13.19168023189791
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI0",
+              "distance_mm": 72.1209114443987,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    84.97495320259132,
+                    -9.965598257945768,
+                    25.0
+                  ],
+                  [
+                    28.980533196596447,
+                    -49.53035,
+                    2.624092971397631
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI1",
+              "distance_mm": 62.27800545436856,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    85.09729630890317,
+                    -10.116879820648155,
+                    25.0
+                  ],
+                  [
+                    42.35735972720946,
+                    -49.53035,
+                    2.6745402558311637
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB_C_power",
+              "distance_mm": 83.15028552102541,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    84.90115725656828,
+                    -9.850338275602914,
+                    25.0
+                  ],
+                  [
+                    15.609429320947854,
+                    -49.88,
+                    2.4112283611005862
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "top_head_nominal": {
+          "nearest": {
+            "port": "USB2_dual_type_A",
+            "distance_mm": 24.174999228600004,
+            "intersection_volume_mm3": 0.0,
+            "closest_points_xyz": [
+              [
+                [
+                  87.479999164533,
+                  -11.477309853341552,
+                  40.2
+                ],
+                [
+                  87.479999164533,
+                  -11.477309853341552,
+                  16.0250007714
+                ]
+              ]
+            ]
+          },
+          "all_ports": [
+            {
+              "port": "USB3_dual_type_A",
+              "distance_mm": 25.895817499112276,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    86.52748609088333,
+                    -11.780065831332871,
+                    40.2
+                  ],
+                  [
+                    87.69999999125301,
+                    -21.375631959554074,
+                    16.17618502860748
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB2_dual_type_A",
+              "distance_mm": 24.174999228600004,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    87.479999164533,
+                    -11.477309853341552,
+                    40.2
+                  ],
+                  [
+                    87.479999164533,
+                    -11.477309853341552,
+                    16.0250007714
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "RJ45_ethernet",
+              "distance_mm": 37.47545943153529,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    86.2,
+                    -11.8,
+                    40.2
+                  ],
+                  [
+                    86.2,
+                    -37.83992650279403,
+                    13.249447364966095
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI0",
+              "distance_mm": 77.12233799689066,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    83.99420347026165,
+                    -10.657068293105425,
+                    40.2
+                  ],
+                  [
+                    28.92497479976061,
+                    -49.53035,
+                    2.7286370533559836
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI1",
+              "distance_mm": 68.17853114931879,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    84.21353423072553,
+                    -10.928648065512004,
+                    40.2
+                  ],
+                  [
+                    42.280391970375824,
+                    -49.53035,
+                    2.7856672167890686
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB_C_power",
+              "distance_mm": 87.39378834017293,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    83.86132499315727,
+                    -10.449295820926274,
+                    40.2
+                  ],
+                  [
+                    15.517822452324896,
+                    -49.88,
+                    2.622620250467654
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "top_shank_down": {
+          "nearest": {
+            "port": "USB2_dual_type_A",
+            "distance_mm": 18.174999228600004,
+            "intersection_volume_mm3": 0.0,
+            "closest_points_xyz": [
+              [
+                [
+                  87.7,
+                  -9.1,
+                  34.2
+                ],
+                [
+                  87.7,
+                  -9.1,
+                  16.0250007714
+                ]
+              ]
+            ]
+          },
+          "all_ports": [
+            {
+              "port": "USB3_dual_type_A",
+              "distance_mm": 21.04396974508295,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    86.38232982663928,
+                    -10.588877373834961,
+                    34.2
+                  ],
+                  [
+                    87.69999999125301,
+                    -21.348769654938216,
+                    16.16289585137603
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB2_dual_type_A",
+              "distance_mm": 18.174999228600004,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    87.7,
+                    -9.1,
+                    34.2
+                  ],
+                  [
+                    87.7,
+                    -9.1,
+                    16.0250007714
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "RJ45_ethernet",
+              "distance_mm": 34.362866484992246,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    86.2,
+                    -10.6,
+                    34.2
+                  ],
+                  [
+                    86.2,
+                    -37.82240326437182,
+                    13.229846124138206
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI0",
+              "distance_mm": 75.47954131623388,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    84.97473089087933,
+                    -9.965283543258879,
+                    34.2
+                  ],
+                  [
+                    28.94933423630841,
+                    -49.53035,
+                    2.689341433719462
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI1",
+              "distance_mm": 66.13093712929023,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    85.09678946845713,
+                    -10.116329928267838,
+                    34.2
+                  ],
+                  [
+                    42.313475876891104,
+                    -49.53035,
+                    2.744889993691759
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB_C_power",
+              "distance_mm": 86.09892294252842,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    84.90092479378434,
+                    -9.849935736310622,
+                    34.2
+                  ],
+                  [
+                    15.558897910244685,
+                    -49.88,
+                    2.5408497493882853
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "bottom_head_3mm_max_envelope": {
+          "nearest": {
+            "port": "USB2_dual_type_A",
+            "distance_mm": 5.9749992286000015,
+            "intersection_volume_mm3": 0.0,
+            "closest_points_xyz": [
+              [
+                [
+                  87.479999164533,
+                  -11.533947850467392,
+                  22.0
+                ],
+                [
+                  87.479999164533,
+                  -11.53394785046739,
+                  16.0250007714
+                ]
+              ]
+            ]
+          },
+          "all_ports": [
+            {
+              "port": "USB3_dual_type_A",
+              "distance_mm": 10.963213774160955,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    86.58170284251534,
+                    -11.823380792327013,
+                    22.0
+                  ],
+                  [
+                    87.69999999125301,
+                    -19.802228827402445,
+                    14.564984749292666
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB2_dual_type_A",
+              "distance_mm": 5.9749992286000015,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    87.479999164533,
+                    -11.533947850467392,
+                    22.0
+                  ],
+                  [
+                    87.479999164533,
+                    -11.53394785046739,
+                    16.0250007714
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "RJ45_ethernet",
+              "distance_mm": 27.403466515287743,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    86.2,
+                    -11.85,
+                    22.0
+                  ],
+                  [
+                    86.2,
+                    -37.79458269594597,
+                    13.177947756461794
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI0",
+              "distance_mm": 70.0447676446154,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    83.95418983417572,
+                    -10.687084338994083,
+                    22.0
+                  ],
+                  [
+                    28.988868362607946,
+                    -49.53035,
+                    2.601968586892866
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI1",
+              "distance_mm": 60.0812300963791,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    84.178621556288,
+                    -10.964545303095747,
+                    22.0
+                  ],
+                  [
+                    42.36891805951732,
+                    -49.53035,
+                    2.6510565795852887
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB_C_power",
+              "distance_mm": 81.17163190243645,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    83.81889450368693,
+                    -10.475803988738114,
+                    22.0
+                  ],
+                  [
+                    15.622008560392254,
+                    -49.88,
+                    2.370228986359818
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "complete_installed_hardware": {
+          "nearest": {
+            "port": "USB2_dual_type_A",
+            "distance_mm": 6.574999228600003,
+            "intersection_volume_mm3": 0.0,
+            "closest_points_xyz": [
+              [
+                [
+                  87.479999164533,
+                  -11.477309853341552,
+                  22.6
+                ],
+                [
+                  87.479999164533,
+                  -11.477309853341552,
+                  16.0250007714
+                ]
+              ]
+            ]
+          },
+          "all_ports": [
+            {
+              "port": "USB3_dual_type_A",
+              "distance_mm": 11.400952850032859,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    86.2,
+                    -11.8,
+                    22.6
+                  ],
+                  [
+                    86.2,
+                    -20.565476417486103,
+                    15.309722291766427
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB2_dual_type_A",
+              "distance_mm": 6.574999228600003,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    87.479999164533,
+                    -11.477309853341552,
+                    22.6
+                  ],
+                  [
+                    87.479999164533,
+                    -11.477309853341552,
+                    16.0250007714
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "RJ45_ethernet",
+              "distance_mm": 27.649438100687554,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    86.2,
+                    -11.8,
+                    22.6
+                  ],
+                  [
+                    86.2,
+                    -37.79576553745138,
+                    13.181316365563191
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI0",
+              "distance_mm": 70.2612082204893,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    83.9950010834354,
+                    -10.658197605552289,
+                    22.6
+                  ],
+                  [
+                    28.987180760215605,
+                    -49.53035,
+                    2.6066798126435904
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI1",
+              "distance_mm": 60.324292010091405,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    84.21531924009821,
+                    -10.930585229175534,
+                    22.6
+                  ],
+                  [
+                    42.36629235163513,
+                    -49.53035,
+                    2.656647356964008
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB_C_power",
+              "distance_mm": 81.36721003645007,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    83.8621650378572,
+                    -10.450750787444793,
+                    22.6
+                  ],
+                  [
+                    15.619319505612106,
+                    -49.88,
+                    2.379435979376505
+                  ]
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "per_port_projection_limits": {
+        "USB2_dual_type_A": {
+          "official_port_highest_Z_within_max5p5mm_hardware_footprint": 16.0250007714,
+          "carrier_bottom_to_port_surface_mm": 8.974999228600002,
+          "max_downward_hardware_projection_for1mm_nominal_margin": 7.9749992286000015,
+          "note": "1mm margin is a design-screen criterion, not a physical tolerance approval."
+        }
+      }
+    },
+    {
+      "number": 2,
+      "xy_kicad": [
+        86.2,
+        53.1
+      ],
+      "hardware_vs_ports": {
+        "spacer": {
+          "nearest": {
+            "port": "RJ45_ethernet",
+            "distance_mm": 13.3,
+            "intersection_volume_mm3": 0.0,
+            "closest_points_xyz": [
+              [
+                [
+                  87.8,
+                  -53.1,
+                  26.6
+                ],
+                [
+                  87.8,
+                  -53.1,
+                  13.3
+                ]
+              ]
+            ]
+          },
+          "all_ports": [
+            {
+              "port": "USB3_dual_type_A",
+              "distance_mm": 20.18971017815302,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    86.41769919866245,
+                    -50.35863044102009,
+                    26.6
+                  ],
+                  [
+                    87.699999991253,
+                    -34.21130247719958,
+                    14.54828222268885
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB2_dual_type_A",
+              "distance_mm": 36.30451047609509,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    86.29541888765735,
+                    -50.35165591021098,
+                    26.6
+                  ],
+                  [
+                    87.47999916459008,
+                    -16.232266312213113,
+                    14.251659871203952
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "RJ45_ethernet",
+              "distance_mm": 13.3,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    87.8,
+                    -53.1,
+                    26.6
+                  ],
+                  [
+                    87.8,
+                    -53.1,
+                    13.3
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI0",
+              "distance_mm": 59.44981698054847,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    83.45781955420907,
+                    -53.30723513872363,
+                    26.6
+                  ],
+                  [
+                    29.372834947427172,
+                    -57.39460630536417,
+                    2.260966000044486
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI1",
+              "distance_mm": 47.49045842925446,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    83.45,
+                    -53.1,
+                    26.6
+                  ],
+                  [
+                    42.38237761586689,
+                    -53.1,
+                    2.7505967887036142
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB_C_power",
+              "distance_mm": 72.02342995382537,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    83.45,
+                    -53.1,
+                    26.6
+                  ],
+                  [
+                    15.598748471621121,
+                    -53.1,
+                    2.442555425992335
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "bottom_head_nominal": {
+          "nearest": {
+            "port": "RJ45_ethernet",
+            "distance_mm": 9.3,
+            "intersection_volume_mm3": 0.0,
+            "closest_points_xyz": [
+              [
+                [
+                  87.87,
+                  -53.535000000000004,
+                  22.6
+                ],
+                [
+                  87.87,
+                  -53.535000000000004,
+                  13.3
+                ]
+              ]
+            ]
+          },
+          "all_ports": [
+            {
+              "port": "USB3_dual_type_A",
+              "distance_mm": 18.1305798646954,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    86.41394768291758,
+                    -50.40848994262065,
+                    22.6
+                  ],
+                  [
+                    87.699999991253,
+                    -34.229662132953315,
+                    14.518569037883303
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB2_dual_type_A",
+              "distance_mm": 35.19266385373571,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    86.29370799750642,
+                    -50.40162663606325,
+                    22.6
+                  ],
+                  [
+                    87.47999916458404,
+                    -16.241719559862574,
+                    14.220438499880512
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "RJ45_ethernet",
+              "distance_mm": 9.3,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    87.87,
+                    -53.535000000000004,
+                    22.6
+                  ],
+                  [
+                    87.87,
+                    -53.535000000000004,
+                    13.3
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI0",
+              "distance_mm": 57.9736451810041,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    83.50769963086583,
+                    -53.30376143491833,
+                    22.6
+                  ],
+                  [
+                    29.378640953435507,
+                    -57.400412311372506,
+                    2.2479486570834286
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI1",
+              "distance_mm": 45.65660949690737,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    83.5,
+                    -53.1,
+                    22.6
+                  ],
+                  [
+                    42.40009805153457,
+                    -53.1,
+                    2.7172423799006182
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB_C_power",
+              "distance_mm": 70.82836870204598,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    83.5,
+                    -53.1,
+                    22.6
+                  ],
+                  [
+                    15.618819358945444,
+                    -53.1,
+                    2.381119522350243
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "bottom_shank_up": {
+          "nearest": {
+            "port": "RJ45_ethernet",
+            "distance_mm": 11.7,
+            "intersection_volume_mm3": 0.0,
+            "closest_points_xyz": [
+              [
+                [
+                  87.7,
+                  -53.1,
+                  25.0
+                ],
+                [
+                  87.7,
+                  -53.1,
+                  13.3
+                ]
+              ]
+            ]
+          },
+          "all_ports": [
+            {
+              "port": "USB3_dual_type_A",
+              "distance_mm": 20.338047073743194,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    86.31881421035159,
+                    -51.60471300968057,
+                    25.0
+                  ],
+                  [
+                    87.699999991253,
+                    -34.22237193040428,
+                    14.531824265129398
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB2_dual_type_A",
+              "distance_mm": 36.985733310841354,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    86.2520537435361,
+                    -51.60090346949108,
+                    25.0
+                  ],
+                  [
+                    87.4799991645878,
+                    -16.237285114617094,
+                    14.236584397394193
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "RJ45_ethernet",
+              "distance_mm": 11.7,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    87.7,
+                    -53.1,
+                    25.0
+                  ],
+                  [
+                    87.7,
+                    -53.1,
+                    13.3
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI0",
+              "distance_mm": 59.96750891489038,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    84.70427180498815,
+                    -53.213124562525564,
+                    25.0
+                  ],
+                  [
+                    29.375933085965983,
+                    -57.39770444390298,
+                    2.2543113696907136
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI1",
+              "distance_mm": 47.80978162080636,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    84.7,
+                    -53.1,
+                    25.0
+                  ],
+                  [
+                    42.392456978335716,
+                    -53.1,
+                    2.73237726879632
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB_C_power",
+              "distance_mm": 72.68947307712631,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    84.7,
+                    -53.1,
+                    25.0
+                  ],
+                  [
+                    15.60910735970522,
+                    -53.1,
+                    2.4122145751840165
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "top_head_nominal": {
+          "nearest": {
+            "port": "RJ45_ethernet",
+            "distance_mm": 26.900000000000002,
+            "intersection_volume_mm3": 0.0,
+            "closest_points_xyz": [
+              [
+                [
+                  87.87,
+                  -53.535000000000004,
+                  40.2
+                ],
+                [
+                  87.87,
+                  -53.535000000000004,
+                  13.3
+                ]
+              ]
+            ]
+          },
+          "all_ports": [
+            {
+              "port": "USB3_dual_type_A",
+              "distance_mm": 29.911384030468305,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    86.39767283312297,
+                    -50.407245749971764,
+                    40.2
+                  ],
+                  [
+                    87.699999991253,
+                    -32.666583390969805,
+                    16.152885045077817
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB2_dual_type_A",
+              "distance_mm": 42.90787345523206,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    86.29357399200542,
+                    -50.40162198570694,
+                    40.2
+                  ],
+                  [
+                    87.47999916458504,
+                    -16.188871918278295,
+                    14.331762089702769
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "RJ45_ethernet",
+              "distance_mm": 26.900000000000002,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    87.87,
+                    -53.535000000000004,
+                    40.2
+                  ],
+                  [
+                    87.87,
+                    -53.535000000000004,
+                    13.3
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI0",
+              "distance_mm": 66.13955432211414,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    83.5,
+                    -53.1,
+                    40.2
+                  ],
+                  [
+                    28.962292673315225,
+                    -53.1,
+                    2.7823687885408717
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI1",
+              "distance_mm": 55.604636174294896,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    83.5,
+                    -53.1,
+                    40.2
+                  ],
+                  [
+                    42.32029025436437,
+                    -53.1,
+                    2.8354838203288537
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB_C_power",
+              "distance_mm": 77.67647945511193,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    83.5,
+                    -53.1,
+                    40.2
+                  ],
+                  [
+                    15.516512354708752,
+                    -53.1,
+                    2.62499676483106
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "top_shank_down": {
+          "nearest": {
+            "port": "RJ45_ethernet",
+            "distance_mm": 20.900000000000002,
+            "intersection_volume_mm3": 0.0,
+            "closest_points_xyz": [
+              [
+                [
+                  87.7,
+                  -53.1,
+                  34.2
+                ],
+                [
+                  87.7,
+                  -53.1,
+                  13.3
+                ]
+              ]
+            ]
+          },
+          "all_ports": [
+            {
+              "port": "USB3_dual_type_A",
+              "distance_mm": 26.19340990922114,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    86.3099662019092,
+                    -51.60403628572159,
+                    34.2
+                  ],
+                  [
+                    87.699999991253,
+                    -32.69422514032768,
+                    16.12843196669136
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB2_dual_type_A",
+              "distance_mm": 40.620718735348525,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    86.25201694565284,
+                    -51.60090219219527,
+                    34.2
+                  ],
+                  [
+                    87.47999916459051,
+                    -16.211176222520074,
+                    14.297684907590158
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "RJ45_ethernet",
+              "distance_mm": 20.900000000000002,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    87.7,
+                    -53.1,
+                    34.2
+                  ],
+                  [
+                    87.7,
+                    -53.1,
+                    13.3
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI0",
+              "distance_mm": 63.980572269870564,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    84.7,
+                    -53.1,
+                    34.2
+                  ],
+                  [
+                    28.98540246327991,
+                    -53.1,
+                    2.7453143506180737
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI1",
+              "distance_mm": 52.72108792809482,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    84.7,
+                    -53.1,
+                    34.2
+                  ],
+                  [
+                    42.35162651370222,
+                    -53.1,
+                    2.7973189777220426
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB_C_power",
+              "distance_mm": 76.04468214104799,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    84.7,
+                    -53.1,
+                    34.2
+                  ],
+                  [
+                    15.558345590115266,
+                    -53.1,
+                    2.5420577516938287
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "bottom_head_3mm_max_envelope": {
+          "nearest": {
+            "port": "RJ45_ethernet",
+            "distance_mm": 8.7,
+            "intersection_volume_mm3": 0.0,
+            "closest_points_xyz": [
+              [
+                [
+                  87.87,
+                  -53.535000000000004,
+                  22.0
+                ],
+                [
+                  87.87,
+                  -53.535000000000004,
+                  13.3
+                ]
+              ]
+            ]
+          },
+          "all_ports": [
+            {
+              "port": "USB3_dual_type_A",
+              "distance_mm": 17.825737961024984,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    86.41793665162402,
+                    -50.35864930811855,
+                    22.0
+                  ],
+                  [
+                    87.699999991253,
+                    -34.2320125219795,
+                    14.513690267144078
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB2_dual_type_A",
+              "distance_mm": 35.00585326417625,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    86.2954462549587,
+                    -50.35165686050407,
+                    22.0
+                  ],
+                  [
+                    87.47999916458268,
+                    -16.242850140497183,
+                    14.21566307932694
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "RJ45_ethernet",
+              "distance_mm": 8.7,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    87.87,
+                    -53.535000000000004,
+                    22.0
+                  ],
+                  [
+                    87.87,
+                    -53.535000000000004,
+                    13.3
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI0",
+              "distance_mm": 57.71874931070204,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    83.45784536784012,
+                    -53.30757642766962,
+                    22.0
+                  ],
+                  [
+                    29.37944753082956,
+                    -57.40121888876656,
+                    2.2459371071573573
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI1",
+              "distance_mm": 45.35323871058619,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    83.45,
+                    -53.1,
+                    22.0
+                  ],
+                  [
+                    42.40253073901647,
+                    -53.1,
+                    2.7121403777395336
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB_C_power",
+              "distance_mm": 70.61135995372025,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    83.45,
+                    -53.1,
+                    22.0
+                  ],
+                  [
+                    15.621524125582823,
+                    -53.1,
+                    2.3719075030848984
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "complete_installed_hardware": {
+          "nearest": {
+            "port": "RJ45_ethernet",
+            "distance_mm": 9.3,
+            "intersection_volume_mm3": 0.0,
+            "closest_points_xyz": [
+              [
+                [
+                  87.87,
+                  -53.535000000000004,
+                  22.6
+                ],
+                [
+                  87.87,
+                  -53.535000000000004,
+                  13.3
+                ]
+              ]
+            ]
+          },
+          "all_ports": [
+            {
+              "port": "USB3_dual_type_A",
+              "distance_mm": 18.1305798646954,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    86.41394768291758,
+                    -50.40848994262065,
+                    22.6
+                  ],
+                  [
+                    87.699999991253,
+                    -34.229662132953315,
+                    14.518569037883303
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB2_dual_type_A",
+              "distance_mm": 35.19266385373571,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    86.29370799750642,
+                    -50.40162663606325,
+                    22.6
+                  ],
+                  [
+                    87.47999916458404,
+                    -16.241719559862574,
+                    14.220438499880512
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "RJ45_ethernet",
+              "distance_mm": 9.3,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    87.87,
+                    -53.535000000000004,
+                    22.6
+                  ],
+                  [
+                    87.87,
+                    -53.535000000000004,
+                    13.3
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI0",
+              "distance_mm": 57.9736451810041,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    83.50769963086583,
+                    -53.30376143491833,
+                    22.6
+                  ],
+                  [
+                    29.378640953435507,
+                    -57.400412311372506,
+                    2.2479486570834286
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI1",
+              "distance_mm": 45.65660949690737,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    83.5,
+                    -53.1,
+                    22.6
+                  ],
+                  [
+                    42.40009805153457,
+                    -53.1,
+                    2.7172423799006182
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB_C_power",
+              "distance_mm": 70.82836870204598,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    83.5,
+                    -53.1,
+                    22.6
+                  ],
+                  [
+                    15.618819358945444,
+                    -53.1,
+                    2.381119522350243
+                  ]
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "per_port_projection_limits": {
+        "RJ45_ethernet": {
+          "official_port_highest_Z_within_max5p5mm_hardware_footprint": 13.3,
+          "carrier_bottom_to_port_surface_mm": 11.7,
+          "max_downward_hardware_projection_for1mm_nominal_margin": 10.7,
+          "note": "1mm margin is a design-screen criterion, not a physical tolerance approval."
+        }
+      }
+    },
+    {
+      "number": 3,
+      "xy_kicad": [
+        10.12,
+        9.1
+      ],
+      "hardware_vs_ports": {
+        "spacer": {
+          "nearest": {
+            "port": "USB_C_power",
+            "distance_mm": 44.621032036473565,
+            "intersection_volume_mm3": 0.0,
+            "closest_points_xyz": [
+              [
+                [
+                  10.12,
+                  -11.85,
+                  26.6
+                ],
+                [
+                  10.119999999999997,
+                  -49.88,
+                  3.26
+                ]
+              ]
+            ]
+          },
+          "all_ports": [
+            {
+              "port": "USB3_dual_type_A",
+              "distance_mm": 59.935727963820874,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.81929134136633,
+                    -9.62566743709759,
+                    26.6
+                  ],
+                  [
+                    70.470000008624,
+                    -20.852725371732124,
+                    14.65678239131177
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB2_dual_type_A",
+              "distance_mm": 58.69081626472157,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.87,
+                    -9.100000000000001,
+                    26.6
+                  ],
+                  [
+                    70.4367027601399,
+                    -9.09999999213217,
+                    15.168173936548557
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "RJ45_ethernet",
+              "distance_mm": 62.003899592495365,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.569009471253093,
+                    -10.350940689926041,
+                    26.6
+                  ],
+                  [
+                    66.4735128970852,
+                    -37.88506724074259,
+                    13.159019746524432
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI0",
+              "distance_mm": 46.18497386058291,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    10.947766327492456,
+                    -11.722461230803928,
+                    26.6
+                  ],
+                  [
+                    22.881630923510414,
+                    -49.53035,
+                    2.910377100453183
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI1",
+              "distance_mm": 51.19437819924915,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    11.60800892934068,
+                    -11.412645547031017,
+                    26.6
+                  ],
+                  [
+                    36.13380998208031,
+                    -49.53035,
+                    2.8010494104193513
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB_C_power",
+              "distance_mm": 44.621032036473565,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    10.12,
+                    -11.85,
+                    26.6
+                  ],
+                  [
+                    10.119999999999997,
+                    -49.88,
+                    3.26
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "bottom_head_nominal": {
+          "nearest": {
+            "port": "USB_C_power",
+            "distance_mm": 42.70974127760551,
+            "intersection_volume_mm3": 0.0,
+            "closest_points_xyz": [
+              [
+                [
+                  10.12,
+                  -11.8,
+                  22.6
+                ],
+                [
+                  10.119999999999997,
+                  -49.88,
+                  3.26
+                ]
+              ]
+            ]
+          },
+          "all_ports": [
+            {
+              "port": "USB3_dual_type_A",
+              "distance_mm": 59.31708055130928,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.770421682768257,
+                    -9.615038739816606,
+                    22.6
+                  ],
+                  [
+                    70.470000008624,
+                    -20.827412341386143,
+                    14.627711472370084
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB2_dual_type_A",
+              "distance_mm": 58.09323306623817,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.82,
+                    -9.100000000000001,
+                    22.6
+                  ],
+                  [
+                    70.43289311183943,
+                    -9.099999994868725,
+                    15.144916139168382
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "RJ45_ethernet",
+              "distance_mm": 61.31040895288177,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.52448202632122,
+                    -10.328196313745568,
+                    22.6
+                  ],
+                  [
+                    66.47161768638219,
+                    -37.88409917744509,
+                    13.147750669235384
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI0",
+              "distance_mm": 44.31058533282352,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    10.930645389845346,
+                    -11.675432789245816,
+                    22.6
+                  ],
+                  [
+                    22.84589095479034,
+                    -49.53035,
+                    2.8906078573833165
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI1",
+              "distance_mm": 49.506257076144635,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    11.579694051046665,
+                    -11.371407774341492,
+                    22.6
+                  ],
+                  [
+                    36.102098874273686,
+                    -49.53035,
+                    2.765275913339522
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB_C_power",
+              "distance_mm": 42.70974127760551,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    10.12,
+                    -11.8,
+                    22.6
+                  ],
+                  [
+                    10.119999999999997,
+                    -49.88,
+                    3.26
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "bottom_shank_up": {
+          "nearest": {
+            "port": "USB_C_power",
+            "distance_mm": 44.89483266479562,
+            "intersection_volume_mm3": 0.0,
+            "closest_points_xyz": [
+              [
+                [
+                  10.12,
+                  -10.6,
+                  25.0
+                ],
+                [
+                  10.12,
+                  -49.88,
+                  3.26
+                ]
+              ]
+            ]
+          },
+          "all_ports": [
+            {
+              "port": "USB3_dual_type_A",
+              "distance_mm": 60.868794949301915,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    11.59239074717416,
+                    -9.386470744816839,
+                    25.0
+                  ],
+                  [
+                    70.470000008624,
+                    -20.84179455497576,
+                    14.645634609470006
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB2_dual_type_A",
+              "distance_mm": 59.63262653095473,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    11.62,
+                    -9.100000000000001,
+                    25.0
+                  ],
+                  [
+                    70.43479921017006,
+                    -9.099999993226008,
+                    15.157767486606218
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "RJ45_ethernet",
+              "distance_mm": 62.9039677343382,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    11.455823347956233,
+                    -9.782331285414203,
+                    25.0
+                  ],
+                  [
+                    66.47256932222159,
+                    -37.88458526784509,
+                    13.153897677600199
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI0",
+              "distance_mm": 46.48076145416182,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    10.570893311942037,
+                    -10.53062756203211,
+                    25.0
+                  ],
+                  [
+                    22.86250272861084,
+                    -49.53035,
+                    2.9002449545652498
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI1",
+              "distance_mm": 51.59559231452497,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    10.931263585652925,
+                    -10.361685933421452,
+                    25.0
+                  ],
+                  [
+                    36.11670000382447,
+                    -49.53035,
+                    2.7825587892659125
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB_C_power",
+              "distance_mm": 44.89483266479562,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    10.12,
+                    -10.6,
+                    25.0
+                  ],
+                  [
+                    10.12,
+                    -49.88,
+                    3.26
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "top_head_nominal": {
+          "nearest": {
+            "port": "USB_C_power",
+            "distance_mm": 53.05327511096747,
+            "intersection_volume_mm3": 0.0,
+            "closest_points_xyz": [
+              [
+                [
+                  10.12,
+                  -11.8,
+                  40.2
+                ],
+                [
+                  10.119999999999997,
+                  -49.88,
+                  3.26
+                ]
+              ]
+            ]
+          },
+          "all_ports": [
+            {
+              "port": "USB3_dual_type_A",
+              "distance_mm": 64.08864115224875,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.769749464349037,
+                    -9.618486042417722,
+                    40.2
+                  ],
+                  [
+                    70.470000008624,
+                    -20.90890234544047,
+                    14.693892661285094
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB2_dual_type_A",
+              "distance_mm": 62.811471359670556,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.82,
+                    -9.100000000000001,
+                    40.2
+                  ],
+                  [
+                    70.45882235373587,
+                    -9.099999982822263,
+                    15.239088717733228
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "RJ45_ethernet",
+              "distance_mm": 66.33711353623698,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.52448202632122,
+                    -10.328196313745568,
+                    40.2
+                  ],
+                  [
+                    66.48358665285502,
+                    -37.8902128602842,
+                    13.193280389675124
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI0",
+              "distance_mm": 54.45930160201272,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    10.93731338690684,
+                    -11.67332446993823,
+                    40.2
+                  ],
+                  [
+                    22.961080352809983,
+                    -49.53035,
+                    2.9429177612511834
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI1",
+              "distance_mm": 58.791816707022676,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    11.584684092332783,
+                    -11.368193225822548,
+                    40.2
+                  ],
+                  [
+                    36.227868508853234,
+                    -49.53035,
+                    2.8792153905010167
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB_C_power",
+              "distance_mm": 53.05327511096747,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    10.12,
+                    -11.8,
+                    40.2
+                  ],
+                  [
+                    10.119999999999997,
+                    -49.88,
+                    3.26
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "top_shank_down": {
+          "nearest": {
+            "port": "USB_C_power",
+            "distance_mm": 50.00201995919765,
+            "intersection_volume_mm3": 0.0,
+            "closest_points_xyz": [
+              [
+                [
+                  10.12,
+                  -10.6,
+                  34.2
+                ],
+                [
+                  10.12,
+                  -49.88,
+                  3.26
+                ]
+              ]
+            ]
+          },
+          "all_ports": [
+            {
+              "port": "USB3_dual_type_A",
+              "distance_mm": 63.08537740298736,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    11.592179577560406,
+                    -9.387553980000385,
+                    34.2
+                  ],
+                  [
+                    70.470000008624,
+                    -20.887884413028473,
+                    14.683096985024811
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB2_dual_type_A",
+              "distance_mm": 61.81683578472052,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    11.62,
+                    -9.100000000000001,
+                    34.2
+                  ],
+                  [
+                    70.44692768550696,
+                    -9.099999986929367,
+                    15.207533980042594
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "RJ45_ethernet",
+              "distance_mm": 65.26325011112318,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    11.455823347956233,
+                    -9.782331285414203,
+                    34.2
+                  ],
+                  [
+                    66.47824482615847,
+                    -37.8874842843225,
+                    13.1779800054789
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI0",
+              "distance_mm": 51.491967928336194,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    10.572996549739788,
+                    -10.529962980613082,
+                    34.2
+                  ],
+                  [
+                    22.92789034616809,
+                    -49.53035,
+                    2.931019000456431
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI1",
+              "distance_mm": 56.16843680206121,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    10.932769772402336,
+                    -10.360716184186217,
+                    34.2
+                  ],
+                  [
+                    36.18499922808406,
+                    -49.53035,
+                    2.8478391966390726
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB_C_power",
+              "distance_mm": 50.00201995919765,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    10.12,
+                    -10.6,
+                    34.2
+                  ],
+                  [
+                    10.12,
+                    -49.88,
+                    3.26
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "bottom_head_3mm_max_envelope": {
+          "nearest": {
+            "port": "USB_C_power",
+            "distance_mm": 42.39656236064429,
+            "intersection_volume_mm3": 0.0,
+            "closest_points_xyz": [
+              [
+                [
+                  10.12,
+                  -11.85,
+                  22.0
+                ],
+                [
+                  10.119999999999997,
+                  -49.88,
+                  3.26
+                ]
+              ]
+            ]
+          },
+          "all_ports": [
+            {
+              "port": "USB3_dual_type_A",
+              "distance_mm": 59.189783495661054,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.81953725293452,
+                    -9.62440310832292,
+                    22.0
+                  ],
+                  [
+                    70.470000008624,
+                    -20.823389835575725,
+                    14.621835553411245
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB2_dual_type_A",
+              "distance_mm": 57.96961927375288,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.87,
+                    -9.100000000000001,
+                    22.0
+                  ],
+                  [
+                    70.43245745921205,
+                    -9.099999995279196,
+                    15.141410494841875
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "RJ45_ethernet",
+              "distance_mm": 61.17129475837934,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.569009471253093,
+                    -10.350940689926041,
+                    22.0
+                  ],
+                  [
+                    66.4713891942542,
+                    -37.883982464911476,
+                    13.146053239891595
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI0",
+              "distance_mm": 44.00191546891479,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    10.945310397771115,
+                    -11.723235168133211,
+                    22.0
+                  ],
+                  [
+                    22.840014072144275,
+                    -49.53035,
+                    2.8870029162767095
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI1",
+              "distance_mm": 49.22287094953723,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    11.606535528132778,
+                    -11.413592903602318,
+                    22.0
+                  ],
+                  [
+                    36.09741011287194,
+                    -49.53035,
+                    2.7593941092388903
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB_C_power",
+              "distance_mm": 42.39656236064429,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    10.12,
+                    -11.85,
+                    22.0
+                  ],
+                  [
+                    10.119999999999997,
+                    -49.88,
+                    3.26
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "complete_installed_hardware": {
+          "nearest": {
+            "port": "USB_C_power",
+            "distance_mm": 42.70974127760551,
+            "intersection_volume_mm3": 0.0,
+            "closest_points_xyz": [
+              [
+                [
+                  10.12,
+                  -11.8,
+                  22.6
+                ],
+                [
+                  10.119999999999997,
+                  -49.88,
+                  3.26
+                ]
+              ]
+            ]
+          },
+          "all_ports": [
+            {
+              "port": "USB3_dual_type_A",
+              "distance_mm": 59.31708055130928,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.770421682768257,
+                    -9.615038739816606,
+                    22.6
+                  ],
+                  [
+                    70.470000008624,
+                    -20.827412341386143,
+                    14.627711472370084
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB2_dual_type_A",
+              "distance_mm": 58.09323306623817,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.82,
+                    -9.100000000000001,
+                    22.6
+                  ],
+                  [
+                    70.43289311183943,
+                    -9.099999994868725,
+                    15.144916139168382
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "RJ45_ethernet",
+              "distance_mm": 61.31040895288177,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.52448202632122,
+                    -10.328196313745568,
+                    22.6
+                  ],
+                  [
+                    66.47161768638219,
+                    -37.88409917744509,
+                    13.147750669235384
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI0",
+              "distance_mm": 44.31058533282352,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    10.930645389845346,
+                    -11.675432789245816,
+                    22.6
+                  ],
+                  [
+                    22.84589095479034,
+                    -49.53035,
+                    2.8906078573833165
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI1",
+              "distance_mm": 49.506257076144635,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    11.579694051046665,
+                    -11.371407774341492,
+                    22.6
+                  ],
+                  [
+                    36.102098874273686,
+                    -49.53035,
+                    2.765275913339522
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB_C_power",
+              "distance_mm": 42.70974127760551,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    10.12,
+                    -11.8,
+                    22.6
+                  ],
+                  [
+                    10.119999999999997,
+                    -49.88,
+                    3.26
+                  ]
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "per_port_projection_limits": {}
+    },
+    {
+      "number": 4,
+      "xy_kicad": [
+        10.12,
+        53.1
+      ],
+      "hardware_vs_ports": {
+        "spacer": {
+          "nearest": {
+            "port": "USB_C_power",
+            "distance_mm": 23.34,
+            "intersection_volume_mm3": 0.0,
+            "closest_points_xyz": [
+              [
+                [
+                  12.87,
+                  -53.1,
+                  26.6
+                ],
+                [
+                  12.87,
+                  -53.10000000000001,
+                  3.259999999999998
+                ]
+              ]
+            ]
+          },
+          "all_ports": [
+            {
+              "port": "USB3_dual_type_A",
+              "distance_mm": 61.972282867166264,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.731404431362007,
+                    -52.23798671943939,
+                    26.6
+                  ],
+                  [
+                    70.470000008624,
+                    -33.178726655857766,
+                    14.618220901626767
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB2_dual_type_A",
+              "distance_mm": 69.43771702147373,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.454498254155723,
+                    -51.64651525589572,
+                    26.6
+                  ],
+                  [
+                    70.429999164495,
+                    -15.550319443808,
+                    14.050000508170001
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "RJ45_ethernet",
+              "distance_mm": 55.24425461835278,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.87,
+                    -53.1,
+                    26.6
+                  ],
+                  [
+                    66.45540495913505,
+                    -53.10000000000001,
+                    13.163778667240686
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI0",
+              "distance_mm": 25.662310683206332,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.87,
+                    -53.1,
+                    26.6
+                  ],
+                  [
+                    22.855445321018934,
+                    -53.099999999999994,
+                    2.960095783985361
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI1",
+              "distance_mm": 33.217213709471494,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.87,
+                    -53.1,
+                    26.6
+                  ],
+                  [
+                    36.10032698000729,
+                    -53.099999999999994,
+                    2.856891630988031
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB_C_power",
+              "distance_mm": 23.34,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.87,
+                    -53.1,
+                    26.6
+                  ],
+                  [
+                    12.87,
+                    -53.10000000000001,
+                    3.259999999999998
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "bottom_head_nominal": {
+          "nearest": {
+            "port": "USB_C_power",
+            "distance_mm": 19.34,
+            "intersection_volume_mm3": 0.0,
+            "closest_points_xyz": [
+              [
+                [
+                  12.82,
+                  -53.1,
+                  22.6
+                ],
+                [
+                  12.82,
+                  -53.10000000000001,
+                  3.259999999999998
+                ]
+              ]
+            ]
+          },
+          "all_ports": [
+            {
+              "port": "USB3_dual_type_A",
+              "distance_mm": 61.373278542557685,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.684118442624232,
+                    -52.254247901454406,
+                    22.6
+                  ],
+                  [
+                    70.470000008624,
+                    -33.194078999610134,
+                    14.58868474370227
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB2_dual_type_A",
+              "distance_mm": 68.87690807893367,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.412052831352892,
+                    -51.67294225124307,
+                    22.6
+                  ],
+                  [
+                    70.429999164495,
+                    -15.550319443808,
+                    14.050000508170001
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "RJ45_ethernet",
+              "distance_mm": 54.45869050407412,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.82,
+                    -53.1,
+                    22.6
+                  ],
+                  [
+                    66.45273001218288,
+                    -53.10000000000001,
+                    13.151230616697754
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI0",
+              "distance_mm": 22.054001868510653,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.82,
+                    -53.1,
+                    22.6
+                  ],
+                  [
+                    22.823210980812693,
+                    -53.099999999999994,
+                    2.9451082808981193
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI1",
+              "distance_mm": 30.52268525338099,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.82,
+                    -53.1,
+                    22.6
+                  ],
+                  [
+                    36.06914966897253,
+                    -53.099999999999994,
+                    2.823464541364281
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB_C_power",
+              "distance_mm": 19.34,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.82,
+                    -53.1,
+                    22.6
+                  ],
+                  [
+                    12.82,
+                    -53.10000000000001,
+                    3.259999999999998
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "bottom_shank_up": {
+          "nearest": {
+            "port": "USB_C_power",
+            "distance_mm": 21.740000000000002,
+            "intersection_volume_mm3": 0.0,
+            "closest_points_xyz": [
+              [
+                [
+                  11.62,
+                  -53.1,
+                  25.0
+                ],
+                [
+                  11.62,
+                  -53.10000000000001,
+                  3.259999999999998
+                ]
+              ]
+            ]
+          },
+          "all_ports": [
+            {
+              "port": "USB3_dual_type_A",
+              "distance_mm": 62.91525870703614,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    11.544452766808709,
+                    -52.62996349595908,
+                    25.0
+                  ],
+                  [
+                    70.470000008624,
+                    -33.18589425785252,
+                    14.605875126322577
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB2_dual_type_A",
+              "distance_mm": 70.40095510102704,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    11.39336268408494,
+                    -52.30719013957948,
+                    25.0
+                  ],
+                  [
+                    70.429999164495,
+                    -15.550319443808,
+                    14.050000508170001
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "RJ45_ethernet",
+              "distance_mm": 56.098188492523455,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    11.62,
+                    -53.1,
+                    25.0
+                  ],
+                  [
+                    66.45405617051239,
+                    -53.10000000000001,
+                    13.15799695863139
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI0",
+              "distance_mm": 24.737222515341543,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    11.62,
+                    -53.1,
+                    25.0
+                  ],
+                  [
+                    22.823548774851407,
+                    -53.099999999999994,
+                    2.9452800375283394
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI1",
+              "distance_mm": 33.00822884508255,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    11.62,
+                    -53.1,
+                    25.0
+                  ],
+                  [
+                    36.079493996794525,
+                    -53.099999999999994,
+                    2.8352458865406733
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB_C_power",
+              "distance_mm": 21.740000000000002,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    11.62,
+                    -53.1,
+                    25.0
+                  ],
+                  [
+                    11.62,
+                    -53.10000000000001,
+                    3.259999999999998
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "top_head_nominal": {
+          "nearest": {
+            "port": "USB_C_power",
+            "distance_mm": 36.94,
+            "intersection_volume_mm3": 0.0,
+            "closest_points_xyz": [
+              [
+                [
+                  12.82,
+                  -53.1,
+                  40.2
+                ],
+                [
+                  12.82,
+                  -53.100000000000016,
+                  3.259999999999998
+                ]
+              ]
+            ]
+          },
+          "all_ports": [
+            {
+              "port": "USB3_dual_type_A",
+              "distance_mm": 66.00508090318152,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.683312074960565,
+                    -52.25180709366244,
+                    40.2
+                  ],
+                  [
+                    70.470000008624,
+                    -33.13035119881994,
+                    14.670814208938666
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB2_dual_type_A",
+              "distance_mm": 73.13647881326695,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.414599312798627,
+                    -51.67704041037559,
+                    40.2
+                  ],
+                  [
+                    70.82999916449702,
+                    -15.451651107291884,
+                    15.213868582558272
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "RJ45_ethernet",
+              "distance_mm": 60.0598746678643,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.82,
+                    -53.1,
+                    40.2
+                  ],
+                  [
+                    66.46921281288509,
+                    -53.10000000000001,
+                    13.20091650301192
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI0",
+              "distance_mm": 38.552591171028844,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.688683570523832,
+                    -53.93178405522163,
+                    40.2
+                  ],
+                  [
+                    23.417699647074915,
+                    -57.406024558450206,
+                    3.3337532022132055
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI1",
+              "distance_mm": 43.99387149181719,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.82,
+                    -53.1,
+                    40.2
+                  ],
+                  [
+                    36.184457813423066,
+                    -53.099999999999994,
+                    2.923159469674756
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB_C_power",
+              "distance_mm": 36.94,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.82,
+                    -53.1,
+                    40.2
+                  ],
+                  [
+                    12.82,
+                    -53.100000000000016,
+                    3.259999999999998
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "top_shank_down": {
+          "nearest": {
+            "port": "USB_C_power",
+            "distance_mm": 30.940000000000005,
+            "intersection_volume_mm3": 0.0,
+            "closest_points_xyz": [
+              [
+                [
+                  11.62,
+                  -53.1,
+                  34.2
+                ],
+                [
+                  11.62,
+                  -53.100000000000016,
+                  3.259999999999998
+                ]
+              ]
+            ]
+          },
+          "all_ports": [
+            {
+              "port": "USB3_dual_type_A",
+              "distance_mm": 65.06716731018955,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    11.544208073950774,
+                    -52.62922259814917,
+                    34.2
+                  ],
+                  [
+                    70.470000008624,
+                    -33.15107770036427,
+                    14.652898476124527
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB2_dual_type_A",
+              "distance_mm": 72.40451967789372,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    11.39336268408494,
+                    -52.30719013957948,
+                    34.2
+                  ],
+                  [
+                    70.429999164495,
+                    -15.550319443808,
+                    14.050000508170001
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "RJ45_ethernet",
+              "distance_mm": 58.73066541807179,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    11.62,
+                    -53.1,
+                    34.2
+                  ],
+                  [
+                    66.46191838133672,
+                    -53.10000000000001,
+                    13.184409389591378
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI0",
+              "distance_mm": 33.19816909401551,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    11.62,
+                    -53.1,
+                    34.2
+                  ],
+                  [
+                    22.880406217987133,
+                    -53.099999999999994,
+                    2.969859382308841
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI1",
+              "distance_mm": 39.767239790360875,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    11.62,
+                    -53.1,
+                    34.2
+                  ],
+                  [
+                    36.141684853567554,
+                    -53.099999999999994,
+                    2.89312643385838
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB_C_power",
+              "distance_mm": 30.940000000000005,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    11.62,
+                    -53.1,
+                    34.2
+                  ],
+                  [
+                    11.62,
+                    -53.100000000000016,
+                    3.259999999999998
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "bottom_head_3mm_max_envelope": {
+          "nearest": {
+            "port": "USB_C_power",
+            "distance_mm": 18.74,
+            "intersection_volume_mm3": 0.0,
+            "closest_points_xyz": [
+              [
+                [
+                  12.87,
+                  -53.1,
+                  22.0
+                ],
+                [
+                  12.87,
+                  -53.10000000000001,
+                  3.259999999999998
+                ]
+              ]
+            ]
+          },
+          "all_ports": [
+            {
+              "port": "USB3_dual_type_A",
+              "distance_mm": 61.24818731996269,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.731628382634394,
+                    -52.238665459290964,
+                    22.0
+                  ],
+                  [
+                    70.470000008624,
+                    -33.19611938480161,
+                    14.583644361190048
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB2_dual_type_A",
+              "distance_mm": 68.75533833695698,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.454498254155723,
+                    -51.64651525589572,
+                    22.0
+                  ],
+                  [
+                    70.429999164495,
+                    -15.550319443808,
+                    14.050000508170001
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "RJ45_ethernet",
+              "distance_mm": 54.30845749330769,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.87,
+                    -53.1,
+                    22.0
+                  ],
+                  [
+                    66.45240642431126,
+                    -53.10000000000001,
+                    13.149334653127156
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI0",
+              "distance_mm": 21.49777034802873,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.87,
+                    -53.1,
+                    22.0
+                  ],
+                  [
+                    22.81861291472161,
+                    -53.099999999999994,
+                    2.942738103032281
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI1",
+              "distance_mm": 30.098789197126287,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.87,
+                    -53.1,
+                    22.0
+                  ],
+                  [
+                    36.06469063782631,
+                    -53.099999999999994,
+                    2.8181482294180356
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB_C_power",
+              "distance_mm": 18.74,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.87,
+                    -53.1,
+                    22.0
+                  ],
+                  [
+                    12.87,
+                    -53.10000000000001,
+                    3.259999999999998
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "complete_installed_hardware": {
+          "nearest": {
+            "port": "USB_C_power",
+            "distance_mm": 19.34,
+            "intersection_volume_mm3": 0.0,
+            "closest_points_xyz": [
+              [
+                [
+                  12.82,
+                  -53.1,
+                  22.6
+                ],
+                [
+                  12.82,
+                  -53.10000000000001,
+                  3.259999999999998
+                ]
+              ]
+            ]
+          },
+          "all_ports": [
+            {
+              "port": "USB3_dual_type_A",
+              "distance_mm": 61.373278542557685,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.684118442624232,
+                    -52.254247901454406,
+                    22.6
+                  ],
+                  [
+                    70.470000008624,
+                    -33.194078999610134,
+                    14.58868474370227
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB2_dual_type_A",
+              "distance_mm": 68.87690807893367,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.412052831352892,
+                    -51.67294225124307,
+                    22.6
+                  ],
+                  [
+                    70.429999164495,
+                    -15.550319443808,
+                    14.050000508170001
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "RJ45_ethernet",
+              "distance_mm": 54.45869050407412,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.82,
+                    -53.1,
+                    22.6
+                  ],
+                  [
+                    66.45273001218288,
+                    -53.10000000000001,
+                    13.151230616697754
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI0",
+              "distance_mm": 22.054001868510653,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.82,
+                    -53.1,
+                    22.6
+                  ],
+                  [
+                    22.823210980812693,
+                    -53.099999999999994,
+                    2.9451082808981193
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "micro_HDMI1",
+              "distance_mm": 30.52268525338099,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.82,
+                    -53.1,
+                    22.6
+                  ],
+                  [
+                    36.06914966897253,
+                    -53.099999999999994,
+                    2.823464541364281
+                  ]
+                ]
+              ]
+            },
+            {
+              "port": "USB_C_power",
+              "distance_mm": 19.34,
+              "intersection_volume_mm3": 0.0,
+              "closest_points_xyz": [
+                [
+                  [
+                    12.82,
+                    -53.1,
+                    22.6
+                  ],
+                  [
+                    12.82,
+                    -53.10000000000001,
+                    3.259999999999998
+                  ]
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "per_port_projection_limits": {
+        "USB_C_power": {
+          "official_port_highest_Z_within_max5p5mm_hardware_footprint": 3.2600000000000033,
+          "carrier_bottom_to_port_surface_mm": 21.739999999999995,
+          "max_downward_hardware_projection_for1mm_nominal_margin": 20.739999999999995,
+          "note": "1mm margin is a design-screen criterion, not a physical tolerance approval."
+        }
+      }
+    }
+  ],
+  "not_checked": [
+    "Exact screw standards, insulating spacer thread strength and tolerances",
+    "Physical25mm GPIO board-to-board mating solution; raw pin length does not establish mating gap",
+    "Cables/overmolds and tool/assembly insertion approach",
+    "Actual production Pi/LCD dimensional tolerances",
+    "Arbitrary alternative nuts, washers, studs or bolts outside the stated complete hardware envelope"
+  ],
+  "excluded_alternative_sensitivity": {
+    "description": "Hypothetical10mm downward protruding M3 stud from carrier underside. NOT installed or authorized hardware.",
+    "intersection_with_USB2_mm3": 2.1950930715986456,
+    "distance_to_USB2_mm": 0.0
+  },
+  "minimum_nominal_hardware_to_any_official_port_mm": 6.574999228600003,
+  "minimum_3mm_max_head_to_any_official_port_mm": 5.9749992286000015,
+  "unexpected_intersection_count": 0
+}

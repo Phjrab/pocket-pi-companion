@@ -1,0 +1,2 @@
+REV E ADAFRUIT3006 DIRECT-MOUNT ENGINEERING PROTOTYPE. NO FABRICATION OR POWERED-ASSEMBLY RELEASE.
+Official amp circuit/board CAD is integrated, but exact pre-soldered terminal, cut socket/contact engagement and retention remain conditional. GPIO/LCD/switch/sensor physical gates remain. Four-layer 35 um copper is an analysis assumption, not a fabrication stack. Warm fuse derating prevents a 1 A continuous branch rating. Read README and engineering review. No Gerbers supplied.

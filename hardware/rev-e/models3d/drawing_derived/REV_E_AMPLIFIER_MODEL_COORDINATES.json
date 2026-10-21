@@ -1,0 +1,62 @@
+{
+  "origin": "J6 footprint origin at LRC pad7, carrier(40.07,50.89), footprint rotation90deg; localZ0=carrierTop. NOT logicalVIN pin1.",
+  "native_kicad_transform": "Apply model defaultoffset/rotation0, then footprint rotation90deg and position.",
+  "position_geometry": {
+    "leftX": 38.8,
+    "rightX": 56.58,
+    "rowY": 50.89,
+    "mouthY": 60.75,
+    "rearPCB_Y": 63.29,
+    "frontPCB_Y": 64.86,
+    "axisZ": 1.25,
+    "boardZmin": -1.29,
+    "boardZmax": 17.76,
+    "collarZmin": -0.020000000000000018,
+    "terminalNominalOutwardY": 73.36,
+    "terminalPlanningMaxOutwardY": 74.86,
+    "socketCutXmin": 37.53,
+    "socketCutXmax": 57.85
+  },
+  "source_warnings": [
+    "Official2022 Adafruit STEP contains board/components only; terminal is separately simplified from #724/4UCON19963 reference, current supplied terminal identity NOT verified.",
+    "Male TSW dimensions are source-drawn nominal; #1542 contact engagement unresolved.",
+    "Socket body includes20.32mm manual-cut maximum, not factory7position outline.",
+    "Terminal10mm planning keepout is excluded from installed models.",
+    "No secondary mechanical retainer or speaker is installed."
+  ],
+  "files": [
+    {
+      "file": "REV_E_ADAFRUIT3006_OFFICIAL_BOARD_WITH_REFERENCE_TERMINAL.step",
+      "objects": [
+        "Amp_PCB",
+        "Amp_IC",
+        "Amp_Passives",
+        "Amp_TerminalReference",
+        "Amp_TerminalMetal",
+        "Amp_HeaderCollar",
+        "Amp_HeaderPins"
+      ],
+      "valid": true,
+      "solids": 30,
+      "reimport_valid": true,
+      "reimport_solids": 30,
+      "closed_solid_volume_error_mm3": 2.2737367544323206e-13,
+      "bytes": 502720,
+      "sha256": "4ea8219a014f10f68f09628bd3b3b88964fffef6463a3a6090c03d7621b7d878"
+    },
+    {
+      "file": "REV_E_P1542_CUT7_SOCKET_DRAWING_DERIVED.step",
+      "objects": [
+        "Amp_SocketBody",
+        "Amp_SocketTails"
+      ],
+      "valid": true,
+      "solids": 15,
+      "reimport_valid": true,
+      "reimport_solids": 15,
+      "closed_solid_volume_error_mm3": 0.0,
+      "bytes": 131742,
+      "sha256": "2cbc2cdbded4b573fd1cac26559b873005a8e2446e1d0c6dfd2dd6723ccab773"
+    }
+  ]
+}

@@ -1,0 +1,1323 @@
+{
+  "components": [
+    {
+      "ref": "J1",
+      "value": "Raspberry Pi 5 underside GPIO",
+      "fp": "Connector_PinSocket_2.54mm:PinSocket_2x20_P2.54mm_Vertical",
+      "pins": [
+        {
+          "num": "1",
+          "name": "3V3",
+          "net": "+3V3",
+          "type": "power_out"
+        },
+        {
+          "num": "2",
+          "name": "5V",
+          "net": "+5V",
+          "type": "power_out"
+        },
+        {
+          "num": "3",
+          "name": "GPIO2_SDA1",
+          "net": "I2C_SDA",
+          "type": "bidirectional"
+        },
+        {
+          "num": "4",
+          "name": "5V",
+          "net": "+5V",
+          "type": "passive"
+        },
+        {
+          "num": "5",
+          "name": "GPIO3_SCL1",
+          "net": "I2C_SCL",
+          "type": "bidirectional"
+        },
+        {
+          "num": "6",
+          "name": "GND",
+          "net": "GND",
+          "type": "power_out"
+        },
+        {
+          "num": "7",
+          "name": "GPIO4",
+          "net": "ACCEL_INT",
+          "type": "bidirectional"
+        },
+        {
+          "num": "8",
+          "name": "GPIO14_TXD",
+          "net": null,
+          "type": "bidirectional"
+        },
+        {
+          "num": "9",
+          "name": "GND",
+          "net": "GND",
+          "type": "passive"
+        },
+        {
+          "num": "10",
+          "name": "GPIO15_RXD",
+          "net": null,
+          "type": "bidirectional"
+        },
+        {
+          "num": "11",
+          "name": "GPIO17",
+          "net": "TOUCH_IRQ",
+          "type": "bidirectional"
+        },
+        {
+          "num": "12",
+          "name": "GPIO18_PCM_CLK",
+          "net": "I2S_BCLK",
+          "type": "bidirectional"
+        },
+        {
+          "num": "13",
+          "name": "GPIO27",
+          "net": null,
+          "type": "bidirectional"
+        },
+        {
+          "num": "14",
+          "name": "GND",
+          "net": "GND",
+          "type": "passive"
+        },
+        {
+          "num": "15",
+          "name": "GPIO22",
+          "net": "AMP_ENABLE",
+          "type": "bidirectional"
+        },
+        {
+          "num": "16",
+          "name": "GPIO23",
+          "net": "LCD_BL",
+          "type": "bidirectional"
+        },
+        {
+          "num": "17",
+          "name": "3V3",
+          "net": "+3V3",
+          "type": "passive"
+        },
+        {
+          "num": "18",
+          "name": "GPIO24",
+          "net": "LCD_RESET",
+          "type": "bidirectional"
+        },
+        {
+          "num": "19",
+          "name": "GPIO10_MOSI",
+          "net": "SPI_MOSI",
+          "type": "bidirectional"
+        },
+        {
+          "num": "20",
+          "name": "GND",
+          "net": "GND",
+          "type": "passive"
+        },
+        {
+          "num": "21",
+          "name": "GPIO9_MISO",
+          "net": "SPI_MISO",
+          "type": "bidirectional"
+        },
+        {
+          "num": "22",
+          "name": "GPIO25",
+          "net": "LCD_DC",
+          "type": "bidirectional"
+        },
+        {
+          "num": "23",
+          "name": "GPIO11_SCLK",
+          "net": "SPI_SCLK",
+          "type": "bidirectional"
+        },
+        {
+          "num": "24",
+          "name": "GPIO8_CE0",
+          "net": "LCD_CS",
+          "type": "bidirectional"
+        },
+        {
+          "num": "25",
+          "name": "GND",
+          "net": "GND",
+          "type": "passive"
+        },
+        {
+          "num": "26",
+          "name": "GPIO7_CE1",
+          "net": "TOUCH_CS",
+          "type": "bidirectional"
+        },
+        {
+          "num": "27",
+          "name": "ID_SD_GPIO0",
+          "net": null,
+          "type": "bidirectional"
+        },
+        {
+          "num": "28",
+          "name": "ID_SC_GPIO1",
+          "net": null,
+          "type": "bidirectional"
+        },
+        {
+          "num": "29",
+          "name": "GPIO5",
+          "net": "KEY_PTT",
+          "type": "bidirectional"
+        },
+        {
+          "num": "30",
+          "name": "GND",
+          "net": "GND",
+          "type": "passive"
+        },
+        {
+          "num": "31",
+          "name": "GPIO6",
+          "net": "KEY_BACK",
+          "type": "bidirectional"
+        },
+        {
+          "num": "32",
+          "name": "GPIO12",
+          "net": null,
+          "type": "bidirectional"
+        },
+        {
+          "num": "33",
+          "name": "GPIO13",
+          "net": null,
+          "type": "bidirectional"
+        },
+        {
+          "num": "34",
+          "name": "GND",
+          "net": "GND",
+          "type": "passive"
+        },
+        {
+          "num": "35",
+          "name": "GPIO19_PCM_FS",
+          "net": "I2S_LRCLK",
+          "type": "bidirectional"
+        },
+        {
+          "num": "36",
+          "name": "GPIO16",
+          "net": "KEY_MENU",
+          "type": "bidirectional"
+        },
+        {
+          "num": "37",
+          "name": "GPIO26",
+          "net": "STATUS_GPIO",
+          "type": "bidirectional"
+        },
+        {
+          "num": "38",
+          "name": "GPIO20_PCM_DIN",
+          "net": "I2S_MIC",
+          "type": "bidirectional"
+        },
+        {
+          "num": "39",
+          "name": "GND",
+          "net": "GND",
+          "type": "passive"
+        },
+        {
+          "num": "40",
+          "name": "GPIO21_PCM_DOUT",
+          "net": "I2S_SPK",
+          "type": "bidirectional"
+        }
+      ],
+      "x": 25.37,
+      "y": 9.77,
+      "sx": 50.8,
+      "sy": 76.2,
+      "angle": -90,
+      "desc": "Underside Pi GPIO socket. Pi HAT origin translated17,5. Required20mm clear gap needs verified direct plug extension and spacers; no external5V input.",
+      "uuid": "a078c5de-1985-5046-92b9-92aa9af49da3"
+    },
+    {
+      "ref": "J2",
+      "value": "MSP2807 V1.2 direct LCD socket - CONDITIONAL",
+      "fp": "Connector_PinSocket_2.54mm:PinSocket_1x14_P2.54mm_Vertical",
+      "pins": [
+        {
+          "num": "1",
+          "name": "VCC_SELECT",
+          "net": "LCD_VCC",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "GND",
+          "net": "GND",
+          "type": "passive"
+        },
+        {
+          "num": "3",
+          "name": "CS",
+          "net": "LCD_CS",
+          "type": "passive"
+        },
+        {
+          "num": "4",
+          "name": "RESET",
+          "net": "LCD_RESET",
+          "type": "passive"
+        },
+        {
+          "num": "5",
+          "name": "DC",
+          "net": "LCD_DC",
+          "type": "passive"
+        },
+        {
+          "num": "6",
+          "name": "SDI_MOSI",
+          "net": "SPI_MOSI",
+          "type": "passive"
+        },
+        {
+          "num": "7",
+          "name": "SCK",
+          "net": "SPI_SCLK",
+          "type": "passive"
+        },
+        {
+          "num": "8",
+          "name": "LED_SELECT",
+          "net": "LCD_LED",
+          "type": "passive"
+        },
+        {
+          "num": "9",
+          "name": "SDO_MISO",
+          "net": "LCD_SDO_OPTION",
+          "type": "passive"
+        },
+        {
+          "num": "10",
+          "name": "T_CLK",
+          "net": "SPI_SCLK",
+          "type": "passive"
+        },
+        {
+          "num": "11",
+          "name": "T_CS",
+          "net": "TOUCH_CS",
+          "type": "passive"
+        },
+        {
+          "num": "12",
+          "name": "T_DIN",
+          "net": "SPI_MOSI",
+          "type": "passive"
+        },
+        {
+          "num": "13",
+          "name": "T_DO",
+          "net": "SPI_MISO",
+          "type": "passive"
+        },
+        {
+          "num": "14",
+          "name": "T_IRQ",
+          "net": "TOUCH_IRQ",
+          "type": "passive"
+        }
+      ],
+      "x": 9,
+      "y": 23.49,
+      "sx": 137.16,
+      "sy": 50.8,
+      "angle": 0,
+      "desc": "TOP upward female socket. OfficialV1.2 front-up portrait rotated90CW plus7,15. Pin1 at9,23.49 and14 at9,56.51. Actual female depth and purchased module must match.12mm gap is conditional.",
+      "uuid": "58e54ca0-f92d-5be3-b0b7-4456a8fa5f81"
+    },
+    {
+      "ref": "J3",
+      "value": "JK ADXL345 direct socket - CONDITIONAL",
+      "fp": "Connector_PinSocket_2.54mm:PinSocket_1x08_P2.54mm_Vertical",
+      "pins": [
+        {
+          "num": "1",
+          "name": "GND",
+          "net": "GND",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "VCC_3V3",
+          "net": "+3V3",
+          "type": "passive"
+        },
+        {
+          "num": "3",
+          "name": "CS_HIGH",
+          "net": "+3V3",
+          "type": "passive"
+        },
+        {
+          "num": "4",
+          "name": "INT1",
+          "net": "ACCEL_INT",
+          "type": "passive"
+        },
+        {
+          "num": "5",
+          "name": "INT2",
+          "net": null,
+          "type": "passive"
+        },
+        {
+          "num": "6",
+          "name": "SDO_LOW",
+          "net": "GND",
+          "type": "passive"
+        },
+        {
+          "num": "7",
+          "name": "SDA",
+          "net": "I2C_SDA",
+          "type": "passive"
+        },
+        {
+          "num": "8",
+          "name": "SCL",
+          "net": "I2C_SCL",
+          "type": "passive"
+        }
+      ],
+      "x": 35,
+      "y": 68,
+      "sx": 228.6,
+      "sy": 50.8,
+      "angle": 0,
+      "desc": "Component side up; header left, pin1GND at top. DeviceMart38318 photo verifies order, not pitch or mechanical dimensions. 2.54mm socket fit requires measurement; addr0x53.",
+      "uuid": "dd05ffc1-598c-5ede-9096-e5fcbf288c4b"
+    },
+    {
+      "ref": "J4",
+      "value": "VLT GY302 direct socket - CONDITIONAL",
+      "fp": "Connector_PinSocket_2.54mm:PinSocket_1x05_P2.54mm_Vertical",
+      "pins": [
+        {
+          "num": "1",
+          "name": "ADDR",
+          "net": "GND",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "SDA",
+          "net": "I2C_SDA",
+          "type": "passive"
+        },
+        {
+          "num": "3",
+          "name": "SCL",
+          "net": "I2C_SCL",
+          "type": "passive"
+        },
+        {
+          "num": "4",
+          "name": "GND",
+          "net": "GND",
+          "type": "passive"
+        },
+        {
+          "num": "5",
+          "name": "VCC",
+          "net": "+3V3",
+          "type": "passive"
+        }
+      ],
+      "x": 58.87,
+      "y": 84.5,
+      "sx": 330.2,
+      "sy": 50.8,
+      "angle": 90,
+      "desc": "Component/light-sensor side UP, mounting holes top, header bottom: LEFT to RIGHT ADDR SDA SCL GND VCC. Reversed from RevB cable convention. Photo order verified; pitch/hole coordinates unverified.",
+      "uuid": "46df40eb-7401-5c74-b045-301e9415186b"
+    },
+    {
+      "ref": "J5",
+      "value": "VLT SPH0645 direct socket - CONDITIONAL",
+      "fp": "Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical",
+      "pins": [
+        {
+          "num": "1",
+          "name": "SELECT_LOW",
+          "net": "GND",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "LRCL",
+          "net": "I2S_LRCLK",
+          "type": "passive"
+        },
+        {
+          "num": "3",
+          "name": "DOUT",
+          "net": "I2S_MIC",
+          "type": "passive"
+        },
+        {
+          "num": "4",
+          "name": "BCLK",
+          "net": "I2S_BCLK",
+          "type": "passive"
+        },
+        {
+          "num": "5",
+          "name": "GND",
+          "net": "GND",
+          "type": "passive"
+        },
+        {
+          "num": "6",
+          "name": "3V3",
+          "net": "+3V3",
+          "type": "passive"
+        }
+      ],
+      "x": 13,
+      "y": 84,
+      "sx": 137.16,
+      "sy": 109.22,
+      "angle": 90,
+      "desc": "Acoustic/label face UP, holes top/header bottom: SEL LRCL DOUT BCLK GND3V left to right. DeviceMart15961285 photo order verified, pitch/holes unverified. SELECT low left channel.",
+      "uuid": "86b956e2-71ab-5080-a47f-26d0455ffee1"
+    },
+    {
+      "ref": "J6",
+      "value": "I2S AMP direct socket - UNFITTED HOLD",
+      "fp": "Connector_PinSocket_2.54mm:PinSocket_1x07_P2.54mm_Vertical",
+      "pins": [
+        {
+          "num": "1",
+          "name": "VIN",
+          "net": "AMP_5V",
+          "type": "power_in"
+        },
+        {
+          "num": "2",
+          "name": "GND",
+          "net": "GND",
+          "type": "power_in"
+        },
+        {
+          "num": "3",
+          "name": "SD_MODE",
+          "net": "AMP_SD",
+          "type": "input"
+        },
+        {
+          "num": "4",
+          "name": "GAIN",
+          "net": null,
+          "type": "input"
+        },
+        {
+          "num": "5",
+          "name": "DIN",
+          "net": "I2S_SPK",
+          "type": "input"
+        },
+        {
+          "num": "6",
+          "name": "BCLK",
+          "net": "I2S_BCLK",
+          "type": "input"
+        },
+        {
+          "num": "7",
+          "name": "LRC",
+          "net": "I2S_LRCLK",
+          "type": "input"
+        }
+      ],
+      "x": 80,
+      "y": 68,
+      "sx": 228.6,
+      "sy": 109.22,
+      "angle": 0,
+      "desc": "Reserved referenceMAX98357-style interface, NO domestic approved amplifier. DO NOT populate without exact pinout/module/stock review. Speaker attaches only to amp differential output.",
+      "uuid": "7c1b303d-c90f-5328-b733-2d3257e09082"
+    },
+    {
+      "ref": "F1",
+      "value": "FSMD110-16-1210R 1.1A hold",
+      "fp": "Fuse:Fuse_1210_3225Metric",
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "+5V",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "AMP_5V",
+          "type": "passive"
+        }
+      ],
+      "x": 31,
+      "y": 14,
+      "sx": 50.8,
+      "sy": 142.24,
+      "angle": 0,
+      "desc": "",
+      "uuid": "5b7e5d17-8596-5011-8c65-358c97fc297b"
+    },
+    {
+      "ref": "C1",
+      "value": "47uF 16V 6.3x5mm polarized",
+      "fp": "Capacitor_SMD:CP_Elec_6.3x5.4",
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "AMP_5V",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "GND",
+          "type": "passive"
+        }
+      ],
+      "x": 87,
+      "y": 53,
+      "sx": 81.28,
+      "sy": 142.24,
+      "angle": 0,
+      "desc": "",
+      "uuid": "91ab46e6-c249-5dca-8790-d48305b40d16"
+    },
+    {
+      "ref": "C2",
+      "value": "100nF 16V X7R",
+      "fp": "Capacitor_SMD:C_0805_2012Metric",
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "AMP_5V",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "GND",
+          "type": "passive"
+        }
+      ],
+      "x": 85,
+      "y": 46,
+      "sx": 111.76,
+      "sy": 142.24,
+      "angle": 90,
+      "desc": "",
+      "uuid": "6b0c5062-b378-576e-a1ae-ec558ecdf3c5"
+    },
+    {
+      "ref": "R1",
+      "value": "1k",
+      "fp": "Resistor_SMD:R_0805_2012Metric",
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "AMP_ENABLE",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "AMP_DIODE_A",
+          "type": "passive"
+        }
+      ],
+      "x": 75,
+      "y": 66,
+      "sx": 50.8,
+      "sy": 165.1,
+      "angle": 90,
+      "desc": "",
+      "uuid": "51ddf8b7-2d84-5ab7-baf2-6a21350c1bfd"
+    },
+    {
+      "ref": "R2",
+      "value": "1k",
+      "fp": "Resistor_SMD:R_0805_2012Metric",
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "AMP_ENABLE",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "GND",
+          "type": "passive"
+        }
+      ],
+      "x": 75,
+      "y": 61,
+      "sx": 81.28,
+      "sy": 165.1,
+      "angle": 90,
+      "desc": "",
+      "uuid": "e33576ca-a02a-58f3-894d-3d309ef150b1"
+    },
+    {
+      "ref": "D1",
+      "value": "SS14 SMA Schottky",
+      "fp": "Diode_SMD:D_SMA",
+      "pins": [
+        {
+          "num": "1",
+          "name": "K",
+          "net": "AMP_SD",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "A",
+          "net": "AMP_DIODE_A",
+          "type": "passive"
+        }
+      ],
+      "x": 74,
+      "y": 72,
+      "sx": 111.76,
+      "sy": 165.1,
+      "angle": 90,
+      "desc": "",
+      "uuid": "51fbe2b6-48c4-5dcc-926a-6ee945f48a1b"
+    },
+    {
+      "ref": "R3",
+      "value": "10k",
+      "fp": "Resistor_SMD:R_0805_2012Metric",
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "AMP_SD",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "GND",
+          "type": "passive"
+        }
+      ],
+      "x": 75,
+      "y": 78,
+      "sx": 142.24,
+      "sy": 165.1,
+      "angle": 90,
+      "desc": "",
+      "uuid": "716b89d1-f279-50cb-aa1b-0efbf48065f9"
+    },
+    {
+      "ref": "R4",
+      "value": "1k BL logic series",
+      "fp": "Resistor_SMD:R_0805_2012Metric",
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "LCD_BL",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "LCD_BL_LOGIC",
+          "type": "passive"
+        }
+      ],
+      "x": 26,
+      "y": 32,
+      "sx": 172.72,
+      "sy": 165.1,
+      "angle": 0,
+      "desc": "",
+      "uuid": "3b8afaaf-6b06-57bc-864f-838ad2d00635"
+    },
+    {
+      "ref": "R5",
+      "value": "1k LED",
+      "fp": "Resistor_SMD:R_0805_2012Metric",
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "STATUS_GPIO",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "LED_A",
+          "type": "passive"
+        }
+      ],
+      "x": 92,
+      "y": 33,
+      "sx": 203.2,
+      "sy": 165.1,
+      "angle": 0,
+      "desc": "",
+      "uuid": "2b09a7b7-ce1e-527b-8f6a-989c22d30413"
+    },
+    {
+      "ref": "D2",
+      "value": "Green LED0805 - stock pending",
+      "fp": "LED_SMD:LED_0805_2012Metric",
+      "pins": [
+        {
+          "num": "1",
+          "name": "K",
+          "net": "GND",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "A",
+          "net": "LED_A",
+          "type": "passive"
+        }
+      ],
+      "x": 96,
+      "y": 33,
+      "sx": 254,
+      "sy": 142.24,
+      "angle": 0,
+      "desc": "Real carrier-mounted status LED. Cathode pad1GND, anode pad2LED_A viaR5. Exact domestic LED stock pending.",
+      "uuid": "153bfe8b-af00-5197-afdd-b15e21e7a4a1"
+    },
+    {
+      "ref": "SW1",
+      "value": "PTT / TALK ITS1105V CANDIDATE",
+      "fp": "Companion:ITS1105V_Side_Candidate",
+      "pins": [
+        {
+          "num": "1",
+          "name": "CONTACT_1",
+          "net": "KEY_PTT_EXT",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "CONTACT_2",
+          "net": "GND",
+          "type": "passive"
+        }
+      ],
+      "x": 0,
+      "y": 25,
+      "sx": 50.8,
+      "sy": 210.82,
+      "angle": 0,
+      "desc": "True side-actuated switch, face atX=-0.75, press+X. 2signalPTH and2unconnected anchorPTH. Manufacturer drawing ILOSAM vs seller Yeongseong mismatch blocks fabrication; verify bracket isolation.",
+      "uuid": "b692d76c-5795-5370-9088-d33dfe23fad9"
+    },
+    {
+      "ref": "R6",
+      "value": "10k key pullup",
+      "fp": "Resistor_SMD:R_0805_2012Metric",
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "+3V3",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "KEY_PTT",
+          "type": "passive"
+        }
+      ],
+      "x": 17,
+      "y": 28,
+      "sx": 81.28,
+      "sy": 198.12,
+      "angle": 0,
+      "desc": "",
+      "uuid": "cba28a00-c743-5f39-88cc-338a4d2ee15e"
+    },
+    {
+      "ref": "C3",
+      "value": "100nF debounce",
+      "fp": "Capacitor_SMD:C_0805_2012Metric",
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "KEY_PTT",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "GND",
+          "type": "passive"
+        }
+      ],
+      "x": 21,
+      "y": 28,
+      "sx": 81.28,
+      "sy": 220.98,
+      "angle": 0,
+      "desc": "",
+      "uuid": "78177181-2bdb-5ec0-a032-df69c15e8a12"
+    },
+    {
+      "ref": "SW2",
+      "value": "BACK / CANCEL ITS1105V CANDIDATE",
+      "fp": "Companion:ITS1105V_Side_Candidate",
+      "pins": [
+        {
+          "num": "1",
+          "name": "CONTACT_1",
+          "net": "KEY_BACK_EXT",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "CONTACT_2",
+          "net": "GND",
+          "type": "passive"
+        }
+      ],
+      "x": 0,
+      "y": 40,
+      "sx": 142.24,
+      "sy": 210.82,
+      "angle": 0,
+      "desc": "True side-actuated switch, face atX=-0.75, press+X. 2signalPTH and2unconnected anchorPTH. Manufacturer drawing ILOSAM vs seller Yeongseong mismatch blocks fabrication; verify bracket isolation.",
+      "uuid": "f74199e2-0fe7-580f-980e-ac7ce4da16ce"
+    },
+    {
+      "ref": "R7",
+      "value": "10k key pullup",
+      "fp": "Resistor_SMD:R_0805_2012Metric",
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "+3V3",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "KEY_BACK",
+          "type": "passive"
+        }
+      ],
+      "x": 17,
+      "y": 43,
+      "sx": 172.72,
+      "sy": 198.12,
+      "angle": 0,
+      "desc": "",
+      "uuid": "e0ecc935-adeb-5da1-9f1f-34c2f631606a"
+    },
+    {
+      "ref": "C4",
+      "value": "100nF debounce",
+      "fp": "Capacitor_SMD:C_0805_2012Metric",
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "KEY_BACK",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "GND",
+          "type": "passive"
+        }
+      ],
+      "x": 21,
+      "y": 43,
+      "sx": 172.72,
+      "sy": 220.98,
+      "angle": 0,
+      "desc": "",
+      "uuid": "04a80af2-e463-50d0-a382-f07a18c33a8f"
+    },
+    {
+      "ref": "SW3",
+      "value": "MENU / ACTION ITS1105V CANDIDATE",
+      "fp": "Companion:ITS1105V_Side_Candidate",
+      "pins": [
+        {
+          "num": "1",
+          "name": "CONTACT_1",
+          "net": "KEY_MENU_EXT",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "CONTACT_2",
+          "net": "GND",
+          "type": "passive"
+        }
+      ],
+      "x": 0,
+      "y": 55,
+      "sx": 233.68,
+      "sy": 210.82,
+      "angle": 0,
+      "desc": "True side-actuated switch, face atX=-0.75, press+X. 2signalPTH and2unconnected anchorPTH. Manufacturer drawing ILOSAM vs seller Yeongseong mismatch blocks fabrication; verify bracket isolation.",
+      "uuid": "8f16a6cc-076e-5a9f-bdae-13bd82874234"
+    },
+    {
+      "ref": "R8",
+      "value": "10k key pullup",
+      "fp": "Resistor_SMD:R_0805_2012Metric",
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "+3V3",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "KEY_MENU",
+          "type": "passive"
+        }
+      ],
+      "x": 30,
+      "y": 56,
+      "sx": 264.15999999999997,
+      "sy": 198.12,
+      "angle": 0,
+      "desc": "",
+      "uuid": "2ee2cf9d-435d-5ee1-a4b2-156b6af1f8ed"
+    },
+    {
+      "ref": "C5",
+      "value": "100nF debounce",
+      "fp": "Capacitor_SMD:C_0805_2012Metric",
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "KEY_MENU",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "GND",
+          "type": "passive"
+        }
+      ],
+      "x": 34,
+      "y": 56,
+      "sx": 264.15999999999997,
+      "sy": 220.98,
+      "angle": 0,
+      "desc": "",
+      "uuid": "5f33abcd-f5a4-5db7-adf4-267da6c3d14a"
+    },
+    {
+      "ref": "#FLG01",
+      "value": "PWR_FLAG",
+      "fp": "",
+      "pins": [
+        {
+          "num": "1",
+          "name": "AMP_5V_PRESENT",
+          "net": "AMP_5V",
+          "type": "power_out"
+        }
+      ],
+      "x": 0,
+      "y": 0,
+      "sx": 330.2,
+      "sy": 170.18,
+      "angle": 0,
+      "desc": "ERC source annotation after passive fuse",
+      "uuid": "dd4e8f12-a958-56fd-95cc-6977b8847678"
+    },
+    {
+      "ref": "J8",
+      "value": "LCD 3V3 ENABLE - OPEN",
+      "fp": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+      "pins": [
+        {
+          "num": "1",
+          "name": "PI_3V3",
+          "net": "+3V3",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "LCD_VCC",
+          "net": "LCD_VCC",
+          "type": "passive"
+        }
+      ],
+      "x": 20,
+      "y": 20,
+      "sx": 330.2,
+      "sy": 109.22,
+      "angle": 90,
+      "desc": "OPEN by default. NO 5V LCD option in Rev B. Connect only after confirming module 3.3V input/bypass configuration and current budget. Entire unknown LCD remains unplugged.",
+      "uuid": "1c33dcd4-fde7-554f-b63f-39c10fa20228"
+    },
+    {
+      "ref": "J9",
+      "value": "LED mode SELECT - NO SHUNT",
+      "fp": "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
+      "pins": [
+        {
+          "num": "1",
+          "name": "3V3_FIXED",
+          "net": "+3V3",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "LCD_LED",
+          "net": "LCD_LED",
+          "type": "passive"
+        },
+        {
+          "num": "3",
+          "name": "BL_LOGIC_ONLY",
+          "net": "LCD_BL_LOGIC",
+          "type": "passive"
+        }
+      ],
+      "x": 22,
+      "y": 24,
+      "sx": 330.2,
+      "sy": 139.7,
+      "angle": 90,
+      "desc": "Open by default. Logic position is NOT a power backlight driver. Verify LED input circuit/current first; add external driver if needed.",
+      "uuid": "98814ef2-6514-56c8-b079-64d4b3558e16"
+    },
+    {
+      "ref": "R9",
+      "value": "10k LCD CS pullup",
+      "fp": "Resistor_SMD:R_0805_2012Metric",
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "+3V3",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "LCD_CS",
+          "type": "passive"
+        }
+      ],
+      "x": 32,
+      "y": 20,
+      "sx": 274.32,
+      "sy": 165.1,
+      "angle": 0,
+      "desc": "",
+      "uuid": "70905613-5ae4-516f-8bd5-dba2cbb95e42"
+    },
+    {
+      "ref": "R10",
+      "value": "10k TOUCH CS pullup",
+      "fp": "Resistor_SMD:R_0805_2012Metric",
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "+3V3",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "TOUCH_CS",
+          "type": "passive"
+        }
+      ],
+      "x": 32,
+      "y": 24,
+      "sx": 304.8,
+      "sy": 165.1,
+      "angle": 0,
+      "desc": "",
+      "uuid": "3d0c149d-a359-58c2-acae-d2efe425bba2"
+    },
+    {
+      "ref": "R11",
+      "value": "1k key series",
+      "fp": "Resistor_SMD:R_0805_2012Metric",
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "KEY_PTT",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "KEY_PTT_EXT",
+          "type": "passive"
+        }
+      ],
+      "x": 17,
+      "y": 32,
+      "sx": 50.8,
+      "sy": 234.95,
+      "angle": 0,
+      "desc": "",
+      "uuid": "4eee34ec-960f-5b3f-8795-c1b73465ebd8"
+    },
+    {
+      "ref": "R12",
+      "value": "1k key series",
+      "fp": "Resistor_SMD:R_0805_2012Metric",
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "KEY_BACK",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "KEY_BACK_EXT",
+          "type": "passive"
+        }
+      ],
+      "x": 17,
+      "y": 47,
+      "sx": 142.24,
+      "sy": 234.95,
+      "angle": 0,
+      "desc": "",
+      "uuid": "9595228c-4672-5855-aacd-b5e62fecb228"
+    },
+    {
+      "ref": "R13",
+      "value": "1k key series",
+      "fp": "Resistor_SMD:R_0805_2012Metric",
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "KEY_MENU",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "KEY_MENU_EXT",
+          "type": "passive"
+        }
+      ],
+      "x": 30,
+      "y": 60,
+      "sx": 233.68,
+      "sy": 234.95,
+      "angle": 0,
+      "desc": "",
+      "uuid": "f62c6686-dfec-502c-b794-9b569a2c92c0"
+    },
+    {
+      "ref": "J14",
+      "value": "LCD SDO link - OPEN",
+      "fp": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+      "pins": [
+        {
+          "num": "1",
+          "name": "LCD_SDO",
+          "net": "LCD_SDO_OPTION",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "SPI_MISO",
+          "net": "SPI_MISO",
+          "type": "passive"
+        }
+      ],
+      "x": 22,
+      "y": 51,
+      "sx": 330.2,
+      "sy": 200.66,
+      "angle": 90,
+      "desc": "OPEN by default: write-only LCD bring-up. Touch T_DO remains on MISO. Close only after confirming actual LCD SDO tri-state when CS high.",
+      "uuid": "da513293-ae6c-5e63-b751-71b7da28ea42"
+    },
+    {
+      "ref": "R14",
+      "value": "100k BL weak bias",
+      "fp": "Resistor_SMD:R_0805_2012Metric",
+      "pins": [
+        {
+          "num": "1",
+          "name": "1",
+          "net": "LCD_BL_LOGIC",
+          "type": "passive"
+        },
+        {
+          "num": "2",
+          "name": "2",
+          "net": "GND",
+          "type": "passive"
+        }
+      ],
+      "x": 32,
+      "y": 32,
+      "sx": 370.84,
+      "sy": 165.1,
+      "angle": 0,
+      "desc": "",
+      "uuid": "2a2dccc6-119b-5e4a-bf49-7f1ade34bb80"
+    }
+  ],
+  "sheet_uuid": "448e1d74-296f-5969-938d-1479e7303954"
+}

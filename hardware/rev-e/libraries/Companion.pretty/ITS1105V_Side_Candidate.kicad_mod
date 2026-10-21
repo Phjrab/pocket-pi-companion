@@ -1,0 +1,187 @@
+(footprint "ITS1105V_Side_Candidate"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(descr "Conditional side-actuated ILOSAM ITS1105V drawing. Seller DeviceMart2215 maker mismatch. Verify purchased switch before manufacture. ActuatorfrontX=-0.75, press+X; anchors unconnected.")
+	(property "Reference" "SW"
+		(at 3.2 -4.6 0)
+		(layer "F.SilkS")
+		(uuid "58705c6e-342a-4dd6-9465-e92480adb24c")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "ITS1105V CANDIDATE"
+		(at 3.2 4.6 0)
+		(layer "F.Fab")
+		(uuid "dd59b4e0-5411-43c7-8069-5c730dee4fc0")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "5a317961-7bdb-4108-a1ec-ffbe241ce168")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "1aff87e4-c4f9-4685-be7d-7c48581d385f")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_line
+		(start -1.05 -4.85)
+		(end 6.7 -4.85)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "19ff2e66-1265-4da2-9c31-72cd7ca1b433")
+	)
+	(fp_line
+		(start -1.05 4.85)
+		(end -1.05 -4.85)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "71822419-2917-4439-a3dd-83fd492efc97")
+	)
+	(fp_line
+		(start 6.7 -4.85)
+		(end 6.7 4.85)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "1a13809a-6d2c-44fe-b2cd-3bf4d38bf1d3")
+	)
+	(fp_line
+		(start 6.7 4.85)
+		(end -1.05 4.85)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "673f3ca2-fd91-4e2e-9d49-298e20f8d89c")
+	)
+	(fp_line
+		(start -0.75 -3.55)
+		(end 6.4 -3.55)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "c81d0af6-5333-429d-a4ba-3bad60d11059")
+	)
+	(fp_line
+		(start -0.75 -1.5)
+		(end -0.75 1.5)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "7c109394-9f52-4a23-ad37-5e8ce2244d56")
+	)
+	(fp_line
+		(start -0.75 0)
+		(end 0.25 0)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "a93a08fc-ad2a-4c0f-9504-79fdcf69cf6c")
+	)
+	(fp_line
+		(start -0.75 3.55)
+		(end -0.75 -3.55)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "5af0e9c5-c2a1-4347-b0b0-e3d86a4e11e0")
+	)
+	(fp_line
+		(start 6.4 -3.55)
+		(end 6.4 3.55)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "f40a2417-4d9f-49c0-a0df-721bbbafa488")
+	)
+	(fp_line
+		(start 6.4 3.55)
+		(end -0.75 3.55)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "983a7d91-1e20-4c54-a643-98610e5862a9")
+	)
+	(pad "" thru_hole circle
+		(at 4.9 -3.5)
+		(size 2.1 2.1)
+		(drill 1.3)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "ea316e85-53b3-4e69-9e71-2dba548361a5")
+	)
+	(pad "" thru_hole circle
+		(at 4.9 3.5)
+		(size 2.1 2.1)
+		(drill 1.3)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "60bfe2ab-f892-45cf-972d-08c730d61e34")
+	)
+	(pad "1" thru_hole circle
+		(at 2.4 -2.25)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "26f24b9f-ba29-44f7-af4c-a460a9715794")
+	)
+	(pad "2" thru_hole circle
+		(at 2.4 2.25)
+		(size 1.8 1.8)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "7b52c82a-d311-4006-9110-80ee268d70af")
+	)
+	(embedded_fonts no)
+)

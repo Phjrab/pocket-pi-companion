@@ -1,0 +1,974 @@
+{
+  "revision": "E-PROTOTYPE-ADAFRUIT3006-COMPACT-DIRECT",
+  "status": "CONDITIONAL ENGINEERING PROTOTYPE, NOT FABRICATION OR FIT RELEASE",
+  "units": "mm",
+  "coordinate_frame": {
+    "origin": "carrier top-left in KiCad top view",
+    "x": "right",
+    "y": "down",
+    "z": "above carrier top",
+    "carrier_top_z": 0,
+    "carrier_bottom_z": -1.6,
+    "screen_up": true
+  },
+  "carrier": {
+    "outline": [
+      0,
+      0,
+      90,
+      60
+    ],
+    "size": [
+      90,
+      60,
+      1.6
+    ],
+    "corner_radius": 3,
+    "copper_layers": 4,
+    "type": "compact Pi GPIO carrier, 5x4mm larger than Pi85x56; not certified HAT or HAT+"
+  },
+  "pi": {
+    "model": "Raspberry Pi5 8GB",
+    "hat_reference_origin": [
+      0,
+      0
+    ],
+    "pcb_bbox_xy": [
+      0,
+      0,
+      85,
+      56
+    ],
+    "mounting_holes": [
+      {
+        "xy": [
+          3.5,
+          3.5
+        ],
+        "drill": 2.75
+      },
+      {
+        "xy": [
+          61.5,
+          3.5
+        ],
+        "drill": 2.75
+      },
+      {
+        "xy": [
+          3.5,
+          52.5
+        ],
+        "drill": 2.75
+      },
+      {
+        "xy": [
+          61.5,
+          52.5
+        ],
+        "drill": 2.75
+      }
+    ],
+    "gpio_pin1": [
+      8.37,
+      4.77
+    ],
+    "gpio_pin2": [
+      8.37,
+      2.23
+    ],
+    "gpio_pin39": [
+      56.63,
+      4.77
+    ],
+    "gpio_pin40": [
+      56.63,
+      2.23
+    ],
+    "clear_gap_pi_pcb_top_to_carrier_bottom": 25,
+    "gpio_connection": "Direct plugged GPIO socket/extension providing25mm Pi-top to carrier-bottom gap; this is mating geometry, NOT raw pin length. Exact domestic part/contact engagement unresolved.",
+    "cooler": "official Raspberry Pi Active Cooler; nominal clearance only, physical fan/exhaust/lead-tail test required",
+    "power": "Pi USB-C input only; no carrier external5V input",
+    "lcd_lower_hardware": "Bottom-up screws into female threaded12mm LCD spacers, no hanging nut or stud. Full hardware envelope must remain within5.5mm complete diameter, including hex corners; candidate head projection\u22643mm below carrier bottom,6mm shaft nominal. Exact purchased hardware unselected."
+  },
+  "lcd": {
+    "model": "Selected nominal LCDWIKI MSP2807 V1.2 2.8-inch NEW PURCHASE target; actual purchase revision unverified",
+    "source": "https://www.lcdwiki.com/res/MSP2807/MSP2807_Size.pdf",
+    "source_version": "back drawing V1.2; not the old uploaded report V1.1",
+    "purchase_reference": "User-supplied https://ko.aliexpress.com/item/1005006623369442.html ; select2.8inch TOUCH option. Current seller option/revision not directly verified.",
+    "purchase_identity_verified": false,
+    "front_portrait_size": [
+      50,
+      86
+    ],
+    "transform": "front/screen-up portrait(x,y) -> (86-y,x) then +(3.2,6.1),90deg clockwise, NO additional mirror",
+    "bbox_xy": [
+      3.2,
+      6.1,
+      89.2,
+      56.1
+    ],
+    "size_xy": [
+      86,
+      50
+    ],
+    "front_thickness_from_rear_pcb_surface": 5.6,
+    "rear_component_height_max": 2.2,
+    "mounting_holes": [
+      {
+        "xy": [
+          86.2,
+          9.1
+        ],
+        "drill": 3.2,
+        "module_land_diameter": 4.7,
+        "carrier_hardware": "M3 insulating PCB-owned12mm spacer, exact part/load unverified"
+      },
+      {
+        "xy": [
+          86.2,
+          53.1
+        ],
+        "drill": 3.2,
+        "module_land_diameter": 4.7,
+        "carrier_hardware": "M3 insulating PCB-owned12mm spacer, exact part/load unverified"
+      },
+      {
+        "xy": [
+          10.12,
+          9.1
+        ],
+        "drill": 3.2,
+        "module_land_diameter": 4.7,
+        "carrier_hardware": "M3 insulating PCB-owned12mm spacer, exact part/load unverified"
+      },
+      {
+        "xy": [
+          10.12,
+          53.1
+        ],
+        "drill": 3.2,
+        "module_land_diameter": 4.7,
+        "carrier_hardware": "M3 insulating PCB-owned12mm spacer, exact part/load unverified"
+      }
+    ],
+    "direct_socket": {
+      "reference": "J2",
+      "pitch": 2.54,
+      "pin_count": 14,
+      "pin1_xy": [
+        5.2,
+        14.59
+      ],
+      "pin14_xy": [
+        5.2,
+        47.61
+      ],
+      "facing": "female contacts UP; LCD male pins DOWN",
+      "nominal_socket_height": 8.5,
+      "exact_female_part_contact_depth_verified": false,
+      "candidate_devicemart": 3588
+    },
+    "gap_carrier_top_to_lcd_rear_pcb": 12,
+    "mating_calculation": {
+      "male_rear_pcb_to_tip": 8.38,
+      "male_exposed_pin": 5.84,
+      "male_plastic_collar": 2.54,
+      "female_top_height_assumed": 8.5,
+      "engagement_assumed": 4.88,
+      "formula": "12 =8.5 +8.38 -4.88",
+      "verified_fit": false
+    },
+    "standoff_height_nominal": 12,
+    "active_area_bbox_xy": [
+      22.3,
+      9.5,
+      79.9,
+      52.7
+    ],
+    "active_area_status": "derived from officialV1.2 portrait AA3.4,9.30 size43.2x57.6; optical alignment requires sample check",
+    "power_condition": "3.3V only via openJ8; actual LCD module bypass jumper must be confirmed. Keep WHOLE LCD unplugged until identity/power/IO checks pass. J1 Pi connector is not LCD module bypass J1.",
+    "optional_sdo_link": "J14 open by default; T_DO connected, LCD write-only first; SD slot unconnected",
+    "support_hardware_max_diameter": 5.5,
+    "support_hardware_note": "Maximum5.5mm spacer/head/washer envelope; nominal heads5.4mm. NO6.2mm washer at upper-left LCD support near undersideGPIO body. Exact sourced tolerances unverified.",
+    "purchase_url": "https://ko.aliexpress.com/item/1005006623369442.html"
+  },
+  "buttons": {
+    "type": "genuine PCB-soldered side-actuated ITS1105V candidate; NO cables/case support",
+    "candidate_devicemart": 2215,
+    "drawing_maker": "ILOSAM",
+    "seller_maker": "Yeongseong; equivalence NOT verified",
+    "source_status": "conditional manufacturer-style drawing from mirror; fabrication gate",
+    "actuation": "outward face+X, user pushes inward-X",
+    "actuator_face_x": 90.75,
+    "actuator_axis_z": 4,
+    "body_max_height": 7,
+    "total_front_to_rear_depth": 7.15,
+    "rear_bracket_x": 83.6,
+    "width": 7.1,
+    "tolerance_allowance": 0.3,
+    "signal_drill": 1,
+    "anchor_drill": 1.3,
+    "signal_pitch": 4.5,
+    "anchor_pitch": 7,
+    "row_offset": 2.5,
+    "anchors": "PTH mechanically retained, electrically unconnected; actual isolation must be checked",
+    "instances": [
+      {
+        "ref": "SW1",
+        "function": "PTT/TALK",
+        "center": [
+          90.75,
+          21,
+          4
+        ],
+        "signal_pads": [
+          [
+            87.6,
+            23.25
+          ],
+          [
+            87.6,
+            18.75
+          ]
+        ],
+        "anchor_pads": [
+          [
+            85.1,
+            24.5
+          ],
+          [
+            85.1,
+            17.5
+          ]
+        ],
+        "envelope_xy": [
+          83.6,
+          17.45,
+          90.75,
+          24.55
+        ],
+        "footprint_rotation_deg": 180
+      },
+      {
+        "ref": "SW2",
+        "function": "BACK/CANCEL",
+        "center": [
+          90.75,
+          32.5,
+          4
+        ],
+        "signal_pads": [
+          [
+            87.6,
+            34.75
+          ],
+          [
+            87.6,
+            30.25
+          ]
+        ],
+        "anchor_pads": [
+          [
+            85.1,
+            36.0
+          ],
+          [
+            85.1,
+            29.0
+          ]
+        ],
+        "envelope_xy": [
+          83.6,
+          28.95,
+          90.75,
+          36.05
+        ],
+        "footprint_rotation_deg": 180
+      },
+      {
+        "ref": "SW3",
+        "function": "MENU/ACTION",
+        "center": [
+          90.75,
+          44,
+          4
+        ],
+        "signal_pads": [
+          [
+            87.6,
+            46.25
+          ],
+          [
+            87.6,
+            41.75
+          ]
+        ],
+        "anchor_pads": [
+          [
+            85.1,
+            47.5
+          ],
+          [
+            85.1,
+            40.5
+          ]
+        ],
+        "envelope_xy": [
+          83.6,
+          40.45,
+          90.75,
+          47.55
+        ],
+        "footprint_rotation_deg": 180
+      }
+    ]
+  },
+  "sensor_modules": [
+    {
+      "ref": "J5",
+      "part": "VLT-AMP026 SPH0645",
+      "devicemart": 15961285,
+      "bbox_xy": [
+        19.0,
+        60.57,
+        37.0,
+        63.67
+      ],
+      "bbox_status": "planning envelope including assumed front component protrusion; actual module header/board coordinates unverified",
+      "orientation": "acoustic LABEL face outward+Y; components inward; header at bottom, first pin left in+X",
+      "pin1_to_last_left_right": [
+        "SEL",
+        "LRCL",
+        "DOUT",
+        "BCLK",
+        "GND",
+        "3V"
+      ],
+      "pin1_xy": [
+        21.0,
+        48
+      ],
+      "pitch_assumed": 2.54,
+      "mechanical_fit_verified": false,
+      "direct_socket": true,
+      "height_above_carrier_top_estimate": 15.27,
+      "retention": "friction-fit visualization only; exact header solder side, engagement and PCB-owned retention must be verified before handheld use",
+      "mounting": "carrier right-angle FEMALE opening+Y; module straight MALE soldered to inward/back face points-Y; no cable",
+      "module_pcb_rear_y": 60.57,
+      "module_pcb_front_y": 62.17,
+      "module_pcb_z_min": -1.73,
+      "module_pcb_z_max": 15.27,
+      "module_pcb_thickness_assumed": 1.6,
+      "front_package_height_allowance": 1.5,
+      "socket": {
+        "type": "KiCad nominal horizontal female, exact domestic part unresolved",
+        "pad_row_y": 48,
+        "mouth_y": 58.03,
+        "contact_axis_z": 1.27,
+        "body_z": [
+          0,
+          2.54
+        ],
+        "tail_z_min": -3.3,
+        "male_collar_assumed": 2.54,
+        "male_exposed_pin_assumed": 5.84,
+        "engagement_assumed": 5.84,
+        "formula": "rearPCB Y60.57 = pad row48 + socket mouth10.03 + male collar2.54; full exposed insertion is an UNVERIFIED assumption",
+        "actual_contact_depth_verified": false
+      }
+    },
+    {
+      "ref": "J3",
+      "part": "JK ADXL345",
+      "devicemart": 38318,
+      "bbox_xy": [
+        13,
+        24,
+        32,
+        47
+      ],
+      "bbox_status": "planning estimate, not vendor dimensions",
+      "orientation": "component faceUP, headerLEFT; low-profile soldered male header instead of tall female socket",
+      "pin1_to_last_top_bottom": [
+        "GND",
+        "VCC",
+        "CS",
+        "INT1",
+        "INT2",
+        "SDO",
+        "SDA",
+        "SCL"
+      ],
+      "pin1_xy": [
+        15,
+        27
+      ],
+      "pitch_assumed": 2.54,
+      "mechanical_fit_verified": false,
+      "direct_socket": false,
+      "height_above_carrier_top_estimate": 8.54,
+      "retention": "soldered header support; secondary PCB-owned retainer and handheld load testing remain required",
+      "mounting": "straight male header soldered into carrier and module at nominal board undersideZ4; actual pin penetration/solder and retainer unverified",
+      "module_pcb_underside_z": 4,
+      "module_pcb_thickness_assumed": 1.6,
+      "component_height_assumed": 2.5,
+      "nominal_pin_tip_z": 8.54
+    },
+    {
+      "ref": "J4",
+      "part": "VLT-LCM009 GY302 BH1750",
+      "devicemart": 15960235,
+      "bbox_xy": [
+        65.13,
+        60.57,
+        79.03,
+        63.67
+      ],
+      "bbox_status": "planning envelope including assumed front component protrusion; actual module header/board coordinates unverified",
+      "orientation": "component/optical face outward+Y; header at bottom, first pin left in+X",
+      "pin1_to_last_left_right": [
+        "ADDR",
+        "SDA",
+        "SCL",
+        "GND",
+        "VCC"
+      ],
+      "pin1_xy": [
+        67,
+        48
+      ],
+      "pitch_assumed": 2.54,
+      "mechanical_fit_verified": false,
+      "direct_socket": true,
+      "height_above_carrier_top_estimate": 17.77,
+      "photo_basis": "Non-component silk face: headerLEFT holesRIGHT, top-to-bottom VCC,GND,SCL,SDA,ADDR. Direct component-up orientation reverses this to ADDR,SDA,SCL,GND,VCC.",
+      "retention": "friction-fit visualization only; exact header solder side, engagement and PCB-owned retention must be verified before handheld use",
+      "mounting": "carrier right-angle FEMALE opening+Y; module straight MALE soldered to inward/back face points-Y; no cable",
+      "module_pcb_rear_y": 60.57,
+      "module_pcb_front_y": 62.17,
+      "module_pcb_z_min": -0.73,
+      "module_pcb_z_max": 17.77,
+      "module_pcb_thickness_assumed": 1.6,
+      "front_package_height_allowance": 1.5,
+      "socket": {
+        "type": "KiCad nominal horizontal female, exact domestic part unresolved",
+        "pad_row_y": 48,
+        "mouth_y": 58.03,
+        "contact_axis_z": 1.27,
+        "body_z": [
+          0,
+          2.54
+        ],
+        "tail_z_min": -3.3,
+        "male_collar_assumed": 2.54,
+        "male_exposed_pin_assumed": 5.84,
+        "engagement_assumed": 5.84,
+        "formula": "rearPCB Y60.57 = pad row48 + socket mouth10.03 + male collar2.54; full exposed insertion is an UNVERIFIED assumption",
+        "actual_contact_depth_verified": false
+      }
+    }
+  ],
+  "amplifier": {
+    "ref": "J6",
+    "model": "Adafruit3006 MAX98357A mono breakout, selected by user",
+    "state": "SELECTED; source-CAD based direct vertical integration; powered/fit validation HOLD",
+    "purchase_url": "https://www.devicemart.co.kr/goods/view?no=15895948",
+    "purchase_status": "User-supplied link; seller identity/price/stock unverified after503. No purchase.",
+    "official_cad": "reference/adafruit3006/Adafruit MAX98357 Breakout.brd",
+    "module_orientation": "component face outward+Y; sourceEagleX maps carrier+X, sourceEagleY maps carrier+Z; straight male pins inward-Y",
+    "source_pcb_mm": [
+      17.78,
+      19.05,
+      1.57
+    ],
+    "source_to_carrier": "X=38.8+EagleX, Z=EagleY-1.29; officialSTEPPCB rearY63.29, front64.86",
+    "pcb_bbox_xyz": [
+      38.8,
+      63.29,
+      -1.29,
+      56.58,
+      64.86,
+      17.76
+    ],
+    "component_body_ymax_from_official_STEP": 65.8601,
+    "terminal": "PRE-SOLDERED terminal required. Official2022moduleSTEP omits it; separately model reference4UCON19963/Adafruit724 and10mm-height planning envelope. Exact currentterminal unverified.",
+    "terminal_nominal_ymax": 73.36,
+    "terminal_planning_ymax": 74.86,
+    "terminal_access": "screwdriver toward-Y from outward+Y; speaker wire entry upward+Z, outside LCD projection; wire-bend envelope not included",
+    "mounting_holes_source": [
+      [
+        2.54,
+        16.51
+      ],
+      [
+        15.24,
+        16.51
+      ]
+    ],
+    "mounting_holes_carrier_xz": [
+      [
+        41.34,
+        15.22
+      ],
+      [
+        54.04,
+        15.22
+      ]
+    ],
+    "mounting_hole_drill": 2.5,
+    "pins_left_to_right": [
+      "LRC",
+      "BCLK",
+      "DIN",
+      "GAIN",
+      "SD",
+      "GND",
+      "VIN"
+    ],
+    "carrier_pad1_VIN": [
+      55.31,
+      50.89
+    ],
+    "carrier_pad7_LRC": [
+      40.07,
+      50.89
+    ],
+    "socket": {
+      "part": "Adafruit1542/4UCON18166 cut7",
+      "pad_row_y": 50.89,
+      "mouth_y_nominal": 60.75,
+      "padrow_to_mouth_nominal": 9.86,
+      "derived_mouth_tolerance_mm": 0.5,
+      "contact_axis_z_inferred": 1.25,
+      "body_z": [
+        0,
+        2.5
+      ],
+      "tail_z_min_nominal": -3.2,
+      "tail_tolerance": 0.2,
+      "cut_body_bbox_xy": [
+        37.53,
+        52.25,
+        57.85,
+        60.75
+      ],
+      "required_cut_length_max": 20.32,
+      "male_collar_assumed": 2.54,
+      "contact_engagement_verified": false,
+      "hardware_head_x_clearance_nominal": 0.55
+    },
+    "retention": "Direct header mating only; no invented module mounts. PCB-owned secondary retainer and speaker-wire strain relief not yet designed. Do not tighten terminal or apply cable forces while supported only by header.",
+    "electrical": "TwoDMN2056U clamp/release stages. GPIO22HIGH enablesLEFT, GAINopen9dB. NointentionalDCGPIO-to-SD/AMP5Vpath. BootactiveHIGH, powertransients, temperature andrealhardware remain tests."
+  },
+  "status_led": {
+    "ref": "D2",
+    "xy": [
+      69,
+      3.5
+    ],
+    "type": "real carrier0805 LED, stock selection pending"
+  },
+  "component_placements": [
+    {
+      "ref": "J1",
+      "xy": [
+        8.37,
+        4.77
+      ],
+      "rotation_deg": -90,
+      "footprint": "Connector_PinSocket_2.54mm:PinSocket_2x20_P2.54mm_Vertical"
+    },
+    {
+      "ref": "J2",
+      "xy": [
+        5.2,
+        14.59
+      ],
+      "rotation_deg": 0,
+      "footprint": "Connector_PinSocket_2.54mm:PinSocket_1x14_P2.54mm_Vertical"
+    },
+    {
+      "ref": "J3",
+      "xy": [
+        15,
+        27
+      ],
+      "rotation_deg": 0,
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical"
+    },
+    {
+      "ref": "J4",
+      "xy": [
+        67,
+        48
+      ],
+      "rotation_deg": 90,
+      "footprint": "Connector_PinSocket_2.54mm:PinSocket_1x05_P2.54mm_Horizontal"
+    },
+    {
+      "ref": "J5",
+      "xy": [
+        21.0,
+        48
+      ],
+      "rotation_deg": 90,
+      "footprint": "Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Horizontal"
+    },
+    {
+      "ref": "J6",
+      "xy": [
+        40.07,
+        50.89
+      ],
+      "rotation_deg": 90,
+      "footprint": "Companion:Adafruit1542_Cut7_Reversed_3006"
+    },
+    {
+      "ref": "F1",
+      "xy": [
+        20,
+        11
+      ],
+      "rotation_deg": 0,
+      "footprint": "Companion:FSMD1210_Fuzetec_Recommended"
+    },
+    {
+      "ref": "C1",
+      "xy": [
+        48,
+        18
+      ],
+      "rotation_deg": 0,
+      "footprint": "Capacitor_SMD:CP_Elec_6.3x5.4"
+    },
+    {
+      "ref": "C2",
+      "xy": [
+        55,
+        18
+      ],
+      "rotation_deg": 90,
+      "footprint": "Capacitor_SMD:C_0805_2012Metric"
+    },
+    {
+      "ref": "R1",
+      "xy": [
+        51,
+        40
+      ],
+      "rotation_deg": 90,
+      "footprint": "Resistor_SMD:R_0805_2012Metric"
+    },
+    {
+      "ref": "R2",
+      "xy": [
+        56,
+        40
+      ],
+      "rotation_deg": 90,
+      "footprint": "Resistor_SMD:R_0805_2012Metric"
+    },
+    {
+      "ref": "R3",
+      "xy": [
+        61,
+        37
+      ],
+      "rotation_deg": 90,
+      "footprint": "Resistor_SMD:R_0805_2012Metric"
+    },
+    {
+      "ref": "R4",
+      "xy": [
+        26,
+        21
+      ],
+      "rotation_deg": 0,
+      "footprint": "Resistor_SMD:R_0805_2012Metric"
+    },
+    {
+      "ref": "R5",
+      "xy": [
+        74,
+        3.5
+      ],
+      "rotation_deg": 0,
+      "footprint": "Resistor_SMD:R_0805_2012Metric"
+    },
+    {
+      "ref": "D2",
+      "xy": [
+        69,
+        3.5
+      ],
+      "rotation_deg": 0,
+      "footprint": "LED_SMD:LED_0805_2012Metric"
+    },
+    {
+      "ref": "SW1",
+      "xy": [
+        90,
+        21
+      ],
+      "rotation_deg": 180,
+      "footprint": "Companion:ITS1105V_Side_Candidate"
+    },
+    {
+      "ref": "R6",
+      "xy": [
+        68,
+        20
+      ],
+      "rotation_deg": 0,
+      "footprint": "Resistor_SMD:R_0805_2012Metric"
+    },
+    {
+      "ref": "C3",
+      "xy": [
+        73,
+        20
+      ],
+      "rotation_deg": 0,
+      "footprint": "Capacitor_SMD:C_0805_2012Metric"
+    },
+    {
+      "ref": "SW2",
+      "xy": [
+        90,
+        32.5
+      ],
+      "rotation_deg": 180,
+      "footprint": "Companion:ITS1105V_Side_Candidate"
+    },
+    {
+      "ref": "R7",
+      "xy": [
+        68,
+        31.5
+      ],
+      "rotation_deg": 0,
+      "footprint": "Resistor_SMD:R_0805_2012Metric"
+    },
+    {
+      "ref": "C4",
+      "xy": [
+        73,
+        31.5
+      ],
+      "rotation_deg": 0,
+      "footprint": "Capacitor_SMD:C_0805_2012Metric"
+    },
+    {
+      "ref": "SW3",
+      "xy": [
+        90,
+        44
+      ],
+      "rotation_deg": 180,
+      "footprint": "Companion:ITS1105V_Side_Candidate"
+    },
+    {
+      "ref": "R8",
+      "xy": [
+        68,
+        41
+      ],
+      "rotation_deg": 0,
+      "footprint": "Resistor_SMD:R_0805_2012Metric"
+    },
+    {
+      "ref": "C5",
+      "xy": [
+        73,
+        41
+      ],
+      "rotation_deg": 0,
+      "footprint": "Capacitor_SMD:C_0805_2012Metric"
+    },
+    {
+      "ref": "J8",
+      "xy": [
+        24,
+        15
+      ],
+      "rotation_deg": 90,
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+    },
+    {
+      "ref": "J9",
+      "xy": [
+        34,
+        15
+      ],
+      "rotation_deg": 90,
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
+    },
+    {
+      "ref": "R9",
+      "xy": [
+        31,
+        21
+      ],
+      "rotation_deg": 0,
+      "footprint": "Resistor_SMD:R_0805_2012Metric"
+    },
+    {
+      "ref": "R10",
+      "xy": [
+        36,
+        21
+      ],
+      "rotation_deg": 0,
+      "footprint": "Resistor_SMD:R_0805_2012Metric"
+    },
+    {
+      "ref": "R11",
+      "xy": [
+        79,
+        23
+      ],
+      "rotation_deg": 0,
+      "footprint": "Resistor_SMD:R_0805_2012Metric"
+    },
+    {
+      "ref": "R12",
+      "xy": [
+        79,
+        34.5
+      ],
+      "rotation_deg": 0,
+      "footprint": "Resistor_SMD:R_0805_2012Metric"
+    },
+    {
+      "ref": "R13",
+      "xy": [
+        79,
+        43
+      ],
+      "rotation_deg": 0,
+      "footprint": "Resistor_SMD:R_0805_2012Metric"
+    },
+    {
+      "ref": "J14",
+      "xy": [
+        43,
+        10
+      ],
+      "rotation_deg": 90,
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+    },
+    {
+      "ref": "R14",
+      "xy": [
+        26,
+        25
+      ],
+      "rotation_deg": 0,
+      "footprint": "Resistor_SMD:R_0805_2012Metric"
+    },
+    {
+      "ref": "Q1",
+      "xy": [
+        56,
+        33
+      ],
+      "rotation_deg": 0,
+      "footprint": "Package_TO_SOT_SMD:SOT-23"
+    },
+    {
+      "ref": "Q2",
+      "xy": [
+        51,
+        33
+      ],
+      "rotation_deg": 0,
+      "footprint": "Package_TO_SOT_SMD:SOT-23"
+    },
+    {
+      "ref": "R15",
+      "xy": [
+        57,
+        27
+      ],
+      "rotation_deg": 90,
+      "footprint": "Resistor_SMD:R_0805_2012Metric"
+    },
+    {
+      "ref": "R16",
+      "xy": [
+        51,
+        27
+      ],
+      "rotation_deg": 90,
+      "footprint": "Resistor_SMD:R_0805_2012Metric"
+    }
+  ],
+  "assembly_without_case": true,
+  "assembly_release_gates": [
+    "Actual LCD revision/pin direction/3V3 bypass and current",
+    "Female14pin socket height/contact engagement and12mm spacers",
+    "Actual ITS1105V manufacturer drawing/anchor isolation and side force",
+    "Sensor pitch/header assembly/body heights and PCB retention",
+    "Domestic GPIO25mm extension/spacers and cooler airflow/lead tails",
+    "Approved domestic I2S amp and power budget",
+    "Bench I2S duplex/timing, LCD touch, GPIO/boot/standby safety, thermal and mechanical tests",
+    "Exact right-angle female1x5/1x6 domestic stock, contact depth and module straight-header solder side",
+    "Vertical module lower-edge overhang and rear-component geometry, PCB-owned retention and side-drop test",
+    "Low-profile ADXL solder header height, pin trim and rear LCD/SD interference",
+    "Touch corner loads, four post hardware tolerances and GPIO/LCD support clearance",
+    "Adafruit3006 seller link identity and actual receivedrevision versus officialCAD",
+    "Pre-soldered terminal exactidentity/body/wire-entry geometry and operatingaccess",
+    "Adafruit1542 cut7 maximum20.32mm endenvelope, actualinsertiondepth and0.55mm hardwaremargin",
+    "PCB-owned amp retainer and speakerwire strain relief before handheld use",
+    "DMN2056U powersequencing/SD-VDD waveform, bootGPIO22/pinmux and temperature qualification"
+  ],
+  "model_policy": "Downloaded official KiCad package models are generic nominal geometry. Exact clone LCD/sensor/switch CAD unavailable; drawing-derived assembly envelopes are visibly labelled. Community LCD STEP is NOT for redistribution and excluded.",
+  "component_envelope_estimate": {
+    "carrier_only_xy": [
+      0,
+      0,
+      90,
+      60
+    ],
+    "with_buttons_sensors_xy": [
+      0,
+      0,
+      90.75,
+      63.67
+    ],
+    "status": "Carrier90x60 unchanged. Added verticalamp terminal planning envelope extends toY74.86. Excludes speaker wires, screwdriver access, retainers, actualPiport overhang and tolerances.",
+    "lcd_touch_top_z": 17.6,
+    "vertical_sensor_max_z": 17.77,
+    "pi_gpio_clear_gap": 25,
+    "socket_tails_clearance_above_pi_pcb_top": 23.3,
+    "with_buttons_sensors_amp_xy": [
+      0,
+      0,
+      90.75,
+      74.86
+    ]
+  },
+  "compact_delta": {
+    "previous_carrier_mm": [
+      100,
+      90
+    ],
+    "current_carrier_mm": [
+      90,
+      60
+    ],
+    "area_reduction_percent": 40,
+    "pi_pcb_mm": [
+      85,
+      56
+    ],
+    "carrier_increase_vs_pi_mm": [
+      5,
+      4
+    ],
+    "four_lcd_posts": true,
+    "no_case_needed_for_controls": true,
+    "optical_faces": "mic and light point sideways+Y outside LCD projection; never hidden below screen"
+  }
+}

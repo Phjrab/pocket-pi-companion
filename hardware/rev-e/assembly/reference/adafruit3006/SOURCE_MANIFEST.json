@@ -1,0 +1,71 @@
+{
+  "model_url": "https://github.com/adafruit/Adafruit_CAD_Parts/blob/main/3006%20MAX98357/3006%20MAX98357.step",
+  "product_url": "https://www.adafruit.com/product/3006",
+  "source_step_timestamp": "2022-07-28",
+  "source_step_sha256": "bdc3c4c3dcbb7402eb73427a87efb1fe99a8b674fa7217ac56fc2315b027ec93",
+  "source_model_bbox_mm": [
+    0,
+    0,
+    0,
+    17.78,
+    19.05,
+    2.5701
+  ],
+  "source_pcb_thickness_mm": 1.57,
+  "source_model_solids": 17,
+  "source_model_valid": true,
+  "omitted_by_official_step": [
+    "speaker screw terminal",
+    "male header"
+  ],
+  "current_product_requires_terminal": true,
+  "current_product_terminal_revision_note": "Adafruit says pre-soldered terminal since2024-06-13. Older official STEP does not include it.",
+  "separate_terminal_reference": "https://www.adafruit.com/product/724 ; https://cdn-shop.adafruit.com/datasheets/19963.pdf",
+  "separate_terminal_identity_verified_for_3006": false,
+  "terminal_nominal_reference_mm": {
+    "body_width": 7,
+    "interlock_protrusion_each_side": 0.4,
+    "body_depth": 7,
+    "body_height": 8.5,
+    "tail_projection_from_pcb_top": 4.2
+  },
+  "terminal_planning_max_height_mm": 10,
+  "terminal_planning_max_note": "Explicit allowance only, not measured current green terminal. Actual part revision must be checked.",
+  "proposed_vertical_transform": "R_x(+90deg) then translate(38.8,-63.29,carrierTop-1.29). Source+Z components face outward+KiCadY.",
+  "proposed_amp_pcb_bbox_kicad_xy_and_carrier_z": [
+    38.8,
+    63.29,
+    -1.29,
+    56.58,
+    64.86,
+    17.76
+  ],
+  "proposed_header_pin1_carrier_xy": [
+    55.31,
+    50.89
+  ],
+  "proposed_header_pin7_carrier_xy": [
+    40.07,
+    50.89
+  ],
+  "mounting_hole_positions_carrier_xz": [
+    [
+      41.34,
+      15.22
+    ],
+    [
+      54.04,
+      15.22
+    ]
+  ],
+  "notes": [
+    "SourceCAD is not a measurement of delivered hardware.",
+    "Current module terminal and male/female seating require verification.",
+    "Speaker terminal loads need independent PCB-owned support/strain relief; no case support assumed."
+  ],
+  "nominal_terminal_outward_Y": 73.36,
+  "planning_terminal_outward_Y": 74.86,
+  "socket_mouth_Y": 60.75,
+  "nominal_collar_to_carrier_edge_gap_mm": 0.75,
+  "conservative_socket_mouth_offset_tolerance_mm": 0.5
+}

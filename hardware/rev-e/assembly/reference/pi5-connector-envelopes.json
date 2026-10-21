@@ -1,0 +1,159 @@
+{
+  "source_file": "rpi-5b_no_graphics.step",
+  "source_sha256": "78164070c1cc7ab854382950d2e85926c6e35432f1e5a146b733397a7c6afb44",
+  "units": "mm",
+  "origin_convention": "PCB lower-left in top view; GPIO on top edge and USB/Ethernet on right; +z above PCB. Model PCB top mounting plane z=1.336. Translate z by desired_PCB_top_z minus 1.336.",
+  "warning": "Exact model bounds, not physical-product manufacturing tolerance or mating-cable-plug clearance. HDMI components are shells, not solids. Official STEP is reference-only with no fit guarantee.",
+  "connectors": [
+    {
+      "name": "USB3_dual_type_A",
+      "bounds_mm_xyz_min_max": [
+        70.458502,
+        21.750105,
+        -0.164,
+        88.0,
+        36.250105,
+        17.526
+      ],
+      "dimensions_mm_xyz": [
+        17.541498,
+        14.5,
+        17.69
+      ],
+      "leaf_shape_count": 1,
+      "leaf_shape_types": [
+        "Solid"
+      ],
+      "source_compound_path": [
+        0,
+        0,
+        172
+      ]
+    },
+    {
+      "name": "USB2_dual_type_A",
+      "bounds_mm_xyz_min_max": [
+        70.329999,
+        39.749681,
+        -0.165979,
+        87.779999,
+        54.249681,
+        17.361001
+      ],
+      "dimensions_mm_xyz": [
+        17.45,
+        14.5,
+        17.52698
+      ],
+      "leaf_shape_count": 1,
+      "leaf_shape_types": [
+        "Solid"
+      ],
+      "source_compound_path": [
+        0,
+        0,
+        173
+      ]
+    },
+    {
+      "name": "RJ45_ethernet",
+      "bounds_mm_xyz_min_max": [
+        66.45,
+        2.285,
+        -0.664,
+        88.05,
+        19.797928,
+        14.636
+      ],
+      "dimensions_mm_xyz": [
+        21.6,
+        17.512928,
+        15.3
+      ],
+      "leaf_shape_count": 30,
+      "leaf_shape_types": [
+        "Solid"
+      ],
+      "source_compound_path": [
+        0,
+        0,
+        188
+      ]
+    },
+    {
+      "name": "micro_HDMI0",
+      "bounds_mm_xyz_min_max": [
+        22.203553,
+        -1.63035,
+        0.2355,
+        29.396447,
+        6.86965,
+        4.681947
+      ],
+      "dimensions_mm_xyz": [
+        7.192893,
+        8.5,
+        4.446447
+      ],
+      "leaf_shape_count": 11,
+      "leaf_shape_types": [
+        "Shell"
+      ],
+      "source_compound_path": [
+        0,
+        0,
+        194
+      ]
+    },
+    {
+      "name": "micro_HDMI1",
+      "bounds_mm_xyz_min_max": [
+        35.603553,
+        -1.63035,
+        0.2355,
+        42.796447,
+        6.86965,
+        4.681947
+      ],
+      "dimensions_mm_xyz": [
+        7.192893,
+        8.5,
+        4.446447
+      ],
+      "leaf_shape_count": 11,
+      "leaf_shape_types": [
+        "Shell"
+      ],
+      "source_compound_path": [
+        0,
+        0,
+        193
+      ]
+    },
+    {
+      "name": "USB_C_power",
+      "bounds_mm_xyz_min_max": [
+        6.73,
+        -1.2,
+        0.336,
+        15.67,
+        6.58,
+        4.596
+      ],
+      "dimensions_mm_xyz": [
+        8.94,
+        7.78,
+        4.26
+      ],
+      "leaf_shape_count": 18,
+      "leaf_shape_types": [
+        "Solid"
+      ],
+      "source_compound_path": [
+        0,
+        0,
+        195
+      ]
+    }
+  ]
+}

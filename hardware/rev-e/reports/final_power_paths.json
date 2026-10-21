@@ -1,0 +1,970 @@
+{
+  "file": "review-evidence/final_native_v2/pi_companion_hat.kicad_pcb",
+  "sha256": "74bc27ec671ff46dd7cee4cd85975e61e4311924e0c48a04ac5435d9aaececaf",
+  "nets": {
+    "+3V3": {
+      "width_lengths_mm": {
+        "0.6": 185.28603036964608
+      },
+      "length_by_layer_mm": {
+        "F.Cu": 81.74095596729059,
+        "B.Cu": 100.8850744023552,
+        "In2.Cu": 2.66
+      },
+      "via_count": 3,
+      "vias": [
+        {
+          "xy_mm": [
+            34.1,
+            20.0
+          ],
+          "diameter_mm": 1.0,
+          "drill_mm": 0.5
+        },
+        {
+          "xy_mm": [
+            66.1,
+            20.0
+          ],
+          "diameter_mm": 1.0,
+          "drill_mm": 0.5
+        },
+        {
+          "xy_mm": [
+            45.0,
+            19.7
+          ],
+          "diameter_mm": 1.0,
+          "drill_mm": 0.5
+        }
+      ]
+    },
+    "+5V": {
+      "width_lengths_mm": {
+        "0.35": 9.559999999999999,
+        "1.0": 7.582641687119286
+      },
+      "length_by_layer_mm": {
+        "F.Cu": 17.142641687119287
+      },
+      "via_count": 0,
+      "vias": []
+    },
+    "ACCEL_INT": {
+      "width_lengths_mm": {
+        "0.2": 30.431522080166012
+      },
+      "length_by_layer_mm": {
+        "F.Cu": 11.299898987322333,
+        "In2.Cu": 19.131623092843682
+      },
+      "via_count": 1,
+      "vias": [
+        {
+          "xy_mm": [
+            16.0,
+            23.9
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        }
+      ]
+    },
+    "AMP_5V": {
+      "width_lengths_mm": {
+        "1.0": 77.63470488410087
+      },
+      "length_by_layer_mm": {
+        "F.Cu": 54.95782104868019,
+        "B.Cu": 22.676883835420682
+      },
+      "via_count": 1,
+      "vias": [
+        {
+          "xy_mm": [
+            56.9,
+            28.9
+          ],
+          "diameter_mm": 1.0,
+          "drill_mm": 0.5
+        }
+      ]
+    },
+    "AMP_ENABLE": {
+      "width_lengths_mm": {
+        "0.2": 50.314877883564364
+      },
+      "length_by_layer_mm": {
+        "F.Cu": 22.597276310850237,
+        "B.Cu": 27.71760157271413
+      },
+      "via_count": 1,
+      "vias": [
+        {
+          "xy_mm": [
+            37.8,
+            23.9
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        }
+      ]
+    },
+    "AMP_EN_GATE": {
+      "width_lengths_mm": {
+        "0.2": 14.312488368105667
+      },
+      "length_by_layer_mm": {
+        "F.Cu": 14.312488368105665
+      },
+      "via_count": 0,
+      "vias": []
+    },
+    "AMP_MUTE_GATE": {
+      "width_lengths_mm": {
+        "0.2": 11.504644855633924
+      },
+      "length_by_layer_mm": {
+        "F.Cu": 11.504644855633927
+      },
+      "via_count": 0,
+      "vias": []
+    },
+    "AMP_SD": {
+      "width_lengths_mm": {
+        "0.2": 34.67275910545318
+      },
+      "length_by_layer_mm": {
+        "F.Cu": 26.88159028091004,
+        "B.Cu": 7.791168824543142
+      },
+      "via_count": 2,
+      "vias": [
+        {
+          "xy_mm": [
+            52.1,
+            26.7
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        },
+        {
+          "xy_mm": [
+            55.7,
+            33.0
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        }
+      ]
+    },
+    "GND": {
+      "width_lengths_mm": {
+        "0.5": 11.772792206135785
+      },
+      "length_by_layer_mm": {
+        "F.Cu": 11.772792206135787
+      },
+      "via_count": 11,
+      "vias": [
+        {
+          "xy_mm": [
+            53.9,
+            34.0
+          ],
+          "diameter_mm": 1.0,
+          "drill_mm": 0.5
+        },
+        {
+          "xy_mm": [
+            68.1,
+            4.6
+          ],
+          "diameter_mm": 1.0,
+          "drill_mm": 0.5
+        },
+        {
+          "xy_mm": [
+            54.4,
+            16.1
+          ],
+          "diameter_mm": 1.0,
+          "drill_mm": 0.5
+        },
+        {
+          "xy_mm": [
+            74.9,
+            41.0
+          ],
+          "diameter_mm": 1.0,
+          "drill_mm": 0.5
+        },
+        {
+          "xy_mm": [
+            57.1,
+            39.1
+          ],
+          "diameter_mm": 1.0,
+          "drill_mm": 0.5
+        },
+        {
+          "xy_mm": [
+            50.1,
+            34.7
+          ],
+          "diameter_mm": 1.0,
+          "drill_mm": 0.5
+        },
+        {
+          "xy_mm": [
+            74.9,
+            20.0
+          ],
+          "diameter_mm": 1.0,
+          "drill_mm": 0.5
+        },
+        {
+          "xy_mm": [
+            50.5,
+            16.7
+          ],
+          "diameter_mm": 1.0,
+          "drill_mm": 0.5
+        },
+        {
+          "xy_mm": [
+            61.0,
+            35.1
+          ],
+          "diameter_mm": 1.0,
+          "drill_mm": 0.5
+        },
+        {
+          "xy_mm": [
+            27.9,
+            25.0
+          ],
+          "diameter_mm": 1.0,
+          "drill_mm": 0.5
+        },
+        {
+          "xy_mm": [
+            74.9,
+            31.5
+          ],
+          "diameter_mm": 1.0,
+          "drill_mm": 0.5
+        }
+      ]
+    },
+    "I2C_SCL": {
+      "width_lengths_mm": {
+        "0.2": 100.69770258539182
+      },
+      "length_by_layer_mm": {
+        "F.Cu": 59.20812408671319,
+        "In2.Cu": 41.489578498678604
+      },
+      "via_count": 2,
+      "vias": [
+        {
+          "xy_mm": [
+            50.5,
+            49.1
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        },
+        {
+          "xy_mm": [
+            14.3,
+            23.7
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        }
+      ]
+    },
+    "I2C_SDA": {
+      "width_lengths_mm": {
+        "0.2": 96.15233672788183
+      },
+      "length_by_layer_mm": {
+        "F.Cu": 12.239999999999998,
+        "B.Cu": 45.858376618407355,
+        "In2.Cu": 38.05396010947443
+      },
+      "via_count": 3,
+      "vias": [
+        {
+          "xy_mm": [
+            27.2,
+            42.2
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        },
+        {
+          "xy_mm": [
+            54.1,
+            43.4
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        },
+        {
+          "xy_mm": [
+            13.5,
+            24.4
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        }
+      ]
+    },
+    "I2S_BCLK": {
+      "width_lengths_mm": {
+        "0.2": 65.28134556045784
+      },
+      "length_by_layer_mm": {
+        "F.Cu": 33.465079348883236,
+        "B.Cu": 15.235361466505708,
+        "In2.Cu": 16.58090474506889
+      },
+      "via_count": 1,
+      "vias": [
+        {
+          "xy_mm": [
+            19.8,
+            18.2
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        }
+      ]
+    },
+    "I2S_LRCLK": {
+      "width_lengths_mm": {
+        "0.2": 68.78480815659643
+      },
+      "length_by_layer_mm": {
+        "B.Cu": 17.87284210748366,
+        "In2.Cu": 50.91196604911276
+      },
+      "via_count": 0,
+      "vias": []
+    },
+    "I2S_MIC": {
+      "width_lengths_mm": {
+        "0.2": 57.44960283929035
+      },
+      "length_by_layer_mm": {
+        "B.Cu": 57.44960283929035
+      },
+      "via_count": 0,
+      "vias": []
+    },
+    "I2S_SPK": {
+      "width_lengths_mm": {
+        "0.2": 53.55687186219682
+      },
+      "length_by_layer_mm": {
+        "In2.Cu": 53.55687186219683
+      },
+      "via_count": 0,
+      "vias": []
+    },
+    "KEY_BACK": {
+      "width_lengths_mm": {
+        "0.2": 46.600951598254646
+      },
+      "length_by_layer_mm": {
+        "F.Cu": 27.41933258569795,
+        "B.Cu": 19.1816190125567
+      },
+      "via_count": 3,
+      "vias": [
+        {
+          "xy_mm": [
+            60.7,
+            20.8
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        },
+        {
+          "xy_mm": [
+            68.7,
+            30.3
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        },
+        {
+          "xy_mm": [
+            49.7,
+            9.8
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        }
+      ]
+    },
+    "KEY_BACK_EXT": {
+      "width_lengths_mm": {
+        "0.2": 7.886764068711928
+      },
+      "length_by_layer_mm": {
+        "F.Cu": 7.886764068711928
+      },
+      "via_count": 0,
+      "vias": []
+    },
+    "KEY_MENU": {
+      "width_lengths_mm": {
+        "0.2": 56.23155177149583
+      },
+      "length_by_layer_mm": {
+        "F.Cu": 11.448769837220809,
+        "B.Cu": 25.58599564173221,
+        "In2.Cu": 19.196786292542818
+      },
+      "via_count": 2,
+      "vias": [
+        {
+          "xy_mm": [
+            52.8,
+            20.8
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        },
+        {
+          "xy_mm": [
+            68.7,
+            39.8
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        }
+      ]
+    },
+    "KEY_MENU_EXT": {
+      "width_lengths_mm": {
+        "0.2": 9.087983399593904
+      },
+      "length_by_layer_mm": {
+        "F.Cu": 9.087983399593906
+      },
+      "via_count": 0,
+      "vias": []
+    },
+    "KEY_PTT": {
+      "width_lengths_mm": {
+        "0.2": 42.035769822486024
+      },
+      "length_by_layer_mm": {
+        "F.Cu": 42.03576982248602
+      },
+      "via_count": 0,
+      "vias": []
+    },
+    "KEY_PTT_EXT": {
+      "width_lengths_mm": {
+        "0.2": 7.845342712474619
+      },
+      "length_by_layer_mm": {
+        "F.Cu": 7.845342712474619
+      },
+      "via_count": 0,
+      "vias": []
+    },
+    "LCD_BL": {
+      "width_lengths_mm": {
+        "0.2": 24.594567666781387
+      },
+      "length_by_layer_mm": {
+        "F.Cu": 6.003668824543142,
+        "In2.Cu": 18.59089884223825
+      },
+      "via_count": 1,
+      "vias": [
+        {
+          "xy_mm": [
+            20.6,
+            17.4
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        }
+      ]
+    },
+    "LCD_BL_LOGIC": {
+      "width_lengths_mm": {
+        "0.2": 19.48836578651015
+      },
+      "length_by_layer_mm": {
+        "F.Cu": 11.504404755831214,
+        "In2.Cu": 7.983961030678929
+      },
+      "via_count": 1,
+      "vias": [
+        {
+          "xy_mm": [
+            33.0,
+            19.5
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        }
+      ]
+    },
+    "LCD_CS": {
+      "width_lengths_mm": {
+        "0.2": 51.99200484730437
+      },
+      "length_by_layer_mm": {
+        "F.Cu": 18.34200576850888,
+        "B.Cu": 21.82132034355964,
+        "In2.Cu": 11.828678735235862
+      },
+      "via_count": 3,
+      "vias": [
+        {
+          "xy_mm": [
+            35.1,
+            13.5
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        },
+        {
+          "xy_mm": [
+            20.7,
+            21.6
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        },
+        {
+          "xy_mm": [
+            32.9,
+            21.0
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        }
+      ]
+    },
+    "LCD_DC": {
+      "width_lengths_mm": {
+        "0.2": 38.69801870500541
+      },
+      "length_by_layer_mm": {
+        "F.Cu": 14.040702719713556,
+        "B.Cu": 24.65731598529186
+      },
+      "via_count": 1,
+      "vias": [
+        {
+          "xy_mm": [
+            22.6,
+            7.4
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        }
+      ]
+    },
+    "LCD_LED": {
+      "width_lengths_mm": {
+        "0.2": 38.57731698529185
+      },
+      "length_by_layer_mm": {
+        "In2.Cu": 38.57731698529186
+      },
+      "via_count": 0,
+      "vias": []
+    },
+    "LCD_RESET": {
+      "width_lengths_mm": {
+        "0.2": 32.47025942169518
+      },
+      "length_by_layer_mm": {
+        "B.Cu": 22.340360723121808,
+        "In2.Cu": 10.12989869857337
+      },
+      "via_count": 1,
+      "vias": [
+        {
+          "xy_mm": [
+            21.4,
+            7.4
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        }
+      ]
+    },
+    "LCD_SDO_OPTION": {
+      "width_lengths_mm": {
+        "0.2": 49.8226983722081
+      },
+      "length_by_layer_mm": {
+        "In2.Cu": 49.822698372208094
+      },
+      "via_count": 0,
+      "vias": []
+    },
+    "LCD_VCC": {
+      "width_lengths_mm": {
+        "0.6": 22.851219330881975
+      },
+      "length_by_layer_mm": {
+        "F.Cu": 22.851219330881975
+      },
+      "via_count": 0,
+      "vias": []
+    },
+    "LED_A": {
+      "width_lengths_mm": {
+        "0.2": 6.078427124746191
+      },
+      "length_by_layer_mm": {
+        "F.Cu": 6.078427124746191
+      },
+      "via_count": 0,
+      "vias": []
+    },
+    "SPI_MISO": {
+      "width_lengths_mm": {
+        "0.2": 67.32684551142763
+      },
+      "length_by_layer_mm": {
+        "B.Cu": 57.806243804391734,
+        "In2.Cu": 9.52060170703589
+      },
+      "via_count": 1,
+      "vias": [
+        {
+          "xy_mm": [
+            26.6,
+            10.3
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        }
+      ]
+    },
+    "SPI_MOSI": {
+      "width_lengths_mm": {
+        "0.2": 51.6063434028547
+      },
+      "length_by_layer_mm": {
+        "B.Cu": 45.82838379715733,
+        "In2.Cu": 5.7779596056973626
+      },
+      "via_count": 1,
+      "vias": [
+        {
+          "xy_mm": [
+            26.5,
+            7.3
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        }
+      ]
+    },
+    "SPI_SCLK": {
+      "width_lengths_mm": {
+        "0.2": 50.19107406941095
+      },
+      "length_by_layer_mm": {
+        "F.Cu": 11.222791284931292,
+        "B.Cu": 38.96828278447966
+      },
+      "via_count": 1,
+      "vias": [
+        {
+          "xy_mm": [
+            26.6,
+            8.4
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        }
+      ]
+    },
+    "STATUS_GPIO": {
+      "width_lengths_mm": {
+        "0.2": 22.267882098167274
+      },
+      "length_by_layer_mm": {
+        "F.Cu": 22.267882098167274
+      },
+      "via_count": 0,
+      "vias": []
+    },
+    "TOUCH_CS": {
+      "width_lengths_mm": {
+        "0.2": 61.60600703366588
+      },
+      "length_by_layer_mm": {
+        "F.Cu": 3.622056274847714,
+        "B.Cu": 9.78700576850888,
+        "In2.Cu": 48.1969449903093
+      },
+      "via_count": 3,
+      "vias": [
+        {
+          "xy_mm": [
+            40.1,
+            11.7
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        },
+        {
+          "xy_mm": [
+            36.0,
+            22.4
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        },
+        {
+          "xy_mm": [
+            38.6,
+            20.7
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        }
+      ]
+    },
+    "TOUCH_IRQ": {
+      "width_lengths_mm": {
+        "0.2": 49.438422755716076
+      },
+      "length_by_layer_mm": {
+        "F.Cu": 32.04359593852701,
+        "B.Cu": 17.39482681718907
+      },
+      "via_count": 2,
+      "vias": [
+        {
+          "xy_mm": [
+            19.0,
+            14.8
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        },
+        {
+          "xy_mm": [
+            6.7,
+            27.1
+          ],
+          "diameter_mm": 0.65,
+          "drill_mm": 0.3
+        }
+      ]
+    }
+  },
+  "paths": [
+    {
+      "net": "+5V",
+      "from": [
+        "J1",
+        "2"
+      ],
+      "to": [
+        "F1",
+        "1"
+      ],
+      "path_length_mm": 16.342640687119285,
+      "path_width_lengths_mm": {
+        "1.0": 6.782640687119286,
+        "0.35": 9.559999999999999
+      },
+      "path_layer_lengths_mm": {
+        "F.Cu": 16.342640687119285
+      },
+      "path_via_edges": 0,
+      "R25_ohm": 0.016561364252111,
+      "R60_ohm": 0.018821990472524152,
+      "test_current_A": 1,
+      "positive_drop_25_mV": 16.561364252111,
+      "positive_drop_60_mV": 18.821990472524153,
+      "excludes": "connector contact, component, ground-return and pad resistance; 35um copper on each used layer assumed; no approved fabrication stack"
+    },
+    {
+      "net": "AMP_5V",
+      "from": [
+        "F1",
+        "2"
+      ],
+      "to": [
+        "J6",
+        "1"
+      ],
+      "path_length_mm": 70.5134559672906,
+      "path_width_lengths_mm": {
+        "1.0": 70.5134559672906
+      },
+      "path_layer_lengths_mm": {
+        "B.Cu": 22.662741699796953,
+        "F.Cu": 47.85071426749364
+      },
+      "path_via_edges": 1,
+      "R25_ohm": 0.03490905224348013,
+      "R60_ohm": 0.03967413787471517,
+      "test_current_A": 1,
+      "positive_drop_25_mV": 34.909052243480126,
+      "positive_drop_60_mV": 39.674137874715164,
+      "excludes": "connector contact, component, ground-return and pad resistance; 35um copper on each used layer assumed; no approved fabrication stack"
+    },
+    {
+      "net": "+3V3",
+      "from": [
+        "J1",
+        "1"
+      ],
+      "to": [
+        "J8",
+        "1"
+      ],
+      "path_length_mm": 43.52741699796953,
+      "path_width_lengths_mm": {
+        "0.6": 43.52741699796953
+      },
+      "path_layer_lengths_mm": {
+        "B.Cu": 43.527416997969524
+      },
+      "path_via_edges": 0,
+      "R25_ohm": 0.0352364804269277,
+      "R60_ohm": 0.04004626000520334,
+      "test_current_A": 0.4,
+      "positive_drop_25_mV": 14.09459217077108,
+      "positive_drop_60_mV": 16.018504002081333,
+      "excludes": "connector contact, component, ground-return and pad resistance; 35um copper on each used layer assumed; no approved fabrication stack"
+    },
+    {
+      "net": "LCD_VCC",
+      "from": [
+        "J8",
+        "2"
+      ],
+      "to": [
+        "J2",
+        "1"
+      ],
+      "path_length_mm": 22.801219330881977,
+      "path_width_lengths_mm": {
+        "0.6": 22.801219330881977
+      },
+      "path_layer_lengths_mm": {
+        "F.Cu": 22.801219330881974
+      },
+      "path_via_edges": 0,
+      "R25_ohm": 0.0184581299345235,
+      "R60_ohm": 0.02097766467058596,
+      "test_current_A": 0.4,
+      "positive_drop_25_mV": 7.383251973809401,
+      "positive_drop_60_mV": 8.391065868234385,
+      "excludes": "connector contact, component, ground-return and pad resistance; 35um copper on each used layer assumed; no approved fabrication stack"
+    },
+    {
+      "net": "+3V3",
+      "from": [
+        "J1",
+        "1"
+      ],
+      "to": [
+        "J3",
+        "2"
+      ],
+      "path_length_mm": 61.289653634378155,
+      "path_width_lengths_mm": {
+        "0.6": 61.289653634378155
+      },
+      "path_layer_lengths_mm": {
+        "B.Cu": 61.28965363437814
+      },
+      "path_via_edges": 0,
+      "R25_ohm": 0.04961543389449658,
+      "R60_ohm": 0.05638794062109537,
+      "test_current_A": 0.4,
+      "positive_drop_25_mV": 19.846173557798636,
+      "positive_drop_60_mV": 22.555176248438148,
+      "excludes": "connector contact, component, ground-return and pad resistance; 35um copper on each used layer assumed; no approved fabrication stack"
+    },
+    {
+      "net": "+3V3",
+      "from": [
+        "J1",
+        "1"
+      ],
+      "to": [
+        "J4",
+        "5"
+      ],
+      "path_length_mm": 127.6541088965482,
+      "path_width_lengths_mm": {
+        "0.6": 127.6541088965482
+      },
+      "path_layer_lengths_mm": {
+        "B.Cu": 80.65290039756343,
+        "F.Cu": 47.00120849898476
+      },
+      "path_via_edges": 3,
+      "R25_ohm": 0.10531801857054643,
+      "R60_ohm": 0.11969392810542602,
+      "test_current_A": 0.4,
+      "positive_drop_25_mV": 42.127207428218576,
+      "positive_drop_60_mV": 47.87757124217041,
+      "excludes": "connector contact, component, ground-return and pad resistance; 35um copper on each used layer assumed; no approved fabrication stack"
+    },
+    {
+      "net": "+3V3",
+      "from": [
+        "J1",
+        "1"
+      ],
+      "to": [
+        "J5",
+        "6"
+      ],
+      "path_length_mm": 88.28132752230964,
+      "path_width_lengths_mm": {
+        "0.6": 88.28132752230964
+      },
+      "path_layer_lengths_mm": {
+        "B.Cu": 59.428636328851496,
+        "F.Cu": 28.852691193458117
+      },
+      "path_via_edges": 1,
+      "R25_ohm": 0.07212549591076109,
+      "R60_ohm": 0.08197062610257998,
+      "test_current_A": 0.4,
+      "positive_drop_25_mV": 28.850198364304436,
+      "positive_drop_60_mV": 32.788250441032,
+      "excludes": "connector contact, component, ground-return and pad resistance; 35um copper on each used layer assumed; no approved fabrication stack"
+    }
+  ],
+  "zones": [
+    {
+      "layers": [
+        "In1.Cu"
+      ],
+      "net": "GND",
+      "pad_connection_enum": 2,
+      "pad_connection_mode": "solid",
+      "thermal_settings_active": false,
+      "thermal_spoke_width_mm": 0.3,
+      "thermal_gap_mm": 0.3
+    }
+  ],
+  "interpretation": "Single connected minimum-resistance series path estimate, not equivalent resistance of all parallel copper; excludes through-hole pad barrels, pad spreading, contacts, component and ground-return resistance. Full 1.6mm via barrel conservatively assigned even for internal-layer transitions because actual stackup is unverified."
+}

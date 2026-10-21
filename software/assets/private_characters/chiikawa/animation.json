@@ -1,0 +1,17 @@
+{
+  "states": {
+    "idle": {
+      "frames": [
+        "standing.png"
+      ]
+    },
+    "touch": {
+      "frames": [
+        "car-0.png",
+        "car-1.png"
+      ],
+      "frame_ms": 250
+    }
+  },
+  "transform_note": "Standing nameplate cropped; official two-cell car sprite sheet split at x=317.250ms is application timing, not verified official cadence."
+}

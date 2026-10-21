@@ -1,0 +1,383 @@
+{
+  "status": "BOUNDED_INTEGRITY_PASS",
+  "scope": "Read-only archive, current-file, checksum, provenance-binding and existing-report assertion verification. No CAD/PCB edits, geometry recomputation, rerender, new engineering review or physical-fit approval. Only this external evidence JSON is written; archive not repacked.",
+  "archive": {
+    "name": "Companion_REV_E_CaseFree_CAD_DRAFT.zip",
+    "bytes": 22347993,
+    "sha256": "e5aa0fed54ad3b095dded558f972bc9d7f0ec470641bc4b405d5841c99b1c0ab",
+    "files": 64,
+    "checksum_entries": 63
+  },
+  "summary": {
+    "checks": 79,
+    "failed": 0,
+    "reported_valid_shapes": 89,
+    "reported_unexpected_collisions": 0,
+    "reported_step_solids": 2848,
+    "render_source_meshes_hashed": 118,
+    "pngs_verified": 5
+  },
+  "pngs": {
+    "01_case_free_assembled_hero.png": {
+      "sha256": "faf1c2cc3823c4f20a93b3e35e1df2413bf3a5daa49af19fde3fd6008483df5a",
+      "dimensions": [
+        2400,
+        1800
+      ]
+    },
+    "02_case_free_pi_underside.png": {
+      "sha256": "c00cdf3383b74ef456e05c242bd8b21606afdd00748c945ee8f33e6bbc1cd986",
+      "dimensions": [
+        2400,
+        1800
+      ]
+    },
+    "03_case_free_exploded_z_only.png": {
+      "sha256": "0cd8988d732cafc16229bd1adbdbea1485aa14485b532db4c5b6ce4d02e91e63",
+      "dimensions": [
+        2400,
+        1800
+      ]
+    },
+    "04_case_free_actual_brep_sections.png": {
+      "sha256": "88f783e2f5c215c37fb7980c368eacd41709bb375b62a1c35825770ad6a1526e",
+      "dimensions": [
+        2400,
+        1800
+      ]
+    },
+    "05_lcd_support_port_section.png": {
+      "sha256": "f71ebb7e04854c5cac4e9e5c7f4947be4d743279b1e8cc4c17b86ef1a694edb9",
+      "dimensions": [
+        2400,
+        1800
+      ]
+    }
+  },
+  "checks": [
+    {
+      "check": "archive_sha256",
+      "pass": true
+    },
+    {
+      "check": "archive_bytes",
+      "pass": true
+    },
+    {
+      "check": "archive_file_count",
+      "pass": true
+    },
+    {
+      "check": "archive_unique_names",
+      "pass": true
+    },
+    {
+      "check": "zip_crc",
+      "pass": true
+    },
+    {
+      "check": "all_archive_paths_under_expected_root",
+      "pass": true
+    },
+    {
+      "check": "checksum_entry_count",
+      "pass": true
+    },
+    {
+      "check": "checksum_coverage",
+      "pass": true
+    },
+    {
+      "check": "every_packaged_checksum_entry",
+      "pass": true
+    },
+    {
+      "check": "packaged_files_equal_current_workspace",
+      "pass": true
+    },
+    {
+      "check": "current_native_fcstd_sha256",
+      "pass": true
+    },
+    {
+      "check": "packaged_native_fcstd_sha256",
+      "pass": true
+    },
+    {
+      "check": "validation_status",
+      "pass": true
+    },
+    {
+      "check": "validation_part_count",
+      "pass": true
+    },
+    {
+      "check": "validation_valid_shapes",
+      "pass": true
+    },
+    {
+      "check": "validation_unexpected_collisions",
+      "pass": true
+    },
+    {
+      "check": "validation_null_intersections",
+      "pass": true
+    },
+    {
+      "check": "step_roundtrip_pass",
+      "pass": true
+    },
+    {
+      "check": "step_valid",
+      "pass": true
+    },
+    {
+      "check": "step_solid_count",
+      "pass": true
+    },
+    {
+      "check": "step_native_expected_solids",
+      "pass": true
+    },
+    {
+      "check": "amplifier_local_roundtrip_pass",
+      "pass": true
+    },
+    {
+      "check": "support_unexpected_intersections",
+      "pass": true
+    },
+    {
+      "check": "validation_current_native_binding",
+      "pass": true
+    },
+    {
+      "check": "step_roundtrip_current_native_binding",
+      "pass": true
+    },
+    {
+      "check": "lcd_support_ports_current_native_binding",
+      "pass": true
+    },
+    {
+      "check": "local_amplifier_roundtrip_current_native_binding",
+      "pass": true
+    },
+    {
+      "check": "render_current_native_binding",
+      "pass": true
+    },
+    {
+      "check": "render_section_current_native_binding",
+      "pass": true
+    },
+    {
+      "check": "render_support_current_native_binding",
+      "pass": true
+    },
+    {
+      "check": "current_final_pcb_sha256",
+      "pass": true
+    },
+    {
+      "check": "final_binding_pcb_sha256",
+      "pass": true
+    },
+    {
+      "check": "mechanical_checkpoint_pcb_sha256",
+      "pass": true
+    },
+    {
+      "check": "build_manifest_board_pcb_sha256",
+      "pass": true
+    },
+    {
+      "check": "placements_board_pcb_sha256",
+      "pass": true
+    },
+    {
+      "check": "final_binding_positions_rotations_pad_sizes_drills_match",
+      "pass": true
+    },
+    {
+      "check": "final_binding_different_references",
+      "pass": true
+    },
+    {
+      "check": "mechanical_manifest_packaged_sha256",
+      "pass": true
+    },
+    {
+      "check": "mechanical_manifest_current_parent_sha256",
+      "pass": true
+    },
+    {
+      "check": "final_binding_manifest_sha256",
+      "pass": true
+    },
+    {
+      "check": "native_fcstd_zip_crc",
+      "pass": true
+    },
+    {
+      "check": "native_embedded_pcb_source_binding",
+      "pass": true
+    },
+    {
+      "check": "render_renderer_script_binding",
+      "pass": true
+    },
+    {
+      "check": "render_manifest_binding",
+      "pass": true
+    },
+    {
+      "check": "render_section_manifest_binding",
+      "pass": true
+    },
+    {
+      "check": "render_support_report_binding",
+      "pass": true
+    },
+    {
+      "check": "render_source_unchanged_flags",
+      "pass": true
+    },
+    {
+      "check": "render_support_unchanged_flag",
+      "pass": true
+    },
+    {
+      "check": "render_source_mesh_bindings",
+      "pass": true
+    },
+    {
+      "check": "render_all_view_meshes_hash_bound",
+      "pass": true
+    },
+    {
+      "check": "render_view_count",
+      "pass": true
+    },
+    {
+      "check": "render_png_count",
+      "pass": true
+    },
+    {
+      "check": "png_hash:01_case_free_assembled_hero.png",
+      "pass": true
+    },
+    {
+      "check": "png_visual_qa_hash:01_case_free_assembled_hero.png",
+      "pass": true
+    },
+    {
+      "check": "png_checksum_manifest:01_case_free_assembled_hero.png",
+      "pass": true
+    },
+    {
+      "check": "png_signature:01_case_free_assembled_hero.png",
+      "pass": true
+    },
+    {
+      "check": "png_dimensions:01_case_free_assembled_hero.png",
+      "pass": true
+    },
+    {
+      "check": "png_hash:02_case_free_pi_underside.png",
+      "pass": true
+    },
+    {
+      "check": "png_visual_qa_hash:02_case_free_pi_underside.png",
+      "pass": true
+    },
+    {
+      "check": "png_checksum_manifest:02_case_free_pi_underside.png",
+      "pass": true
+    },
+    {
+      "check": "png_signature:02_case_free_pi_underside.png",
+      "pass": true
+    },
+    {
+      "check": "png_dimensions:02_case_free_pi_underside.png",
+      "pass": true
+    },
+    {
+      "check": "png_hash:03_case_free_exploded_z_only.png",
+      "pass": true
+    },
+    {
+      "check": "png_visual_qa_hash:03_case_free_exploded_z_only.png",
+      "pass": true
+    },
+    {
+      "check": "png_checksum_manifest:03_case_free_exploded_z_only.png",
+      "pass": true
+    },
+    {
+      "check": "png_signature:03_case_free_exploded_z_only.png",
+      "pass": true
+    },
+    {
+      "check": "png_dimensions:03_case_free_exploded_z_only.png",
+      "pass": true
+    },
+    {
+      "check": "png_hash:04_case_free_actual_brep_sections.png",
+      "pass": true
+    },
+    {
+      "check": "png_visual_qa_hash:04_case_free_actual_brep_sections.png",
+      "pass": true
+    },
+    {
+      "check": "png_checksum_manifest:04_case_free_actual_brep_sections.png",
+      "pass": true
+    },
+    {
+      "check": "png_signature:04_case_free_actual_brep_sections.png",
+      "pass": true
+    },
+    {
+      "check": "png_dimensions:04_case_free_actual_brep_sections.png",
+      "pass": true
+    },
+    {
+      "check": "png_hash:05_lcd_support_port_section.png",
+      "pass": true
+    },
+    {
+      "check": "png_visual_qa_hash:05_lcd_support_port_section.png",
+      "pass": true
+    },
+    {
+      "check": "png_checksum_manifest:05_lcd_support_port_section.png",
+      "pass": true
+    },
+    {
+      "check": "png_signature:05_lcd_support_port_section.png",
+      "pass": true
+    },
+    {
+      "check": "png_dimensions:05_lcd_support_port_section.png",
+      "pass": true
+    },
+    {
+      "check": "render_section_specs_match_build_manifest",
+      "pass": true
+    },
+    {
+      "check": "archive_unchanged_after_verification",
+      "pass": true
+    }
+  ],
+  "verified_bindings": {
+    "current_native_fcstd_sha256": "1a283c3f2bfe2d6e8ca100fed4224d4ff6943b3d1481b4bc761187d29f726c0e",
+    "current_final_pcb_sha256": "74bc27ec671ff46dd7cee4cd85975e61e4311924e0c48a04ac5435d9aaececaf",
+    "mechanical_manifest_packaged_sha256": "82f5cd728dbd3090aa23453797d7bbbd836eeabde2253835849bb56ce5436555",
+    "render_renderer_script_binding": "484aa012aafffe7f115c06ee33f61c97b4b8ab27eff4bfc4750bb511bfc18d03",
+    "render_manifest_binding": "9a78710f7eada4f3fb9342ca00bcbc9e846290da71687e23e91e12245c35fc88",
+    "render_support_report_binding": "39b8cf4dc5992d4c76432e6e4a3e1969891f495f422fdac2df3e861bec3407e8"
+  }
+}

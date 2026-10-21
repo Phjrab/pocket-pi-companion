@@ -1,0 +1,4382 @@
+{
+  "renderer": "CPU orthographic z-buffer from actual exported CAD STL meshes; opaque surfaces; deterministic lighting",
+  "display_mesh_decimation": "none; original exported triangles retained; locally compiled C++ barycentric pixel kernel",
+  "renderer_script_sha256": "484aa012aafffe7f115c06ee33f61c97b4b8ab27eff4bfc4750bb511bfc18d03",
+  "canvas_px": [
+    2400,
+    1800
+  ],
+  "source_manifest": "reports/build_manifest.json",
+  "source_manifest_sha256": "9a78710f7eada4f3fb9342ca00bcbc9e846290da71687e23e91e12245c35fc88",
+  "source_fcstd": "Companion_REV_E_CaseFree_DRAFT.FCStd",
+  "source_fcstd_sha256": "1a283c3f2bfe2d6e8ca100fed4224d4ff6943b3d1481b4bc761187d29f726c0e",
+  "source_mesh_sha256": {
+    "exports/Pi_pcb.stl": "15cd62d727cc63c3702094f74e1c4eec4059c5bae4d012973d1ca7b7129bb465",
+    "exports/Pi_ports.stl": "9aa7c4250a86798720d76d8a06fca9a59aba88e3a1794d25c210319523d33353",
+    "exports/Pi_chips.stl": "cb4d55067cdc88e130a464802cf4dd65f271b4bbe8051b91719ba95a1f8df7df",
+    "exports/Pi_details.stl": "57e4c1c19d6d866549cfc98d1e3cef2def0417f58b1ad664516de207b0b8f5eb",
+    "exports/Pi_surface_shells.stl": "718f6b98b9c5ce8e3037d5ac0550ca0984175f5696de054f4cc363bd6b57610d",
+    "exports/CarrierPCB.stl": "63cad090fe3f215eb4467fd9f4e90bc35bc8422790e4966dda1e51bdda14c0f9",
+    "exports/CarrierPads.stl": "9a3fb5d178b45f776db6dc01b7d6f72d1b019e8d67a8fb182f5e7368aae8592a",
+    "exports/Package_C3.stl": "7e3076f9ca4d6a67659f76311330f18a3e4cc3945670e7c064839c138c02f6f9",
+    "exports/Package_F1.stl": "3d14e7a2540c58e93e7ddb00211de473107457fdf1e49584598b5f43e6b8ba79",
+    "exports/Package_R7.stl": "f738213e486a08bed405ed3efa8ec68cbf4d4d66b233d25520cca6146f801c94",
+    "exports/Package_J2.stl": "b82925a2e8af95391afb0ce60c8d06c6b8cccbdc1bf6397b35d15927c03d381c",
+    "exports/Package_R2.stl": "2e79b014f6a5952d74cb595f4b4219c823979321a66c8fa5022948cb4ae9a860",
+    "exports/Package_J8.stl": "5487a1eca2f357df1e4aa39800c93bf459a28e383119ece65a8d7a7e5d39d6f0",
+    "exports/Package_R12.stl": "19f01ec4f4aa1d65478c216cd13e9d45eeef2e227c4b30ac844627b746f370e1",
+    "exports/Package_D2.stl": "85c65df101da78a9db99b737653a52874fc1cb1250ee4b2f60dce3e932d383d9",
+    "exports/Package_R14.stl": "e657870d0e1df381f6631ee1838f5bae98017cc316e41fbcb3a6555b5380b746",
+    "exports/Package_C2.stl": "556696272c5fdabc7017e8d15bd93c79ec7759c96411c2687053a964467d0688",
+    "exports/Package_Q2.stl": "8aa08dc600e2279f71abcfa4c54c08dd62a4e25eb3c6e5cd282ca2cf0e33c61f",
+    "exports/Package_J9.stl": "dcf6fa70f39b2d4adb64a19ebeed1413f5d5b8847ad2f0b696dadd7276ece9a3",
+    "exports/Package_Q1.stl": "74567a3f83f45fac27382f5f6770d9c48c15eb96c1ee025f6bec15752c3d0a86",
+    "exports/Package_R1.stl": "79d27ce109eacc9c36b3eef7fc42a854d0d11653dc6b60889abc05fe0f1efb9e",
+    "exports/Package_C5.stl": "f0ce5adf81afe0120e392f64da98520229192bd88e0226c4adfbfa7fb2a32666",
+    "exports/Package_J14.stl": "a18ffe5d3b80467985c033dd40e0f765377c3b8f112c8df5c6c934c5efb28ac6",
+    "exports/Package_R13.stl": "1662a3403f4eafa01b5047be23aceb32b074273b219690ba63defae5e0464d95",
+    "exports/Package_R15.stl": "84a558855606377f829c3d5040c8beedacdb4a6d7c10160cfe41127829b49221",
+    "exports/Package_R3.stl": "0bfd6550f588ca46a085bca201e213020e20c2b0f83472322b4502d3638123af",
+    "exports/Package_C4.stl": "b97fdd7f9d06649683f96d8ce8fcd3627be69a5b7db60b8f773b02cc680dbd4b",
+    "exports/Package_J5.stl": "72d3d1cd7670e41acf120e0fd828d8dd7a0e5c71054096ccd4181567ccc98513",
+    "exports/Package_R5.stl": "478b24736e51472c51e7590febae3783104e49cf4d1164fe0cfb27ebb6b67c4e",
+    "exports/Package_R10.stl": "36ad0571179d819a304d3bab3528529ec726c2a65c29f5a3b7da5bbd6d1e868c",
+    "exports/Package_R8.stl": "cca9f0a1aa8cb58a67c3ed7f0aeacb355e7e92d00f55a1208e7e01ca97b1abbe",
+    "exports/Package_J3.stl": "4c30045560ad3dda7e086259d214d3be05c42990fc7c0b48920dbb4a07197462",
+    "exports/Package_R11.stl": "2a666fc2ad96dd158ea0086f46c2546a3307f7871043f156cbb0bf50cb67061a",
+    "exports/Package_R9.stl": "3065e2d6735a6e4063aad7a97a661742c633c95a5cdc86013dcf8ac024949c8a",
+    "exports/Package_C1.stl": "d3982bebcdb2ae29de241567177b2ee583a1124a36dabdd464a9a9d8a5ea73d0",
+    "exports/Package_R6.stl": "0ef583d85a60b6c6a5bf9a58e7e02de2621f02136085387184f453323c7ef0c8",
+    "exports/Package_J4.stl": "bc5e02e9c8d3050529824d39b0c36db8ed52c08fc2d3633132195bd34fe960ba",
+    "exports/Package_R16.stl": "c481dd70b819f49f30a2f567f51c4963ca413798f9f17267c34311daa68b9e2c",
+    "exports/Package_R4.stl": "7783912372a06a19780122966feffda8cc8f68b675b312596e601852031f632e",
+    "exports/Package_J1.stl": "e7529954b4c2f5788cf0348742f7563d33aee423b24e79a71235be2e0e811362",
+    "exports/PiSpacer1.stl": "e601dd2659005f5275fc1a41c4b34dfbd148528a0d90073e2c2ea50dcc288840",
+    "exports/PiSpacer2.stl": "2f67cc5db865fe68eef462dcbedffccd4eec7609bb3ff2989bee4402dc05f437",
+    "exports/PiSpacer3.stl": "de0dc90481b2efbb202b8f0a691ceeb4d3c1b745399017cbc2ab4f2b2bd2e37b",
+    "exports/PiSpacer4.stl": "4e3a014682ec7474f2ed8737160d7e4dff91c79fe75dbfd33e57602413c29183",
+    "exports/LCDSpacer1.stl": "3f3549603ce5e242c13f58b19174f2887c6d64ae3c59b9f6c3d849568431b35d",
+    "exports/LCDFasteners1.stl": "7cbd5e033e1735c4683ee0605e4af6ea9f0875296ab5eaa7c92427d70e95918e",
+    "exports/LCDSpacer2.stl": "61fe62d2ab53f0439077c7596d1a006b1b70c5a9e7e51ef0cda3ebe18bd447f2",
+    "exports/LCDFasteners2.stl": "7bd9212947ea7ac2e90ed201440508473a1e3202f22fcb730086e73561a548db",
+    "exports/LCDSpacer3.stl": "5c357d81e1e156cbe7aecca1fd5449b848b3f6c6e4819034762848e642669913",
+    "exports/LCDFasteners3.stl": "a95b4f1584b6df1924e56d535786ef85feecdc1fcf642a8ecc3fb576623ca7ab",
+    "exports/LCDSpacer4.stl": "dfb1af4769299f238239db62c840c03218cb2b4dde0fcf887ceffc631578834a",
+    "exports/LCDFasteners4.stl": "b4a5d51d7b65a751ef78ef60d45d1a1c69e980a68b1edfbb7af71245da6cc2ea",
+    "exports/PiUpperFasteners.stl": "7019490b90c4923df592655ff2e75267d01e6ff1361ab8941c62b4c22110850e",
+    "exports/LCD_PCB.stl": "f8736dfac439333474e576c543cb41abd0f2aa6c57ad670d266d41d77b0636ee",
+    "exports/LCD_Panel.stl": "bd5020b78b42f8e86d116afffbf3efc724f12b8bf557c15ce27ad745013f7952",
+    "exports/LCD_Active.stl": "ebe8fc24de32ac97151b62f0ac1c68f1d461426260962882a99d923dc95ac89e",
+    "exports/LCD_HeaderCollar.stl": "f7ea464dc834a2dae4acc6e942d9f51744eb3cdb145dc008ba576205c2578689",
+    "exports/LCD_HeaderPins.stl": "a8ca8c62031ac893dfd8cc2a7046e1b4330a689da0b9247e346f3a5c9c4bf6bf",
+    "exports/SW1_Body.stl": "ad09e11c1c71d416886d3b1c82dab457c2a01f7207b819574e61557463e60954",
+    "exports/SW1_Actuator.stl": "97cfc470494e5ab4562bf68f81c092a5373da9088a21f90debcda31cdad08974",
+    "exports/SW1_Leads.stl": "d730aef6111e0b03eafc0badb312b20460a7513d5ea3dc6b7516a964aec5d1ec",
+    "exports/SW2_Body.stl": "30abef66fb679c6932c1f7bf7d65cf4217ead7ad78496847b01563ab84b5052e",
+    "exports/SW2_Actuator.stl": "8f39c4bdfd0011998439b3742e24625012369c5c332fd0129bb4605979d9944a",
+    "exports/SW2_Leads.stl": "66e9aaaf7193f3b1c208fabf45a8d96732db1f0a02b5fc655093234212119772",
+    "exports/SW3_Body.stl": "ee4fdceb34269302c741adf1152b47483dd4d6479775381b84ae0a51ca7c9e1e",
+    "exports/SW3_Actuator.stl": "0e7dce63d2fa0eaf7523b979ae6b5dc4108fd5fa051fea1997353c9822156873",
+    "exports/SW3_Leads.stl": "1dfeea95b64ea819deac49f1988776161b27135bdccb9dd91c478dd88c2d3348",
+    "exports/Sensor_J5.stl": "c722067be47d9be0384c61c19242995040e80df499e2a4d273bd7caa615203b5",
+    "exports/SensorCollar_J5.stl": "45c448ae618ad586ae5e8197586687d1a6836e2990ede78d10ea1eb0786e7981",
+    "exports/SensorPins_J5.stl": "4b053242f98e4873197d95c22b51dd8c3b10af4070204767b8ae92a5176c468b",
+    "exports/Sensor_J3.stl": "0f39933d3dbe640faec6b0b9e13829604b36cf458f6ee0250323ef7efade23da",
+    "exports/Sensor_J4.stl": "93b98957c65a4a07cc5d2024b88e330d8747597ea6286c82c10cf9faace766b4",
+    "exports/SensorCollar_J4.stl": "046857085211a27063905d3f20dbe37fd0dc0b3b5ca1560b931ab6a6b72d3bcc",
+    "exports/SensorPins_J4.stl": "f89f7f311df25104d3e4c11d9715106dcdcacf81360504e68419880cd2741cda",
+    "exports/Amp_PCB.stl": "bc02817dc7cb1c910240c433445f094ce1a3ddcd2c6ec18981b5271a1279975c",
+    "exports/Amp_IC.stl": "7b3acb1e1b666d0db4d8d3cc3a867a2e1c6048a99c94da89db9860bd7d0edf5e",
+    "exports/Amp_Passives.stl": "db42aa6b9f00079b292f0a4cd8bf8e82f456b2818cfb03c69fd8ea2864122c7d",
+    "exports/Amp_TerminalReference.stl": "f98e454512c058f643d15e6b59d37f33242f9b085a1aab039a1ed60fd465229d",
+    "exports/Amp_TerminalMetal.stl": "f42d5b1993af905eb22c86bc311b4135fc02160860bee360bb53a38bc91ae4f0",
+    "exports/Amp_HeaderCollar.stl": "afb8d2b220c760984b1dd30d9f699f13a4c9cf68b59ce4eac4cabded9c2a5434",
+    "exports/Amp_HeaderPins.stl": "68a31a51c944ff31a8bfd8b3b6de0ea92b095ad71090da160a43bf2c16bc0dfa",
+    "exports/Amp_SocketBody.stl": "87590f2b76ab5691a798bda744f0e34fe84267bfe7b7798c162c8c84ec4d24cc",
+    "exports/Amp_SocketTails.stl": "ce1ff390cc94ae56b8a680d18b1d9f7276b2d5719399028980c947de7ebebe88",
+    "renders/sections/lcd_connector_Pi_pcb.stl": "41d8b6e4b0ba666d3b8e5bbc02390d57c81b3e747a3f2779d72a361f1d1315bc",
+    "renders/sections/lcd_connector_Pi_chips.stl": "886a4582cfdfa13f5afc53acefda16845a8593a06ee0b4a9919dc29c363581e2",
+    "renders/sections/lcd_connector_Pi_details.stl": "55d995e2c182c7a241d81bf2d181f0b66902222e0cb0e567897b126b942b0296",
+    "renders/sections/lcd_connector_CarrierPCB.stl": "add3cbc2474e4e3536cf5225d4b3d943aa2d4c034047db43ca61834155afdfc6",
+    "renders/sections/lcd_connector_CarrierPads.stl": "83be5b73bce837aeb4d61c0f2bd10f0db2ebdf7322078f64e2a5cf924f8bdba5",
+    "renders/sections/lcd_connector_Package_J2.stl": "6f7ddb56d500ed15f8038df38d9ca6b3f5be4f3ad3c105a2308981b93d4a4295",
+    "renders/sections/lcd_connector_PiSpacer1.stl": "4f1423b67c81968913e2d331fd7acaa70aee5bd528d8431859f93afe36b2e267",
+    "renders/sections/lcd_connector_PiSpacer3.stl": "a27de3093e09f19b21a77714602bfd44bf349a8e30a1f80d42d5d7e856e17e83",
+    "renders/sections/lcd_connector_PiUpperFasteners.stl": "136fc5cb8392f5fcec93dd70ebac9d1bd11ce8b1def78b1c101a3bfef8afbe9f",
+    "renders/sections/lcd_connector_LCD_PCB.stl": "511bba8de6ee4a4ec40ee10539b09b4a90fb502edb30e9e949fdd3a1d9c9a14f",
+    "renders/sections/lcd_connector_LCD_HeaderCollar.stl": "20a436bf8254f45db41e41b3ec10dd9c70e18003a514656bd1cbe040b4781d92",
+    "renders/sections/lcd_connector_LCD_HeaderPins.stl": "6b90b38fc0db4dae785d6935f03cb24f34deaf0b33ec569fd2f3f19278955045",
+    "renders/sections/amplifier_connector_Pi_pcb.stl": "ccf798c7a82337fadabb5c36c3b1de96540317d2167e82c6267258b256763f40",
+    "renders/sections/amplifier_connector_Pi_ports.stl": "c00f78fcb0c75593842530c8477813f1d3eff3e877edd0a950c5c4f50a65108d",
+    "renders/sections/amplifier_connector_Pi_details.stl": "4f8476d17d5d0f9bbf3fcd441e3fc789823160d8eeea387225bf107d1d791951",
+    "renders/sections/amplifier_connector_CarrierPCB.stl": "ae1a89b2b4fc6640276d6f98224b4586075e7f6369c8aefe704f09cc0df618ec",
+    "renders/sections/amplifier_connector_CarrierPads.stl": "dfb99fa570eae7fe7e451623ce80ffda132b6e029e4949fd61537727e75a1fa4",
+    "renders/sections/amplifier_connector_Package_C1.stl": "060d70c39a047c0835d649e1f0cb8341dcf219ae1d19b10e4a484803d7e90c83",
+    "renders/sections/amplifier_connector_Package_J1.stl": "7da75a0dc3eb5c0e409a34a5e34720ae975c4ea39e6041c95cd694307eac1062",
+    "renders/sections/amplifier_connector_LCD_PCB.stl": "b73e70576a0f97ca2a096a44bdc2dc6cfa0aba5ce3cb037c3e0af732c703ff9a",
+    "renders/sections/amplifier_connector_LCD_Panel.stl": "67942bb53b20f49ab59422b9b543d609fedf57f7c41ae8da6e75efd39c69bf45",
+    "renders/sections/amplifier_connector_LCD_Active.stl": "05e8023732bad86bbffd9316fdb84b04436703a89f079d21e3ba934f7c4bce87",
+    "renders/sections/amplifier_connector_Amp_PCB.stl": "621d436890347660122986d8026b20485deacdd625cdda14d167db91f26258c3",
+    "renders/sections/amplifier_connector_Amp_IC.stl": "9c404237b2e8ec74b810261c76ee887d2509b934a117e79e60daab5fcbc3bcec",
+    "renders/sections/amplifier_connector_Amp_TerminalReference.stl": "e6dcddc1b503952d3486fb0fa7d04f9e72fcc2c144ecd06714740792a3c2846e",
+    "renders/sections/amplifier_connector_Amp_HeaderCollar.stl": "77d6bf70be6076d49a03c79048066c8d9eae3b5227b98def807d06a1513bd040",
+    "renders/sections/amplifier_connector_Amp_HeaderPins.stl": "06df4ab1485d90470a4478bf6e14c5eed0db2c0fda7147dd3ce863dc6c567be4",
+    "renders/sections/amplifier_connector_Amp_SocketBody.stl": "e3ae4a9291633af14914aaadc5911c501580e1c20bedbb6ccf725a619b28d508",
+    "renders/sections/lcd_support_usb_lan_Pi_ports.stl": "bc25115410706da3ba4f5f6570720b05ddb71fb8274acce466cd5df8c9d1d9b9",
+    "renders/sections/lcd_support_usb_lan_CarrierPCB.stl": "df8944534fd2d1dbebc960b491ec95f3114382240586f78084a08de764a8e30b",
+    "renders/sections/lcd_support_usb_lan_LCDSpacer1.stl": "edc0c33480f7f87a77d55df22df3ddbd80bf8bc3a567e60909b2c027c5d12674",
+    "renders/sections/lcd_support_usb_lan_LCDFasteners1.stl": "922c0044ae295c9c4c7b087d40522ec3b5bd8ecd7b543d8ae835667b44b52fa2",
+    "renders/sections/lcd_support_usb_lan_LCDSpacer2.stl": "1e9010298ce3935a8b5384dc7a49500495592a7add48c53638ddce6c8ec414a5",
+    "renders/sections/lcd_support_usb_lan_LCDFasteners2.stl": "4f9481bf3023d394a134dcc53af3e03cb807d020bd72b0382cdf3393fa818708",
+    "renders/sections/lcd_support_usb_lan_LCD_PCB.stl": "0653a283dcd035f4afbc7c588debbd0a8e7bb5465363138a01d5a1c7ccc3eeb1"
+  },
+  "rendered_png_sha256": {
+    "01_case_free_assembled_hero.png": "faf1c2cc3823c4f20a93b3e35e1df2413bf3a5daa49af19fde3fd6008483df5a",
+    "02_case_free_pi_underside.png": "c00cdf3383b74ef456e05c242bd8b21606afdd00748c945ee8f33e6bbc1cd986",
+    "03_case_free_exploded_z_only.png": "0cd8988d732cafc16229bd1adbdbea1485aa14485b532db4c5b6ce4d02e91e63",
+    "04_case_free_actual_brep_sections.png": "88f783e2f5c215c37fb7980c368eacd41709bb375b62a1c35825770ad6a1526e",
+    "05_lcd_support_port_section.png": "f71ebb7e04854c5cac4e9e5c7f4947be4d743279b1e8cc4c17b86ef1a694edb9"
+  },
+  "amplifier_reference_status": {
+    "module": "Adafruit #3006 selected",
+    "board_components": "Official Adafruit 2022 STEP",
+    "terminal": "Separate drawing-derived reference using Adafruit 724 / 4UCON 19963; exact current #3006 terminal not verified",
+    "speaker": "Not selected or modeled",
+    "contact_engagement": "Unresolved",
+    "retention": "Unresolved",
+    "nominal_full_y_envelope_mm": 73.36,
+    "hidden_planning_y_envelope_mm": 74.86
+  },
+  "warnings": [
+    "Case-free REV E; previous enclosure not included",
+    "No physical fit test",
+    "Connector engagement and board spacing remain conditional on exact selected hardware",
+    "Official Pi STEP is distinct from generic KiCad packages and nominal drawing/envelope references",
+    "Adafruit #3006 amplifier is selected; official 2022 STEP includes its board and components, not the current pre-soldered terminal",
+    "Green terminal is a drawing-derived reference using Adafruit 724 / 4UCON 19963; exact current terminal identity is unverified",
+    "Amplifier connector contact engagement and mechanical retention are unresolved; no speaker or speaker wire is modeled",
+    "Sensor module geometry and front-package allowance are estimates, not exact vendor CAD",
+    "Active Cooler exact CAD unavailable; nominal keepout omitted from installed views",
+    "GPIO 25 mm extender and retention hardware remain unresolved; absent geometry is not fitted hardware",
+    "Exploded illustration changes only Z; it is not an assembly clearance certification"
+  ],
+  "views": {
+    "01_case_free_assembled_hero.png": {
+      "pixel_bounds": [
+        625,
+        399,
+        1774,
+        1380
+      ],
+      "viewport": [
+        390,
+        350,
+        2010,
+        1430
+      ],
+      "clipped": false,
+      "meshes": [
+        {
+          "source": "exports/Pi_pcb.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Pi_ports.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Pi_chips.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Pi_details.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Pi_surface_shells.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/CarrierPCB.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/CarrierPads.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_C3.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_F1.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R7.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_J2.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R2.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_J8.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R12.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_D2.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R14.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_C2.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_Q2.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_J9.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_Q1.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R1.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_C5.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_J14.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R13.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R15.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R3.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_C4.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_J5.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R5.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R10.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R8.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_J3.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R11.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R9.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_C1.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R6.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_J4.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R16.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R4.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_J1.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/PiSpacer1.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/PiSpacer2.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/PiSpacer3.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/PiSpacer4.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/LCDSpacer1.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/LCDFasteners1.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/LCDSpacer2.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/LCDFasteners2.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/LCDSpacer3.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/LCDFasteners3.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/LCDSpacer4.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/LCDFasteners4.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/PiUpperFasteners.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/LCD_PCB.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/LCD_Panel.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/LCD_Active.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/LCD_HeaderCollar.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/LCD_HeaderPins.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/SW1_Body.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/SW1_Actuator.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/SW1_Leads.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/SW2_Body.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/SW2_Actuator.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/SW2_Leads.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/SW3_Body.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/SW3_Actuator.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/SW3_Leads.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Sensor_J5.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/SensorCollar_J5.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/SensorPins_J5.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Sensor_J3.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Sensor_J4.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/SensorCollar_J4.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/SensorPins_J4.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Amp_PCB.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Amp_IC.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Amp_Passives.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Amp_TerminalReference.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Amp_TerminalMetal.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Amp_HeaderCollar.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Amp_HeaderPins.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Amp_SocketBody.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Amp_SocketTails.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "visible_pixels_by_mesh": {
+        "exports/Pi_pcb.stl": 35732,
+        "exports/Pi_ports.stl": 101913,
+        "exports/Pi_chips.stl": 1976,
+        "exports/Pi_details.stl": 10939,
+        "exports/Pi_surface_shells.stl": 11771,
+        "exports/CarrierPCB.stl": 44384,
+        "exports/CarrierPads.stl": 552,
+        "exports/Package_C3.stl": 0,
+        "exports/Package_F1.stl": 0,
+        "exports/Package_R7.stl": 0,
+        "exports/Package_J2.stl": 0,
+        "exports/Package_R2.stl": 0,
+        "exports/Package_J8.stl": 0,
+        "exports/Package_R12.stl": 0,
+        "exports/Package_D2.stl": 0,
+        "exports/Package_R14.stl": 0,
+        "exports/Package_C2.stl": 0,
+        "exports/Package_Q2.stl": 0,
+        "exports/Package_J9.stl": 0,
+        "exports/Package_Q1.stl": 0,
+        "exports/Package_R1.stl": 0,
+        "exports/Package_C5.stl": 0,
+        "exports/Package_J14.stl": 0,
+        "exports/Package_R13.stl": 0,
+        "exports/Package_R15.stl": 0,
+        "exports/Package_R3.stl": 0,
+        "exports/Package_C4.stl": 0,
+        "exports/Package_J5.stl": 448,
+        "exports/Package_R5.stl": 0,
+        "exports/Package_R10.stl": 0,
+        "exports/Package_R8.stl": 0,
+        "exports/Package_J3.stl": 98,
+        "exports/Package_R11.stl": 0,
+        "exports/Package_R9.stl": 0,
+        "exports/Package_C1.stl": 0,
+        "exports/Package_R6.stl": 0,
+        "exports/Package_J4.stl": 4529,
+        "exports/Package_R16.stl": 0,
+        "exports/Package_R4.stl": 0,
+        "exports/Package_J1.stl": 0,
+        "exports/PiSpacer1.stl": 0,
+        "exports/PiSpacer2.stl": 0,
+        "exports/PiSpacer3.stl": 7944,
+        "exports/PiSpacer4.stl": 7442,
+        "exports/LCDSpacer1.stl": 4691,
+        "exports/LCDFasteners1.stl": 3074,
+        "exports/LCDSpacer2.stl": 5557,
+        "exports/LCDFasteners2.stl": 3065,
+        "exports/LCDSpacer3.stl": 0,
+        "exports/LCDFasteners3.stl": 2315,
+        "exports/LCDSpacer4.stl": 4326,
+        "exports/LCDFasteners4.stl": 2530,
+        "exports/PiUpperFasteners.stl": 3241,
+        "exports/LCD_PCB.stl": 59997,
+        "exports/LCD_Panel.stl": 106906,
+        "exports/LCD_Active.stl": 197539,
+        "exports/LCD_HeaderCollar.stl": 0,
+        "exports/LCD_HeaderPins.stl": 0,
+        "exports/SW1_Body.stl": 4524,
+        "exports/SW1_Actuator.stl": 1215,
+        "exports/SW1_Leads.stl": 154,
+        "exports/SW2_Body.stl": 4522,
+        "exports/SW2_Actuator.stl": 1213,
+        "exports/SW2_Leads.stl": 157,
+        "exports/SW3_Body.stl": 4017,
+        "exports/SW3_Actuator.stl": 1216,
+        "exports/SW3_Leads.stl": 78,
+        "exports/Sensor_J5.stl": 22662,
+        "exports/SensorCollar_J5.stl": 0,
+        "exports/SensorPins_J5.stl": 0,
+        "exports/Sensor_J3.stl": 0,
+        "exports/Sensor_J4.stl": 21367,
+        "exports/SensorCollar_J4.stl": 344,
+        "exports/SensorPins_J4.stl": 0,
+        "exports/Amp_PCB.stl": 13129,
+        "exports/Amp_IC.stl": 410,
+        "exports/Amp_Passives.stl": 1774,
+        "exports/Amp_TerminalReference.stl": 11448,
+        "exports/Amp_TerminalMetal.stl": 4,
+        "exports/Amp_HeaderCollar.stl": 568,
+        "exports/Amp_HeaderPins.stl": 794,
+        "exports/Amp_SocketBody.stl": 5806,
+        "exports/Amp_SocketTails.stl": 182
+      },
+      "view_vector": [
+        0.4638190389085011,
+        -0.5848153099281101,
+        0.6654794906078495
+      ],
+      "world_up": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "render_seconds": 1.59,
+      "configuration": "Case-free REV E compact assembly; selected Adafruit #3006 upright between microphone and light sensor, optical/acoustic faces outward +KiCad Y (world \u2212Y), right key faces +X",
+      "amplifier_source_caveat": "Official Adafruit 2022 STEP board and parts; separate green terminal is drawing-derived reference only, not verified current #3006 terminal CAD.",
+      "speaker_status": "Unselected and not modeled; no speaker wires are shown.",
+      "nominal_carrier_mm": [
+        90,
+        60
+      ],
+      "nominal_pi_pcb_mm": [
+        85,
+        56
+      ]
+    },
+    "02_case_free_pi_underside.png": {
+      "pixel_bounds": [
+        677,
+        389,
+        1722,
+        1380
+      ],
+      "viewport": [
+        400,
+        340,
+        2000,
+        1430
+      ],
+      "clipped": false,
+      "meshes": [
+        {
+          "source": "exports/Pi_pcb.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Pi_ports.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Pi_chips.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Pi_details.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Pi_surface_shells.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/CarrierPCB.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/CarrierPads.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_C3.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_F1.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R7.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_J2.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R2.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_J8.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R12.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_D2.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R14.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_C2.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_Q2.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_J9.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_Q1.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R1.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_C5.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_J14.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R13.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R15.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R3.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_C4.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_J5.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R5.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R10.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R8.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_J3.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R11.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R9.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_C1.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R6.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_J4.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R16.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_R4.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Package_J1.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/PiSpacer1.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/PiSpacer2.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/PiSpacer3.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/PiSpacer4.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/LCDSpacer1.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/LCDFasteners1.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/LCDSpacer2.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/LCDFasteners2.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/LCDSpacer3.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/LCDFasteners3.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/LCDSpacer4.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/LCDFasteners4.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/PiUpperFasteners.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/LCD_PCB.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/LCD_Panel.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/LCD_Active.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/LCD_HeaderCollar.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/LCD_HeaderPins.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/SW1_Body.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/SW1_Actuator.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/SW1_Leads.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/SW2_Body.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/SW2_Actuator.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/SW2_Leads.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/SW3_Body.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/SW3_Actuator.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/SW3_Leads.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Sensor_J5.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/SensorCollar_J5.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/SensorPins_J5.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Sensor_J3.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Sensor_J4.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/SensorCollar_J4.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/SensorPins_J4.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Amp_PCB.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Amp_IC.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Amp_Passives.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Amp_TerminalReference.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Amp_TerminalMetal.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Amp_HeaderCollar.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Amp_HeaderPins.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Amp_SocketBody.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "exports/Amp_SocketTails.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "visible_pixels_by_mesh": {
+        "exports/Pi_pcb.stl": 293911,
+        "exports/Pi_ports.stl": 68189,
+        "exports/Pi_chips.stl": 10460,
+        "exports/Pi_details.stl": 17006,
+        "exports/Pi_surface_shells.stl": 3893,
+        "exports/CarrierPCB.stl": 140195,
+        "exports/CarrierPads.stl": 0,
+        "exports/Package_C3.stl": 0,
+        "exports/Package_F1.stl": 0,
+        "exports/Package_R7.stl": 0,
+        "exports/Package_J2.stl": 356,
+        "exports/Package_R2.stl": 0,
+        "exports/Package_J8.stl": 0,
+        "exports/Package_R12.stl": 0,
+        "exports/Package_D2.stl": 0,
+        "exports/Package_R14.stl": 0,
+        "exports/Package_C2.stl": 0,
+        "exports/Package_Q2.stl": 0,
+        "exports/Package_J9.stl": 0,
+        "exports/Package_Q1.stl": 0,
+        "exports/Package_R1.stl": 0,
+        "exports/Package_C5.stl": 0,
+        "exports/Package_J14.stl": 0,
+        "exports/Package_R13.stl": 0,
+        "exports/Package_R15.stl": 0,
+        "exports/Package_R3.stl": 0,
+        "exports/Package_C4.stl": 0,
+        "exports/Package_J5.stl": 521,
+        "exports/Package_R5.stl": 0,
+        "exports/Package_R10.stl": 0,
+        "exports/Package_R8.stl": 0,
+        "exports/Package_J3.stl": 497,
+        "exports/Package_R11.stl": 0,
+        "exports/Package_R9.stl": 0,
+        "exports/Package_C1.stl": 0,
+        "exports/Package_R6.stl": 0,
+        "exports/Package_J4.stl": 454,
+        "exports/Package_R16.stl": 0,
+        "exports/Package_R4.stl": 0,
+        "exports/Package_J1.stl": 0,
+        "exports/PiSpacer1.stl": 141,
+        "exports/PiSpacer2.stl": 139,
+        "exports/PiSpacer3.stl": 7564,
+        "exports/PiSpacer4.stl": 8532,
+        "exports/LCDSpacer1.stl": 3559,
+        "exports/LCDFasteners1.stl": 2822,
+        "exports/LCDSpacer2.stl": 3771,
+        "exports/LCDFasteners2.stl": 3134,
+        "exports/LCDSpacer3.stl": 0,
+        "exports/LCDFasteners3.stl": 0,
+        "exports/LCDSpacer4.stl": 1674,
+        "exports/LCDFasteners4.stl": 2887,
+        "exports/PiUpperFasteners.stl": 0,
+        "exports/LCD_PCB.stl": 29935,
+        "exports/LCD_Panel.stl": 4214,
+        "exports/LCD_Active.stl": 0,
+        "exports/LCD_HeaderCollar.stl": 0,
+        "exports/LCD_HeaderPins.stl": 0,
+        "exports/SW1_Body.stl": 980,
+        "exports/SW1_Actuator.stl": 970,
+        "exports/SW1_Leads.stl": 553,
+        "exports/SW2_Body.stl": 980,
+        "exports/SW2_Actuator.stl": 971,
+        "exports/SW2_Leads.stl": 554,
+        "exports/SW3_Body.stl": 994,
+        "exports/SW3_Actuator.stl": 972,
+        "exports/SW3_Leads.stl": 550,
+        "exports/Sensor_J5.stl": 18849,
+        "exports/SensorCollar_J5.stl": 6,
+        "exports/SensorPins_J5.stl": 0,
+        "exports/Sensor_J3.stl": 0,
+        "exports/Sensor_J4.stl": 17137,
+        "exports/SensorCollar_J4.stl": 125,
+        "exports/SensorPins_J4.stl": 0,
+        "exports/Amp_PCB.stl": 14230,
+        "exports/Amp_IC.stl": 802,
+        "exports/Amp_Passives.stl": 2323,
+        "exports/Amp_TerminalReference.stl": 9495,
+        "exports/Amp_TerminalMetal.stl": 0,
+        "exports/Amp_HeaderCollar.stl": 2234,
+        "exports/Amp_HeaderPins.stl": 731,
+        "exports/Amp_SocketBody.stl": 1452,
+        "exports/Amp_SocketTails.stl": 824
+      },
+      "view_vector": [
+        0.4908318230784762,
+        -0.5577634353164502,
+        -0.6693161223797403
+      ],
+      "world_up": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "render_seconds": 1.46
+    },
+    "03_case_free_exploded_z_only.png": {
+      "pixel_bounds": [
+        843,
+        342,
+        1536,
+        1447
+      ],
+      "viewport": [
+        530,
+        300,
+        1850,
+        1490
+      ],
+      "clipped": false,
+      "meshes": [
+        {
+          "source": "exports/Pi_pcb.stl",
+          "translation_mm": [
+            0,
+            0,
+            0.0
+          ]
+        },
+        {
+          "source": "exports/Pi_ports.stl",
+          "translation_mm": [
+            0,
+            0,
+            0.0
+          ]
+        },
+        {
+          "source": "exports/Pi_chips.stl",
+          "translation_mm": [
+            0,
+            0,
+            0.0
+          ]
+        },
+        {
+          "source": "exports/Pi_details.stl",
+          "translation_mm": [
+            0,
+            0,
+            0.0
+          ]
+        },
+        {
+          "source": "exports/Pi_surface_shells.stl",
+          "translation_mm": [
+            0,
+            0,
+            0.0
+          ]
+        },
+        {
+          "source": "exports/CarrierPCB.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/CarrierPads.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_C3.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_F1.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_R7.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_J2.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_R2.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_J8.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_R12.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_D2.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_R14.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_C2.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_Q2.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_J9.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_Q1.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_R1.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_C5.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_J14.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_R13.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_R15.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_R3.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_C4.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_J5.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_R5.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_R10.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_R8.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_J3.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_R11.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_R9.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_C1.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_R6.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_J4.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_R16.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_R4.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Package_J1.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/PiSpacer1.stl",
+          "translation_mm": [
+            0,
+            0,
+            22.0
+          ]
+        },
+        {
+          "source": "exports/PiSpacer2.stl",
+          "translation_mm": [
+            0,
+            0,
+            22.0
+          ]
+        },
+        {
+          "source": "exports/PiSpacer3.stl",
+          "translation_mm": [
+            0,
+            0,
+            22.0
+          ]
+        },
+        {
+          "source": "exports/PiSpacer4.stl",
+          "translation_mm": [
+            0,
+            0,
+            22.0
+          ]
+        },
+        {
+          "source": "exports/LCDSpacer1.stl",
+          "translation_mm": [
+            0,
+            0,
+            76.0
+          ]
+        },
+        {
+          "source": "exports/LCDFasteners1.stl",
+          "translation_mm": [
+            0,
+            0,
+            76.0
+          ]
+        },
+        {
+          "source": "exports/LCDSpacer2.stl",
+          "translation_mm": [
+            0,
+            0,
+            76.0
+          ]
+        },
+        {
+          "source": "exports/LCDFasteners2.stl",
+          "translation_mm": [
+            0,
+            0,
+            76.0
+          ]
+        },
+        {
+          "source": "exports/LCDSpacer3.stl",
+          "translation_mm": [
+            0,
+            0,
+            76.0
+          ]
+        },
+        {
+          "source": "exports/LCDFasteners3.stl",
+          "translation_mm": [
+            0,
+            0,
+            76.0
+          ]
+        },
+        {
+          "source": "exports/LCDSpacer4.stl",
+          "translation_mm": [
+            0,
+            0,
+            76.0
+          ]
+        },
+        {
+          "source": "exports/LCDFasteners4.stl",
+          "translation_mm": [
+            0,
+            0,
+            76.0
+          ]
+        },
+        {
+          "source": "exports/PiUpperFasteners.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/LCD_PCB.stl",
+          "translation_mm": [
+            0,
+            0,
+            100.0
+          ]
+        },
+        {
+          "source": "exports/LCD_Panel.stl",
+          "translation_mm": [
+            0,
+            0,
+            100.0
+          ]
+        },
+        {
+          "source": "exports/LCD_Active.stl",
+          "translation_mm": [
+            0,
+            0,
+            100.0
+          ]
+        },
+        {
+          "source": "exports/LCD_HeaderCollar.stl",
+          "translation_mm": [
+            0,
+            0,
+            100.0
+          ]
+        },
+        {
+          "source": "exports/LCD_HeaderPins.stl",
+          "translation_mm": [
+            0,
+            0,
+            100.0
+          ]
+        },
+        {
+          "source": "exports/SW1_Body.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/SW1_Actuator.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/SW1_Leads.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/SW2_Body.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/SW2_Actuator.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/SW2_Leads.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/SW3_Body.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/SW3_Actuator.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/SW3_Leads.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Sensor_J5.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/SensorCollar_J5.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/SensorPins_J5.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Sensor_J3.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Sensor_J4.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/SensorCollar_J4.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/SensorPins_J4.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Amp_PCB.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Amp_IC.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Amp_Passives.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Amp_TerminalReference.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Amp_TerminalMetal.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Amp_HeaderCollar.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Amp_HeaderPins.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Amp_SocketBody.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        },
+        {
+          "source": "exports/Amp_SocketTails.stl",
+          "translation_mm": [
+            0,
+            0,
+            45.0
+          ]
+        }
+      ],
+      "visible_pixels_by_mesh": {
+        "exports/Pi_pcb.stl": 28993,
+        "exports/Pi_ports.stl": 68680,
+        "exports/Pi_chips.stl": 5580,
+        "exports/Pi_details.stl": 13371,
+        "exports/Pi_surface_shells.stl": 3741,
+        "exports/CarrierPCB.stl": 52684,
+        "exports/CarrierPads.stl": 1052,
+        "exports/Package_C3.stl": 161,
+        "exports/Package_F1.stl": 263,
+        "exports/Package_R7.stl": 89,
+        "exports/Package_J2.stl": 9072,
+        "exports/Package_R2.stl": 0,
+        "exports/Package_J8.stl": 1088,
+        "exports/Package_R12.stl": 0,
+        "exports/Package_D2.stl": 130,
+        "exports/Package_R14.stl": 0,
+        "exports/Package_C2.stl": 26,
+        "exports/Package_Q2.stl": 205,
+        "exports/Package_J9.stl": 1641,
+        "exports/Package_Q1.stl": 203,
+        "exports/Package_R1.stl": 0,
+        "exports/Package_C5.stl": 162,
+        "exports/Package_J14.stl": 688,
+        "exports/Package_R13.stl": 73,
+        "exports/Package_R15.stl": 87,
+        "exports/Package_R3.stl": 85,
+        "exports/Package_C4.stl": 154,
+        "exports/Package_J5.stl": 0,
+        "exports/Package_R5.stl": 86,
+        "exports/Package_R10.stl": 86,
+        "exports/Package_R8.stl": 87,
+        "exports/Package_J3.stl": 880,
+        "exports/Package_R11.stl": 0,
+        "exports/Package_R9.stl": 86,
+        "exports/Package_C1.stl": 2103,
+        "exports/Package_R6.stl": 89,
+        "exports/Package_J4.stl": 1469,
+        "exports/Package_R16.stl": 83,
+        "exports/Package_R4.stl": 0,
+        "exports/Package_J1.stl": 1050,
+        "exports/PiSpacer1.stl": 1139,
+        "exports/PiSpacer2.stl": 4718,
+        "exports/PiSpacer3.stl": 5189,
+        "exports/PiSpacer4.stl": 5189,
+        "exports/LCDSpacer1.stl": 2789,
+        "exports/LCDFasteners1.stl": 1861,
+        "exports/LCDSpacer2.stl": 2720,
+        "exports/LCDFasteners2.stl": 1898,
+        "exports/LCDSpacer3.stl": 702,
+        "exports/LCDFasteners3.stl": 806,
+        "exports/LCDSpacer4.stl": 2720,
+        "exports/LCDFasteners4.stl": 1894,
+        "exports/PiUpperFasteners.stl": 3617,
+        "exports/LCD_PCB.stl": 19035,
+        "exports/LCD_Panel.stl": 33473,
+        "exports/LCD_Active.stl": 52532,
+        "exports/LCD_HeaderCollar.stl": 4,
+        "exports/LCD_HeaderPins.stl": 100,
+        "exports/SW1_Body.stl": 2180,
+        "exports/SW1_Actuator.stl": 448,
+        "exports/SW1_Leads.stl": 76,
+        "exports/SW2_Body.stl": 2181,
+        "exports/SW2_Actuator.stl": 450,
+        "exports/SW2_Leads.stl": 76,
+        "exports/SW3_Body.stl": 2205,
+        "exports/SW3_Actuator.stl": 447,
+        "exports/SW3_Leads.stl": 82,
+        "exports/Sensor_J5.stl": 8905,
+        "exports/SensorCollar_J5.stl": 0,
+        "exports/SensorPins_J5.stl": 0,
+        "exports/Sensor_J3.stl": 9486,
+        "exports/Sensor_J4.stl": 8712,
+        "exports/SensorCollar_J4.stl": 150,
+        "exports/SensorPins_J4.stl": 0,
+        "exports/Amp_PCB.stl": 5870,
+        "exports/Amp_IC.stl": 335,
+        "exports/Amp_Passives.stl": 680,
+        "exports/Amp_TerminalReference.stl": 4148,
+        "exports/Amp_TerminalMetal.stl": 25,
+        "exports/Amp_HeaderCollar.stl": 223,
+        "exports/Amp_HeaderPins.stl": 314,
+        "exports/Amp_SocketBody.stl": 1772,
+        "exports/Amp_SocketTails.stl": 6
+      },
+      "view_vector": [
+        0.5632638698251111,
+        -0.6705522259822752,
+        0.4827976027072381
+      ],
+      "world_up": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "render_seconds": 1.33,
+      "pcb_translation_check": "Every exploded item has translation [0, 0, Z]; no X/Y movement, rotation or scaling.",
+      "all_translations_z_only": true
+    },
+    "04_case_free_actual_brep_sections.png": {
+      "panels": [
+        {
+          "pixel_bounds": [
+            204,
+            575,
+            1035,
+            1169
+          ],
+          "viewport": [
+            100,
+            445,
+            1140,
+            1300
+          ],
+          "clipped": false,
+          "meshes": [
+            {
+              "source": "renders/sections/lcd_connector_Pi_pcb.stl",
+              "translation_mm": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "source": "renders/sections/lcd_connector_Pi_chips.stl",
+              "translation_mm": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "source": "renders/sections/lcd_connector_Pi_details.stl",
+              "translation_mm": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "source": "renders/sections/lcd_connector_CarrierPCB.stl",
+              "translation_mm": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "source": "renders/sections/lcd_connector_CarrierPads.stl",
+              "translation_mm": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "source": "renders/sections/lcd_connector_Package_J2.stl",
+              "translation_mm": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "source": "renders/sections/lcd_connector_PiSpacer1.stl",
+              "translation_mm": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "source": "renders/sections/lcd_connector_PiSpacer3.stl",
+              "translation_mm": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "source": "renders/sections/lcd_connector_PiUpperFasteners.stl",
+              "translation_mm": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "source": "renders/sections/lcd_connector_LCD_PCB.stl",
+              "translation_mm": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "source": "renders/sections/lcd_connector_LCD_HeaderCollar.stl",
+              "translation_mm": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "source": "renders/sections/lcd_connector_LCD_HeaderPins.stl",
+              "translation_mm": [
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "visible_pixels_by_mesh": {
+            "renders/sections/lcd_connector_Pi_pcb.stl": 13209,
+            "renders/sections/lcd_connector_Pi_chips.stl": 1005,
+            "renders/sections/lcd_connector_Pi_details.stl": 464,
+            "renders/sections/lcd_connector_CarrierPCB.stl": 14036,
+            "renders/sections/lcd_connector_CarrierPads.stl": 0,
+            "renders/sections/lcd_connector_Package_J2.stl": 51395,
+            "renders/sections/lcd_connector_PiSpacer1.stl": 17697,
+            "renders/sections/lcd_connector_PiSpacer3.stl": 18044,
+            "renders/sections/lcd_connector_PiUpperFasteners.stl": 4785,
+            "renders/sections/lcd_connector_LCD_PCB.stl": 15246,
+            "renders/sections/lcd_connector_LCD_HeaderCollar.stl": 17009,
+            "renders/sections/lcd_connector_LCD_HeaderPins.stl": 8846
+          },
+          "view_vector": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "world_up": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "render_seconds": 0.23,
+          "section_spec": {
+            "name": "lcd_connector",
+            "axis": "x",
+            "at": 5.2,
+            "thickness": 0.04,
+            "title": "Direct14-pin connector / nominal engagement",
+            "note": "12=8.5+8.38-4.88 mm; female contact depth unverified"
+          }
+        },
+        {
+          "pixel_bounds": [
+            1364,
+            613,
+            2195,
+            1131
+          ],
+          "viewport": [
+            1260,
+            445,
+            2300,
+            1300
+          ],
+          "clipped": false,
+          "meshes": [
+            {
+              "source": "renders/sections/amplifier_connector_Pi_pcb.stl",
+              "translation_mm": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "source": "renders/sections/amplifier_connector_Pi_ports.stl",
+              "translation_mm": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "source": "renders/sections/amplifier_connector_Pi_details.stl",
+              "translation_mm": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "source": "renders/sections/amplifier_connector_CarrierPCB.stl",
+              "translation_mm": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "source": "renders/sections/amplifier_connector_CarrierPads.stl",
+              "translation_mm": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "source": "renders/sections/amplifier_connector_Package_C1.stl",
+              "translation_mm": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "source": "renders/sections/amplifier_connector_Package_J1.stl",
+              "translation_mm": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "source": "renders/sections/amplifier_connector_LCD_PCB.stl",
+              "translation_mm": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "source": "renders/sections/amplifier_connector_LCD_Panel.stl",
+              "translation_mm": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "source": "renders/sections/amplifier_connector_LCD_Active.stl",
+              "translation_mm": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "source": "renders/sections/amplifier_connector_Amp_PCB.stl",
+              "translation_mm": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "source": "renders/sections/amplifier_connector_Amp_IC.stl",
+              "translation_mm": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "source": "renders/sections/amplifier_connector_Amp_TerminalReference.stl",
+              "translation_mm": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "source": "renders/sections/amplifier_connector_Amp_HeaderCollar.stl",
+              "translation_mm": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "source": "renders/sections/amplifier_connector_Amp_HeaderPins.stl",
+              "translation_mm": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "source": "renders/sections/amplifier_connector_Amp_SocketBody.stl",
+              "translation_mm": [
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "visible_pixels_by_mesh": {
+            "renders/sections/amplifier_connector_Pi_pcb.stl": 9525,
+            "renders/sections/amplifier_connector_Pi_ports.stl": 2890,
+            "renders/sections/amplifier_connector_Pi_details.stl": 176,
+            "renders/sections/amplifier_connector_CarrierPCB.stl": 12024,
+            "renders/sections/amplifier_connector_CarrierPads.stl": 0,
+            "renders/sections/amplifier_connector_Package_C1.stl": 4236,
+            "renders/sections/amplifier_connector_Package_J1.stl": 5509,
+            "renders/sections/amplifier_connector_LCD_PCB.stl": 10206,
+            "renders/sections/amplifier_connector_LCD_Panel.stl": 25515,
+            "renders/sections/amplifier_connector_LCD_Active.stl": 490,
+            "renders/sections/amplifier_connector_Amp_PCB.stl": 3582,
+            "renders/sections/amplifier_connector_Amp_IC.stl": 373,
+            "renders/sections/amplifier_connector_Amp_TerminalReference.stl": 7680,
+            "renders/sections/amplifier_connector_Amp_HeaderCollar.stl": 800,
+            "renders/sections/amplifier_connector_Amp_HeaderPins.stl": 743,
+            "renders/sections/amplifier_connector_Amp_SocketBody.stl": 2133
+          },
+          "view_vector": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "world_up": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "render_seconds": 0.24,
+          "section_spec": {
+            "name": "amplifier_connector",
+            "axis": "x",
+            "at": 47.69,
+            "thickness": 0.04,
+            "title": "Direct vertical amp connector / terminal reference",
+            "note": "Socket mouthY60.75; collar offcarrier; full seating and secondary retention unresolved"
+          }
+        }
+      ],
+      "section_method": "FreeCAD Part.Shape.common with exact manifest section slabs (or requested halfspace); actual planar cut faces retained"
+    },
+    "05_lcd_support_port_section.png": {
+      "pixel_bounds": [
+        684,
+        493,
+        1715,
+        1226
+      ],
+      "viewport": [
+        620,
+        410,
+        1780,
+        1310
+      ],
+      "clipped": false,
+      "meshes": [
+        {
+          "source": "renders/sections/lcd_support_usb_lan_Pi_ports.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "renders/sections/lcd_support_usb_lan_CarrierPCB.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "renders/sections/lcd_support_usb_lan_LCDSpacer1.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "renders/sections/lcd_support_usb_lan_LCDFasteners1.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "renders/sections/lcd_support_usb_lan_LCDSpacer2.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "renders/sections/lcd_support_usb_lan_LCDFasteners2.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "source": "renders/sections/lcd_support_usb_lan_LCD_PCB.stl",
+          "translation_mm": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "visible_pixels_by_mesh": {
+        "renders/sections/lcd_support_usb_lan_Pi_ports.stl": 68883,
+        "renders/sections/lcd_support_usb_lan_CarrierPCB.stl": 24894,
+        "renders/sections/lcd_support_usb_lan_LCDSpacer1.stl": 8280,
+        "renders/sections/lcd_support_usb_lan_LCDFasteners1.stl": 18318,
+        "renders/sections/lcd_support_usb_lan_LCDSpacer2.stl": 8280,
+        "renders/sections/lcd_support_usb_lan_LCDFasteners2.stl": 18318,
+        "renders/sections/lcd_support_usb_lan_LCD_PCB.stl": 20250
+      },
+      "view_vector": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "world_up": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "render_seconds": 0.22,
+      "section_spec": {
+        "name": "lcd_support_usb_lan",
+        "axis": "x",
+        "at": 86.2,
+        "thickness": 0.04,
+        "title": "LCD supports above USB2 and Ethernet /25mm stack",
+        "note": "Two upward/downward6mm screws into12mm female spacer; no nut/stud below carrier"
+      },
+      "section_method": "FreeCAD Part.Shape.common with exact manifest section slabs (or requested halfspace); actual planar cut faces retained",
+      "included_source_objects": [
+        "Pi_ports",
+        "CarrierPCB",
+        "LCDSpacer1",
+        "LCDFasteners1",
+        "LCDSpacer2",
+        "LCDFasteners2",
+        "LCD_PCB"
+      ],
+      "omitted_noncritical_objects": "Only LCD board, carrier, right LCD spacers/complete screws and official port geometry are included in this targeted section.",
+      "clearance_report_sha256": "39b8cf4dc5992d4c76432e6e4a3e1969891f495f422fdac2df3e861bec3407e8",
+      "clearance_mm": {
+        "minimum_nominal_usb2": 6.574999228600003,
+        "minimum_nominal_rj45": 9.3,
+        "max_3mm_head_usb2": 5.9749992286000015,
+        "max_3mm_head_rj45": 8.7
+      },
+      "key_z_planes_mm": {
+        "carrier_bottom": 25,
+        "carrier_top": 26.6,
+        "lcd_rear": 38.6,
+        "lower_head_bottom": 22.6,
+        "usb2_top": 16.0250007714
+      },
+      "section_is_full_3d_minimum_measurement": false,
+      "measurement_note": "Dimensions display full 3D exact-BREP minimum distances from the clearance report on an X=86.2 illustration; reported closest points can lie away from the section plane."
+    }
+  },
+  "installed_mesh_count": 83,
+  "original_triangle_count": 2125710,
+  "excluded_components": [
+    {
+      "object": "SensorMax_J5",
+      "role": "keepout"
+    },
+    {
+      "object": "SensorMax_J3",
+      "role": "keepout"
+    },
+    {
+      "object": "SensorMax_J4",
+      "role": "keepout"
+    },
+    {
+      "object": "Amp_TerminalPlanningMax",
+      "role": "keepout"
+    },
+    {
+      "object": "CoolerReserve",
+      "role": "keepout"
+    },
+    {
+      "object": "GPIOStackReserve",
+      "role": "keepout"
+    }
+  ],
+  "source_files_unchanged_during_render": {
+    "manifest": true,
+    "fcstd": true,
+    "all_loaded_meshes": true,
+    "renderer_script": true
+  },
+  "section_generation": {
+    "method": "FreeCAD Part.Shape.common with exact manifest section slabs (or requested halfspace); actual planar cut faces retained",
+    "source_fcstd": "Companion_REV_E_CaseFree_DRAFT.FCStd",
+    "source_fcstd_sha256": "1a283c3f2bfe2d6e8ca100fed4224d4ff6943b3d1481b4bc761187d29f726c0e",
+    "source_manifest_sha256": "9a78710f7eada4f3fb9342ca00bcbc9e846290da71687e23e91e12245c35fc88",
+    "section_specs": [
+      {
+        "name": "amplifier_connector",
+        "axis": "x",
+        "at": 47.69,
+        "thickness": 0.04,
+        "title": "Direct vertical amp connector / terminal reference",
+        "note": "Socket mouthY60.75; collar offcarrier; full seating and secondary retention unresolved"
+      },
+      {
+        "name": "lcd_support_usb_lan",
+        "axis": "x",
+        "at": 86.2,
+        "thickness": 0.04,
+        "title": "LCD supports above USB2 and Ethernet /25mm stack",
+        "note": "Two upward/downward6mm screws into12mm female spacer; no nut/stud below carrier"
+      },
+      {
+        "name": "lcd_connector",
+        "axis": "x",
+        "at": 5.2,
+        "thickness": 0.04,
+        "title": "Direct14-pin connector / nominal engagement",
+        "note": "12=8.5+8.38-4.88 mm; female contact depth unverified"
+      },
+      {
+        "name": "sensor_port",
+        "axis": "x",
+        "at": 72.08,
+        "thickness": 0.04,
+        "title": "Right-angle sensor socket above Pi Ethernet",
+        "note": "Model tail top-reference and conservative below-board tail check distinguished"
+      }
+    ],
+    "meshes": [
+      {
+        "cut": "amplifier_connector",
+        "name": "Pi5 official STEP / pcb",
+        "source_object": "Pi_pcb",
+        "mesh": "amplifier_connector_Pi_pcb.stl",
+        "color": [
+          0.12999999523162842,
+          0.4300000071525574,
+          0.2800000011920929,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 2.858240000000455,
+        "area_mm2": 147.49408000000187,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          47.669999999999995,
+          47.71,
+          -56.0,
+          0.0,
+          -1.306,
+          -0.030000000000000027
+        ]
+      },
+      {
+        "cut": "amplifier_connector",
+        "name": "Pi5 official STEP / ports",
+        "source_object": "Pi_ports",
+        "mesh": "amplifier_connector_Pi_ports.stl",
+        "color": [
+          0.6200000047683716,
+          0.6499999761581421,
+          0.6800000071525574,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 0.8835590372365719,
+        "area_mm2": 46.32745569488941,
+        "shape_type": "Compound",
+        "solid_count": 2,
+        "bbox_mm": [
+          47.669999999999995,
+          47.71,
+          -55.42648269215404,
+          -1.2899999999999925,
+          0.0,
+          3.95
+        ]
+      },
+      {
+        "cut": "amplifier_connector",
+        "name": "Pi5 official STEP / details",
+        "source_object": "Pi_details",
+        "mesh": "amplifier_connector_Pi_details.stl",
+        "color": [
+          0.47999998927116394,
+          0.46000000834465027,
+          0.3499999940395355,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 0.046915760448251013,
+        "area_mm2": 3.04955305331375,
+        "shape_type": "Compound",
+        "solid_count": 16,
+        "bbox_mm": [
+          47.669999999999995,
+          47.71,
+          -53.949999999999996,
+          -23.73646446609407,
+          0.0,
+          0.5
+        ]
+      },
+      {
+        "cut": "amplifier_connector",
+        "name": "REV E90x60 compact carrier / KiCad outline and holes",
+        "source_object": "CarrierPCB",
+        "mesh": "amplifier_connector_CarrierPCB.stl",
+        "color": [
+          0.12999999523162842,
+          0.4300000071525574,
+          0.2800000011920929,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 3.7747367358886037,
+        "area_mm2": 193.71296452008204,
+        "shape_type": "Compound",
+        "solid_count": 2,
+        "bbox_mm": [
+          47.669999999999995,
+          47.71,
+          -60.0,
+          0.0,
+          25.0,
+          26.6
+        ]
+      },
+      {
+        "cut": "amplifier_connector",
+        "name": "Nominal through-hole pad rings",
+        "source_object": "CarrierPads",
+        "mesh": "amplifier_connector_CarrierPads.stl",
+        "color": [
+          0.7699999809265137,
+          0.6399999856948853,
+          0.2800000011920929,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 0.0009521464714663976,
+        "area_mm2": 0.10763132374242075,
+        "shape_type": "Compound",
+        "solid_count": 2,
+        "bbox_mm": [
+          47.669999999999995,
+          47.71,
+          -51.73997385151711,
+          -50.040026148482895,
+          26.6,
+          26.635
+        ]
+      },
+      {
+        "cut": "amplifier_connector",
+        "name": "C1 / 47uF 16V 6.3x5mm polarized",
+        "source_object": "Package_C1",
+        "mesh": "amplifier_connector_Package_C1.stl",
+        "color": [
+          0.5099999904632568,
+          0.41999998688697815,
+          0.2800000011920929,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 1.3078619978784987,
+        "area_mm2": 66.40387796390041,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          47.66999999999983,
+          47.71000000000021,
+          -21.3,
+          -14.7,
+          26.75,
+          32.0
+        ]
+      },
+      {
+        "cut": "amplifier_connector",
+        "name": "J1 / Raspberry Pi 5 underside GPIO",
+        "source_object": "Package_J1",
+        "mesh": "amplifier_connector_Package_J1.stl",
+        "color": [
+          0.14000000059604645,
+          0.1599999964237213,
+          0.18000000715255737,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 1.7001066666669415,
+        "area_mm2": 86.10773333333402,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          47.66999999999999,
+          47.71,
+          -6.04,
+          -0.9599999999999951,
+          16.5,
+          25.0
+        ]
+      },
+      {
+        "cut": "amplifier_connector",
+        "name": "MSP2807 V1.2 nominal LCD PCB / drawing-derived",
+        "source_object": "LCD_PCB",
+        "mesh": "amplifier_connector_LCD_PCB.stl",
+        "color": [
+          0.6700000166893005,
+          0.1899999976158142,
+          0.18000000715255737,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 3.2000000000004976,
+        "area_mm2": 164.12800000000004,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          47.669999999999995,
+          47.71,
+          -56.1,
+          -6.100000000000001,
+          38.6,
+          40.2
+        ]
+      },
+      {
+        "cut": "amplifier_connector",
+        "name": "LCD tape +2.3mm panel +1.2mm touch / nominal",
+        "source_object": "LCD_Panel",
+        "mesh": "amplifier_connector_LCD_Panel.stl",
+        "color": [
+          0.07999999821186066,
+          0.15000000596046448,
+          0.1899999976158142,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 8.000000000001249,
+        "area_mm2": 404.3200000000007,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          47.669999999999995,
+          47.71,
+          -56.1,
+          -6.100000000000001,
+          40.2,
+          44.2
+        ]
+      },
+      {
+        "cut": "amplifier_connector",
+        "name": "V1.2 active area57.6x43.2 / optical mapping conditional",
+        "source_object": "LCD_Active",
+        "mesh": "amplifier_connector_LCD_Active.stl",
+        "color": [
+          0.10000000149011612,
+          0.3499999940395355,
+          0.4399999976158142,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 0.03456000000000876,
+        "area_mm2": 5.185600000001425,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          47.669999999999995,
+          47.71,
+          -52.7,
+          -9.5,
+          44.2,
+          44.22
+        ]
+      },
+      {
+        "cut": "amplifier_connector",
+        "name": "Adafruit3006 PCB / official2022 CAD",
+        "source_object": "Amp_PCB",
+        "mesh": "amplifier_connector_Amp_PCB.stl",
+        "color": [
+          0.10000000149011612,
+          0.30000001192092896,
+          0.5899999737739563,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 1.100262592074773,
+        "area_mm2": 56.89726045826028,
+        "shape_type": "Compound",
+        "solid_count": 3,
+        "bbox_mm": [
+          47.669999999999995,
+          47.71,
+          -64.86,
+          -63.29,
+          25.310000000000002,
+          44.36
+        ]
+      },
+      {
+        "cut": "amplifier_connector",
+        "name": "Adafruit3006 IC and leads / official CAD",
+        "source_object": "Amp_IC",
+        "mesh": "amplifier_connector_Amp_IC.stl",
+        "color": [
+          0.14000000059604645,
+          0.1599999964237213,
+          0.18000000715255737,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 0.1135630000000175,
+        "area_mm2": 5.989538023074009,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          47.669999999999995,
+          47.71,
+          -65.8601,
+          -64.9101,
+          31.43,
+          34.428
+        ]
+      },
+      {
+        "cut": "amplifier_connector",
+        "name": "Pre-soldered terminal / separate drawing REFERENCE",
+        "source_object": "Amp_TerminalReference",
+        "mesh": "amplifier_connector_Amp_TerminalReference.stl",
+        "color": [
+          0.11999999731779099,
+          0.4699999988079071,
+          0.27000001072883606,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 2.3800000000003725,
+        "area_mm2": 120.24000000000018,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          47.669999999999995,
+          47.71,
+          -73.36,
+          -64.86,
+          37.404,
+          44.404
+        ]
+      },
+      {
+        "cut": "amplifier_connector",
+        "name": "Amp straight male collar / source-drawn nominal",
+        "source_object": "Amp_HeaderCollar",
+        "mesh": "amplifier_connector_Amp_HeaderCollar.stl",
+        "color": [
+          0.14000000059604645,
+          0.1599999964237213,
+          0.18000000715255737,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 0.2580640000000395,
+        "area_mm2": 13.309599999999982,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          47.669999999999995,
+          47.71,
+          -63.29,
+          -60.75,
+          26.580000000000002,
+          29.12
+        ]
+      },
+      {
+        "cut": "amplifier_connector",
+        "name": "Amp seven straight male pins / conditional seating",
+        "source_object": "Amp_HeaderPins",
+        "mesh": "amplifier_connector_Amp_HeaderPins.stl",
+        "color": [
+          0.7699999809265137,
+          0.6399999856948853,
+          0.2800000011920929,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 0.27736800000004175,
+        "area_mm2": 14.79279999999995,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          47.669999999999995,
+          47.71,
+          -65.83,
+          -54.91,
+          27.532500000000002,
+          28.1675
+        ]
+      },
+      {
+        "cut": "amplifier_connector",
+        "name": "J6 Adafruit1542 cut7 / conservative cut-body allocation",
+        "source_object": "Amp_SocketBody",
+        "mesh": "amplifier_connector_Amp_SocketBody.stl",
+        "color": [
+          0.14000000059604645,
+          0.1599999964237213,
+          0.18000000715255737,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 0.7650000000001198,
+        "area_mm2": 39.3300000000002,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          47.669999999999995,
+          47.71,
+          -60.75,
+          -52.25,
+          26.6,
+          29.1
+        ]
+      },
+      {
+        "cut": "lcd_support_usb_lan",
+        "name": "Pi5 official STEP / ports",
+        "source_object": "Pi_ports",
+        "mesh": "lcd_support_usb_lan_Pi_ports.stl",
+        "color": [
+          0.6200000047683716,
+          0.6499999761581421,
+          0.6800000071525574,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 9.284626624932317,
+        "area_mm2": 494.03199165271866,
+        "shape_type": "Compound",
+        "solid_count": 62,
+        "bbox_mm": [
+          86.17999999999999,
+          86.22000000000003,
+          -53.715,
+          -2.450317691275,
+          0.0,
+          15.738542069505401
+        ]
+      },
+      {
+        "cut": "lcd_support_usb_lan",
+        "name": "REV E90x60 compact carrier / KiCad outline and holes",
+        "source_object": "CarrierPCB",
+        "mesh": "lcd_support_usb_lan_CarrierPCB.stl",
+        "color": [
+          0.12999999523162842,
+          0.4300000071525574,
+          0.2800000011920929,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 3.430410666915995,
+        "area_mm2": 176.19362006328464,
+        "shape_type": "Compound",
+        "solid_count": 3,
+        "bbox_mm": [
+          86.18,
+          86.22,
+          -60.0,
+          0.0,
+          25.0,
+          26.6
+        ]
+      },
+      {
+        "cut": "lcd_support_usb_lan",
+        "name": "PCB-owned LCD12mm M3 spacer 1",
+        "source_object": "LCDSpacer1",
+        "mesh": "lcd_support_usb_lan_LCDSpacer1.stl",
+        "color": [
+          0.7699999809265137,
+          0.7300000190734863,
+          0.5299999713897705,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 1.1040167280254238,
+        "area_mm2": 57.30654553191356,
+        "shape_type": "Compound",
+        "solid_count": 2,
+        "bbox_mm": [
+          86.18,
+          86.22,
+          -11.849991919053402,
+          -6.350008080946598,
+          26.6,
+          38.6
+        ]
+      },
+      {
+        "cut": "lcd_support_usb_lan",
+        "name": "LCD complete two-screw hardware envelopes 1",
+        "source_object": "LCDFasteners1",
+        "mesh": "lcd_support_usb_lan_LCDFasteners1.stl",
+        "color": [
+          0.6200000047683716,
+          0.6499999761581421,
+          0.6800000071525574,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 2.476747850635479,
+        "area_mm2": 126.5201873083638,
+        "shape_type": "Compound",
+        "solid_count": 4,
+        "bbox_mm": [
+          86.18,
+          86.22,
+          -11.799991769400968,
+          -6.400008230599031,
+          22.6,
+          42.6
+        ]
+      },
+      {
+        "cut": "lcd_support_usb_lan",
+        "name": "PCB-owned LCD12mm M3 spacer 2",
+        "source_object": "LCDSpacer2",
+        "mesh": "lcd_support_usb_lan_LCDSpacer2.stl",
+        "color": [
+          0.7699999809265137,
+          0.7300000190734863,
+          0.5299999713897705,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 1.1040167280254232,
+        "area_mm2": 57.306545531913564,
+        "shape_type": "Compound",
+        "solid_count": 2,
+        "bbox_mm": [
+          86.18,
+          86.22,
+          -55.8499919190534,
+          -50.3500080809466,
+          26.6,
+          38.6
+        ]
+      },
+      {
+        "cut": "lcd_support_usb_lan",
+        "name": "LCD complete two-screw hardware envelopes 2",
+        "source_object": "LCDFasteners2",
+        "mesh": "lcd_support_usb_lan_LCDFasteners2.stl",
+        "color": [
+          0.6200000047683716,
+          0.6499999761581421,
+          0.6800000071525574,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 2.476747850635478,
+        "area_mm2": 126.52018730836367,
+        "shape_type": "Compound",
+        "solid_count": 4,
+        "bbox_mm": [
+          86.18,
+          86.22,
+          -55.79999176940097,
+          -50.400008230599035,
+          22.6,
+          42.6
+        ]
+      },
+      {
+        "cut": "lcd_support_usb_lan",
+        "name": "MSP2807 V1.2 nominal LCD PCB / drawing-derived",
+        "source_object": "LCD_PCB",
+        "mesh": "lcd_support_usb_lan_LCD_PCB.stl",
+        "color": [
+          0.6700000166893005,
+          0.1899999976158142,
+          0.18000000715255737,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 2.7904106669161233,
+        "area_mm2": 143.3936200632849,
+        "shape_type": "Compound",
+        "solid_count": 3,
+        "bbox_mm": [
+          86.18,
+          86.22,
+          -56.1,
+          -6.100000000000001,
+          38.6,
+          40.2
+        ]
+      },
+      {
+        "cut": "lcd_support_usb_lan",
+        "name": "SW1 PTT/TALK / side tactile body",
+        "source_object": "SW1_Body",
+        "mesh": "lcd_support_usb_lan_SW1_Body.stl",
+        "color": [
+          0.14000000059604645,
+          0.1599999964237213,
+          0.18000000715255737,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 1.987999999999603,
+        "area_mm2": 100.52799999999966,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          86.18,
+          86.22,
+          -24.55,
+          -17.450000000000003,
+          26.6,
+          33.6
+        ]
+      },
+      {
+        "cut": "lcd_support_usb_lan",
+        "name": "SW2 BACK/CANCEL / side tactile body",
+        "source_object": "SW2_Body",
+        "mesh": "lcd_support_usb_lan_SW2_Body.stl",
+        "color": [
+          0.14000000059604645,
+          0.1599999964237213,
+          0.18000000715255737,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 1.987999999999606,
+        "area_mm2": 100.52799999999986,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          86.18,
+          86.22,
+          -36.05,
+          -28.949999999999996,
+          26.6,
+          33.6
+        ]
+      },
+      {
+        "cut": "lcd_support_usb_lan",
+        "name": "SW3 MENU/ACTION / side tactile body",
+        "source_object": "SW3_Body",
+        "mesh": "lcd_support_usb_lan_SW3_Body.stl",
+        "color": [
+          0.14000000059604645,
+          0.1599999964237213,
+          0.18000000715255737,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 1.9879999999996063,
+        "area_mm2": 100.52799999999986,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          86.18,
+          86.22,
+          -47.55,
+          -40.449999999999996,
+          26.6,
+          33.6
+        ]
+      },
+      {
+        "cut": "lcd_connector",
+        "name": "Pi5 official STEP / pcb",
+        "source_object": "Pi_pcb",
+        "mesh": "lcd_connector_Pi_pcb.stl",
+        "color": [
+          0.12999999523162842,
+          0.4300000071525574,
+          0.2800000011920929,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 2.858239999999947,
+        "area_mm2": 147.49408000000108,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          5.18,
+          5.22,
+          -56.0,
+          0.0,
+          -1.306,
+          -0.030000000000000027
+        ]
+      },
+      {
+        "cut": "lcd_connector",
+        "name": "Pi5 official STEP / chips",
+        "source_object": "Pi_chips",
+        "mesh": "lcd_connector_Pi_chips.stl",
+        "color": [
+          0.14000000059604645,
+          0.1599999964237213,
+          0.18000000715255737,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 0.2336176546738456,
+        "area_mm2": 13.873840252881841,
+        "shape_type": "Compound",
+        "solid_count": 5,
+        "bbox_mm": [
+          5.18,
+          5.22,
+          -33.89,
+          -21.939999999999998,
+          -2.755999965668,
+          -1.3359999656679993
+        ]
+      },
+      {
+        "cut": "lcd_connector",
+        "name": "Pi5 official STEP / details",
+        "source_object": "Pi_details",
+        "mesh": "lcd_connector_Pi_details.stl",
+        "color": [
+          0.47999998927116394,
+          0.46000000834465027,
+          0.3499999940395355,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 0.09840319999999797,
+        "area_mm2": 5.683040000000039,
+        "shape_type": "Compound",
+        "solid_count": 14,
+        "bbox_mm": [
+          5.180000000000001,
+          5.22,
+          -42.7,
+          -24.515,
+          -1.685999965668,
+          0.8
+        ]
+      },
+      {
+        "cut": "lcd_connector",
+        "name": "REV E90x60 compact carrier / KiCad outline and holes",
+        "source_object": "CarrierPCB",
+        "mesh": "lcd_connector_CarrierPCB.stl",
+        "color": [
+          0.12999999523162842,
+          0.4300000071525574,
+          0.2800000011920929,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 2.944238990710067,
+        "area_mm2": 152.83663129692604,
+        "shape_type": "Compound",
+        "solid_count": 15,
+        "bbox_mm": [
+          5.180000000000001,
+          5.22,
+          -60.0,
+          0.0,
+          25.0,
+          26.6
+        ]
+      },
+      {
+        "cut": "lcd_connector",
+        "name": "Nominal through-hole pad rings",
+        "source_object": "CarrierPads",
+        "mesh": "lcd_connector_CarrierPads.stl",
+        "color": [
+          0.7699999809265137,
+          0.6399999856948853,
+          0.2800000011920929,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 0.013722153156606387,
+        "area_mm2": 1.5488601898912313,
+        "shape_type": "Compound",
+        "solid_count": 28,
+        "bbox_mm": [
+          5.18,
+          5.22,
+          -48.459973851517105,
+          -13.740026148482897,
+          26.6,
+          26.635
+        ]
+      },
+      {
+        "cut": "lcd_connector",
+        "name": "J2 / MSP2807 V1.2 direct LCD socket - CONDITIONAL",
+        "source_object": "Package_J2",
+        "mesh": "lcd_connector_Package_J2.stl",
+        "color": [
+          0.14000000059604645,
+          0.1599999964237213,
+          0.18000000715255737,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 10.720919999999424,
+        "area_mm2": 550.9938534615519,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          5.180000000000001,
+          5.22,
+          -48.879999999999995,
+          -13.32,
+          23.5,
+          35.1
+        ]
+      },
+      {
+        "cut": "lcd_connector",
+        "name": "Pi-to-carrier25mm insulating spacer 1",
+        "source_object": "PiSpacer1",
+        "mesh": "lcd_connector_PiSpacer1.stl",
+        "color": [
+          0.7699999809265137,
+          0.7300000190734863,
+          0.5299999713897705,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 3.665925239403308,
+        "area_mm2": 186.30392050703978,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          5.18,
+          5.22,
+          -5.351377865266839,
+          -1.648622134733161,
+          0.0,
+          25.0
+        ]
+      },
+      {
+        "cut": "lcd_connector",
+        "name": "Pi-to-carrier25mm insulating spacer 3",
+        "source_object": "PiSpacer3",
+        "mesh": "lcd_connector_PiSpacer3.stl",
+        "color": [
+          0.7699999809265137,
+          0.7300000190734863,
+          0.5299999713897705,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 3.665925239403364,
+        "area_mm2": 186.30392050703952,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          5.18,
+          5.22,
+          -54.35137786526684,
+          -50.64862213473316,
+          0.0,
+          25.0
+        ]
+      },
+      {
+        "cut": "lcd_connector",
+        "name": "Pi upper6.2mm hardware envelope / assumed maximum",
+        "source_object": "PiUpperFasteners",
+        "mesh": "lcd_connector_PiUpperFasteners.stl",
+        "color": [
+          0.6200000047683716,
+          0.6499999761581421,
+          0.6800000071525574,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 0.9954276484477385,
+        "area_mm2": 51.05871034385294,
+        "shape_type": "Compound",
+        "solid_count": 2,
+        "bbox_mm": [
+          5.18,
+          5.22,
+          -55.10530228572425,
+          -0.8946977142757504,
+          26.6,
+          29.0
+        ]
+      },
+      {
+        "cut": "lcd_connector",
+        "name": "MSP2807 V1.2 nominal LCD PCB / drawing-derived",
+        "source_object": "LCD_PCB",
+        "mesh": "lcd_connector_LCD_PCB.stl",
+        "color": [
+          0.6700000166893005,
+          0.1899999976158142,
+          0.18000000715255737,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 3.199999999999929,
+        "area_mm2": 164.1279999999993,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          5.180000000000001,
+          5.22,
+          -56.1,
+          -6.100000000000001,
+          38.6,
+          40.2
+        ]
+      },
+      {
+        "cut": "lcd_connector",
+        "name": "LCD rear male collar2.54mm / conditional orientation",
+        "source_object": "LCD_HeaderCollar",
+        "mesh": "lcd_connector_LCD_HeaderCollar.stl",
+        "color": [
+          0.14000000059604645,
+          0.1599999964237213,
+          0.18000000715255737,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 3.6128959999999193,
+        "area_mm2": 183.69279999999938,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          5.180000000000001,
+          5.22,
+          -48.88,
+          -13.32,
+          36.06,
+          38.6
+        ]
+      },
+      {
+        "cut": "lcd_connector",
+        "name": "14 LCD male pins /4.88mm nominal insertion",
+        "source_object": "LCD_HeaderPins",
+        "mesh": "lcd_connector_LCD_HeaderPins.stl",
+        "color": [
+          0.7699999809265137,
+          0.6399999856948853,
+          0.2800000011920929,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 3.0033919999999403,
+        "area_mm2": 160.27199999999974,
+        "shape_type": "Compound",
+        "solid_count": 14,
+        "bbox_mm": [
+          5.180000000000001,
+          5.22,
+          -47.93,
+          -14.27,
+          30.22,
+          38.6
+        ]
+      },
+      {
+        "cut": "sensor_port",
+        "name": "Pi5 official STEP / pcb",
+        "source_object": "Pi_pcb",
+        "mesh": "sensor_port_Pi_pcb.stl",
+        "color": [
+          0.12999999523162842,
+          0.4300000071525574,
+          0.2800000011920929,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 2.858239999999439,
+        "area_mm2": 147.49408000000028,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          72.06,
+          72.1,
+          -56.0,
+          0.0,
+          -1.306,
+          -0.030000000000000027
+        ]
+      },
+      {
+        "cut": "sensor_port",
+        "name": "Pi5 official STEP / ports",
+        "source_object": "Pi_ports",
+        "mesh": "sensor_port_Pi_ports.stl",
+        "color": [
+          0.6200000047683716,
+          0.6499999761581421,
+          0.6800000071525574,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 16.616107652421427,
+        "area_mm2": 865.3949408196897,
+        "shape_type": "Compound",
+        "solid_count": 37,
+        "bbox_mm": [
+          72.05999999999999,
+          72.10000000000001,
+          -53.715,
+          -2.1253194438080003,
+          -1.501979173216,
+          15.489999992748
+        ]
+      },
+      {
+        "cut": "sensor_port",
+        "name": "REV E90x60 compact carrier / KiCad outline and holes",
+        "source_object": "CarrierPCB",
+        "mesh": "sensor_port_CarrierPCB.stl",
+        "color": [
+          0.12999999523162842,
+          0.4300000071525574,
+          0.2800000011920929,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 3.7760170707642535,
+        "area_mm2": 193.77861652120737,
+        "shape_type": "Compound",
+        "solid_count": 2,
+        "bbox_mm": [
+          72.06,
+          72.1,
+          -60.0,
+          0.0,
+          25.0,
+          26.6
+        ]
+      },
+      {
+        "cut": "sensor_port",
+        "name": "Nominal through-hole pad rings",
+        "source_object": "CarrierPads",
+        "mesh": "sensor_port_CarrierPads.stl",
+        "color": [
+          0.7699999809265137,
+          0.6399999856948853,
+          0.2800000011920929,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 0.0009801537969002779,
+        "area_mm2": 0.11063287070650565,
+        "shape_type": "Compound",
+        "solid_count": 2,
+        "bbox_mm": [
+          72.06,
+          72.1,
+          -48.849973851517106,
+          -47.150026148482894,
+          26.6,
+          26.635
+        ]
+      },
+      {
+        "cut": "sensor_port",
+        "name": "C3 / 100nF debounce",
+        "source_object": "Package_C3",
+        "mesh": "sensor_port_Package_C3.stl",
+        "color": [
+          0.5099999904632568,
+          0.41999998688697815,
+          0.2800000011920929,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 0.062445061929816914,
+        "area_mm2": 3.3195061929829053,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          72.06,
+          72.1,
+          -20.625,
+          -19.375,
+          26.6,
+          27.85
+        ]
+      },
+      {
+        "cut": "sensor_port",
+        "name": "C5 / 100nF debounce",
+        "source_object": "Package_C5",
+        "mesh": "sensor_port_Package_C5.stl",
+        "color": [
+          0.5099999904632568,
+          0.41999998688697815,
+          0.2800000011920929,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 0.062445061929816914,
+        "area_mm2": 3.3195061929829053,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          72.06,
+          72.1,
+          -41.625,
+          -40.375,
+          26.6,
+          27.85
+        ]
+      },
+      {
+        "cut": "sensor_port",
+        "name": "C4 / 100nF debounce",
+        "source_object": "Package_C4",
+        "mesh": "sensor_port_Package_C4.stl",
+        "color": [
+          0.5099999904632568,
+          0.41999998688697815,
+          0.2800000011920929,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 0.062445061929816914,
+        "area_mm2": 3.3195061929829053,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          72.06,
+          72.1,
+          -32.125,
+          -30.875,
+          26.6,
+          27.85
+        ]
+      },
+      {
+        "cut": "sensor_port",
+        "name": "J4 / VLT GY302 vertical edge socket - CONDITIONAL",
+        "source_object": "Package_J4",
+        "mesh": "sensor_port_Package_J4.stl",
+        "color": [
+          0.14000000059604645,
+          0.1599999964237213,
+          0.18000000715255737,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 0.7172626074560553,
+        "area_mm2": 37.88220423953523,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          72.06,
+          72.1,
+          -58.03,
+          -47.9,
+          23.3,
+          29.14
+        ]
+      },
+      {
+        "cut": "sensor_port",
+        "name": "MSP2807 V1.2 nominal LCD PCB / drawing-derived",
+        "source_object": "LCD_PCB",
+        "mesh": "sensor_port_LCD_PCB.stl",
+        "color": [
+          0.6700000166893005,
+          0.1899999976158142,
+          0.18000000715255737,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 3.1999999999993602,
+        "area_mm2": 164.1279999999986,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          72.06,
+          72.1,
+          -56.1,
+          -6.100000000000001,
+          38.6,
+          40.2
+        ]
+      },
+      {
+        "cut": "sensor_port",
+        "name": "LCD tape +2.3mm panel +1.2mm touch / nominal",
+        "source_object": "LCD_Panel",
+        "mesh": "sensor_port_LCD_Panel.stl",
+        "color": [
+          0.07999999821186066,
+          0.15000000596046448,
+          0.1899999976158142,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 7.9999999999984075,
+        "area_mm2": 404.31999999999914,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          72.06,
+          72.1,
+          -56.1,
+          -6.100000000000001,
+          40.2,
+          44.2
+        ]
+      },
+      {
+        "cut": "sensor_port",
+        "name": "V1.2 active area57.6x43.2 / optical mapping conditional",
+        "source_object": "LCD_Active",
+        "mesh": "sensor_port_LCD_Active.stl",
+        "color": [
+          0.10000000149011612,
+          0.3499999940395355,
+          0.4399999976158142,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 0.03455999999999648,
+        "area_mm2": 5.185600000000196,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          72.06,
+          72.1,
+          -52.7,
+          -9.5,
+          44.2,
+          44.22
+        ]
+      },
+      {
+        "cut": "sensor_port",
+        "name": "VLT-LCM009 GY302 BH1750 / vertical outward-facing envelope",
+        "source_object": "Sensor_J4",
+        "mesh": "sensor_port_Sensor_J4.stl",
+        "color": [
+          0.15000000596046448,
+          0.3799999952316284,
+          0.6200000047683716,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 1.1200170707647905,
+        "area_mm2": 57.65861652120896,
+        "shape_type": "Compound",
+        "solid_count": 2,
+        "bbox_mm": [
+          72.06,
+          72.1,
+          -62.17,
+          -60.57,
+          25.87,
+          44.370000000000005
+        ]
+      },
+      {
+        "cut": "sensor_port",
+        "name": "J4 assumed straight male collar",
+        "source_object": "SensorCollar_J4",
+        "mesh": "sensor_port_SensorCollar_J4.stl",
+        "color": [
+          0.14000000059604645,
+          0.1599999964237213,
+          0.18000000715255737,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 0.2580639999999478,
+        "area_mm2": 13.309599999999836,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          72.06,
+          72.1,
+          -60.57,
+          -58.03,
+          26.6,
+          29.14
+        ]
+      },
+      {
+        "cut": "sensor_port",
+        "name": "J4 inward-pointing male pins",
+        "source_object": "SensorPins_J4",
+        "mesh": "sensor_port_SensorPins_J4.stl",
+        "color": [
+          0.7699999809265137,
+          0.6399999856948853,
+          0.2800000011920929,
+          0.0
+        ],
+        "valid": true,
+        "volume_mm3": 0.21452799999995578,
+        "area_mm2": 11.447999999999622,
+        "shape_type": "Compound",
+        "solid_count": 1,
+        "bbox_mm": [
+          72.06,
+          72.1,
+          -60.57,
+          -52.19,
+          27.55,
+          28.19
+        ]
+      }
+    ]
+  },
+  "support_clearance_report": {
+    "path": "reports/lcd_support_ports.json",
+    "sha256": "39b8cf4dc5992d4c76432e6e4a3e1969891f495f422fdac2df3e861bec3407e8",
+    "unchanged_during_render": true,
+    "status": "BOUNDED_NOMINAL_HARDWARE_CLEAR_WITH_UNSELECTED_PART_GATES",
+    "bound_native_fcstd_sha256": "1a283c3f2bfe2d6e8ca100fed4224d4ff6943b3d1481b4bc761187d29f726c0e"
+  },
+  "nominal_geometry_dimensions_mm": [
+    91.2,
+    73.36,
+    47.18999996566801
+  ],
+  "pi_top_to_carrier_bottom_mm": 25.0,
+  "status": "COMPLETE: five views rendered and visually reviewed; not physical-fit approval",
+  "visual_qa": {
+    "reviewed_png_sha256": {
+      "01_case_free_assembled_hero.png": "faf1c2cc3823c4f20a93b3e35e1df2413bf3a5daa49af19fde3fd6008483df5a",
+      "02_case_free_pi_underside.png": "c00cdf3383b74ef456e05c242bd8b21606afdd00748c945ee8f33e6bbc1cd986",
+      "03_case_free_exploded_z_only.png": "0cd8988d732cafc16229bd1adbdbea1485aa14485b532db4c5b6ce4d02e91e63",
+      "04_case_free_actual_brep_sections.png": "88f783e2f5c215c37fb7980c368eacd41709bb375b62a1c35825770ad6a1526e",
+      "05_lcd_support_port_section.png": "f71ebb7e04854c5cac4e9e5c7f4947be4d743279b1e8cc4c17b86ef1a694edb9"
+    },
+    "review_method": "Direct visual inspection of all five 2400 x 1800 PNGs, followed by native/manifest/script/mesh/report/output hash recheck.",
+    "result": "PASS: legible captions, no canvas clipping or label collisions, amplifier and reference terminal visible in hero, separate source-class caveats retained.",
+    "observations": [
+      "Hero callouts follow final microphone center X28.0 and selected amplifier placement.",
+      "Amp board/components derive from official 2022 STEP; terminal is explicitly labeled a separate drawing-derived reference, not verified exact current terminal CAD.",
+      "Speaker remains unselected and unmodeled; no speaker wires, cooler or enclosure rendered.",
+      "Page 03 translations are strictly [0, 0, Z], preserving native lateral positions, rotations and scale.",
+      "Page 04 shows actual 0.04 mm BREP slabs at X5.2 (LCD) and X47.69 (amplifier). Terminal-reference caption moved into clear margin during QA.",
+      "Page 05 retains X86.2 BREP section and unchanged 25 mm Pi/carrier and 12 mm LCD support context.",
+      "All footers retain conditional hardware/terminal identity and no physical-fit approval warning.",
+      "Exactly five requested PNG views; hidden amp terminal planning maximum and other keepouts excluded from installed images."
+    ],
+    "all_hash_bindings_rechecked": true
+  }
+}

@@ -1,0 +1,431 @@
+{
+  "scope": "Placement preflight against unchanged REV D mechanical geometry, not final REV E routing/fit approval",
+  "options": [
+    {
+      "geometry": {
+        "leftX": 38.8,
+        "rightX": 56.58,
+        "rowY": 48.17,
+        "mouthY": 58.03,
+        "rearPCB_Y": 60.57,
+        "frontPCB_Y": 62.14,
+        "axisZ": 1.25,
+        "boardZmin": -1.29,
+        "boardZmax": 17.76,
+        "collarZmin": -0.020000000000000018,
+        "terminalNominalOutwardY": 70.64,
+        "terminalPlanningMaxOutwardY": 72.14,
+        "socketCutXmin": 37.53,
+        "socketCutXmax": 57.85
+      },
+      "tests": {
+        "Amp_PCB vs CarrierPCB": {
+          "distance_mm": 0.5700000000000003,
+          "intersection_mm3": 0
+        },
+        "Amp_PCB vs PiUpperFasteners": {
+          "distance_mm": 6.351523686686717,
+          "intersection_mm3": 0
+        },
+        "Amp_PCB vs LCD_PCB": {
+          "distance_mm": 4.469999999999999,
+          "intersection_mm3": 0
+        },
+        "Amp_PCB vs LCD_Panel": {
+          "distance_mm": 4.469999999999999,
+          "intersection_mm3": 0
+        },
+        "Amp_PCB vs Pi_ports": {
+          "distance_mm": 18.06793078247608,
+          "intersection_mm3": 0
+        },
+        "Amp_PCB vs CoolerReserve": {
+          "distance_mm": 13.71426264879013,
+          "intersection_mm3": 0
+        },
+        "Amp_HeaderCollar vs CarrierPCB": {
+          "distance_mm": 0.0,
+          "intersection_mm3": 0.7005319999999768
+        },
+        "Amp_HeaderCollar vs PiUpperFasteners": {
+          "distance_mm": 4.3018443647512665,
+          "intersection_mm3": 0
+        },
+        "Amp_HeaderCollar vs LCD_PCB": {
+          "distance_mm": 9.674466393553704,
+          "intersection_mm3": 0
+        },
+        "Amp_HeaderCollar vs LCD_Panel": {
+          "distance_mm": 11.24683511037661,
+          "intersection_mm3": 0
+        },
+        "Amp_HeaderCollar vs Pi_ports": {
+          "distance_mm": 17.209051871795655,
+          "intersection_mm3": 0
+        },
+        "Amp_HeaderCollar vs CoolerReserve": {
+          "distance_mm": 12.986042507246003,
+          "intersection_mm3": 0
+        },
+        "Amp_HeaderPins vs CarrierPCB": {
+          "distance_mm": 0.932500000000001,
+          "intersection_mm3": 0
+        },
+        "Amp_HeaderPins vs PiUpperFasteners": {
+          "distance_mm": 2.772500000000001,
+          "intersection_mm3": 0
+        },
+        "Amp_HeaderPins vs LCD_PCB": {
+          "distance_mm": 10.432500000000001,
+          "intersection_mm3": 0
+        },
+        "Amp_HeaderPins vs LCD_Panel": {
+          "distance_mm": 12.032500000000002,
+          "intersection_mm3": 0
+        },
+        "Amp_HeaderPins vs Pi_ports": {
+          "distance_mm": 17.95215824164349,
+          "intersection_mm3": 0
+        },
+        "Amp_HeaderPins vs CoolerReserve": {
+          "distance_mm": 11.655670562005433,
+          "intersection_mm3": 0
+        },
+        "Amp_SocketBody vs CarrierPCB": {
+          "distance_mm": 0.0,
+          "intersection_mm3": 0
+        },
+        "Amp_SocketBody vs PiUpperFasteners": {
+          "distance_mm": 0.5499999999999972,
+          "intersection_mm3": 0
+        },
+        "Amp_SocketBody vs LCD_PCB": {
+          "distance_mm": 9.5,
+          "intersection_mm3": 0
+        },
+        "Amp_SocketBody vs LCD_Panel": {
+          "distance_mm": 11.100000000000001,
+          "intersection_mm3": 0
+        },
+        "Amp_SocketBody vs Pi_ports": {
+          "distance_mm": 15.907224745119962,
+          "intersection_mm3": 0
+        },
+        "Amp_SocketBody vs CoolerReserve": {
+          "distance_mm": 10.600000000000001,
+          "intersection_mm3": 0
+        },
+        "Amp_SocketTails vs CarrierPCB": {
+          "distance_mm": 0.0,
+          "intersection_mm3": 2.6090545195305426
+        },
+        "Amp_SocketTails vs PiUpperFasteners": {
+          "distance_mm": 3.4785864743119403,
+          "intersection_mm3": 0
+        },
+        "Amp_SocketTails vs LCD_PCB": {
+          "distance_mm": 10.55,
+          "intersection_mm3": 0
+        },
+        "Amp_SocketTails vs LCD_Panel": {
+          "distance_mm": 12.150000000000002,
+          "intersection_mm3": 0
+        },
+        "Amp_SocketTails vs Pi_ports": {
+          "distance_mm": 14.943463340903003,
+          "intersection_mm3": 0
+        },
+        "Amp_SocketTails vs CoolerReserve": {
+          "distance_mm": 7.400000000000002,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalReference vs CarrierPCB": {
+          "distance_mm": 11.013901034601684,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalReference vs PiUpperFasteners": {
+          "distance_mm": 13.912931941388038,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalReference vs LCD_PCB": {
+          "distance_mm": 6.039999999999999,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalReference vs LCD_Panel": {
+          "distance_mm": 6.039999999999999,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalReference vs Pi_ports": {
+          "distance_mm": 29.90737743639349,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalReference vs CoolerReserve": {
+          "distance_mm": 24.364334918072363,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalMetal vs CarrierPCB": {
+          "distance_mm": 13.753999999999998,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalMetal vs PiUpperFasteners": {
+          "distance_mm": 15.151403365299078,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalMetal vs LCD_PCB": {
+          "distance_mm": 1.8464333185901909,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalMetal vs LCD_Panel": {
+          "distance_mm": 1.8399999999999963,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalMetal vs Pi_ports": {
+          "distance_mm": 32.283457797113,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalMetal vs CoolerReserve": {
+          "distance_mm": 25.465092106646697,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalPlanningMax vs CarrierPCB": {
+          "distance_mm": 10.719776863349347,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalPlanningMax vs PiUpperFasteners": {
+          "distance_mm": 13.500089869857607,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalPlanningMax vs LCD_PCB": {
+          "distance_mm": 6.039999999999999,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalPlanningMax vs LCD_Panel": {
+          "distance_mm": 6.039999999999999,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalPlanningMax vs Pi_ports": {
+          "distance_mm": 29.459464924320077,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalPlanningMax vs CoolerReserve": {
+          "distance_mm": 24.10121191973549,
+          "intersection_mm3": 0
+        }
+      },
+      "valid": true
+    },
+    {
+      "geometry": {
+        "leftX": 38.8,
+        "rightX": 56.58,
+        "rowY": 50.44,
+        "mouthY": 60.3,
+        "rearPCB_Y": 62.839999999999996,
+        "frontPCB_Y": 64.41,
+        "axisZ": 1.25,
+        "boardZmin": -1.29,
+        "boardZmax": 17.76,
+        "collarZmin": -0.020000000000000018,
+        "terminalNominalOutwardY": 72.91,
+        "terminalPlanningMaxOutwardY": 74.41,
+        "socketCutXmin": 37.53,
+        "socketCutXmax": 57.85
+      },
+      "tests": {
+        "Amp_PCB vs CarrierPCB": {
+          "distance_mm": 2.8399999999999963,
+          "intersection_mm3": 0
+        },
+        "Amp_PCB vs PiUpperFasteners": {
+          "distance_mm": 8.350851496722846,
+          "intersection_mm3": 0
+        },
+        "Amp_PCB vs LCD_PCB": {
+          "distance_mm": 6.739999999999995,
+          "intersection_mm3": 0
+        },
+        "Amp_PCB vs LCD_Panel": {
+          "distance_mm": 6.739999999999995,
+          "intersection_mm3": 0
+        },
+        "Amp_PCB vs Pi_ports": {
+          "distance_mm": 19.05743168518183,
+          "intersection_mm3": 0
+        },
+        "Amp_PCB vs CoolerReserve": {
+          "distance_mm": 15.458062621169574,
+          "intersection_mm3": 0
+        },
+        "Amp_HeaderCollar vs CarrierPCB": {
+          "distance_mm": 0.29999999999999716,
+          "intersection_mm3": 0
+        },
+        "Amp_HeaderCollar vs PiUpperFasteners": {
+          "distance_mm": 6.122060507283608,
+          "intersection_mm3": 0
+        },
+        "Amp_HeaderCollar vs LCD_PCB": {
+          "distance_mm": 10.368722197069413,
+          "intersection_mm3": 0
+        },
+        "Amp_HeaderCollar vs LCD_Panel": {
+          "distance_mm": 11.849320655632543,
+          "intersection_mm3": 0
+        },
+        "Amp_HeaderCollar vs Pi_ports": {
+          "distance_mm": 17.929095090589147,
+          "intersection_mm3": 0
+        },
+        "Amp_HeaderCollar vs CoolerReserve": {
+          "distance_mm": 14.421386895857138,
+          "intersection_mm3": 0
+        },
+        "Amp_HeaderPins vs CarrierPCB": {
+          "distance_mm": 0.932500000000001,
+          "intersection_mm3": 0
+        },
+        "Amp_HeaderPins vs PiUpperFasteners": {
+          "distance_mm": 3.090949543486846,
+          "intersection_mm3": 0
+        },
+        "Amp_HeaderPins vs LCD_PCB": {
+          "distance_mm": 10.432500000000001,
+          "intersection_mm3": 0
+        },
+        "Amp_HeaderPins vs LCD_Panel": {
+          "distance_mm": 12.032500000000002,
+          "intersection_mm3": 0
+        },
+        "Amp_HeaderPins vs Pi_ports": {
+          "distance_mm": 17.975737040946594,
+          "intersection_mm3": 0
+        },
+        "Amp_HeaderPins vs CoolerReserve": {
+          "distance_mm": 12.193447266872482,
+          "intersection_mm3": 0
+        },
+        "Amp_SocketBody vs CarrierPCB": {
+          "distance_mm": 0.0,
+          "intersection_mm3": 0
+        },
+        "Amp_SocketBody vs PiUpperFasteners": {
+          "distance_mm": 0.5499999999999972,
+          "intersection_mm3": 0
+        },
+        "Amp_SocketBody vs LCD_PCB": {
+          "distance_mm": 9.5,
+          "intersection_mm3": 0
+        },
+        "Amp_SocketBody vs LCD_Panel": {
+          "distance_mm": 11.100000000000001,
+          "intersection_mm3": 0
+        },
+        "Amp_SocketBody vs Pi_ports": {
+          "distance_mm": 15.907224745119962,
+          "intersection_mm3": 0
+        },
+        "Amp_SocketBody vs CoolerReserve": {
+          "distance_mm": 10.679419459877023,
+          "intersection_mm3": 0
+        },
+        "Amp_SocketTails vs CarrierPCB": {
+          "distance_mm": 0.0,
+          "intersection_mm3": 2.867199999999995
+        },
+        "Amp_SocketTails vs PiUpperFasteners": {
+          "distance_mm": 2.811590310567874,
+          "intersection_mm3": 0
+        },
+        "Amp_SocketTails vs LCD_PCB": {
+          "distance_mm": 10.55,
+          "intersection_mm3": 0
+        },
+        "Amp_SocketTails vs LCD_Panel": {
+          "distance_mm": 12.150000000000002,
+          "intersection_mm3": 0
+        },
+        "Amp_SocketTails vs Pi_ports": {
+          "distance_mm": 14.903650446146136,
+          "intersection_mm3": 0
+        },
+        "Amp_SocketTails vs CoolerReserve": {
+          "distance_mm": 7.400000000000002,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalReference vs CarrierPCB": {
+          "distance_mm": 11.669383702663993,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalReference vs PiUpperFasteners": {
+          "distance_mm": 15.244029298729764,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalReference vs LCD_PCB": {
+          "distance_mm": 8.309999999999995,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalReference vs LCD_Panel": {
+          "distance_mm": 8.309999999999995,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalReference vs Pi_ports": {
+          "distance_mm": 30.63346914905883,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalReference vs CoolerReserve": {
+          "distance_mm": 25.526835213163423,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalMetal vs CarrierPCB": {
+          "distance_mm": 13.755603076564833,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalMetal vs PiUpperFasteners": {
+          "distance_mm": 15.893285848359424,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalMetal vs LCD_PCB": {
+          "distance_mm": 4.112884146192297,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalMetal vs LCD_Panel": {
+          "distance_mm": 4.109999999999992,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalMetal vs Pi_ports": {
+          "distance_mm": 32.66855692636948,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalMetal vs CoolerReserve": {
+          "distance_mm": 26.21834121373814,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalPlanningMax vs CarrierPCB": {
+          "distance_mm": 11.39219539860513,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalPlanningMax vs PiUpperFasteners": {
+          "distance_mm": 14.861831867000477,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalPlanningMax vs LCD_PCB": {
+          "distance_mm": 8.309999999999995,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalPlanningMax vs LCD_Panel": {
+          "distance_mm": 8.309999999999995,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalPlanningMax vs Pi_ports": {
+          "distance_mm": 30.196265092996544,
+          "intersection_mm3": 0
+        },
+        "Amp_TerminalPlanningMax vs CoolerReserve": {
+          "distance_mm": 25.275816821618246,
+          "intersection_mm3": 0
+        }
+      },
+      "valid": true
+    }
+  ]
+}

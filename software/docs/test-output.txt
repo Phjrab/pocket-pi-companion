@@ -1,0 +1,40 @@
+test_assets (test_core.CoreTest.test_assets) ... ok
+test_atomic_save_failure (test_core.CoreTest.test_atomic_save_failure) ... ok
+test_audio_ack_and_stale_results (test_core.CoreTest.test_audio_ack_and_stale_results) ... ok
+test_calibration (test_core.CoreTest.test_calibration) ... ok
+test_light_does_not_overwrite_other_reactions (test_core.CoreTest.test_light_does_not_overwrite_other_reactions) ... ok
+test_manifest_symlink_escape (test_core.CoreTest.test_manifest_symlink_escape) ... ok
+test_menu_persistence (test_core.CoreTest.test_menu_persistence) ... ok
+test_multiline_response_render (test_core.CoreTest.test_multiline_response_render) ... ok
+test_original_animation_manifest (test_core.CoreTest.test_original_animation_manifest) ... ok
+test_original_asset_path_escape (test_core.CoreTest.test_original_asset_path_escape) ... ok
+test_original_gif_timing (test_core.CoreTest.test_original_gif_timing) ... ok
+test_pinmap_reve (test_core.CoreTest.test_pinmap_reve) ... ok
+test_reject_settings (test_core.CoreTest.test_reject_settings) ... ok
+test_render_all (test_core.CoreTest.test_render_all) ... ok
+test_rgb565 (test_core.CoreTest.test_rgb565) ... ok
+test_settings_roundtrip (test_core.CoreTest.test_settings_roundtrip) ... ok
+test_spi_contract (test_core.CoreTest.test_spi_contract) ... ok
+test_states (test_core.CoreTest.test_states) ... ok
+test_cancel_kills_descendants (test_voice.VoiceTests.test_cancel_kills_descendants) ... ok
+test_command_cancellation (test_voice.VoiceTests.test_command_cancellation) ... ok
+test_command_file_limit (test_voice.VoiceTests.test_command_file_limit) ... ok
+test_command_no_shell (test_voice.VoiceTests.test_command_no_shell) ... ok
+test_command_output_bounded (test_voice.VoiceTests.test_command_output_bounded) ... ok
+test_command_success (test_voice.VoiceTests.test_command_success) ... ok
+test_command_timeout (test_voice.VoiceTests.test_command_timeout) ... ok
+test_llm_bounded_response (test_voice.VoiceTests.test_llm_bounded_response) ... ok
+test_llm_rejects_nonlocal_and_redirectable_urls (test_voice.VoiceTests.test_llm_rejects_nonlocal_and_redirectable_urls) ... ok
+test_llm_rejects_redirect (test_voice.VoiceTests.test_llm_rejects_redirect) ... ok
+test_llm_request_and_response (test_voice.VoiceTests.test_llm_request_and_response) ... ok
+test_pipeline (test_voice.VoiceTests.test_pipeline) ... ok
+test_tts_contract (test_voice.VoiceTests.test_tts_contract) ... ok
+test_tts_explicit_voice (test_voice.VoiceTests.test_tts_explicit_voice) ... ok
+test_whisper_cli_contract (test_voice.VoiceTests.test_whisper_cli_contract) ... ok
+test_whisper_rejects_wrong_audio (test_voice.VoiceTests.test_whisper_rejects_wrong_audio) ... ok
+test_worker_bounded_queue_and_cancel (test_voice.VoiceTests.test_worker_bounded_queue_and_cancel) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 2.753s
+
+OK

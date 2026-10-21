@@ -1,0 +1,548 @@
+{
+  "nets": {
+    "+3V3": {
+      "lengths_by_layer_width_mm": {
+        "F.Cu/0.6": 81.740956,
+        "B.Cu/0.6": 100.885074,
+        "In2.Cu/0.6": 2.66
+      },
+      "vias": [
+        {
+          "x": 34.1,
+          "y": 20.0,
+          "diameter": 1.0,
+          "drill": 0.5
+        },
+        {
+          "x": 66.1,
+          "y": 20.0,
+          "diameter": 1.0,
+          "drill": 0.5
+        },
+        {
+          "x": 45.0,
+          "y": 19.7,
+          "diameter": 1.0,
+          "drill": 0.5
+        }
+      ]
+    },
+    "+5V": {
+      "lengths_by_layer_width_mm": {
+        "F.Cu/0.35": 9.56,
+        "F.Cu/1": 7.582642
+      },
+      "vias": []
+    },
+    "ACCEL_INT": {
+      "lengths_by_layer_width_mm": {
+        "F.Cu/0.2": 11.299899,
+        "In2.Cu/0.2": 19.131623
+      },
+      "vias": [
+        {
+          "x": 16.0,
+          "y": 23.9,
+          "diameter": 0.65,
+          "drill": 0.3
+        }
+      ]
+    },
+    "AMP_5V": {
+      "lengths_by_layer_width_mm": {
+        "F.Cu/1": 54.957821,
+        "B.Cu/1": 22.676884
+      },
+      "vias": [
+        {
+          "x": 56.9,
+          "y": 28.9,
+          "diameter": 1.0,
+          "drill": 0.5
+        }
+      ]
+    },
+    "AMP_ENABLE": {
+      "lengths_by_layer_width_mm": {
+        "F.Cu/0.2": 22.597276,
+        "B.Cu/0.2": 27.717602
+      },
+      "vias": [
+        {
+          "x": 37.8,
+          "y": 23.9,
+          "diameter": 0.65,
+          "drill": 0.3
+        }
+      ]
+    },
+    "AMP_EN_GATE": {
+      "lengths_by_layer_width_mm": {
+        "F.Cu/0.2": 14.312488
+      },
+      "vias": []
+    },
+    "AMP_MUTE_GATE": {
+      "lengths_by_layer_width_mm": {
+        "F.Cu/0.2": 11.504645
+      },
+      "vias": []
+    },
+    "AMP_SD": {
+      "lengths_by_layer_width_mm": {
+        "F.Cu/0.2": 26.88159,
+        "B.Cu/0.2": 7.791169
+      },
+      "vias": [
+        {
+          "x": 52.1,
+          "y": 26.7,
+          "diameter": 0.65,
+          "drill": 0.3
+        },
+        {
+          "x": 55.7,
+          "y": 33.0,
+          "diameter": 0.65,
+          "drill": 0.3
+        }
+      ]
+    },
+    "GND": {
+      "lengths_by_layer_width_mm": {
+        "F.Cu/0.5": 11.772792
+      },
+      "vias": [
+        {
+          "x": 53.9,
+          "y": 34.0,
+          "diameter": 1.0,
+          "drill": 0.5
+        },
+        {
+          "x": 68.1,
+          "y": 4.6,
+          "diameter": 1.0,
+          "drill": 0.5
+        },
+        {
+          "x": 54.4,
+          "y": 16.1,
+          "diameter": 1.0,
+          "drill": 0.5
+        },
+        {
+          "x": 74.9,
+          "y": 41.0,
+          "diameter": 1.0,
+          "drill": 0.5
+        },
+        {
+          "x": 57.1,
+          "y": 39.1,
+          "diameter": 1.0,
+          "drill": 0.5
+        },
+        {
+          "x": 50.1,
+          "y": 34.7,
+          "diameter": 1.0,
+          "drill": 0.5
+        },
+        {
+          "x": 74.9,
+          "y": 20.0,
+          "diameter": 1.0,
+          "drill": 0.5
+        },
+        {
+          "x": 50.5,
+          "y": 16.7,
+          "diameter": 1.0,
+          "drill": 0.5
+        },
+        {
+          "x": 61.0,
+          "y": 35.1,
+          "diameter": 1.0,
+          "drill": 0.5
+        },
+        {
+          "x": 27.9,
+          "y": 25.0,
+          "diameter": 1.0,
+          "drill": 0.5
+        },
+        {
+          "x": 74.9,
+          "y": 31.5,
+          "diameter": 1.0,
+          "drill": 0.5
+        }
+      ]
+    },
+    "I2C_SCL": {
+      "lengths_by_layer_width_mm": {
+        "F.Cu/0.2": 59.208124,
+        "In2.Cu/0.2": 41.489578
+      },
+      "vias": [
+        {
+          "x": 50.5,
+          "y": 49.1,
+          "diameter": 0.65,
+          "drill": 0.3
+        },
+        {
+          "x": 14.3,
+          "y": 23.7,
+          "diameter": 0.65,
+          "drill": 0.3
+        }
+      ]
+    },
+    "I2C_SDA": {
+      "lengths_by_layer_width_mm": {
+        "F.Cu/0.2": 12.24,
+        "B.Cu/0.2": 45.858377,
+        "In2.Cu/0.2": 38.05396
+      },
+      "vias": [
+        {
+          "x": 27.2,
+          "y": 42.2,
+          "diameter": 0.65,
+          "drill": 0.3
+        },
+        {
+          "x": 54.1,
+          "y": 43.4,
+          "diameter": 0.65,
+          "drill": 0.3
+        },
+        {
+          "x": 13.5,
+          "y": 24.4,
+          "diameter": 0.65,
+          "drill": 0.3
+        }
+      ]
+    },
+    "I2S_BCLK": {
+      "lengths_by_layer_width_mm": {
+        "F.Cu/0.2": 33.465079,
+        "B.Cu/0.2": 15.235361,
+        "In2.Cu/0.2": 16.580905
+      },
+      "vias": [
+        {
+          "x": 19.8,
+          "y": 18.2,
+          "diameter": 0.65,
+          "drill": 0.3
+        }
+      ]
+    },
+    "I2S_LRCLK": {
+      "lengths_by_layer_width_mm": {
+        "B.Cu/0.2": 17.872842,
+        "In2.Cu/0.2": 50.911966
+      },
+      "vias": []
+    },
+    "I2S_MIC": {
+      "lengths_by_layer_width_mm": {
+        "B.Cu/0.2": 57.449603
+      },
+      "vias": []
+    },
+    "I2S_SPK": {
+      "lengths_by_layer_width_mm": {
+        "In2.Cu/0.2": 53.556872
+      },
+      "vias": []
+    },
+    "KEY_BACK": {
+      "lengths_by_layer_width_mm": {
+        "F.Cu/0.2": 27.419333,
+        "B.Cu/0.2": 19.181619
+      },
+      "vias": [
+        {
+          "x": 60.7,
+          "y": 20.8,
+          "diameter": 0.65,
+          "drill": 0.3
+        },
+        {
+          "x": 68.7,
+          "y": 30.3,
+          "diameter": 0.65,
+          "drill": 0.3
+        },
+        {
+          "x": 49.7,
+          "y": 9.8,
+          "diameter": 0.65,
+          "drill": 0.3
+        }
+      ]
+    },
+    "KEY_BACK_EXT": {
+      "lengths_by_layer_width_mm": {
+        "F.Cu/0.2": 7.886764
+      },
+      "vias": []
+    },
+    "KEY_MENU": {
+      "lengths_by_layer_width_mm": {
+        "F.Cu/0.2": 11.44877,
+        "B.Cu/0.2": 25.585996,
+        "In2.Cu/0.2": 19.196786
+      },
+      "vias": [
+        {
+          "x": 52.8,
+          "y": 20.8,
+          "diameter": 0.65,
+          "drill": 0.3
+        },
+        {
+          "x": 68.7,
+          "y": 39.8,
+          "diameter": 0.65,
+          "drill": 0.3
+        }
+      ]
+    },
+    "KEY_MENU_EXT": {
+      "lengths_by_layer_width_mm": {
+        "F.Cu/0.2": 9.087983
+      },
+      "vias": []
+    },
+    "KEY_PTT": {
+      "lengths_by_layer_width_mm": {
+        "F.Cu/0.2": 42.03577
+      },
+      "vias": []
+    },
+    "KEY_PTT_EXT": {
+      "lengths_by_layer_width_mm": {
+        "F.Cu/0.2": 7.845343
+      },
+      "vias": []
+    },
+    "LCD_BL": {
+      "lengths_by_layer_width_mm": {
+        "F.Cu/0.2": 6.003669,
+        "In2.Cu/0.2": 18.590899
+      },
+      "vias": [
+        {
+          "x": 20.6,
+          "y": 17.4,
+          "diameter": 0.65,
+          "drill": 0.3
+        }
+      ]
+    },
+    "LCD_BL_LOGIC": {
+      "lengths_by_layer_width_mm": {
+        "F.Cu/0.2": 11.504405,
+        "In2.Cu/0.2": 7.983961
+      },
+      "vias": [
+        {
+          "x": 33.0,
+          "y": 19.5,
+          "diameter": 0.65,
+          "drill": 0.3
+        }
+      ]
+    },
+    "LCD_CS": {
+      "lengths_by_layer_width_mm": {
+        "F.Cu/0.2": 18.342006,
+        "B.Cu/0.2": 21.82132,
+        "In2.Cu/0.2": 11.828679
+      },
+      "vias": [
+        {
+          "x": 35.1,
+          "y": 13.5,
+          "diameter": 0.65,
+          "drill": 0.3
+        },
+        {
+          "x": 20.7,
+          "y": 21.6,
+          "diameter": 0.65,
+          "drill": 0.3
+        },
+        {
+          "x": 32.9,
+          "y": 21.0,
+          "diameter": 0.65,
+          "drill": 0.3
+        }
+      ]
+    },
+    "LCD_DC": {
+      "lengths_by_layer_width_mm": {
+        "F.Cu/0.2": 14.040703,
+        "B.Cu/0.2": 24.657316
+      },
+      "vias": [
+        {
+          "x": 22.6,
+          "y": 7.4,
+          "diameter": 0.65,
+          "drill": 0.3
+        }
+      ]
+    },
+    "LCD_LED": {
+      "lengths_by_layer_width_mm": {
+        "In2.Cu/0.2": 38.577317
+      },
+      "vias": []
+    },
+    "LCD_RESET": {
+      "lengths_by_layer_width_mm": {
+        "B.Cu/0.2": 22.340361,
+        "In2.Cu/0.2": 10.129899
+      },
+      "vias": [
+        {
+          "x": 21.4,
+          "y": 7.4,
+          "diameter": 0.65,
+          "drill": 0.3
+        }
+      ]
+    },
+    "LCD_SDO_OPTION": {
+      "lengths_by_layer_width_mm": {
+        "In2.Cu/0.2": 49.822698
+      },
+      "vias": []
+    },
+    "LCD_VCC": {
+      "lengths_by_layer_width_mm": {
+        "F.Cu/0.6": 22.851219
+      },
+      "vias": []
+    },
+    "LED_A": {
+      "lengths_by_layer_width_mm": {
+        "F.Cu/0.2": 6.078427
+      },
+      "vias": []
+    },
+    "SPI_MISO": {
+      "lengths_by_layer_width_mm": {
+        "B.Cu/0.2": 57.806244,
+        "In2.Cu/0.2": 9.520602
+      },
+      "vias": [
+        {
+          "x": 26.6,
+          "y": 10.3,
+          "diameter": 0.65,
+          "drill": 0.3
+        }
+      ]
+    },
+    "SPI_MOSI": {
+      "lengths_by_layer_width_mm": {
+        "B.Cu/0.2": 45.828384,
+        "In2.Cu/0.2": 5.77796
+      },
+      "vias": [
+        {
+          "x": 26.5,
+          "y": 7.3,
+          "diameter": 0.65,
+          "drill": 0.3
+        }
+      ]
+    },
+    "SPI_SCLK": {
+      "lengths_by_layer_width_mm": {
+        "F.Cu/0.2": 11.222791,
+        "B.Cu/0.2": 38.968283
+      },
+      "vias": [
+        {
+          "x": 26.6,
+          "y": 8.4,
+          "diameter": 0.65,
+          "drill": 0.3
+        }
+      ]
+    },
+    "STATUS_GPIO": {
+      "lengths_by_layer_width_mm": {
+        "F.Cu/0.2": 22.267882
+      },
+      "vias": []
+    },
+    "TOUCH_CS": {
+      "lengths_by_layer_width_mm": {
+        "F.Cu/0.2": 3.622056,
+        "B.Cu/0.2": 9.787006,
+        "In2.Cu/0.2": 48.196945
+      },
+      "vias": [
+        {
+          "x": 40.1,
+          "y": 11.7,
+          "diameter": 0.65,
+          "drill": 0.3
+        },
+        {
+          "x": 36.0,
+          "y": 22.4,
+          "diameter": 0.65,
+          "drill": 0.3
+        },
+        {
+          "x": 38.6,
+          "y": 20.7,
+          "diameter": 0.65,
+          "drill": 0.3
+        }
+      ]
+    },
+    "TOUCH_IRQ": {
+      "lengths_by_layer_width_mm": {
+        "F.Cu/0.2": 32.043596,
+        "B.Cu/0.2": 17.394827
+      },
+      "vias": [
+        {
+          "x": 19.0,
+          "y": 14.8,
+          "diameter": 0.65,
+          "drill": 0.3
+        },
+        {
+          "x": 6.7,
+          "y": 27.1,
+          "diameter": 0.65,
+          "drill": 0.3
+        }
+      ]
+    }
+  },
+  "zones": [
+    {
+      "net": "/GND",
+      "layers": [
+        "In1.Cu"
+      ],
+      "filled_area_mm2": 4809.547947186693
+    }
+  ]
+}

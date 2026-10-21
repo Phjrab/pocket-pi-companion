@@ -1,0 +1,908 @@
+{
+  "native_fcstd_sha256": "1a283c3f2bfe2d6e8ca100fed4224d4ff6943b3d1481b4bc761187d29f726c0e",
+  "status": "NOMINAL_GEOMETRY_PASS_WITH_EXPLICIT_FIT_GATES",
+  "scope": "Nominal computational geometry only, not fabrication, contact reliability, physical fit, thermal or electrical approval",
+  "parts": [
+    {
+      "object": "Pi_pcb",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 5992.7431071823885,
+      "closed_solids_volume_mm3": 5992.7431071823885,
+      "source_classification": "OFFICIAL_VENDOR_CAD"
+    },
+    {
+      "object": "Pi_ports",
+      "valid": true,
+      "solids": 110,
+      "volume_mm3": 8084.8904951986315,
+      "closed_solids_volume_mm3": 8084.8950347314985,
+      "source_classification": "OFFICIAL_VENDOR_CAD"
+    },
+    {
+      "object": "Pi_chips",
+      "valid": true,
+      "solids": 15,
+      "volume_mm3": 678.5557071412928,
+      "closed_solids_volume_mm3": 678.555588179973,
+      "source_classification": "OFFICIAL_VENDOR_CAD"
+    },
+    {
+      "object": "Pi_details",
+      "valid": true,
+      "solids": 2563,
+      "volume_mm3": 568.2908609076321,
+      "closed_solids_volume_mm3": 568.2918827644858,
+      "source_classification": "OFFICIAL_VENDOR_CAD"
+    },
+    {
+      "object": "Pi_surface_shells",
+      "valid": true,
+      "solids": 0,
+      "volume_mm3": 141.8544159916316,
+      "closed_solids_volume_mm3": 0,
+      "source_classification": "OFFICIAL_VENDOR_CAD"
+    },
+    {
+      "object": "CarrierPCB",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 8408.18888558931,
+      "closed_solids_volume_mm3": 8408.18888558931,
+      "source_classification": "PROJECT_KICAD_GEOMETRY"
+    },
+    {
+      "object": "CarrierPads",
+      "valid": true,
+      "solids": 99,
+      "volume_mm3": 5.3303025562339545,
+      "closed_solids_volume_mm3": 5.330302556233966,
+      "source_classification": "PROJECT_KICAD_GEOMETRY"
+    },
+    {
+      "object": "Package_C3",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 2.8899330964914896,
+      "closed_solids_volume_mm3": 2.8899330964914896,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_F1",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 12.090123859659501,
+      "closed_solids_volume_mm3": 12.090123859659501,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_R7",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 1.0002281402964457,
+      "closed_solids_volume_mm3": 1.0002281402964457,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_J2",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 722.9724133333257,
+      "closed_solids_volume_mm3": 722.9724133333257,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_R2",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 1.000228140296446,
+      "closed_solids_volume_mm3": 1.000228140296446,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_J8",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 39.38221877333351,
+      "closed_solids_volume_mm3": 39.38221877333351,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_R12",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 1.000228140296446,
+      "closed_solids_volume_mm3": 1.000228140296446,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_D2",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 2.110324333847108,
+      "closed_solids_volume_mm3": 2.110324333847108,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_R14",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 1.0002281402964457,
+      "closed_solids_volume_mm3": 1.0002281402964457,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_C2",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 2.8899330964914887,
+      "closed_solids_volume_mm3": 2.8899330964914887,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_Q2",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 4.409095316113983,
+      "closed_solids_volume_mm3": 4.409095316113983,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_J9",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 59.07332816000023,
+      "closed_solids_volume_mm3": 59.07332816000023,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_Q1",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 4.40909531611398,
+      "closed_solids_volume_mm3": 4.40909531611398,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_R1",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 1.000228140296446,
+      "closed_solids_volume_mm3": 1.000228140296446,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_C5",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 2.889933096491489,
+      "closed_solids_volume_mm3": 2.889933096491489,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_J14",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 39.382218773333534,
+      "closed_solids_volume_mm3": 39.382218773333534,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_R13",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 1.000228140296446,
+      "closed_solids_volume_mm3": 1.000228140296446,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_R15",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 1.0002281402964455,
+      "closed_solids_volume_mm3": 1.0002281402964455,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_R3",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 1.000228140296446,
+      "closed_solids_volume_mm3": 1.000228140296446,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_C4",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 2.8899330964914896,
+      "closed_solids_volume_mm3": 2.8899330964914896,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_J5",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 312.30301067105546,
+      "closed_solids_volume_mm3": 312.30301067105546,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_R5",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 1.000228140296445,
+      "closed_solids_volume_mm3": 1.000228140296445,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_R10",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 1.000228140296446,
+      "closed_solids_volume_mm3": 1.000228140296446,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_R8",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 1.0002281402964457,
+      "closed_solids_volume_mm3": 1.0002281402964457,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_J3",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 157.52887509334346,
+      "closed_solids_volume_mm3": 157.52887509334346,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_R11",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 1.000228140296446,
+      "closed_solids_volume_mm3": 1.000228140296446,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_R9",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 1.0002281402964457,
+      "closed_solids_volume_mm3": 1.0002281402964457,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_C1",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 168.96883303740987,
+      "closed_solids_volume_mm3": 168.96883303740987,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_R6",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 1.0002281402964457,
+      "closed_solids_volume_mm3": 1.0002281402964457,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_J4",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 260.25250889254625,
+      "closed_solids_volume_mm3": 260.25250889254625,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_R16",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 1.0002281402964455,
+      "closed_solids_volume_mm3": 1.0002281402964455,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_R4",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 1.0002281402964457,
+      "closed_solids_volume_mm3": 1.0002281402964457,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "Package_J1",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 2065.635466666669,
+      "closed_solids_volume_mm3": 2065.635466666669,
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE"
+    },
+    {
+      "object": "PiSpacer1",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 336.9358120975054,
+      "closed_solids_volume_mm3": 336.9358120975054,
+      "source_classification": "NOMINAL_HARDWARE_ENVELOPE"
+    },
+    {
+      "object": "PiSpacer2",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 336.9358120975055,
+      "closed_solids_volume_mm3": 336.9358120975055,
+      "source_classification": "NOMINAL_HARDWARE_ENVELOPE"
+    },
+    {
+      "object": "PiSpacer3",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 336.9358120975053,
+      "closed_solids_volume_mm3": 336.9358120975053,
+      "source_classification": "NOMINAL_HARDWARE_ENVELOPE"
+    },
+    {
+      "object": "PiSpacer4",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 336.9358120975055,
+      "closed_solids_volume_mm3": 336.9358120975055,
+      "source_classification": "NOMINAL_HARDWARE_ENVELOPE"
+    },
+    {
+      "object": "LCDSpacer1",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 188.5898069949955,
+      "closed_solids_volume_mm3": 188.5898069949955,
+      "source_classification": "NOMINAL_HARDWARE_ENVELOPE"
+    },
+    {
+      "object": "LCDFasteners1",
+      "valid": true,
+      "solids": 4,
+      "volume_mm3": 194.75361178133844,
+      "closed_solids_volume_mm3": 194.7536117813384,
+      "source_classification": "NOMINAL_HARDWARE_ENVELOPE"
+    },
+    {
+      "object": "LCDSpacer2",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 188.58980699499557,
+      "closed_solids_volume_mm3": 188.58980699499557,
+      "source_classification": "NOMINAL_HARDWARE_ENVELOPE"
+    },
+    {
+      "object": "LCDFasteners2",
+      "valid": true,
+      "solids": 4,
+      "volume_mm3": 194.75361178133846,
+      "closed_solids_volume_mm3": 194.75361178133846,
+      "source_classification": "NOMINAL_HARDWARE_ENVELOPE"
+    },
+    {
+      "object": "LCDSpacer3",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 188.58980699499526,
+      "closed_solids_volume_mm3": 188.58980699499526,
+      "source_classification": "NOMINAL_HARDWARE_ENVELOPE"
+    },
+    {
+      "object": "LCDFasteners3",
+      "valid": true,
+      "solids": 4,
+      "volume_mm3": 194.75361178133846,
+      "closed_solids_volume_mm3": 194.75361178133844,
+      "source_classification": "NOMINAL_HARDWARE_ENVELOPE"
+    },
+    {
+      "object": "LCDSpacer4",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 188.58980699499534,
+      "closed_solids_volume_mm3": 188.58980699499534,
+      "source_classification": "NOMINAL_HARDWARE_ENVELOPE"
+    },
+    {
+      "object": "LCDFasteners4",
+      "valid": true,
+      "solids": 4,
+      "volume_mm3": 194.75361178133846,
+      "closed_solids_volume_mm3": 194.75361178133846,
+      "source_classification": "NOMINAL_HARDWARE_ENVELOPE"
+    },
+    {
+      "object": "PiUpperFasteners",
+      "valid": true,
+      "solids": 4,
+      "volume_mm3": 289.8307718495798,
+      "closed_solids_volume_mm3": 289.83077184957983,
+      "source_classification": "NOMINAL_HARDWARE_ENVELOPE"
+    },
+    {
+      "object": "LCD_PCB",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 6828.528145963586,
+      "closed_solids_volume_mm3": 6828.528145963586,
+      "source_classification": "OFFICIAL_DRAWING_DERIVED_NOT_VENDOR_CAD"
+    },
+    {
+      "object": "LCD_Panel",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 13839.999999999998,
+      "closed_solids_volume_mm3": 13839.999999999998,
+      "source_classification": "OFFICIAL_DRAWING_DERIVED_NOT_VENDOR_CAD"
+    },
+    {
+      "object": "LCD_Active",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 49.766399999996,
+      "closed_solids_volume_mm3": 49.766399999996,
+      "source_classification": "OFFICIAL_DRAWING_DERIVED_NOT_VENDOR_CAD"
+    },
+    {
+      "object": "LCD_HeaderCollar",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 229.41889600000002,
+      "closed_solids_volume_mm3": 229.41889600000002,
+      "source_classification": "OFFICIAL_DRAWING_DERIVED_NOT_VENDOR_CAD"
+    },
+    {
+      "object": "LCD_HeaderPins",
+      "valid": true,
+      "solids": 14,
+      "volume_mm3": 48.05427200000001,
+      "closed_solids_volume_mm3": 48.05427200000006,
+      "source_classification": "DRAWING_PROJECTION_PLUS_NOMINAL_PIN_WIDTH"
+    },
+    {
+      "object": "SW1_Body",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 198.79999999999995,
+      "closed_solids_volume_mm3": 198.79999999999995,
+      "source_classification": "CONDITIONAL_DRAWING_DERIVED_SWITCH"
+    },
+    {
+      "object": "SW1_Actuator",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 18.03549072517732,
+      "closed_solids_volume_mm3": 18.03549072517732,
+      "source_classification": "CONDITIONAL_DRAWING_DERIVED_SWITCH"
+    },
+    {
+      "object": "SW1_Leads",
+      "valid": true,
+      "solids": 4,
+      "volume_mm3": 8.893848802312702,
+      "closed_solids_volume_mm3": 8.893848802312704,
+      "source_classification": "CONDITIONAL_DRAWING_DERIVED_SWITCH"
+    },
+    {
+      "object": "SW2_Body",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 198.8,
+      "closed_solids_volume_mm3": 198.8,
+      "source_classification": "CONDITIONAL_DRAWING_DERIVED_SWITCH"
+    },
+    {
+      "object": "SW2_Actuator",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 18.035490725177315,
+      "closed_solids_volume_mm3": 18.035490725177315,
+      "source_classification": "CONDITIONAL_DRAWING_DERIVED_SWITCH"
+    },
+    {
+      "object": "SW2_Leads",
+      "valid": true,
+      "solids": 4,
+      "volume_mm3": 8.893848802312702,
+      "closed_solids_volume_mm3": 8.893848802312702,
+      "source_classification": "CONDITIONAL_DRAWING_DERIVED_SWITCH"
+    },
+    {
+      "object": "SW3_Body",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 198.8,
+      "closed_solids_volume_mm3": 198.8,
+      "source_classification": "CONDITIONAL_DRAWING_DERIVED_SWITCH"
+    },
+    {
+      "object": "SW3_Actuator",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 18.035490725177315,
+      "closed_solids_volume_mm3": 18.035490725177315,
+      "source_classification": "CONDITIONAL_DRAWING_DERIVED_SWITCH"
+    },
+    {
+      "object": "SW3_Leads",
+      "valid": true,
+      "solids": 4,
+      "volume_mm3": 8.8938488023127,
+      "closed_solids_volume_mm3": 8.893848802312702,
+      "source_classification": "CONDITIONAL_DRAWING_DERIVED_SWITCH"
+    },
+    {
+      "object": "Sensor_J5",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 482.0601776313848,
+      "closed_solids_volume_mm3": 482.0601776313848,
+      "source_classification": "MODULE_ENVELOPE_NOT_EXACT_VENDOR_CAD"
+    },
+    {
+      "object": "SensorCollar_J5",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 98.32238399999994,
+      "closed_solids_volume_mm3": 98.32238399999994,
+      "source_classification": "NOMINAL_CONNECTOR_ENVELOPE"
+    },
+    {
+      "object": "SensorPins_J5",
+      "valid": true,
+      "solids": 6,
+      "volume_mm3": 20.594688000000026,
+      "closed_solids_volume_mm3": 20.594688000000033,
+      "source_classification": "NOMINAL_CONNECTOR_ENVELOPE"
+    },
+    {
+      "object": "SensorMax_J5",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 459.0,
+      "closed_solids_volume_mm3": 459.0,
+      "source_classification": "UNVERIFIED_MODULE_KEEPOUT"
+    },
+    {
+      "object": "Sensor_J3",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 689.1469035085125,
+      "closed_solids_volume_mm3": 689.1469035085125,
+      "source_classification": "MODULE_ENVELOPE_NOT_EXACT_VENDOR_CAD"
+    },
+    {
+      "object": "SensorMax_J3",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 1092.5,
+      "closed_solids_volume_mm3": 1092.5,
+      "source_classification": "UNVERIFIED_MODULE_KEEPOUT"
+    },
+    {
+      "object": "Sensor_J4",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 405.15681469282083,
+      "closed_solids_volume_mm3": 405.15681469282083,
+      "source_classification": "MODULE_ENVELOPE_NOT_EXACT_VENDOR_CAD"
+    },
+    {
+      "object": "SensorCollar_J4",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 81.93531999999998,
+      "closed_solids_volume_mm3": 81.93531999999998,
+      "source_classification": "NOMINAL_CONNECTOR_ENVELOPE"
+    },
+    {
+      "object": "SensorPins_J4",
+      "valid": true,
+      "solids": 5,
+      "volume_mm3": 17.162240000000033,
+      "closed_solids_volume_mm3": 17.162240000000025,
+      "source_classification": "NOMINAL_CONNECTOR_ENVELOPE"
+    },
+    {
+      "object": "SensorMax_J4",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 385.72500000000014,
+      "closed_solids_volume_mm3": 385.72500000000014,
+      "source_classification": "UNVERIFIED_MODULE_KEEPOUT"
+    },
+    {
+      "object": "Amp_PCB",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 494.1010464487741,
+      "closed_solids_volume_mm3": 494.1010464487741,
+      "source_classification": "OFFICIAL_VENDOR_CAD"
+    },
+    {
+      "object": "Amp_IC",
+      "valid": true,
+      "solids": 9,
+      "volume_mm3": 8.598867400548963,
+      "closed_solids_volume_mm3": 8.598867400548965,
+      "source_classification": "OFFICIAL_VENDOR_CAD"
+    },
+    {
+      "object": "Amp_Passives",
+      "valid": true,
+      "solids": 7,
+      "volume_mm3": 17.47271679999999,
+      "closed_solids_volume_mm3": 17.472716799999993,
+      "source_classification": "OFFICIAL_VENDOR_CAD"
+    },
+    {
+      "object": "Amp_TerminalReference",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 390.70037118327633,
+      "closed_solids_volume_mm3": 390.70037118327633,
+      "source_classification": "REFERENCE_TERMINAL_NOT_VERIFIED_CURRENT_SKU"
+    },
+    {
+      "object": "Amp_TerminalMetal",
+      "valid": true,
+      "solids": 4,
+      "volume_mm3": 8.485441757346027,
+      "closed_solids_volume_mm3": 8.48544175734603,
+      "source_classification": "REFERENCE_TERMINAL_NOT_VERIFIED_CURRENT_SKU"
+    },
+    {
+      "object": "Amp_HeaderCollar",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 114.70944799999997,
+      "closed_solids_volume_mm3": 114.70944799999997,
+      "source_classification": "DRAWING_DERIVED_NOMINAL_CONNECTOR"
+    },
+    {
+      "object": "Amp_HeaderPins",
+      "valid": true,
+      "solids": 7,
+      "volume_mm3": 30.822518999999872,
+      "closed_solids_volume_mm3": 30.822518999999872,
+      "source_classification": "DRAWING_DERIVED_NOMINAL_CONNECTOR"
+    },
+    {
+      "object": "Amp_SocketBody",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 419.15624999999994,
+      "closed_solids_volume_mm3": 419.15624999999994,
+      "source_classification": "OFFICIAL_DRAWING_DERIVED_CUT_LENGTH_ENVELOPE"
+    },
+    {
+      "object": "Amp_SocketTails",
+      "valid": true,
+      "solids": 14,
+      "volume_mm3": 10.769919999999983,
+      "closed_solids_volume_mm3": 10.76991999999999,
+      "source_classification": "OFFICIAL_DRAWING_DERIVED_NOMINAL_CONNECTOR"
+    },
+    {
+      "object": "Amp_TerminalPlanningMax",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 592.8,
+      "closed_solids_volume_mm3": 592.8,
+      "source_classification": "UNVERIFIED_MODULE_KEEPOUT"
+    },
+    {
+      "object": "CoolerReserve",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 43179.99999999999,
+      "closed_solids_volume_mm3": 43179.99999999999,
+      "source_classification": "OFFICIAL_DRAWING_FOOTPRINT_WITH_ASSUMED_HEIGHT"
+    },
+    {
+      "object": "GPIOStackReserve",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 7684.999999999999,
+      "closed_solids_volume_mm3": 7684.999999999999,
+      "source_classification": "UNSOURCED_INTERFACE_ALLOCATION"
+    }
+  ],
+  "unexpected_collisions": [],
+  "expected_interface_overlaps": [
+    {
+      "a": "Package_J2",
+      "b": "LCD_HeaderPins",
+      "volume_mm3": 4.238770666666663
+    },
+    {
+      "a": "Package_J5",
+      "b": "SensorPins_J5",
+      "volume_mm3": 2.2175119999999837
+    },
+    {
+      "a": "Package_J4",
+      "b": "SensorPins_J4",
+      "volume_mm3": 1.847926666666642
+    },
+    {
+      "a": "LCD_HeaderCollar",
+      "b": "LCD_HeaderPins",
+      "volume_mm3": 14.565376000000008
+    },
+    {
+      "a": "SW1_Body",
+      "b": "SW1_Leads",
+      "volume_mm3": 1.0160610767185312
+    },
+    {
+      "a": "SW2_Body",
+      "b": "SW2_Leads",
+      "volume_mm3": 1.0160610767183087
+    },
+    {
+      "a": "SW3_Body",
+      "b": "SW3_Leads",
+      "volume_mm3": 1.0160610767187448
+    },
+    {
+      "a": "SensorCollar_J5",
+      "b": "SensorPins_J5",
+      "volume_mm3": 6.242304000000006
+    },
+    {
+      "a": "SensorCollar_J4",
+      "b": "SensorPins_J4",
+      "volume_mm3": 5.201920000000005
+    },
+    {
+      "a": "Amp_HeaderCollar",
+      "b": "Amp_HeaderPins",
+      "volume_mm3": 7.169340499999957
+    },
+    {
+      "a": "Amp_HeaderPins",
+      "b": "Amp_SocketBody",
+      "volume_mm3": 9.427400499999965
+    }
+  ],
+  "null_intersections": 0,
+  "clearances_mm": {
+    "pi_reference_top_to_carrier_bottom": 25,
+    "carrier_top_to_lcd_rear": 12,
+    "LCD_panel_to_LCD_screw_heads": 0.7000000000000028,
+    "LCD_lower_fastener_to_GPIO_socket": 0.359999999999995,
+    "Pi_upper6p2mm_hardware_to_J2_socket": 0.5454492178605397,
+    "amp_socket_to_Pi_upper6p2mm_hardware": 0.5499999999999972,
+    "mic_PCB_to_amp_cut_socket": 0.5300000000000011,
+    "mic_front_planning_to_amp_cut_socket": 1.5156846637741,
+    "amp_male_collar_to_carrier": 0.75,
+    "amp_socket_tail_to_official_Pi_ports": 14.882953222425714,
+    "amp_official_board_to_LCD_PCB": 7.189999999999998,
+    "amp_terminal_reference_to_LCD": 8.759999999999998,
+    "amp_terminal_planning_to_LCD": 8.759999999999998,
+    "J4_nominal_tail_tip_above_Pi_top": 23.299999999999965,
+    "J5_nominal_tail_tip_above_Pi_top": 23.299999999999965,
+    "J4_socket_to_official_Pi_port_solids": 10.0,
+    "J4_tail_only_to_official_Pi_port_solids": 10.0,
+    "J5_socket_to_official_Pi_port_solids": 21.06023953564008,
+    "J5_socket_to_official_Pi_HDMI_surfaces": 20.364913292160217,
+    "J4_tail_to_RJ45_top_envelope_vertical": 9.999999999999964,
+    "cooler16mm_allocation_to_carrier_bottom": 9,
+    "cooler_allocation_to_J5_tail_plane": 7.299999999999965,
+    "assumed3mm_below_carrier_bottom_tails_to_cooler": 6,
+    "J3_pin_tip_to_LCD_rear2p2mm_allowance": 1.2599999999975537,
+    "J3_component_max_to_LCD_rear2p2mm_allowance": 1.6999999999999957,
+    "LCD_rear2p2mm_component_allowance_to_tallest_top_package": 1.2599999999975537,
+    "vertical_sensor_rear_to_carrier_edge_Y": 0.57,
+    "nominal_lcd_pin_engagement_UNVERIFIED": 4.88,
+    "sensor_pin_full_insertion_UNVERIFIED": 5.84
+  },
+  "model_provenance_counts": {
+    "OFFICIAL_VENDOR_CAD": 8,
+    "PROJECT_KICAD_GEOMETRY": 2,
+    "GENERIC_KICAD_NOMINAL_PACKAGE": 33,
+    "NOMINAL_HARDWARE_ENVELOPE": 13,
+    "OFFICIAL_DRAWING_DERIVED_NOT_VENDOR_CAD": 4,
+    "DRAWING_PROJECTION_PLUS_NOMINAL_PIN_WIDTH": 1,
+    "CONDITIONAL_DRAWING_DERIVED_SWITCH": 9,
+    "MODULE_ENVELOPE_NOT_EXACT_VENDOR_CAD": 3,
+    "NOMINAL_CONNECTOR_ENVELOPE": 4,
+    "UNVERIFIED_MODULE_KEEPOUT": 4,
+    "REFERENCE_TERMINAL_NOT_VERIFIED_CURRENT_SKU": 2,
+    "DRAWING_DERIVED_NOMINAL_CONNECTOR": 2,
+    "OFFICIAL_DRAWING_DERIVED_CUT_LENGTH_ENVELOPE": 1,
+    "OFFICIAL_DRAWING_DERIVED_NOMINAL_CONNECTOR": 1,
+    "OFFICIAL_DRAWING_FOOTPRINT_WITH_ASSUMED_HEIGHT": 1,
+    "UNSOURCED_INTERFACE_ALLOCATION": 1
+  },
+  "horizontal_sensor_geometry": {
+    "tail_reference_plane": "STEP tail -3.3mm from CARRIER TOP26.6mm, hence Pi+23.3mm. Do not subtract3.3 from carrierBOTTOM25mm.",
+    "J4_row_kicadY": 48,
+    "underlying_port": "RJ45 Ethernet, nominal official top13.3mm above Pi PCB",
+    "carrier_edge_kicadY": 60,
+    "module_rear_kicadY": 60.57,
+    "module_front_kicadY": 62.17,
+    "possible_front_packages_kicadY": 63.67,
+    "lower_edges_above_Pi_top": {
+      "mic": 24.87,
+      "light": 25.87
+    },
+    "physical_engagement_and_retention_verified": false,
+    "actual_cable_overmold_approach_verified": false
+  },
+  "installed_bounds_mm": [
+    -0.44999999999999984,
+    -73.36,
+    -2.7859999656680006,
+    90.75,
+    0.0,
+    44.404
+  ],
+  "installed_size_mm": [
+    91.2,
+    73.36,
+    47.189999965668
+  ],
+  "amplifier_geometry": {
+    "leftX": 38.8,
+    "rightX": 56.58,
+    "rowY": 50.89,
+    "mouthY": 60.75,
+    "rearPCB_Y": 63.29,
+    "frontPCB_Y": 64.86,
+    "axisZ": 1.25,
+    "boardZmin": -1.29,
+    "boardZmax": 17.76,
+    "collarZmin": -0.020000000000000018,
+    "terminalNominalOutwardY": 73.36,
+    "terminalPlanningMaxOutwardY": 74.86,
+    "socketCutXmin": 37.53,
+    "socketCutXmax": 57.85
+  },
+  "amplifier_limits": {
+    "socket_cut_length_max_mm": 20.32,
+    "socket_mouth_offset_tolerance_allowance_mm": 0.5,
+    "nominal_collar_edge_gap_mm": 0.75,
+    "remaining_edge_gap_after_socket_offset_allowance_mm": 0.25,
+    "female_contact_engagement_verified": false,
+    "current_terminal_identity_verified": false,
+    "secondary_retention_designed": false,
+    "speaker_installed": false,
+    "terminal_required_installed": true
+  },
+  "direct_lcd_geometry": {
+    "pin1_xy_kicad": [
+      5.2,
+      14.59
+    ],
+    "pin14_xy_kicad": [
+      5.2,
+      47.61
+    ],
+    "socket_face_up": true,
+    "male_face_down": true,
+    "formula": "gap12 = socket8.5 + fullmale8.38 - insertion4.88",
+    "verified_physical_fit": false,
+    "case_support_required": false
+  },
+  "not_resolved": [
+    "Actual LCD revision/clone identity,3.3V power bypass and signal limits. Keep wholeLCD unplugged until checked.",
+    "Actual female socket contact depth/height and12mm spacer tolerance.",
+    "GPIO25mm stack extender is UNSOURCED. Generic8.5mm underside socket alone does not connect to Pi.",
+    "Active Cooler is user-owned; only drawing-derived footprint plus conservative16mm height envelope is present. No exact cooler CAD/thermal validation.",
+    "ITS1105V drawing maker differs from seller maker; exact side-switch part, anchors and actuator dimensions not fabrication-approved.",
+    "Horizontal female sockets and straight male sensor headers are nominal, not purchased matched pairs. Vertical modules protrude beyond the carrier; lower edges, front/back packages, optical/acoustic paths and PCB-owned retention need physical verification. Low-profile ADXL solder support and actual pin/component heights remain estimated.",
+    "Adafruit3006 amplifier is selected and modeled from official board CAD, but its currently supplied terminal is a separate unverified reference. Adafruit1542 contact engagement, cut length, tolerance, secondary PCB-owned retention and speaker-wire strain relief remain unresolved. Do not apply terminal/cable forces while supported only by the header. Speaker is unselected/not installed.",
+    "No case, battery, charger or USB soundcard. External Pi USB-C power only.",
+    "LCD spacers and all associated head/washer hardware must stay within5.5mm diameter; model uses round female-threaded5.5mm spacers and complete6mm screws with5.4mm diameter,2.4mm high heads; no nuts/washers/studs. Larger ordinary M3 washers are not automatically compatible. Pi upper hardware uses a6.2mm assumed maximum."
+  ]
+}

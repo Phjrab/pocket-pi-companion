@@ -1,0 +1,25 @@
+{
+  "native_fcstd_sha256": "1a283c3f2bfe2d6e8ca100fed4224d4ff6943b3d1481b4bc761187d29f726c0e",
+  "scope": "Re-import footprint-local STEP, apply current J6 placement/rotation and carrier Z, compare with actual native assembly objects.",
+  "models": [
+    {
+      "file": "REV_E_ADAFRUIT3006_OFFICIAL_BOARD_WITH_REFERENCE_TERMINAL.step",
+      "valid": true,
+      "solids": 30,
+      "native_solids": 30,
+      "bbox_error_mm": 0.0,
+      "closed_solid_volume_error_mm3": 4.547473508864641e-13,
+      "pass": true
+    },
+    {
+      "file": "REV_E_P1542_CUT7_SOCKET_DRAWING_DERIVED.step",
+      "valid": true,
+      "solids": 15,
+      "native_solids": 15,
+      "bbox_error_mm": 0.0,
+      "closed_solid_volume_error_mm3": 5.684341886080802e-14,
+      "pass": true
+    }
+  ],
+  "pass": true
+}

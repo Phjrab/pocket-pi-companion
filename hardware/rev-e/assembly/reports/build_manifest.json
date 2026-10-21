@@ -1,0 +1,2488 @@
+{
+  "revision": "E",
+  "status": "CONDITIONAL CASE-FREE NOMINAL ASSEMBLY - NOT FIT RELEASE",
+  "source_fcstd": "Companion_REV_E_CaseFree_DRAFT.FCStd",
+  "coordinate_system": "X=KiCadX,Y=-KiCadY,Z up; PiPCBtop0",
+  "dimensions_mm": [
+    91.2,
+    73.36,
+    47.18999996566801
+  ],
+  "params": {
+    "PiTop": 0.0,
+    "PiCarrierGap": 25.0,
+    "CarrierThickness": 1.6,
+    "LCDGap": 12.0,
+    "LCDPCBThickness": 1.6,
+    "LCDFrontDepth": 5.6,
+    "FemaleSocketHeight": 8.5,
+    "LCDMaleProjection": 8.38,
+    "LCDMaleExposed": 5.84,
+    "SensorBoardUnderside": 4.0
+  },
+  "components": [
+    {
+      "object": "Pi_pcb",
+      "name": "Pi5 official STEP / pcb",
+      "mesh": "Pi_pcb.stl",
+      "color": [
+        0.12999999523162842,
+        0.4300000071525574,
+        0.2800000011920929,
+        0.0
+      ],
+      "role": "installed",
+      "group": "pi",
+      "source_classification": "OFFICIAL_VENDOR_CAD",
+      "source": "Raspberry Pi Ltd RP-010083-CA-1 official STEP; MIT license",
+      "note": "Official geometry; material colors grouped for legibility. Source is guidance-only, not measured physical tolerance.",
+      "bbox_mm": [
+        0.0,
+        -56.0,
+        -1.306,
+        85.0,
+        0.0,
+        -0.030000000000000027
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 2340
+    },
+    {
+      "object": "Pi_ports",
+      "name": "Pi5 official STEP / ports",
+      "mesh": "Pi_ports.stl",
+      "color": [
+        0.6200000047683716,
+        0.6499999761581421,
+        0.6800000071525574,
+        0.0
+      ],
+      "role": "installed",
+      "group": "pi",
+      "source_classification": "OFFICIAL_VENDOR_CAD",
+      "source": "Raspberry Pi Ltd RP-010083-CA-1 official STEP; MIT license",
+      "note": "Official geometry; material colors grouped for legibility. Source is guidance-only, not measured physical tolerance.",
+      "bbox_mm": [
+        6.7299999999999995,
+        -57.2,
+        -2.585999965668,
+        88.05,
+        -0.9599999999999951,
+        16.189999992034
+      ],
+      "shape_valid": true,
+      "solids": 110,
+      "facets": 134470
+    },
+    {
+      "object": "Pi_chips",
+      "name": "Pi5 official STEP / chips",
+      "mesh": "Pi_chips.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "pi",
+      "source_classification": "OFFICIAL_VENDOR_CAD",
+      "source": "Raspberry Pi Ltd RP-010083-CA-1 official STEP; MIT license",
+      "note": "Official geometry; material colors grouped for legibility. Source is guidance-only, not measured physical tolerance.",
+      "bbox_mm": [
+        1.1049999999999986,
+        -52.65,
+        -2.7559999656680003,
+        68.24264068711929,
+        -11.764999999999999,
+        3.95
+      ],
+      "shape_valid": true,
+      "solids": 15,
+      "facets": 27536
+    },
+    {
+      "object": "Pi_details",
+      "name": "Pi5 official STEP / details",
+      "mesh": "Pi_details.stl",
+      "color": [
+        0.47999998927116394,
+        0.46000000834465027,
+        0.3499999940395355,
+        0.0
+      ],
+      "role": "installed",
+      "group": "pi",
+      "source_classification": "OFFICIAL_VENDOR_CAD",
+      "source": "Raspberry Pi Ltd RP-010083-CA-1 official STEP; MIT license",
+      "note": "Official geometry; material colors grouped for legibility. Source is guidance-only, not measured physical tolerance.",
+      "bbox_mm": [
+        -0.4500000000000002,
+        -53.95,
+        -2.785999965668,
+        65.92584720852908,
+        -1.9099999999999946,
+        8.54
+      ],
+      "shape_valid": true,
+      "solids": 2563,
+      "facets": 1802996
+    },
+    {
+      "object": "Pi_surface_shells",
+      "name": "Pi5 official STEP / surface_shells",
+      "mesh": "Pi_surface_shells.stl",
+      "color": [
+        0.6200000047683716,
+        0.6499999761581421,
+        0.6800000071525574,
+        0.0
+      ],
+      "role": "installed",
+      "group": "pi",
+      "source_classification": "OFFICIAL_VENDOR_CAD",
+      "source": "Raspberry Pi Ltd RP-010083-CA-1 official STEP; MIT license",
+      "note": "Official geometry; material colors grouped for legibility. Source is guidance-only, not measured physical tolerance.",
+      "bbox_mm": [
+        22.203553392303,
+        -57.63035,
+        -1.1005000000000007,
+        42.796446607696005,
+        -49.13035,
+        3.345946609407
+      ],
+      "shape_valid": true,
+      "solids": 0,
+      "facets": 42854
+    },
+    {
+      "object": "CarrierPCB",
+      "name": "REV E90x60 compact carrier / KiCad outline and holes",
+      "mesh": "CarrierPCB.stl",
+      "color": [
+        0.12999999523162842,
+        0.4300000071525574,
+        0.2800000011920929,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "PROJECT_KICAD_GEOMETRY",
+      "source": "74bc27ec671ff46dd7cee4cd85975e61e4311924e0c48a04ac5435d9aaececaf",
+      "note": "Mechanical drill snapshot; routing/electrical release is separately controlled by PCB project.",
+      "bbox_mm": [
+        0.0,
+        -60.0,
+        25.0,
+        90.0,
+        0.0,
+        26.6
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 22476
+    },
+    {
+      "object": "CarrierPads",
+      "name": "Nominal through-hole pad rings",
+      "mesh": "CarrierPads.stl",
+      "color": [
+        0.7699999809265137,
+        0.6399999856948853,
+        0.2800000011920929,
+        0.0
+      ],
+      "role": "cosmetic",
+      "group": "carrier",
+      "source_classification": "PROJECT_KICAD_GEOMETRY",
+      "source": "Pad centers and sizes from current .kicad_pcb",
+      "note": "Top annuli are a visualization aid, not exact copper layers/plating.",
+      "bbox_mm": [
+        4.351612170573513,
+        -51.73959686175636,
+        26.6,
+        88.5,
+        -1.380403138243639,
+        26.635
+      ],
+      "shape_valid": true,
+      "solids": 99,
+      "facets": 40392
+    },
+    {
+      "object": "Package_C3",
+      "name": "C3 / 100nF debounce",
+      "mesh": "Package_C3.stl",
+      "color": [
+        0.5099999904632568,
+        0.41999998688697815,
+        0.2800000011920929,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/C_0805_2012Metric.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        72.0,
+        -20.625,
+        26.6,
+        74.0,
+        -19.375,
+        27.85
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 380
+    },
+    {
+      "object": "Package_F1",
+      "name": "F1 / FSMD110-16-1210R 1.1A hold",
+      "mesh": "Package_F1.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/Fuse_1210_3225Metric.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        18.4,
+        -12.25,
+        26.6,
+        21.6,
+        -9.75,
+        28.200000000000003
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 468
+    },
+    {
+      "object": "Package_R7",
+      "name": "R7 / 10k key pullup",
+      "mesh": "Package_R7.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/R_0805_2012Metric.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        67.0,
+        -32.1,
+        26.6,
+        69.0,
+        -30.9,
+        27.05
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 308
+    },
+    {
+      "object": "Package_J2",
+      "name": "J2 / MSP2807 V1.2 direct LCD socket - CONDITIONAL",
+      "mesh": "Package_J2.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/PinSocket_1x14_P2.54mm_Vertical.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        3.93,
+        -48.879999999999995,
+        23.5,
+        6.470000000000001,
+        -13.32,
+        35.1
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 1260
+    },
+    {
+      "object": "Package_R2",
+      "name": "R2 / 1k 1% enable gate pulldown",
+      "mesh": "Package_R2.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/R_0805_2012Metric.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        55.4,
+        -41.0,
+        26.6,
+        56.6,
+        -39.0,
+        27.05
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 308
+    },
+    {
+      "object": "Package_J8",
+      "name": "J8 / LCD 3V3 ENABLE - OPEN",
+      "mesh": "Package_J8.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/PinHeader_1x02_P2.54mm_Vertical.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        22.73,
+        -16.27,
+        23.6,
+        27.810000000000002,
+        -13.73,
+        35.14
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 148
+    },
+    {
+      "object": "Package_R12",
+      "name": "R12 / 1k key series",
+      "mesh": "Package_R12.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/R_0805_2012Metric.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        78.0,
+        -35.1,
+        26.6,
+        80.0,
+        -33.9,
+        27.05
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 308
+    },
+    {
+      "object": "Package_D2",
+      "name": "D2 / Green LED0805 - stock pending",
+      "mesh": "Package_D2.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/LED_0805_2012Metric.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        68.0,
+        -4.125,
+        26.6,
+        70.0,
+        -2.875,
+        27.700000000000003
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 328
+    },
+    {
+      "object": "Package_R14",
+      "name": "R14 / 100k BL weak bias",
+      "mesh": "Package_R14.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/R_0805_2012Metric.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        25.0,
+        -25.6,
+        26.6,
+        27.0,
+        -24.4,
+        27.05
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 308
+    },
+    {
+      "object": "Package_C2",
+      "name": "C2 / 100nF 16V X7R",
+      "mesh": "Package_C2.stl",
+      "color": [
+        0.5099999904632568,
+        0.41999998688697815,
+        0.2800000011920929,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/C_0805_2012Metric.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        54.375,
+        -19.0,
+        26.6,
+        55.625,
+        -17.0,
+        27.85
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 380
+    },
+    {
+      "object": "Package_Q2",
+      "name": "Q2 / DMN2056U-7 enable inverter",
+      "mesh": "Package_Q2.stl",
+      "color": [
+        0.5099999904632568,
+        0.41999998688697815,
+        0.2800000011920929,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/SOT-23.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        49.75,
+        -34.5,
+        26.6,
+        52.25,
+        -31.5,
+        27.8
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 784
+    },
+    {
+      "object": "Package_J9",
+      "name": "J9 / LED mode SELECT - NO SHUNT",
+      "mesh": "Package_J9.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/PinHeader_1x03_P2.54mm_Vertical.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        32.73,
+        -16.27,
+        23.6,
+        40.35000000000001,
+        -13.73,
+        35.14
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 220
+    },
+    {
+      "object": "Package_Q1",
+      "name": "Q1 / DMN2056U-7 SD clamp",
+      "mesh": "Package_Q1.stl",
+      "color": [
+        0.5099999904632568,
+        0.41999998688697815,
+        0.2800000011920929,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/SOT-23.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        54.75,
+        -34.5,
+        26.6,
+        57.25,
+        -31.5,
+        27.8
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 784
+    },
+    {
+      "object": "Package_R1",
+      "name": "R1 / 100R 1% gate series",
+      "mesh": "Package_R1.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/R_0805_2012Metric.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        50.4,
+        -41.0,
+        26.6,
+        51.6,
+        -39.0,
+        27.05
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 308
+    },
+    {
+      "object": "Package_C5",
+      "name": "C5 / 100nF debounce",
+      "mesh": "Package_C5.stl",
+      "color": [
+        0.5099999904632568,
+        0.41999998688697815,
+        0.2800000011920929,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/C_0805_2012Metric.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        72.0,
+        -41.625,
+        26.6,
+        74.0,
+        -40.375,
+        27.85
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 380
+    },
+    {
+      "object": "Package_J14",
+      "name": "J14 / LCD SDO link - OPEN",
+      "mesh": "Package_J14.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/PinHeader_1x02_P2.54mm_Vertical.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        41.73,
+        -11.27,
+        23.6,
+        46.81,
+        -8.729999999999999,
+        35.14
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 148
+    },
+    {
+      "object": "Package_R13",
+      "name": "R13 / 1k key series",
+      "mesh": "Package_R13.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/R_0805_2012Metric.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        78.0,
+        -43.6,
+        26.6,
+        80.0,
+        -42.4,
+        27.05
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 308
+    },
+    {
+      "object": "Package_R15",
+      "name": "R15 / 1k 1% default clamp gate",
+      "mesh": "Package_R15.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/R_0805_2012Metric.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        56.4,
+        -28.0,
+        26.6,
+        57.6,
+        -26.0,
+        27.05
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 308
+    },
+    {
+      "object": "Package_R3",
+      "name": "R3 / 100k 1% SD bias",
+      "mesh": "Package_R3.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/R_0805_2012Metric.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        60.4,
+        -38.0,
+        26.6,
+        61.6,
+        -36.0,
+        27.05
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 308
+    },
+    {
+      "object": "Package_C4",
+      "name": "C4 / 100nF debounce",
+      "mesh": "Package_C4.stl",
+      "color": [
+        0.5099999904632568,
+        0.41999998688697815,
+        0.2800000011920929,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/C_0805_2012Metric.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        72.0,
+        -32.125,
+        26.6,
+        74.0,
+        -30.875,
+        27.85
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 380
+    },
+    {
+      "object": "Package_J5",
+      "name": "J5 / VLT SPH0645 vertical edge socket - CONDITIONAL",
+      "mesh": "Package_J5.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/PinSocket_1x06_P2.54mm_Horizontal.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        19.729999999999997,
+        -58.03,
+        23.3,
+        34.97,
+        -47.9,
+        29.14
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 1228
+    },
+    {
+      "object": "Package_R5",
+      "name": "R5 / 1k LED",
+      "mesh": "Package_R5.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/R_0805_2012Metric.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        73.0,
+        -4.1,
+        26.6,
+        75.0,
+        -2.9,
+        27.05
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 308
+    },
+    {
+      "object": "Package_R10",
+      "name": "R10 / 10k TOUCH CS pullup",
+      "mesh": "Package_R10.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/R_0805_2012Metric.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        35.0,
+        -21.6,
+        26.6,
+        37.0,
+        -20.4,
+        27.05
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 308
+    },
+    {
+      "object": "Package_R8",
+      "name": "R8 / 10k key pullup",
+      "mesh": "Package_R8.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/R_0805_2012Metric.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        67.0,
+        -41.6,
+        26.6,
+        69.0,
+        -40.4,
+        27.05
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 308
+    },
+    {
+      "object": "Package_J3",
+      "name": "J3 / JK ADXL345 low-profile solder header - CONDITIONAL",
+      "mesh": "Package_J3.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/PinHeader_1x08_P2.54mm_Vertical.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        13.73,
+        -46.05,
+        23.6,
+        16.27,
+        -25.73,
+        35.14
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 580
+    },
+    {
+      "object": "Package_R11",
+      "name": "R11 / 1k key series",
+      "mesh": "Package_R11.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/R_0805_2012Metric.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        78.0,
+        -23.6,
+        26.6,
+        80.0,
+        -22.4,
+        27.05
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 308
+    },
+    {
+      "object": "Package_R9",
+      "name": "R9 / 10k LCD CS pullup",
+      "mesh": "Package_R9.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/R_0805_2012Metric.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        30.0,
+        -21.6,
+        26.6,
+        32.0,
+        -20.4,
+        27.05
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 308
+    },
+    {
+      "object": "Package_C1",
+      "name": "C1 / 47uF 16V 6.3x5mm polarized",
+      "mesh": "Package_C1.stl",
+      "color": [
+        0.5099999904632568,
+        0.41999998688697815,
+        0.2800000011920929,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/CP_Elec_6.3x5.4.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        44.1,
+        -21.3,
+        26.6,
+        51.9,
+        -14.7,
+        32.0
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 11898
+    },
+    {
+      "object": "Package_R6",
+      "name": "R6 / 10k key pullup",
+      "mesh": "Package_R6.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/R_0805_2012Metric.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        67.0,
+        -20.6,
+        26.6,
+        69.0,
+        -19.4,
+        27.05
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 308
+    },
+    {
+      "object": "Package_J4",
+      "name": "J4 / VLT GY302 vertical edge socket - CONDITIONAL",
+      "mesh": "Package_J4.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/PinSocket_1x05_P2.54mm_Horizontal.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        65.73,
+        -58.03,
+        23.3,
+        78.43,
+        -47.9,
+        29.14
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 1028
+    },
+    {
+      "object": "Package_R16",
+      "name": "R16 / 10k 1% LEFT select",
+      "mesh": "Package_R16.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/R_0805_2012Metric.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        50.4,
+        -28.0,
+        26.6,
+        51.6,
+        -26.0,
+        27.05
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 308
+    },
+    {
+      "object": "Package_R4",
+      "name": "R4 / 1k BL logic series",
+      "mesh": "Package_R4.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/R_0805_2012Metric.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        25.0,
+        -21.6,
+        26.6,
+        27.0,
+        -20.4,
+        27.05
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 308
+    },
+    {
+      "object": "Package_J1",
+      "name": "J1 / Raspberry Pi 5 underside GPIO",
+      "mesh": "Package_J1.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "GENERIC_KICAD_NOMINAL_PACKAGE",
+      "source": "models3d/kicad_generic/PinSocket_2x20_P2.54mm_Vertical.step",
+      "note": "Not exact vendor SKU CAD. Mating height/fit unverified; J1 standard socket alone does not bridge the25mm Pi stack.",
+      "bbox_mm": [
+        7.0999989999999995,
+        -6.04,
+        16.5,
+        57.899999,
+        -0.9599999999999884,
+        28.1
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 3548
+    },
+    {
+      "object": "PiSpacer1",
+      "name": "Pi-to-carrier25mm insulating spacer 1",
+      "mesh": "PiSpacer1.stl",
+      "color": [
+        0.7699999809265137,
+        0.7300000190734863,
+        0.5299999713897705,
+        0.0
+      ],
+      "role": "installed",
+      "group": "hardware",
+      "source_classification": "NOMINAL_HARDWARE_ENVELOPE",
+      "source": "M2.5 insulating standoff, exact part unresolved",
+      "note": "25mm board-to-board mating gap is required but exact extension hardware remains unselected; GPIO extender selection and screw engagement unresolved.",
+      "bbox_mm": [
+        1.0047416781573895,
+        -5.998814299283415,
+        0.0,
+        6.0,
+        -1.0011857007165852,
+        25.0
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 408
+    },
+    {
+      "object": "PiSpacer2",
+      "name": "Pi-to-carrier25mm insulating spacer 2",
+      "mesh": "PiSpacer2.stl",
+      "color": [
+        0.7699999809265137,
+        0.7300000190734863,
+        0.5299999713897705,
+        0.0
+      ],
+      "role": "installed",
+      "group": "hardware",
+      "source_classification": "NOMINAL_HARDWARE_ENVELOPE",
+      "source": "M2.5 insulating standoff, exact part unresolved",
+      "note": "25mm board-to-board mating gap is required but exact extension hardware remains unselected; GPIO extender selection and screw engagement unresolved.",
+      "bbox_mm": [
+        59.00474167815739,
+        -5.998814299283415,
+        0.0,
+        64.0,
+        -1.0011857007165852,
+        25.0
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 408
+    },
+    {
+      "object": "PiSpacer3",
+      "name": "Pi-to-carrier25mm insulating spacer 3",
+      "mesh": "PiSpacer3.stl",
+      "color": [
+        0.7699999809265137,
+        0.7300000190734863,
+        0.5299999713897705,
+        0.0
+      ],
+      "role": "installed",
+      "group": "hardware",
+      "source_classification": "NOMINAL_HARDWARE_ENVELOPE",
+      "source": "M2.5 insulating standoff, exact part unresolved",
+      "note": "25mm board-to-board mating gap is required but exact extension hardware remains unselected; GPIO extender selection and screw engagement unresolved.",
+      "bbox_mm": [
+        1.0047416781573895,
+        -54.99881429928342,
+        0.0,
+        6.0,
+        -50.00118570071658,
+        25.0
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 408
+    },
+    {
+      "object": "PiSpacer4",
+      "name": "Pi-to-carrier25mm insulating spacer 4",
+      "mesh": "PiSpacer4.stl",
+      "color": [
+        0.7699999809265137,
+        0.7300000190734863,
+        0.5299999713897705,
+        0.0
+      ],
+      "role": "installed",
+      "group": "hardware",
+      "source_classification": "NOMINAL_HARDWARE_ENVELOPE",
+      "source": "M2.5 insulating standoff, exact part unresolved",
+      "note": "25mm board-to-board mating gap is required but exact extension hardware remains unselected; GPIO extender selection and screw engagement unresolved.",
+      "bbox_mm": [
+        59.00474167815739,
+        -54.99881429928342,
+        0.0,
+        64.0,
+        -50.00118570071658,
+        25.0
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 408
+    },
+    {
+      "object": "LCDSpacer1",
+      "name": "PCB-owned LCD12mm M3 spacer 1",
+      "mesh": "LCDSpacer1.stl",
+      "color": [
+        0.7699999809265137,
+        0.7300000190734863,
+        0.5299999713897705,
+        0.0
+      ],
+      "role": "installed",
+      "group": "hardware",
+      "source_classification": "NOMINAL_HARDWARE_ENVELOPE",
+      "source": "Round M3 female-female insulating spacer: OD5.5mm maximum, height12mm; actual part unselected",
+      "note": "Round outside diameter, not hex across-flats. Female thread depth must permit4.4mm engagement from each side; actual height must match connector engagement.",
+      "bbox_mm": [
+        83.45521584597313,
+        -11.848695729211755,
+        26.6,
+        88.95,
+        -6.351304270788243,
+        38.6
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 408
+    },
+    {
+      "object": "LCDFasteners1",
+      "name": "LCD complete two-screw hardware envelopes 1",
+      "mesh": "LCDFasteners1.stl",
+      "color": [
+        0.6200000047683716,
+        0.6499999761581421,
+        0.6800000071525574,
+        0.0
+      ],
+      "role": "installed",
+      "group": "hardware",
+      "source_classification": "NOMINAL_HARDWARE_ENVELOPE",
+      "source": "Unselected M3x6 selection envelope: OD5.4x2.4mm head,6mm shaft, no washer or nut",
+      "note": "Bottom screw points UP from carrier underside; top screw points DOWN from LCD top.4.4mm engagement per end,3.2mm between tips. No arbitrary through-bolt/tail compatibility. Exact hardware/thread depth/material/torque unverified;3mm head sensitivity tested separately.",
+      "bbox_mm": [
+        83.50512101240999,
+        -11.798719443226087,
+        22.6,
+        88.9,
+        -6.401280556773912,
+        42.6
+      ],
+      "shape_valid": true,
+      "solids": 4,
+      "facets": 800
+    },
+    {
+      "object": "LCDSpacer2",
+      "name": "PCB-owned LCD12mm M3 spacer 2",
+      "mesh": "LCDSpacer2.stl",
+      "color": [
+        0.7699999809265137,
+        0.7300000190734863,
+        0.5299999713897705,
+        0.0
+      ],
+      "role": "installed",
+      "group": "hardware",
+      "source_classification": "NOMINAL_HARDWARE_ENVELOPE",
+      "source": "Round M3 female-female insulating spacer: OD5.5mm maximum, height12mm; actual part unselected",
+      "note": "Round outside diameter, not hex across-flats. Female thread depth must permit4.4mm engagement from each side; actual height must match connector engagement.",
+      "bbox_mm": [
+        83.45521584597313,
+        -55.848695729211755,
+        26.6,
+        88.95,
+        -50.35130427078825,
+        38.6
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 408
+    },
+    {
+      "object": "LCDFasteners2",
+      "name": "LCD complete two-screw hardware envelopes 2",
+      "mesh": "LCDFasteners2.stl",
+      "color": [
+        0.6200000047683716,
+        0.6499999761581421,
+        0.6800000071525574,
+        0.0
+      ],
+      "role": "installed",
+      "group": "hardware",
+      "source_classification": "NOMINAL_HARDWARE_ENVELOPE",
+      "source": "Unselected M3x6 selection envelope: OD5.4x2.4mm head,6mm shaft, no washer or nut",
+      "note": "Bottom screw points UP from carrier underside; top screw points DOWN from LCD top.4.4mm engagement per end,3.2mm between tips. No arbitrary through-bolt/tail compatibility. Exact hardware/thread depth/material/torque unverified;3mm head sensitivity tested separately.",
+      "bbox_mm": [
+        83.50512101240999,
+        -55.79871944322609,
+        22.6,
+        88.9,
+        -50.40128055677391,
+        42.6
+      ],
+      "shape_valid": true,
+      "solids": 4,
+      "facets": 800
+    },
+    {
+      "object": "LCDSpacer3",
+      "name": "PCB-owned LCD12mm M3 spacer 3",
+      "mesh": "LCDSpacer3.stl",
+      "color": [
+        0.7699999809265137,
+        0.7300000190734863,
+        0.5299999713897705,
+        0.0
+      ],
+      "role": "installed",
+      "group": "hardware",
+      "source_classification": "NOMINAL_HARDWARE_ENVELOPE",
+      "source": "Round M3 female-female insulating spacer: OD5.5mm maximum, height12mm; actual part unselected",
+      "note": "Round outside diameter, not hex across-flats. Female thread depth must permit4.4mm engagement from each side; actual height must match connector engagement.",
+      "bbox_mm": [
+        7.375215845973128,
+        -11.848695729211755,
+        26.6,
+        12.87,
+        -6.351304270788243,
+        38.6
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 408
+    },
+    {
+      "object": "LCDFasteners3",
+      "name": "LCD complete two-screw hardware envelopes 3",
+      "mesh": "LCDFasteners3.stl",
+      "color": [
+        0.6200000047683716,
+        0.6499999761581421,
+        0.6800000071525574,
+        0.0
+      ],
+      "role": "installed",
+      "group": "hardware",
+      "source_classification": "NOMINAL_HARDWARE_ENVELOPE",
+      "source": "Unselected M3x6 selection envelope: OD5.4x2.4mm head,6mm shaft, no washer or nut",
+      "note": "Bottom screw points UP from carrier underside; top screw points DOWN from LCD top.4.4mm engagement per end,3.2mm between tips. No arbitrary through-bolt/tail compatibility. Exact hardware/thread depth/material/torque unverified;3mm head sensitivity tested separately.",
+      "bbox_mm": [
+        7.42512101240998,
+        -11.798719443226087,
+        22.6,
+        12.82,
+        -6.401280556773912,
+        42.6
+      ],
+      "shape_valid": true,
+      "solids": 4,
+      "facets": 800
+    },
+    {
+      "object": "LCDSpacer4",
+      "name": "PCB-owned LCD12mm M3 spacer 4",
+      "mesh": "LCDSpacer4.stl",
+      "color": [
+        0.7699999809265137,
+        0.7300000190734863,
+        0.5299999713897705,
+        0.0
+      ],
+      "role": "installed",
+      "group": "hardware",
+      "source_classification": "NOMINAL_HARDWARE_ENVELOPE",
+      "source": "Round M3 female-female insulating spacer: OD5.5mm maximum, height12mm; actual part unselected",
+      "note": "Round outside diameter, not hex across-flats. Female thread depth must permit4.4mm engagement from each side; actual height must match connector engagement.",
+      "bbox_mm": [
+        7.375215845973128,
+        -55.848695729211755,
+        26.6,
+        12.87,
+        -50.35130427078825,
+        38.6
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 408
+    },
+    {
+      "object": "LCDFasteners4",
+      "name": "LCD complete two-screw hardware envelopes 4",
+      "mesh": "LCDFasteners4.stl",
+      "color": [
+        0.6200000047683716,
+        0.6499999761581421,
+        0.6800000071525574,
+        0.0
+      ],
+      "role": "installed",
+      "group": "hardware",
+      "source_classification": "NOMINAL_HARDWARE_ENVELOPE",
+      "source": "Unselected M3x6 selection envelope: OD5.4x2.4mm head,6mm shaft, no washer or nut",
+      "note": "Bottom screw points UP from carrier underside; top screw points DOWN from LCD top.4.4mm engagement per end,3.2mm between tips. No arbitrary through-bolt/tail compatibility. Exact hardware/thread depth/material/torque unverified;3mm head sensitivity tested separately.",
+      "bbox_mm": [
+        7.42512101240998,
+        -55.79871944322609,
+        22.6,
+        12.82,
+        -50.40128055677391,
+        42.6
+      ],
+      "shape_valid": true,
+      "solids": 4,
+      "facets": 800
+    },
+    {
+      "object": "PiUpperFasteners",
+      "name": "Pi upper6.2mm hardware envelope / assumed maximum",
+      "mesh": "PiUpperFasteners.stl",
+      "color": [
+        0.6200000047683716,
+        0.6499999761581421,
+        0.6800000071525574,
+        0.0
+      ],
+      "role": "installed",
+      "group": "hardware",
+      "source_classification": "NOMINAL_HARDWARE_ENVELOPE",
+      "source": "6.2mm keepout diameter; exact insulating fastener not selected",
+      "note": "Checks J2 end clearance at the Pi mounting holes. Not an exact purchased screw model.",
+      "bbox_mm": [
+        0.405879680915163,
+        -55.598529731111434,
+        26.6,
+        64.6,
+        -0.4014702688885654,
+        29.0
+      ],
+      "shape_valid": true,
+      "solids": 4,
+      "facets": 800
+    },
+    {
+      "object": "LCD_PCB",
+      "name": "MSP2807 V1.2 nominal LCD PCB / drawing-derived",
+      "mesh": "LCD_PCB.stl",
+      "color": [
+        0.6700000166893005,
+        0.1899999976158142,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "lcd",
+      "source_classification": "OFFICIAL_DRAWING_DERIVED_NOT_VENDOR_CAD",
+      "source": "https://www.lcdwiki.com/res/MSP2807/MSP2807_Size.pdf",
+      "note": "Actual AliExpress production revision and clone identity not verified.",
+      "bbox_mm": [
+        3.2,
+        -56.1,
+        38.6,
+        89.2,
+        -6.100000000000001,
+        40.2
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 844
+    },
+    {
+      "object": "LCD_Panel",
+      "name": "LCD tape +2.3mm panel +1.2mm touch / nominal",
+      "mesh": "LCD_Panel.stl",
+      "color": [
+        0.07999999821186066,
+        0.15000000596046448,
+        0.1899999976158142,
+        0.0
+      ],
+      "role": "installed",
+      "group": "lcd",
+      "source_classification": "OFFICIAL_DRAWING_DERIVED_NOT_VENDOR_CAD",
+      "source": "https://www.lcdwiki.com/res/MSP2807/MSP2807_Size.pdf",
+      "note": "Total rearPCB to touch5.6mm from component dimensions; drawing total-height endpoint discrepancy documented.",
+      "bbox_mm": [
+        13.6,
+        -56.1,
+        40.2,
+        82.8,
+        -6.100000000000001,
+        44.2
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 12
+    },
+    {
+      "object": "LCD_Active",
+      "name": "V1.2 active area57.6x43.2 / optical mapping conditional",
+      "mesh": "LCD_Active.stl",
+      "color": [
+        0.10000000149011612,
+        0.3499999940395355,
+        0.4399999976158142,
+        0.0
+      ],
+      "role": "installed",
+      "group": "lcd",
+      "source_classification": "OFFICIAL_DRAWING_DERIVED_NOT_VENDOR_CAD",
+      "source": "https://www.lcdwiki.com/res/MSP2807/MSP2807_Size.pdf",
+      "note": "",
+      "bbox_mm": [
+        22.3,
+        -52.7,
+        44.2,
+        79.9,
+        -9.5,
+        44.22
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 12
+    },
+    {
+      "object": "LCD_HeaderCollar",
+      "name": "LCD rear male collar2.54mm / conditional orientation",
+      "mesh": "LCD_HeaderCollar.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "lcd",
+      "source_classification": "OFFICIAL_DRAWING_DERIVED_NOT_VENDOR_CAD",
+      "source": "https://www.lcdwiki.com/res/MSP2807/MSP2807_Size.pdf",
+      "note": "",
+      "bbox_mm": [
+        3.93,
+        -48.88,
+        36.06,
+        6.470000000000001,
+        -13.32,
+        38.6
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 12
+    },
+    {
+      "object": "LCD_HeaderPins",
+      "name": "14 LCD male pins /4.88mm nominal insertion",
+      "mesh": "LCD_HeaderPins.stl",
+      "color": [
+        0.7699999809265137,
+        0.6399999856948853,
+        0.2800000011920929,
+        0.0
+      ],
+      "role": "installed",
+      "group": "lcd",
+      "source_classification": "DRAWING_PROJECTION_PLUS_NOMINAL_PIN_WIDTH",
+      "source": "https://www.lcdwiki.com/res/MSP2807/MSP2807_Size.pdf",
+      "note": ".64mm square pin width nominal. Female contact depth and actual engagement unverified.",
+      "bbox_mm": [
+        4.88,
+        -47.93,
+        30.22,
+        5.52,
+        -14.27,
+        38.6
+      ],
+      "shape_valid": true,
+      "solids": 14,
+      "facets": 168
+    },
+    {
+      "object": "SW1_Body",
+      "name": "SW1 PTT/TALK / side tactile body",
+      "mesh": "SW1_Body.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "CONDITIONAL_DRAWING_DERIVED_SWITCH",
+      "source": "ITS1105V ILOSAM-style drawing; seller maker mismatch",
+      "note": "Exact purchased switch geometry and anchor isolation NOT verified.",
+      "bbox_mm": [
+        83.6,
+        -24.55,
+        26.6,
+        87.6,
+        -17.450000000000003,
+        33.6
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 12
+    },
+    {
+      "object": "SW1_Actuator",
+      "name": "SW1 integral side actuator / push-X",
+      "mesh": "SW1_Actuator.stl",
+      "color": [
+        0.4699999988079071,
+        0.5199999809265137,
+        0.550000011920929,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "CONDITIONAL_DRAWING_DERIVED_SWITCH",
+      "source": "ITS1105V side direction/front projection; actuator radius nominal",
+      "note": "",
+      "bbox_mm": [
+        87.6,
+        -22.349359721613045,
+        29.25,
+        90.75,
+        -19.650640278386955,
+        31.94743949379501
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 200
+    },
+    {
+      "object": "SW1_Leads",
+      "name": "SW1 solder pins + mechanical anchors",
+      "mesh": "SW1_Leads.stl",
+      "color": [
+        0.6200000047683716,
+        0.6499999761581421,
+        0.6800000071525574,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "CONDITIONAL_DRAWING_DERIVED_SWITCH",
+      "source": "Candidate drill centers and nominal lead widths",
+      "note": "Actual lead profile/contact mapping must be verified before soldering.",
+      "bbox_mm": [
+        84.60094833563147,
+        -24.999762859856684,
+        23.6,
+        87.94999999999999,
+        -17.000237140143316,
+        27.400000000000002
+      ],
+      "shape_valid": true,
+      "solids": 4,
+      "facets": 800
+    },
+    {
+      "object": "SW2_Body",
+      "name": "SW2 BACK/CANCEL / side tactile body",
+      "mesh": "SW2_Body.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "CONDITIONAL_DRAWING_DERIVED_SWITCH",
+      "source": "ITS1105V ILOSAM-style drawing; seller maker mismatch",
+      "note": "Exact purchased switch geometry and anchor isolation NOT verified.",
+      "bbox_mm": [
+        83.6,
+        -36.05,
+        26.6,
+        87.6,
+        -28.949999999999996,
+        33.6
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 12
+    },
+    {
+      "object": "SW2_Actuator",
+      "name": "SW2 integral side actuator / push-X",
+      "mesh": "SW2_Actuator.stl",
+      "color": [
+        0.4699999988079071,
+        0.5199999809265137,
+        0.550000011920929,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "CONDITIONAL_DRAWING_DERIVED_SWITCH",
+      "source": "ITS1105V side direction/front projection; actuator radius nominal",
+      "note": "",
+      "bbox_mm": [
+        87.6,
+        -33.84935972161304,
+        29.25,
+        90.75,
+        -31.150640278386955,
+        31.94743949379501
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 200
+    },
+    {
+      "object": "SW2_Leads",
+      "name": "SW2 solder pins + mechanical anchors",
+      "mesh": "SW2_Leads.stl",
+      "color": [
+        0.6200000047683716,
+        0.6499999761581421,
+        0.6800000071525574,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "CONDITIONAL_DRAWING_DERIVED_SWITCH",
+      "source": "Candidate drill centers and nominal lead widths",
+      "note": "Actual lead profile/contact mapping must be verified before soldering.",
+      "bbox_mm": [
+        84.60094833563147,
+        -36.49976285985668,
+        23.6,
+        87.94999999999999,
+        -28.500237140143316,
+        27.400000000000002
+      ],
+      "shape_valid": true,
+      "solids": 4,
+      "facets": 800
+    },
+    {
+      "object": "SW3_Body",
+      "name": "SW3 MENU/ACTION / side tactile body",
+      "mesh": "SW3_Body.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "CONDITIONAL_DRAWING_DERIVED_SWITCH",
+      "source": "ITS1105V ILOSAM-style drawing; seller maker mismatch",
+      "note": "Exact purchased switch geometry and anchor isolation NOT verified.",
+      "bbox_mm": [
+        83.6,
+        -47.55,
+        26.6,
+        87.6,
+        -40.449999999999996,
+        33.6
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 12
+    },
+    {
+      "object": "SW3_Actuator",
+      "name": "SW3 integral side actuator / push-X",
+      "mesh": "SW3_Actuator.stl",
+      "color": [
+        0.4699999988079071,
+        0.5199999809265137,
+        0.550000011920929,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "CONDITIONAL_DRAWING_DERIVED_SWITCH",
+      "source": "ITS1105V side direction/front projection; actuator radius nominal",
+      "note": "",
+      "bbox_mm": [
+        87.6,
+        -45.34935972161304,
+        29.25,
+        90.75,
+        -42.65064027838696,
+        31.94743949379501
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 200
+    },
+    {
+      "object": "SW3_Leads",
+      "name": "SW3 solder pins + mechanical anchors",
+      "mesh": "SW3_Leads.stl",
+      "color": [
+        0.6200000047683716,
+        0.6499999761581421,
+        0.6800000071525574,
+        0.0
+      ],
+      "role": "installed",
+      "group": "carrier",
+      "source_classification": "CONDITIONAL_DRAWING_DERIVED_SWITCH",
+      "source": "Candidate drill centers and nominal lead widths",
+      "note": "Actual lead profile/contact mapping must be verified before soldering.",
+      "bbox_mm": [
+        84.60094833563147,
+        -47.99976285985668,
+        23.6,
+        87.94999999999999,
+        -40.00023714014332,
+        27.400000000000002
+      ],
+      "shape_valid": true,
+      "solids": 4,
+      "facets": 800
+    },
+    {
+      "object": "Sensor_J5",
+      "name": "VLT-AMP026 SPH0645 / vertical outward-facing envelope",
+      "mesh": "Sensor_J5.stl",
+      "color": [
+        0.15000000596046448,
+        0.3799999952316284,
+        0.6200000047683716,
+        0.0
+      ],
+      "role": "installed",
+      "group": "sensor",
+      "source_classification": "MODULE_ENVELOPE_NOT_EXACT_VENDOR_CAD",
+      "source": "Manifest nominal module body and estimated header row",
+      "note": "RearPCB Y60.57, front Y62.17. Optical/acoustic face points+KiCadY. Actual component protrusions, header solder side and retention unresolved.",
+      "bbox_mm": [
+        19.0,
+        -62.17,
+        24.87,
+        37.0,
+        -60.57,
+        41.870000000000005
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 1260
+    },
+    {
+      "object": "SensorCollar_J5",
+      "name": "J5 assumed straight male collar",
+      "mesh": "SensorCollar_J5.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "sensor",
+      "source_classification": "NOMINAL_CONNECTOR_ENVELOPE",
+      "source": "2.54mm collar between PCB rear and female mouth",
+      "note": "Full5.84mm insertion is only a nominal assumption, not measured contact depth.",
+      "bbox_mm": [
+        19.73,
+        -60.57,
+        26.6,
+        34.97,
+        -58.03,
+        29.14
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 12
+    },
+    {
+      "object": "SensorPins_J5",
+      "name": "J5 inward-pointing male pins",
+      "mesh": "SensorPins_J5.stl",
+      "color": [
+        0.7699999809265137,
+        0.6399999856948853,
+        0.2800000011920929,
+        0.0
+      ],
+      "role": "installed",
+      "group": "sensor",
+      "source_classification": "NOMINAL_CONNECTOR_ENVELOPE",
+      "source": "Nominal .64mm square pins; direction -KiCadY",
+      "note": "Pin/collar dimensions and module contact attachment must be verified.",
+      "bbox_mm": [
+        20.68,
+        -60.57,
+        27.55,
+        34.02,
+        -52.19,
+        28.19
+      ],
+      "shape_valid": true,
+      "solids": 6,
+      "facets": 72
+    },
+    {
+      "object": "SensorMax_J5",
+      "name": "J5 possible front package protrusion1.5mm",
+      "mesh": "SensorMax_J5.stl",
+      "color": [
+        0.7300000190734863,
+        0.5299999713897705,
+        0.23999999463558197,
+        0.0
+      ],
+      "role": "keepout",
+      "group": "keepout",
+      "source_classification": "UNVERIFIED_MODULE_KEEPOUT",
+      "source": "Planning allowance toY63.67, not actual surface component geometry",
+      "note": "",
+      "bbox_mm": [
+        19.0,
+        -63.67,
+        24.87,
+        37.0,
+        -62.17,
+        41.870000000000005
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 12
+    },
+    {
+      "object": "Sensor_J3",
+      "name": "JK ADXL345 / low-profile soldered module envelope",
+      "mesh": "Sensor_J3.stl",
+      "color": [
+        0.15000000596046448,
+        0.3799999952316284,
+        0.6200000047683716,
+        0.0
+      ],
+      "role": "installed",
+      "group": "sensor",
+      "source_classification": "MODULE_ENVELOPE_NOT_EXACT_VENDOR_CAD",
+      "source": "Estimated19x23 module; nominal PCB underside+4mm",
+      "note": "Existing carrier male1x8 header passes through module. No invented sensor mounting holes or retainer. Actual solder penetration/loads unverified.",
+      "bbox_mm": [
+        13.0,
+        -47.0,
+        30.6,
+        32.0,
+        -24.0,
+        32.2
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 1676
+    },
+    {
+      "object": "SensorMax_J3",
+      "name": "J3 estimated component height2.5mm",
+      "mesh": "SensorMax_J3.stl",
+      "color": [
+        0.7300000190734863,
+        0.5299999713897705,
+        0.23999999463558197,
+        0.0
+      ],
+      "role": "keepout",
+      "group": "keepout",
+      "source_classification": "UNVERIFIED_MODULE_KEEPOUT",
+      "source": "Maximum component allocation, not exact IC geometry",
+      "note": "",
+      "bbox_mm": [
+        13.0,
+        -47.0,
+        32.2,
+        32.0,
+        -24.0,
+        34.7
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 12
+    },
+    {
+      "object": "Sensor_J4",
+      "name": "VLT-LCM009 GY302 BH1750 / vertical outward-facing envelope",
+      "mesh": "Sensor_J4.stl",
+      "color": [
+        0.15000000596046448,
+        0.3799999952316284,
+        0.6200000047683716,
+        0.0
+      ],
+      "role": "installed",
+      "group": "sensor",
+      "source_classification": "MODULE_ENVELOPE_NOT_EXACT_VENDOR_CAD",
+      "source": "Manifest nominal module body and estimated header row",
+      "note": "RearPCB Y60.57, front Y62.17. Optical/acoustic face points+KiCadY. Actual component protrusions, header solder side and retention unresolved.",
+      "bbox_mm": [
+        65.13,
+        -62.17,
+        25.87,
+        79.03,
+        -60.57,
+        44.370000000000005
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 1052
+    },
+    {
+      "object": "SensorCollar_J4",
+      "name": "J4 assumed straight male collar",
+      "mesh": "SensorCollar_J4.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "sensor",
+      "source_classification": "NOMINAL_CONNECTOR_ENVELOPE",
+      "source": "2.54mm collar between PCB rear and female mouth",
+      "note": "Full5.84mm insertion is only a nominal assumption, not measured contact depth.",
+      "bbox_mm": [
+        65.73,
+        -60.57,
+        26.6,
+        78.43,
+        -58.03,
+        29.14
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 12
+    },
+    {
+      "object": "SensorPins_J4",
+      "name": "J4 inward-pointing male pins",
+      "mesh": "SensorPins_J4.stl",
+      "color": [
+        0.7699999809265137,
+        0.6399999856948853,
+        0.2800000011920929,
+        0.0
+      ],
+      "role": "installed",
+      "group": "sensor",
+      "source_classification": "NOMINAL_CONNECTOR_ENVELOPE",
+      "source": "Nominal .64mm square pins; direction -KiCadY",
+      "note": "Pin/collar dimensions and module contact attachment must be verified.",
+      "bbox_mm": [
+        66.68,
+        -60.57,
+        27.55,
+        77.48,
+        -52.19,
+        28.19
+      ],
+      "shape_valid": true,
+      "solids": 5,
+      "facets": 60
+    },
+    {
+      "object": "SensorMax_J4",
+      "name": "J4 possible front package protrusion1.5mm",
+      "mesh": "SensorMax_J4.stl",
+      "color": [
+        0.7300000190734863,
+        0.5299999713897705,
+        0.23999999463558197,
+        0.0
+      ],
+      "role": "keepout",
+      "group": "keepout",
+      "source_classification": "UNVERIFIED_MODULE_KEEPOUT",
+      "source": "Planning allowance toY63.67, not actual surface component geometry",
+      "note": "",
+      "bbox_mm": [
+        65.13,
+        -63.67,
+        25.87,
+        79.03,
+        -62.17,
+        44.370000000000005
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 12
+    },
+    {
+      "object": "Amp_PCB",
+      "name": "Adafruit3006 PCB / official2022 CAD",
+      "mesh": "Amp_PCB.stl",
+      "color": [
+        0.10000000149011612,
+        0.30000001192092896,
+        0.5899999737739563,
+        0.0
+      ],
+      "role": "installed",
+      "group": "amplifier",
+      "source_classification": "OFFICIAL_VENDOR_CAD",
+      "source": "Adafruit_CAD_Parts/3006 MAX98357; MIT license",
+      "note": "Official STEP omits terminal and header. Actual supplied revision still needs comparison.",
+      "bbox_mm": [
+        38.8,
+        -64.86,
+        25.310000000000002,
+        56.58,
+        -63.289999999999985,
+        44.36
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 4172
+    },
+    {
+      "object": "Amp_IC",
+      "name": "Adafruit3006 IC and leads / official CAD",
+      "mesh": "Amp_IC.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "amplifier",
+      "source_classification": "OFFICIAL_VENDOR_CAD",
+      "source": "Adafruit official2022 module STEP",
+      "note": "Geometry retained; grouping/coloring only.",
+      "bbox_mm": [
+        46.189,
+        -65.8601,
+        31.429000000000002,
+        49.190999999999995,
+        -64.85999999999999,
+        34.431000000000004
+      ],
+      "shape_valid": true,
+      "solids": 9,
+      "facets": 2132
+    },
+    {
+      "object": "Amp_Passives",
+      "name": "Adafruit3006 passives / official CAD",
+      "mesh": "Amp_Passives.stl",
+      "color": [
+        0.5600000023841858,
+        0.4300000071525574,
+        0.25,
+        0.0
+      ],
+      "role": "installed",
+      "group": "amplifier",
+      "source_classification": "OFFICIAL_VENDOR_CAD",
+      "source": "Adafruit official2022 module STEP",
+      "note": "Geometry retained; grouping/coloring only.",
+      "bbox_mm": [
+        40.339999999999996,
+        -65.86,
+        30.019000000000002,
+        54.913,
+        -64.86,
+        36.857
+      ],
+      "shape_valid": true,
+      "solids": 7,
+      "facets": 308
+    },
+    {
+      "object": "Amp_TerminalReference",
+      "name": "Pre-soldered terminal / separate drawing REFERENCE",
+      "mesh": "Amp_TerminalReference.stl",
+      "color": [
+        0.11999999731779099,
+        0.4699999988079071,
+        0.27000001072883606,
+        0.0
+      ],
+      "role": "installed",
+      "group": "amplifier",
+      "source_classification": "REFERENCE_TERMINAL_NOT_VERIFIED_CURRENT_SKU",
+      "source": "Adafruit724 /4UCON19963 drawing plus EagleX1 placement",
+      "note": "Terminal MUST remain installed. Simplified reference, not exact current green terminal.724 is not an additional required purchase.",
+      "bbox_mm": [
+        43.69,
+        -73.36,
+        37.404,
+        51.489999999999995,
+        -64.86,
+        44.40400000000001
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 484
+    },
+    {
+      "object": "Amp_TerminalMetal",
+      "name": "Speaker terminal pins/screws / separate REFERENCE",
+      "mesh": "Amp_TerminalMetal.stl",
+      "color": [
+        0.6200000047683716,
+        0.6499999761581421,
+        0.6800000071525574,
+        0.0
+      ],
+      "role": "installed",
+      "group": "amplifier",
+      "source_classification": "REFERENCE_TERMINAL_NOT_VERIFIED_CURRENT_SKU",
+      "source": "4UCON19963 nominal4.2mm tail, Eagle3.5mm pitch",
+      "note": "Screw/head details simplified; exact current terminal dimensions not verified.",
+      "bbox_mm": [
+        44.891896671262955,
+        -71.89,
+        39.80447428028664,
+        50.39,
+        -60.66,
+        41.80352571971338
+      ],
+      "shape_valid": true,
+      "solids": 4,
+      "facets": 800
+    },
+    {
+      "object": "Amp_HeaderCollar",
+      "name": "Amp straight male collar / source-drawn nominal",
+      "mesh": "Amp_HeaderCollar.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "amplifier",
+      "source_classification": "DRAWING_DERIVED_NOMINAL_CONNECTOR",
+      "source": "Samtec TSW-107-07-G-S drawing",
+      "note": "2.54mm collar centered on1.25mm axis extends0.02mm below carrier top, but is wholly off-board after mouth moved toY60.75.",
+      "bbox_mm": [
+        38.8,
+        -63.29,
+        26.580000000000002,
+        56.58,
+        -60.75,
+        29.12
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 12
+    },
+    {
+      "object": "Amp_HeaderPins",
+      "name": "Amp seven straight male pins / conditional seating",
+      "mesh": "Amp_HeaderPins.stl",
+      "color": [
+        0.7699999809265137,
+        0.6399999856948853,
+        0.2800000011920929,
+        0.0
+      ],
+      "role": "installed",
+      "group": "amplifier",
+      "source_classification": "DRAWING_DERIVED_NOMINAL_CONNECTOR",
+      "source": "Samtec TSW-107-07-G-S:0.635 square,5.84post,2.54collar,2.54tail",
+      "note": "Adafruit1542 insertion/contact wipe is NOT specified; full seating is conditional, not proven compatible.",
+      "bbox_mm": [
+        39.7525,
+        -65.83,
+        27.532500000000002,
+        55.6275,
+        -54.91,
+        28.1675
+      ],
+      "shape_valid": true,
+      "solids": 7,
+      "facets": 84
+    },
+    {
+      "object": "Amp_SocketBody",
+      "name": "J6 Adafruit1542 cut7 / conservative cut-body allocation",
+      "mesh": "Amp_SocketBody.stl",
+      "color": [
+        0.14000000059604645,
+        0.1599999964237213,
+        0.18000000715255737,
+        0.0
+      ],
+      "role": "installed",
+      "group": "amplifier",
+      "source_classification": "OFFICIAL_DRAWING_DERIVED_CUT_LENGTH_ENVELOPE",
+      "source": "4UCON18166 / AdafruitP1542 drawing",
+      "note": "20.32mm maximum manually cut body, not factory seven-position length. Inspect cut ends.0.55mm nominal Pi-head lateral margin; actual cut/assembly tolerances unresolved.",
+      "bbox_mm": [
+        37.53,
+        -60.75,
+        26.6,
+        57.85,
+        -52.25,
+        29.1
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 124
+    },
+    {
+      "object": "Amp_SocketTails",
+      "name": "J6 right-angle tails / drawing-derived nominal",
+      "mesh": "Amp_SocketTails.stl",
+      "color": [
+        0.6200000047683716,
+        0.6499999761581421,
+        0.6800000071525574,
+        0.0
+      ],
+      "role": "installed",
+      "group": "amplifier",
+      "source_classification": "OFFICIAL_DRAWING_DERIVED_NOMINAL_CONNECTOR",
+      "source": "P1542:0.64x0.40 tail,3.20+/-0.20 projection",
+      "note": "Bends simplified. Pin-row to mouth9.86mm derived, conservative+/-0.50mm dimensional allowance.",
+      "bbox_mm": [
+        39.75,
+        -52.25,
+        23.400000000000002,
+        55.63,
+        -50.69,
+        28.05
+      ],
+      "shape_valid": true,
+      "solids": 14,
+      "facets": 168
+    },
+    {
+      "object": "Amp_TerminalPlanningMax",
+      "name": "Amp terminal10mm outward planning allowance / NOT exact hardware",
+      "mesh": "Amp_TerminalPlanningMax.stl",
+      "color": [
+        0.7300000190734863,
+        0.5299999713897705,
+        0.23999999463558197,
+        0.0
+      ],
+      "role": "keepout",
+      "group": "keepout",
+      "source_classification": "UNVERIFIED_MODULE_KEEPOUT",
+      "source": "10mm outward height and7.6mm depth planning allowance",
+      "note": "Hidden conservative allocation. Actual terminal, wire bends, screwdriver access and secondary PCB-owned retention require verification.",
+      "bbox_mm": [
+        43.69,
+        -74.86,
+        37.104,
+        51.489999999999995,
+        -64.86,
+        44.70400000000001
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 12
+    },
+    {
+      "object": "CoolerReserve",
+      "name": "Official Active Cooler / drawing-derived clearance envelope",
+      "mesh": "CoolerReserve.stl",
+      "color": [
+        0.6800000071525574,
+        0.47999998927116394,
+        0.23000000417232513,
+        0.0
+      ],
+      "role": "keepout",
+      "group": "cooler",
+      "source_classification": "OFFICIAL_DRAWING_FOOTPRINT_WITH_ASSUMED_HEIGHT",
+      "source": "Raspberry Pi Active Cooler drawing63.5x42.5;16mm mounted allocation NOT drawing13.70mm",
+      "note": "13.70mm drawing height includes lower pushpin ends. Mount coordinates, intake/exhaust and fan wire need physical clearance check.",
+      "bbox_mm": [
+        0.5,
+        -50.5,
+        0.0,
+        64.0,
+        -8.0,
+        16.0
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 12
+    },
+    {
+      "object": "GPIOStackReserve",
+      "name": "GPIO25mm direct-stack extender / UNSOURCED allocation",
+      "mesh": "GPIOStackReserve.stl",
+      "color": [
+        0.7300000190734863,
+        0.5299999713897705,
+        0.23999999463558197,
+        0.0
+      ],
+      "role": "keepout",
+      "group": "keepout",
+      "source_classification": "UNSOURCED_INTERFACE_ALLOCATION",
+      "source": "25mm BOARD-TO-BOARD mating gap requires actual GPIO extender selection, not25mm raw pin length",
+      "note": "Hidden from installed rendering. This is NOT an installed real part or validated connection.",
+      "bbox_mm": [
+        6.0,
+        -6.4,
+        0.0,
+        59.0,
+        -0.6000000000000005,
+        25.0
+      ],
+      "shape_valid": true,
+      "solids": 1,
+      "facets": 12
+    }
+  ],
+  "amplifier_geometry": {
+    "leftX": 38.8,
+    "rightX": 56.58,
+    "rowY": 50.89,
+    "mouthY": 60.75,
+    "rearPCB_Y": 63.29,
+    "frontPCB_Y": 64.86,
+    "axisZ": 1.25,
+    "boardZmin": -1.29,
+    "boardZmax": 17.76,
+    "collarZmin": -0.020000000000000018,
+    "terminalNominalOutwardY": 73.36,
+    "terminalPlanningMaxOutwardY": 74.86,
+    "socketCutXmin": 37.53,
+    "socketCutXmax": 57.85
+  },
+  "board_source_sha256": "74bc27ec671ff46dd7cee4cd85975e61e4311924e0c48a04ac5435d9aaececaf",
+  "render_sections": [
+    {
+      "name": "amplifier_connector",
+      "axis": "x",
+      "at": 47.69,
+      "thickness": 0.04,
+      "title": "Direct vertical amp connector / terminal reference",
+      "note": "Socket mouthY60.75; collar offcarrier; full seating and secondary retention unresolved"
+    },
+    {
+      "name": "lcd_support_usb_lan",
+      "axis": "x",
+      "at": 86.2,
+      "thickness": 0.04,
+      "title": "LCD supports above USB2 and Ethernet /25mm stack",
+      "note": "Two upward/downward6mm screws into12mm female spacer; no nut/stud below carrier"
+    },
+    {
+      "name": "lcd_connector",
+      "axis": "x",
+      "at": 5.2,
+      "thickness": 0.04,
+      "title": "Direct14-pin connector / nominal engagement",
+      "note": "12=8.5+8.38-4.88 mm; female contact depth unverified"
+    },
+    {
+      "name": "sensor_port",
+      "axis": "x",
+      "at": 72.08,
+      "thickness": 0.04,
+      "title": "Right-angle sensor socket above Pi Ethernet",
+      "note": "Model tail top-reference and conservative below-board tail check distinguished"
+    }
+  ],
+  "installed_bounds_mm": [
+    -0.4500000000000002,
+    -73.36,
+    -2.785999965668,
+    90.75,
+    0.0,
+    44.40400000000001
+  ],
+  "planned_sensor_face_max_Y_mm": 63.67
+}

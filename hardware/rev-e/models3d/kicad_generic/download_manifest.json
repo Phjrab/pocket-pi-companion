@@ -1,0 +1,142 @@
+[
+  {
+    "file": "R_0805_2012Metric.step",
+    "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Resistor_SMD.3dshapes/R_0805_2012Metric.step",
+    "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+    "sha256": "ded342cdb394fb45395227beaaa75cc390613cf2581b29cd6d22c12abd6103b2",
+    "bytes": 40592
+  },
+  {
+    "file": "C_0805_2012Metric.step",
+    "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Capacitor_SMD.3dshapes/C_0805_2012Metric.step",
+    "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+    "sha256": "9a669c1a2f1ea25b88b401acef6efeaa80a067bd7da9db6993de719a7fbe155c",
+    "bytes": 43618
+  },
+  {
+    "file": "CP_Elec_6.3x5.4.step",
+    "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Capacitor_SMD.3dshapes/CP_Elec_6.3x5.4.step",
+    "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+    "sha256": "46f919e715e7690f361feabe141d4bd6686ba8f411c7ff5092774b828dd02c71",
+    "bytes": 81898
+  },
+  {
+    "file": "D_SMA.step",
+    "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Diode_SMD.3dshapes/D_SMA.step",
+    "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+    "sha256": "1cfddd4e3b1bf22b8fc6ee3258c2aade882ed7b85b528e23b9db42437775a1db",
+    "bytes": 70794
+  },
+  {
+    "file": "Fuse_1210_3225Metric.step",
+    "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Fuse.3dshapes/Fuse_1210_3225Metric.step",
+    "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+    "sha256": "a2f37cb6e4b6f7a8f2d2ebbbf7feddc654cfba27f38f8a8a35d303017fabf2ba",
+    "bytes": 40473
+  },
+  {
+    "file": "PinSocket_2x20_P2.54mm_Vertical.step",
+    "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinSocket_2.54mm.3dshapes/PinSocket_2x20_P2.54mm_Vertical.step",
+    "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+    "sha256": "964ca9c969824b42d3f7412f7b3692eaecd9c9e99f66ed085d9548475f676d5a",
+    "bytes": 842942
+  },
+  {
+    "file": "PinSocket_1x14_P2.54mm_Vertical.step",
+    "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x14_P2.54mm_Vertical.step",
+    "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+    "sha256": "8e565f2f4e43be0a8820194d8ed2365b945516a5104d6508286d8ee85c85189a",
+    "bytes": 290650
+  },
+  {
+    "file": "PinHeader_1x02_P2.54mm_Vertical.step",
+    "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x02_P2.54mm_Vertical.step",
+    "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+    "sha256": "ea4d0799007ebdd3945072bf255d673d2fe87eb05fda85fd8d7993ad9397da41",
+    "bytes": 75616
+  },
+  {
+    "file": "PinHeader_1x03_P2.54mm_Vertical.step",
+    "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x03_P2.54mm_Vertical.step",
+    "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+    "sha256": "b91b4ac5acf1a0d28a676703db972d17b8f11ef26a85b58d60786a69246b921b",
+    "bytes": 110633
+  },
+  {
+    "file": "PinHeader_1x05_P2.54mm_Vertical.step",
+    "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x05_P2.54mm_Vertical.step",
+    "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+    "sha256": "f03b716e453f6d4f2a111a227c671d96f92708e72a5a663cd4889296d021f4c3",
+    "bytes": 180757
+  },
+  {
+    "file": "PinHeader_1x06_P2.54mm_Vertical.step",
+    "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x06_P2.54mm_Vertical.step",
+    "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+    "sha256": "d6113af109a14a67c50dcefd1cfc7b43b59b59afa85d808b2319e2452da91318",
+    "bytes": 215953
+  },
+  {
+    "file": "PinHeader_1x07_P2.54mm_Vertical.step",
+    "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x07_P2.54mm_Vertical.step",
+    "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+    "sha256": "e2494ee514c349bfd27fc085f05e73e35a61d73b2303a72b707c562b1f6b7dc6",
+    "bytes": 251100
+  },
+  {
+    "file": "PinHeader_1x08_P2.54mm_Vertical.step",
+    "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x08_P2.54mm_Vertical.step",
+    "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+    "sha256": "081e2b47a2d73a4502efc64d77b9002c9a28047b5776a46043c3d9ca37bac9e1",
+    "bytes": 286283
+  },
+  {
+    "file": "PinHeader_1x14_P2.54mm_Vertical.step",
+    "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x14_P2.54mm_Vertical.step",
+    "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+    "sha256": "39dfd3637dd67baea70179ebf53ac58e7a07092d0a0ea6667f885c44c4412ffa",
+    "bytes": 501498
+  },
+  {
+    "file": "PinSocket_1x05_P2.54mm_Vertical.step",
+    "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x05_P2.54mm_Vertical.step",
+    "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+    "sha256": "c65e07a9f21343c3a79efcdc9c439aab14cb7f68bb491c08d95d1fdc007b20e1",
+    "bytes": 110190
+  },
+  {
+    "file": "PinSocket_1x06_P2.54mm_Vertical.step",
+    "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x06_P2.54mm_Vertical.step",
+    "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+    "sha256": "e2c12b7d840a927c9ecbbc30b30daffec4c4c3c2bb950dda98a971dc59fdc0f4",
+    "bytes": 130279
+  },
+  {
+    "file": "PinSocket_1x08_P2.54mm_Vertical.step",
+    "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x08_P2.54mm_Vertical.step",
+    "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+    "sha256": "ea08834e672b1f96115f4d51e8db44b9d653dd2798afb956a0277425663d5832",
+    "bytes": 170058
+  },
+  {
+    "file": "LED_0805_2012Metric.step",
+    "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/LED_SMD.3dshapes/LED_0805_2012Metric.step",
+    "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+    "sha256": "0aa8b791804f5d72a2fc7d1bf231dd9959207d83df8ad801176fbc459f575b98",
+    "bytes": 78220
+  },
+  {
+    "file": "PinSocket_1x07_P2.54mm_Vertical.step",
+    "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x07_P2.54mm_Vertical.step",
+    "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+    "sha256": "ea5b937912dc661ec5e804aac6b5afbf539195f619f3d2b7e9a031e44d0e1b40",
+    "bytes": 150379
+  },
+  {
+    "file": "SOT-23.step",
+    "source_url": "https://raw.githubusercontent.com/KiCad/kicad-packages3D/master/Package_TO_SOT_SMD.3dshapes/SOT-23.step",
+    "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+    "sha256": "9fe9af3cc6cf3d3bc3bd3da71731af2037c67f690245102a20e1e39a33e9ade4",
+    "bytes": 119867
+  }
+]

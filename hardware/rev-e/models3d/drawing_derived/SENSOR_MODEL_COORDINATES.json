@@ -1,0 +1,53 @@
+[
+  {
+    "file": "REV_E_J3_SENSOR_ENVELOPE_ESTIMATED.step",
+    "origin": "footprint J3 pin1 before footprint rotation",
+    "footprint_rotation_deg": 0.0,
+    "local_axes": "Xright,Y=-KiCadY,Zup",
+    "source_classification": "ESTIMATED_MODULE_ENVELOPE_NOT_VENDOR_CAD",
+    "valid": true,
+    "bounds": [
+      -2.0,
+      -20.0,
+      4.0,
+      17.0,
+      3.0,
+      5.6
+    ],
+    "excluded": "carrier header/socket and hidden component allowance are not included"
+  },
+  {
+    "file": "REV_E_J4_SENSOR_ENVELOPE_ESTIMATED.step",
+    "origin": "footprint J4 pin1 before footprint rotation",
+    "footprint_rotation_deg": 90.0,
+    "local_axes": "Xright,Y=-KiCadY,Zup",
+    "source_classification": "ESTIMATED_MODULE_ENVELOPE_NOT_VENDOR_CAD",
+    "valid": true,
+    "bounds": [
+      -14.170000000000002,
+      -12.030000000000001,
+      -0.73,
+      -4.189999999999998,
+      1.8700000000000048,
+      17.77
+    ],
+    "excluded": "carrier header/socket and hidden component allowance are not included"
+  },
+  {
+    "file": "REV_E_J5_SENSOR_ENVELOPE_ESTIMATED.step",
+    "origin": "footprint J5 pin1 before footprint rotation",
+    "footprint_rotation_deg": 90.0,
+    "local_axes": "Xright,Y=-KiCadY,Zup",
+    "source_classification": "ESTIMATED_MODULE_ENVELOPE_NOT_VENDOR_CAD",
+    "valid": true,
+    "bounds": [
+      -14.170000000000002,
+      -16.0,
+      -1.73,
+      -4.189999999999991,
+      1.9999999999999967,
+      15.27
+    ],
+    "excluded": "carrier header/socket and hidden component allowance are not included"
+  }
+]

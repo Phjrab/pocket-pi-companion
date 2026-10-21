@@ -1,0 +1,1 @@
+(sym_lib_table (lib (name "Companion") (type "KiCad") (uri "${KIPRJMOD}/Companion.kicad_sym") (options "") (descr "Rev E Adafruit3006 direct module carrier symbols")))

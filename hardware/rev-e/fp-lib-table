@@ -1,0 +1,9 @@
+(fp_lib_table
+ (lib (name "Capacitor_SMD") (type "KiCad") (uri "${KIPRJMOD}/libraries/Capacitor_SMD.pretty") (options "") (descr "Used portable footprints; conditional mechanicals explicitly labelled"))
+ (lib (name "Companion") (type "KiCad") (uri "${KIPRJMOD}/libraries/Companion.pretty") (options "") (descr "Used portable footprints; conditional mechanicals explicitly labelled"))
+ (lib (name "Connector_PinHeader_2.54mm") (type "KiCad") (uri "${KIPRJMOD}/libraries/Connector_PinHeader_2.54mm.pretty") (options "") (descr "Used portable footprints; conditional mechanicals explicitly labelled"))
+ (lib (name "Connector_PinSocket_2.54mm") (type "KiCad") (uri "${KIPRJMOD}/libraries/Connector_PinSocket_2.54mm.pretty") (options "") (descr "Used portable footprints; conditional mechanicals explicitly labelled"))
+ (lib (name "LED_SMD") (type "KiCad") (uri "${KIPRJMOD}/libraries/LED_SMD.pretty") (options "") (descr "Used portable footprints; conditional mechanicals explicitly labelled"))
+ (lib (name "Package_TO_SOT_SMD") (type "KiCad") (uri "${KIPRJMOD}/libraries/Package_TO_SOT_SMD.pretty") (options "") (descr "Used portable footprints; conditional mechanicals explicitly labelled"))
+ (lib (name "Resistor_SMD") (type "KiCad") (uri "${KIPRJMOD}/libraries/Resistor_SMD.pretty") (options "") (descr "Used portable footprints; conditional mechanicals explicitly labelled"))
+)

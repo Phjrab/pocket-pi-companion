@@ -1,0 +1,815 @@
+{
+  "revision": "D",
+  "new_horizontal_socket_models": {
+    "retrieved_utc": "2026-10-21",
+    "revision": "REV D",
+    "models": [
+      {
+        "file": "PinSocket_1x05_P2.54mm_Horizontal.step",
+        "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x05_P2.54mm_Horizontal.step",
+        "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+        "sha256": "58bd51f4d5534eb5ef6b913efe90c1bbc61647c23a45db70b01c24dcdf30a121",
+        "bytes": 128379,
+        "local_path": "kicad_generic/PinSocket_1x05_P2.54mm_Horizontal.step",
+        "geometry_validation": {
+          "file": "PinSocket_1x05_P2.54mm_Horizontal.step",
+          "valid": true,
+          "solids": 1,
+          "bounds_mm": [
+            -10.030000000000001,
+            -11.43,
+            -3.3000000000000362,
+            0.10000000000000007,
+            1.270000000000001,
+            2.540000000000001
+          ],
+          "size_mm": [
+            10.13,
+            12.700000000000001,
+            5.840000000000037
+          ],
+          "aperture_plane_x_mm": -10.03,
+          "aperture_center_z_mm": 1.27,
+          "aperture_center_y_mm": [
+            0.0,
+            -2.54,
+            -5.08,
+            -7.62,
+            -10.16
+          ],
+          "aperture_size_yz_mm": [
+            1.2,
+            1.2
+          ],
+          "insertion_direction_model_axes": [
+            1,
+            0,
+            0
+          ],
+          "axis_limit": "Geometric mouth centerline only; no vendor contact location or insertion-depth approval."
+        },
+        "license": "CC-BY-SA4.0 with KiCad electronic-design exception; see kicad_generic/LICENSE.md",
+        "selected_manufacturer_part": "UNSELECTED: generic package model only"
+      },
+      {
+        "file": "PinSocket_1x06_P2.54mm_Horizontal.step",
+        "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x06_P2.54mm_Horizontal.step",
+        "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+        "sha256": "2004306d2eb7f4914be64755016facc6a8a2be0f220ab6024b7692835adaf914",
+        "bytes": 152003,
+        "local_path": "kicad_generic/PinSocket_1x06_P2.54mm_Horizontal.step",
+        "geometry_validation": {
+          "file": "PinSocket_1x06_P2.54mm_Horizontal.step",
+          "valid": true,
+          "solids": 1,
+          "bounds_mm": [
+            -10.030000000000001,
+            -13.97,
+            -3.3000000000000362,
+            0.10000000000000007,
+            1.270000000000001,
+            2.540000000000001
+          ],
+          "size_mm": [
+            10.13,
+            15.240000000000002,
+            5.840000000000037
+          ],
+          "aperture_plane_x_mm": -10.03,
+          "aperture_center_z_mm": 1.27,
+          "aperture_center_y_mm": [
+            0.0,
+            -2.54,
+            -5.08,
+            -7.62,
+            -10.16,
+            -12.7
+          ],
+          "aperture_size_yz_mm": [
+            1.2,
+            1.2
+          ],
+          "insertion_direction_model_axes": [
+            1,
+            0,
+            0
+          ],
+          "axis_limit": "Geometric mouth centerline only; no vendor contact location or insertion-depth approval."
+        },
+        "license": "CC-BY-SA4.0 with KiCad electronic-design exception; see kicad_generic/LICENSE.md",
+        "selected_manufacturer_part": "UNSELECTED: generic package model only"
+      }
+    ],
+    "procurement_search": {
+      "status": "Exact1x5/1x6right-angle female socket with verified domestic stock and numerical drawing NOT established in bounded search",
+      "candidate_url": "https://www.devicemart.co.kr/goods/view?no=12499",
+      "candidate_title": "CONNFLY Single1x40Rightangle2.54mm female header",
+      "drawing_attachment_title": "2.54MM PH SOCKET RA \ub3c4\uba74,\uc790\ub8cc.pdf",
+      "access": "Search index confirms listing and attachment title; live page retrieval timed out. PDF content and current stock were not verified.",
+      "limits": "1x40 is not the requested1x5/1x6. Do not assume cut-to-length suitability, body dimensions, socket center height or equivalence to the KiCad model."
+    }
+  },
+  "inherited_generic_models": {
+    "retrieved_utc": "2026-10-21",
+    "scope": "REV C internet CAD data only; no CAD files or UI edited by this research task",
+    "generic_models": [
+      {
+        "file": "R_0805_2012Metric.step",
+        "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Resistor_SMD.3dshapes/R_0805_2012Metric.step",
+        "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+        "sha256": "ded342cdb394fb45395227beaaa75cc390613cf2581b29cd6d22c12abd6103b2",
+        "bytes": 40592,
+        "local_path": "kicad_generic/R_0805_2012Metric.step",
+        "license": "CC-BY-SA-4.0 with KiCad electronic-design exception; see kicad_generic/LICENSE.md",
+        "geometry_validation": {
+          "file": "R_0805_2012Metric.step",
+          "valid": true,
+          "solids": 1,
+          "bounds_mm": [
+            -1.0,
+            -0.6,
+            -2.775557561563e-17,
+            1.0,
+            0.6,
+            0.45
+          ],
+          "size_mm": [
+            2.0,
+            1.2,
+            0.45000000000000007
+          ]
+        },
+        "usage": "Nominal footprint visualization only; not manufacturer-exact and not proof of procurement or mating height."
+      },
+      {
+        "file": "C_0805_2012Metric.step",
+        "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Capacitor_SMD.3dshapes/C_0805_2012Metric.step",
+        "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+        "sha256": "9a669c1a2f1ea25b88b401acef6efeaa80a067bd7da9db6993de719a7fbe155c",
+        "bytes": 43618,
+        "local_path": "kicad_generic/C_0805_2012Metric.step",
+        "license": "CC-BY-SA-4.0 with KiCad electronic-design exception; see kicad_generic/LICENSE.md",
+        "geometry_validation": {
+          "file": "C_0805_2012Metric.step",
+          "valid": true,
+          "solids": 1,
+          "bounds_mm": [
+            -1.0,
+            -0.625,
+            0.0,
+            1.0,
+            0.625,
+            1.25
+          ],
+          "size_mm": [
+            2.0,
+            1.25,
+            1.25
+          ]
+        },
+        "usage": "Nominal footprint visualization only; not manufacturer-exact and not proof of procurement or mating height."
+      },
+      {
+        "file": "CP_Elec_6.3x5.4.step",
+        "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Capacitor_SMD.3dshapes/CP_Elec_6.3x5.4.step",
+        "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+        "sha256": "46f919e715e7690f361feabe141d4bd6686ba8f411c7ff5092774b828dd02c71",
+        "bytes": 81898,
+        "local_path": "kicad_generic/CP_Elec_6.3x5.4.step",
+        "license": "CC-BY-SA-4.0 with KiCad electronic-design exception; see kicad_generic/LICENSE.md",
+        "geometry_validation": {
+          "file": "CP_Elec_6.3x5.4.step",
+          "valid": true,
+          "solids": 1,
+          "bounds_mm": [
+            -3.9,
+            -4.301676360939,
+            0.0,
+            4.705833357266,
+            4.301676360911,
+            5.4
+          ],
+          "size_mm": [
+            8.605833357266,
+            8.603352721850001,
+            5.4
+          ]
+        },
+        "usage": "Nominal footprint visualization only; not manufacturer-exact and not proof of procurement or mating height."
+      },
+      {
+        "file": "D_SMA.step",
+        "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Diode_SMD.3dshapes/D_SMA.step",
+        "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+        "sha256": "1cfddd4e3b1bf22b8fc6ee3258c2aade882ed7b85b528e23b9db42437775a1db",
+        "bytes": 70794,
+        "local_path": "kicad_generic/D_SMA.step",
+        "license": "CC-BY-SA-4.0 with KiCad electronic-design exception; see kicad_generic/LICENSE.md",
+        "geometry_validation": {
+          "file": "D_SMA.step",
+          "valid": true,
+          "solids": 1,
+          "bounds_mm": [
+            -2.5,
+            -1.35,
+            -2.775557561563e-17,
+            2.5,
+            1.35,
+            2.22
+          ],
+          "size_mm": [
+            5.0,
+            2.7,
+            2.22
+          ]
+        },
+        "usage": "Nominal footprint visualization only; not manufacturer-exact and not proof of procurement or mating height."
+      },
+      {
+        "file": "Fuse_1210_3225Metric.step",
+        "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Fuse.3dshapes/Fuse_1210_3225Metric.step",
+        "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+        "sha256": "a2f37cb6e4b6f7a8f2d2ebbbf7feddc654cfba27f38f8a8a35d303017fabf2ba",
+        "bytes": 40473,
+        "local_path": "kicad_generic/Fuse_1210_3225Metric.step",
+        "license": "CC-BY-SA-4.0 with KiCad electronic-design exception; see kicad_generic/LICENSE.md",
+        "geometry_validation": {
+          "file": "Fuse_1210_3225Metric.step",
+          "valid": true,
+          "solids": 1,
+          "bounds_mm": [
+            -1.6,
+            -1.25,
+            -1.1102230246251565e-16,
+            1.6,
+            1.25,
+            1.6
+          ],
+          "size_mm": [
+            3.2,
+            2.5,
+            1.6
+          ]
+        },
+        "usage": "Nominal footprint visualization only; not manufacturer-exact and not proof of procurement or mating height."
+      },
+      {
+        "file": "PinSocket_2x20_P2.54mm_Vertical.step",
+        "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinSocket_2.54mm.3dshapes/PinSocket_2x20_P2.54mm_Vertical.step",
+        "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+        "sha256": "964ca9c969824b42d3f7412f7b3692eaecd9c9e99f66ed085d9548475f676d5a",
+        "bytes": 842942,
+        "local_path": "kicad_generic/PinSocket_2x20_P2.54mm_Vertical.step",
+        "license": "CC-BY-SA-4.0 with KiCad electronic-design exception; see kicad_generic/LICENSE.md",
+        "geometry_validation": {
+          "file": "PinSocket_2x20_P2.54mm_Vertical.step",
+          "valid": true,
+          "solids": 1,
+          "bounds_mm": [
+            -3.810000000000006,
+            -49.53,
+            -3.100000000000038,
+            1.2700000000000056,
+            1.2700000000000031,
+            8.500000000000002
+          ],
+          "size_mm": [
+            5.080000000000012,
+            50.800000000000004,
+            11.60000000000004
+          ]
+        },
+        "usage": "Nominal footprint visualization only; not manufacturer-exact and not proof of procurement or mating height."
+      },
+      {
+        "file": "PinSocket_1x14_P2.54mm_Vertical.step",
+        "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x14_P2.54mm_Vertical.step",
+        "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+        "sha256": "8e565f2f4e43be0a8820194d8ed2365b945516a5104d6508286d8ee85c85189a",
+        "bytes": 290650,
+        "local_path": "kicad_generic/PinSocket_1x14_P2.54mm_Vertical.step",
+        "license": "CC-BY-SA-4.0 with KiCad electronic-design exception; see kicad_generic/LICENSE.md",
+        "geometry_validation": {
+          "file": "PinSocket_1x14_P2.54mm_Vertical.step",
+          "valid": true,
+          "solids": 1,
+          "bounds_mm": [
+            -1.270000000000004,
+            -34.29,
+            -3.100000000000037,
+            1.270000000000004,
+            1.2700000000000031,
+            8.5
+          ],
+          "size_mm": [
+            2.540000000000008,
+            35.56,
+            11.600000000000037
+          ]
+        },
+        "usage": "Nominal footprint visualization only; not manufacturer-exact and not proof of procurement or mating height."
+      },
+      {
+        "file": "PinHeader_1x02_P2.54mm_Vertical.step",
+        "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x02_P2.54mm_Vertical.step",
+        "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+        "sha256": "ea4d0799007ebdd3945072bf255d673d2fe87eb05fda85fd8d7993ad9397da41",
+        "bytes": 75616,
+        "local_path": "kicad_generic/PinHeader_1x02_P2.54mm_Vertical.step",
+        "license": "CC-BY-SA-4.0 with KiCad electronic-design exception; see kicad_generic/LICENSE.md",
+        "geometry_validation": {
+          "file": "PinHeader_1x02_P2.54mm_Vertical.step",
+          "valid": true,
+          "solids": 1,
+          "bounds_mm": [
+            -1.27,
+            -3.81,
+            -3.00000000000022,
+            1.27,
+            1.27,
+            8.54000000000022
+          ],
+          "size_mm": [
+            2.54,
+            5.08,
+            11.54000000000044
+          ]
+        },
+        "usage": "Nominal footprint visualization only; not manufacturer-exact and not proof of procurement or mating height."
+      },
+      {
+        "file": "PinHeader_1x03_P2.54mm_Vertical.step",
+        "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x03_P2.54mm_Vertical.step",
+        "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+        "sha256": "b91b4ac5acf1a0d28a676703db972d17b8f11ef26a85b58d60786a69246b921b",
+        "bytes": 110633,
+        "local_path": "kicad_generic/PinHeader_1x03_P2.54mm_Vertical.step",
+        "license": "CC-BY-SA-4.0 with KiCad electronic-design exception; see kicad_generic/LICENSE.md",
+        "geometry_validation": {
+          "file": "PinHeader_1x03_P2.54mm_Vertical.step",
+          "valid": true,
+          "solids": 1,
+          "bounds_mm": [
+            -1.27,
+            -6.35,
+            -3.00000000000022,
+            1.27,
+            1.27,
+            8.54000000000022
+          ],
+          "size_mm": [
+            2.54,
+            7.619999999999999,
+            11.54000000000044
+          ]
+        },
+        "usage": "Nominal footprint visualization only; not manufacturer-exact and not proof of procurement or mating height."
+      },
+      {
+        "file": "PinHeader_1x05_P2.54mm_Vertical.step",
+        "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x05_P2.54mm_Vertical.step",
+        "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+        "sha256": "f03b716e453f6d4f2a111a227c671d96f92708e72a5a663cd4889296d021f4c3",
+        "bytes": 180757,
+        "local_path": "kicad_generic/PinHeader_1x05_P2.54mm_Vertical.step",
+        "license": "CC-BY-SA-4.0 with KiCad electronic-design exception; see kicad_generic/LICENSE.md",
+        "geometry_validation": {
+          "file": "PinHeader_1x05_P2.54mm_Vertical.step",
+          "valid": true,
+          "solids": 1,
+          "bounds_mm": [
+            -1.2700000000000002,
+            -11.43,
+            -3.000000000002443,
+            1.2700000000000007,
+            1.27,
+            8.540000000002443
+          ],
+          "size_mm": [
+            2.540000000000001,
+            12.7,
+            11.540000000004886
+          ]
+        },
+        "usage": "Nominal footprint visualization only; not manufacturer-exact and not proof of procurement or mating height."
+      },
+      {
+        "file": "PinHeader_1x06_P2.54mm_Vertical.step",
+        "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x06_P2.54mm_Vertical.step",
+        "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+        "sha256": "d6113af109a14a67c50dcefd1cfc7b43b59b59afa85d808b2319e2452da91318",
+        "bytes": 215953,
+        "local_path": "kicad_generic/PinHeader_1x06_P2.54mm_Vertical.step",
+        "license": "CC-BY-SA-4.0 with KiCad electronic-design exception; see kicad_generic/LICENSE.md",
+        "geometry_validation": {
+          "file": "PinHeader_1x06_P2.54mm_Vertical.step",
+          "valid": true,
+          "solids": 1,
+          "bounds_mm": [
+            -1.2700000000000002,
+            -13.97,
+            -3.000000000002443,
+            1.2700000000000007,
+            1.27,
+            8.540000000002443
+          ],
+          "size_mm": [
+            2.540000000000001,
+            15.24,
+            11.540000000004886
+          ]
+        },
+        "usage": "Nominal footprint visualization only; not manufacturer-exact and not proof of procurement or mating height."
+      },
+      {
+        "file": "PinHeader_1x07_P2.54mm_Vertical.step",
+        "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x07_P2.54mm_Vertical.step",
+        "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+        "sha256": "e2494ee514c349bfd27fc085f05e73e35a61d73b2303a72b707c562b1f6b7dc6",
+        "bytes": 251100,
+        "local_path": "kicad_generic/PinHeader_1x07_P2.54mm_Vertical.step",
+        "license": "CC-BY-SA-4.0 with KiCad electronic-design exception; see kicad_generic/LICENSE.md",
+        "geometry_validation": {
+          "file": "PinHeader_1x07_P2.54mm_Vertical.step",
+          "valid": true,
+          "solids": 1,
+          "bounds_mm": [
+            -1.2700000000000002,
+            -16.51,
+            -3.000000000002443,
+            1.2700000000000007,
+            1.27,
+            8.540000000002443
+          ],
+          "size_mm": [
+            2.540000000000001,
+            17.78,
+            11.540000000004886
+          ]
+        },
+        "usage": "Nominal footprint visualization only; not manufacturer-exact and not proof of procurement or mating height."
+      },
+      {
+        "file": "PinHeader_1x08_P2.54mm_Vertical.step",
+        "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x08_P2.54mm_Vertical.step",
+        "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+        "sha256": "081e2b47a2d73a4502efc64d77b9002c9a28047b5776a46043c3d9ca37bac9e1",
+        "bytes": 286283,
+        "local_path": "kicad_generic/PinHeader_1x08_P2.54mm_Vertical.step",
+        "license": "CC-BY-SA-4.0 with KiCad electronic-design exception; see kicad_generic/LICENSE.md",
+        "geometry_validation": {
+          "file": "PinHeader_1x08_P2.54mm_Vertical.step",
+          "valid": true,
+          "solids": 1,
+          "bounds_mm": [
+            -1.2700000000000002,
+            -19.05,
+            -3.000000000002443,
+            1.2700000000000007,
+            1.27,
+            8.540000000002443
+          ],
+          "size_mm": [
+            2.540000000000001,
+            20.32,
+            11.540000000004886
+          ]
+        },
+        "usage": "Nominal footprint visualization only; not manufacturer-exact and not proof of procurement or mating height."
+      },
+      {
+        "file": "PinHeader_1x14_P2.54mm_Vertical.step",
+        "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x14_P2.54mm_Vertical.step",
+        "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+        "sha256": "39dfd3637dd67baea70179ebf53ac58e7a07092d0a0ea6667f885c44c4412ffa",
+        "bytes": 501498,
+        "local_path": "kicad_generic/PinHeader_1x14_P2.54mm_Vertical.step",
+        "license": "CC-BY-SA-4.0 with KiCad electronic-design exception; see kicad_generic/LICENSE.md",
+        "geometry_validation": {
+          "file": "PinHeader_1x14_P2.54mm_Vertical.step",
+          "valid": true,
+          "solids": 1,
+          "bounds_mm": [
+            -1.2700000000000007,
+            -34.29,
+            -3.0000000000024443,
+            1.2700000000000007,
+            1.2700000000000036,
+            8.540000000002445
+          ],
+          "size_mm": [
+            2.5400000000000014,
+            35.56,
+            11.54000000000489
+          ]
+        },
+        "usage": "Nominal footprint visualization only; not manufacturer-exact and not proof of procurement or mating height."
+      },
+      {
+        "file": "PinSocket_1x05_P2.54mm_Vertical.step",
+        "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x05_P2.54mm_Vertical.step",
+        "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+        "sha256": "c65e07a9f21343c3a79efcdc9c439aab14cb7f68bb491c08d95d1fdc007b20e1",
+        "bytes": 110190,
+        "local_path": "kicad_generic/PinSocket_1x05_P2.54mm_Vertical.step",
+        "license": "CC-BY-SA-4.0 with KiCad electronic-design exception; see kicad_generic/LICENSE.md",
+        "geometry_validation": {
+          "file": "PinSocket_1x05_P2.54mm_Vertical.step",
+          "valid": true,
+          "solids": 1,
+          "bounds_mm": [
+            -1.2700000000000014,
+            -11.43,
+            -3.100000000000037,
+            1.2700000000000014,
+            1.2700000000000002,
+            8.5
+          ],
+          "size_mm": [
+            2.5400000000000027,
+            12.7,
+            11.600000000000037
+          ]
+        },
+        "usage": "Nominal footprint visualization only; not manufacturer-exact and not proof of procurement or mating height."
+      },
+      {
+        "file": "PinSocket_1x06_P2.54mm_Vertical.step",
+        "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x06_P2.54mm_Vertical.step",
+        "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+        "sha256": "e2c12b7d840a927c9ecbbc30b30daffec4c4c3c2bb950dda98a971dc59fdc0f4",
+        "bytes": 130279,
+        "local_path": "kicad_generic/PinSocket_1x06_P2.54mm_Vertical.step",
+        "license": "CC-BY-SA-4.0 with KiCad electronic-design exception; see kicad_generic/LICENSE.md",
+        "geometry_validation": {
+          "file": "PinSocket_1x06_P2.54mm_Vertical.step",
+          "valid": true,
+          "solids": 1,
+          "bounds_mm": [
+            -1.2700000000000018,
+            -13.97,
+            -3.100000000000037,
+            1.2700000000000018,
+            1.2700000000000002,
+            8.5
+          ],
+          "size_mm": [
+            2.5400000000000036,
+            15.24,
+            11.600000000000037
+          ]
+        },
+        "usage": "Nominal footprint visualization only; not manufacturer-exact and not proof of procurement or mating height."
+      },
+      {
+        "file": "PinSocket_1x08_P2.54mm_Vertical.step",
+        "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x08_P2.54mm_Vertical.step",
+        "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+        "sha256": "ea08834e672b1f96115f4d51e8db44b9d653dd2798afb956a0277425663d5832",
+        "bytes": 170058,
+        "local_path": "kicad_generic/PinSocket_1x08_P2.54mm_Vertical.step",
+        "license": "CC-BY-SA-4.0 with KiCad electronic-design exception; see kicad_generic/LICENSE.md",
+        "geometry_validation": {
+          "file": "PinSocket_1x08_P2.54mm_Vertical.step",
+          "valid": true,
+          "solids": 1,
+          "bounds_mm": [
+            -1.2700000000000022,
+            -19.05,
+            -3.100000000000037,
+            1.2700000000000022,
+            1.2700000000000002,
+            8.5
+          ],
+          "size_mm": [
+            2.5400000000000045,
+            20.32,
+            11.600000000000037
+          ]
+        },
+        "usage": "Nominal footprint visualization only; not manufacturer-exact and not proof of procurement or mating height."
+      },
+      {
+        "file": "LED_0805_2012Metric.step",
+        "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/LED_SMD.3dshapes/LED_0805_2012Metric.step",
+        "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+        "sha256": "0aa8b791804f5d72a2fc7d1bf231dd9959207d83df8ad801176fbc459f575b98",
+        "bytes": 78220,
+        "local_path": "kicad_generic/LED_0805_2012Metric.step",
+        "license": "CC-BY-SA-4.0 with KiCad electronic-design exception; see kicad_generic/LICENSE.md",
+        "geometry_validation": {
+          "file": "LED_0805_2012Metric.step",
+          "valid": true,
+          "solids": 1,
+          "bounds_mm": [
+            -1.0,
+            -0.625,
+            -6.938893903907228e-18,
+            1.0,
+            0.625,
+            1.1
+          ],
+          "size_mm": [
+            2.0,
+            1.25,
+            1.1
+          ]
+        },
+        "usage": "Nominal footprint visualization only; not manufacturer-exact and not proof of procurement or mating height."
+      },
+      {
+        "file": "PinSocket_1x07_P2.54mm_Vertical.step",
+        "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x07_P2.54mm_Vertical.step",
+        "classification": "GENERIC_KICAD_NOMINAL_PACKAGE_NOT_MANUFACTURER_EXACT",
+        "sha256": "ea5b937912dc661ec5e804aac6b5afbf539195f619f3d2b7e9a031e44d0e1b40",
+        "bytes": 150379,
+        "local_path": "kicad_generic/PinSocket_1x07_P2.54mm_Vertical.step",
+        "license": "CC-BY-SA-4.0 with KiCad electronic-design exception; see kicad_generic/LICENSE.md",
+        "geometry_validation": {
+          "file": "PinSocket_1x07_P2.54mm_Vertical.step",
+          "valid": true,
+          "solids": 1,
+          "bounds_mm": [
+            -1.270000000000002,
+            -16.51,
+            -3.100000000000037,
+            1.270000000000002,
+            1.2700000000000002,
+            8.5
+          ],
+          "size_mm": [
+            2.540000000000004,
+            17.78,
+            11.600000000000037
+          ]
+        },
+        "usage": "Nominal footprint visualization only; not manufacturer-exact and not proof of procurement or mating height."
+      }
+    ],
+    "bom_model_status": [
+      {
+        "item": "Pi 5 mainboard",
+        "selected_part": "Raspberry Pi 5 8GB",
+        "classification": "OFFICIAL_MANUFACTURER_CAD_EXISTING",
+        "local_path": "../../pi_companion_hat/enclosure/reference/rpi-5b_no_graphics.step",
+        "source_url": "https://pip-assets.raspberrypi.com/categories/892-raspberry-pi-5/documents/RP-010083-CA-1-rpi-5%203D%20STEP%20-%20No%20Graphics%20small%20file.zip",
+        "license": "MIT; preserve accompanying LICENSE.txt",
+        "limits": "Official guidance model; actual board revision and fit require physical verification."
+      },
+      {
+        "item": "Active Cooler",
+        "selected_part": "Official Raspberry Pi Active Cooler",
+        "classification": "OFFICIAL_DIMENSIONED_DRAWING_ONLY",
+        "local_path": "../../pi_companion_hat_rev_b/reference/active_cooler/raspberry-pi-active-cooler-mechanical-drawing.pdf",
+        "source_url": "https://datasheets.raspberrypi.com/cooling/raspberry-pi-active-cooler-mechanical-drawing.pdf",
+        "license": "Raspberry Pi published reference drawing; no STEP located",
+        "limits": "63.50 x 42.50 mm plan, 13.70 mm total pin-to-pin height NOT PCB-top height. Any derived 3D proxy must be labeled approximate."
+      },
+      {
+        "item": "Side-actuated buttons",
+        "selected_part": "ITS-1105V candidate; exact drawing still under review",
+        "classification": "EXACT_3D_NOT_FOUND",
+        "local_path": "",
+        "source_url": "https://www.devicemart.co.kr/goods/view?no=2215",
+        "license": "No downloadable CAD license found",
+        "limits": "Do not substitute a superficially similar ALPS/Omron or top-actuated switch CAD."
+      },
+      {
+        "item": "GPIO connector",
+        "selected_part": "2x20 socket / stack height not selected",
+        "classification": "GENERIC_ONLY_EXACT_PART_NOT_SELECTED",
+        "local_path": "kicad_generic/PinSocket_2x20_P2.54mm_Vertical.step",
+        "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/tree/master/Connector_PinSocket_2.54mm.3dshapes",
+        "license": "KiCad library license",
+        "limits": "Generic body top Z=8.5 mm, lead bottom Z=-3.1 mm. NOT a 16/20 mm stack assembly. Do not stretch to pretend an exact product."
+      },
+      {
+        "item": "LCD mating socket",
+        "selected_part": "DeviceMart3588 generic Single1x14Straight2.54; manufacturer and height unconfirmed",
+        "classification": "GENERIC_ONLY_EXACT_PART_NOT_SELECTED",
+        "local_path": "kicad_generic/PinSocket_1x14_P2.54mm_Vertical.step",
+        "source_url": "https://www.devicemart.co.kr/goods/view?no=3588",
+        "license": "KiCad library license",
+        "limits": "Nominal model body top Z=8.5 mm; actual seller socket mating depth/height unverified."
+      },
+      {
+        "item": "Tilt module",
+        "selected_part": "JK ADXL345 / DeviceMart38318",
+        "classification": "EXACT_MODULE_3D_NOT_FOUND",
+        "local_path": "",
+        "source_url": "https://www.devicemart.co.kr/goods/view?no=38318",
+        "license": "No downloadable CAD license found",
+        "limits": "Adafruit ADXL345 is a different PCB; chip CAD cannot substitute for the complete selected breakout."
+      },
+      {
+        "item": "Ambient-light module",
+        "selected_part": "Voltly VLT-LCM009 GY302 / DeviceMart15960235",
+        "classification": "EXACT_MODULE_3D_NOT_FOUND",
+        "local_path": "",
+        "source_url": "https://www.devicemart.co.kr/goods/view?no=15960235",
+        "license": "No downloadable CAD license found",
+        "limits": "GY-302 clone layouts vary. Light aperture, outline, header and holes need exact vendor drawing or measurement."
+      },
+      {
+        "item": "Microphone module",
+        "selected_part": "Voltly VLT-AMP026 SPH0645 / DeviceMart15961285",
+        "classification": "EXACT_MODULE_3D_NOT_FOUND",
+        "local_path": "",
+        "source_url": "https://www.devicemart.co.kr/goods/view?no=15961285",
+        "license": "No downloadable CAD license found",
+        "limits": "Do not use Adafruit3421 dimensions as Voltly exact. Acoustic-port position/side and mounting need verification."
+      },
+      {
+        "item": "I2S amplifier",
+        "selected_part": "Unselected; procurement hold",
+        "classification": "NOT_SELECTED_NO_EXACT_3D",
+        "local_path": "",
+        "source_url": "",
+        "license": "Not applicable",
+        "limits": "MAX98357 reference interface does not identify a physical module or its dimensions."
+      },
+      {
+        "item": "C1 polarized electrolytic",
+        "selected_part": "47uF16V seller6.3x5mm; manufacturer unknown",
+        "classification": "GENERIC_HEIGHT_MISMATCH_WARNING",
+        "local_path": "kicad_generic/CP_Elec_6.3x5.4.step",
+        "source_url": "https://www.devicemart.co.kr/goods/view?no=1245624",
+        "license": "KiCad library license",
+        "limits": "Downloaded KiCad model height5.4mm differs from seller nominal5mm. Do not claim manufacturer-exact."
+      },
+      {
+        "item": "F1 PTC",
+        "selected_part": "Fuzetec FSMD110-16-1210R",
+        "classification": "GENERIC_PACKAGE_ONLY",
+        "local_path": "kicad_generic/Fuse_1210_3225Metric.step",
+        "source_url": "https://www.devicemart.co.kr/goods/view?no=12198255",
+        "license": "KiCad library license",
+        "limits": "Nominal3.2x2.5x1.6mm CAD; actual Fuzetec tolerance/height must be checked in its datasheet."
+      },
+      {
+        "item": "Planned new-purchase LCD",
+        "selected_part": "Planned2.8-inch touch purchase; MSP2807-family candidate, exact revision unverified",
+        "classification": "EXACT_PURCHASE_TARGET_MODULE_3D_NOT_VERIFIED",
+        "local_path": "",
+        "source_url": "https://ko.aliexpress.com/item/1005006623369442.html",
+        "license": "No vendor-exact downloadable STEP found",
+        "limits": "Earlier seller-page access was blocked and the listing was not validated. New purchase target, not asserted owned. LCDWIKI drawing/Altium and community STEP remain candidate references only."
+      },
+      {
+        "item": "D2 carrier status LED",
+        "selected_part": "0805 carrier-mounted LED; exact manufacturer not selected",
+        "classification": "GENERIC_PACKAGE_ONLY",
+        "local_path": "kicad_generic/LED_0805_2012Metric.step",
+        "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/LED_SMD.3dshapes/LED_0805_2012Metric.step",
+        "license": "KiCad library license",
+        "limits": "Nominal model2.0x1.25x1.1mm; verify actual LED package, polarity and height."
+      },
+      {
+        "item": "J6 amplifier socket reserve",
+        "selected_part": "1x07 vertical2.54mm socket; UNPOPULATED reserve",
+        "classification": "GENERIC_UNFITTED_REFERENCE_ONLY",
+        "local_path": "kicad_generic/PinSocket_1x07_P2.54mm_Vertical.step",
+        "source_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x07_P2.54mm_Vertical.step",
+        "license": "KiCad library license",
+        "limits": "Reservation/visualization only; not fitted. Generic body topZ8.5mm, lead bottomZ-3.1mm. No selected amplifier module."
+      }
+    ],
+    "notes": [
+      "All19 downloaded STEP files passed FreeCAD Part shape validity checks with one solid each. This verifies parseable geometry, not manufacturer dimensions.",
+      "Do not label package-library or community models as manufacturer-exact.",
+      "Exact module availability search stopped after bounded targeted searches; not found does not prove no model exists."
+    ],
+    "community_reference_models": [
+      {
+        "item": "MSP2807 family community CAD",
+        "file": "community_reference_not_verified/MSP2807_v16_community_2022.step",
+        "classification": "COMMUNITY_REFERENCE_NOT_VERIFIED_DO_NOT_APPLY_AS_EXACT",
+        "author_source": "robot-jp wiki",
+        "source_url": "https://robot-jp.com/wiki/index.php/Parts:Display:MSP2807",
+        "download_url": "https://robot-jp.com/share/index.php/s/E8hJcOzInfCq91r/download",
+        "archive_date": "2022-05-09",
+        "license": "No explicit model redistribution license found on source page or in archive; retain for private reference only, exclude from public redistribution until clarified.",
+        "sha256": "6bcb0bed2b6b4c5857eb952a5763843a47ebe9d3454186db6a5366316397832d",
+        "validation": {
+          "valid": true,
+          "solids": 55,
+          "bounds_mm": [
+            -1.0947644252537633e-47,
+            -9.8,
+            -3.0333396624099e-31,
+            85.8,
+            1.4,
+            50.0
+          ],
+          "size_mm": [
+            85.8,
+            11.200000000000001,
+            50.0
+          ]
+        },
+        "limits": "STEP85.8x50mm plan differs from newer official86.00x50mm drawing. Header/PCB/thickness match to planned purchase target module unverified. Not manufacturer CAD. Do not use for exact fit or drilling."
+      }
+    ]
+  },
+  "note": "Only downloaded KiCad generic and our own drawing/estimated models are distributed. No community LCD STEP used."
+}

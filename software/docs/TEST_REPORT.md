@@ -1,0 +1,36 @@
+# VM validation report
+
+Date:2026-10-21 UTC. Python3.12.14, Pillow12.3.0. Assistant VM only; no Raspberry Pi or robot was accessed.
+
+## Executed successfully
+
+- `python -m unittest discover -s tests -v`: **35 tests passed**, 2.753s. Full names/results in [test-output.txt](test-output.txt).
+- `python -m pocket_pi.app --mode demo --settings /tmp/pocket-demo-settings.json --assets assets/private_characters --output docs/demo`:24state PNGs, settings PNG, contact sheet andanimated GIF (120 source frames,113 encoded frames after identical-frame coalescing) generated.
+- `python -m compileall -q pocket_pi`: passed.
+- Visually inspected contact sheet and settings image:320×240 render content readable, no main-layout overlaps; original-asset loader is now used; earlier substitute drawing screenshots are superseded.
+
+Coverage includes state transitions, delayed reactions, settings type/range rejection, atomic-write failure preserving existing file, persistence, menu events, RGB565 byte order, mocked SPI command/frame transfer, pinmap constants, calibration validation, stale worker result rejection and playback-enable acknowledgement. Voice tests cover bounded submission, cancellation, child/descendant process cleanup, bounded output, WAV validation, local HTTP loopback restriction, mock HTTP requests and explicit command-based TTS contracts.
+
+The GIF shows all three themes with whole-image bob/scale and original expression-frame selection, from100ms source frames (GIF coalesces identical frames). It is runtime render output, not an AI-generated illustration or physical-screen recording. Demos intentionally use English simulation labels; Noto CJK is selected when installed for real Korean responses.
+
+## Not validated / not complete
+
+- No real SPI LCD/touch/GPIO/sensor/I2S, Pi5 thermal/frame-rate or hardware cleanup electrical test.
+- No full-duplex Pi5 audio overlay supplied or proven. Touch calibration requires measured panel values.
+- No real ASR/LLM/TTS weights downloaded or run; Korean model/voice quality and latency are unknown. The default conversation is explicitly simulated.
+- Desktop Tk event loop is implemented but no desktop-window capture was executed in this VM; tested render exports are headless.
+- No phoneme lip sync, wake word, acoustic echo cancellation, live voice conversion, conversational memory, hot-plug recovery or autostart service.
+- Remote HTTP providers are intentionally unsupported; HTTP cancellation remains bounded by socket timeout rather than instant abort.
+- Original-source images animate via whole-image bob/scale and supplied frame selection, not invented facial landmarks. Earlier code-drawn substitutes were removed. Asset provenance/usage conditions must be retained.
+
+This is an integration-ready MVP, not a finished production appliance or a hardware acceptance report.
+
+## Independent-review fixes
+
+Regression tests now cover multiline Korean/CRLF replies (normalized before text width measurement) and light sensor polls not overwriting touch/tilt reactions. Darkness text is emitted only on entering DARK. Local LLM model ID is configurable via voice.llm_model.
+
+## Original-asset correction
+
+35tests pass after replacing all substitute character drawings with original PNG/GIF/manifest frame loading. Regression tests cover original frame selection, state fallback and directory escape prevention. Current screenshots were regenerated with the selected original-source asset directory; the displayed command uses its intended private repository location.
+
+Original-source preview regenerated using official Chiikawa/Usagi standing stills and two-frame car pose sprite sheets, plus two user-supplied Speaki still expressions. Full source originals remain byte-for-byte preserved outside the repository pending private visibility confirmation. Verified GIF timing regression included.

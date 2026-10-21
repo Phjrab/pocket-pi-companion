@@ -1,0 +1,1049 @@
+{
+  "project": "review-evidence/final_native_v2",
+  "result": "PASS",
+  "issues": [],
+  "electrical_references": 37,
+  "modeled_electrical_references": 37,
+  "model_instances": 42,
+  "unique_model_paths": 20,
+  "models": [
+    {
+      "ref": "C3",
+      "reference": "C3",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/C_0805_2012Metric.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 43618,
+      "sha256": "9a669c1a2f1ea25b88b401acef6efeaa80a067bd7da9db6993de719a7fbe155c"
+    },
+    {
+      "ref": "F1",
+      "reference": "F1",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/Fuse_1210_3225Metric.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 40473,
+      "sha256": "a2f37cb6e4b6f7a8f2d2ebbbf7feddc654cfba27f38f8a8a35d303017fabf2ba"
+    },
+    {
+      "ref": "SW1",
+      "reference": "SW1",
+      "link": "${KIPRJMOD}/models3d/drawing_derived/ITS1105V_CANDIDATE_DERIVED_at_SW_origin.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 16727,
+      "sha256": "9a4ee4d094ed1d322e031d73b911df6bce585fea8b13eb3fd447ab33209b2f0a"
+    },
+    {
+      "ref": "R7",
+      "reference": "R7",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 40592,
+      "sha256": "ded342cdb394fb45395227beaaa75cc390613cf2581b29cd6d22c12abd6103b2"
+    },
+    {
+      "ref": "J2",
+      "reference": "J2",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/PinSocket_1x14_P2.54mm_Vertical.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 290650,
+      "sha256": "8e565f2f4e43be0a8820194d8ed2365b945516a5104d6508286d8ee85c85189a"
+    },
+    {
+      "ref": "J2",
+      "reference": "J2",
+      "link": "${KIPRJMOD}/models3d/drawing_derived/MSP2807_V12_DERIVED_at_J2_gap12.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 111352,
+      "sha256": "4136b8b14df9a8fab4292d59d55d44ba7689a76f233502c6d2bf9347372765fe"
+    },
+    {
+      "ref": "R2",
+      "reference": "R2",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 40592,
+      "sha256": "ded342cdb394fb45395227beaaa75cc390613cf2581b29cd6d22c12abd6103b2"
+    },
+    {
+      "ref": "J8",
+      "reference": "J8",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/PinHeader_1x02_P2.54mm_Vertical.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 75616,
+      "sha256": "ea4d0799007ebdd3945072bf255d673d2fe87eb05fda85fd8d7993ad9397da41"
+    },
+    {
+      "ref": "R12",
+      "reference": "R12",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 40592,
+      "sha256": "ded342cdb394fb45395227beaaa75cc390613cf2581b29cd6d22c12abd6103b2"
+    },
+    {
+      "ref": "D2",
+      "reference": "D2",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/LED_0805_2012Metric.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 78220,
+      "sha256": "0aa8b791804f5d72a2fc7d1bf231dd9959207d83df8ad801176fbc459f575b98"
+    },
+    {
+      "ref": "R14",
+      "reference": "R14",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 40592,
+      "sha256": "ded342cdb394fb45395227beaaa75cc390613cf2581b29cd6d22c12abd6103b2"
+    },
+    {
+      "ref": "C2",
+      "reference": "C2",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/C_0805_2012Metric.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 43618,
+      "sha256": "9a669c1a2f1ea25b88b401acef6efeaa80a067bd7da9db6993de719a7fbe155c"
+    },
+    {
+      "ref": "Q2",
+      "reference": "Q2",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/SOT-23.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 119867,
+      "sha256": "9fe9af3cc6cf3d3bc3bd3da71731af2037c67f690245102a20e1e39a33e9ade4"
+    },
+    {
+      "ref": "J9",
+      "reference": "J9",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/PinHeader_1x03_P2.54mm_Vertical.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 110633,
+      "sha256": "b91b4ac5acf1a0d28a676703db972d17b8f11ef26a85b58d60786a69246b921b"
+    },
+    {
+      "ref": "Q1",
+      "reference": "Q1",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/SOT-23.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 119867,
+      "sha256": "9fe9af3cc6cf3d3bc3bd3da71731af2037c67f690245102a20e1e39a33e9ade4"
+    },
+    {
+      "ref": "R1",
+      "reference": "R1",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 40592,
+      "sha256": "ded342cdb394fb45395227beaaa75cc390613cf2581b29cd6d22c12abd6103b2"
+    },
+    {
+      "ref": "C5",
+      "reference": "C5",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/C_0805_2012Metric.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 43618,
+      "sha256": "9a669c1a2f1ea25b88b401acef6efeaa80a067bd7da9db6993de719a7fbe155c"
+    },
+    {
+      "ref": "J14",
+      "reference": "J14",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/PinHeader_1x02_P2.54mm_Vertical.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 75616,
+      "sha256": "ea4d0799007ebdd3945072bf255d673d2fe87eb05fda85fd8d7993ad9397da41"
+    },
+    {
+      "ref": "J6",
+      "reference": "J6",
+      "link": "${KIPRJMOD}/models3d/drawing_derived/REV_E_ADAFRUIT3006_OFFICIAL_BOARD_WITH_REFERENCE_TERMINAL.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 502720,
+      "sha256": "4ea8219a014f10f68f09628bd3b3b88964fffef6463a3a6090c03d7621b7d878"
+    },
+    {
+      "ref": "J6",
+      "reference": "J6",
+      "link": "${KIPRJMOD}/models3d/drawing_derived/REV_E_P1542_CUT7_SOCKET_DRAWING_DERIVED.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 131742,
+      "sha256": "2cbc2cdbded4b573fd1cac26559b873005a8e2446e1d0c6dfd2dd6723ccab773"
+    },
+    {
+      "ref": "R13",
+      "reference": "R13",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 40592,
+      "sha256": "ded342cdb394fb45395227beaaa75cc390613cf2581b29cd6d22c12abd6103b2"
+    },
+    {
+      "ref": "SW3",
+      "reference": "SW3",
+      "link": "${KIPRJMOD}/models3d/drawing_derived/ITS1105V_CANDIDATE_DERIVED_at_SW_origin.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 16727,
+      "sha256": "9a4ee4d094ed1d322e031d73b911df6bce585fea8b13eb3fd447ab33209b2f0a"
+    },
+    {
+      "ref": "R15",
+      "reference": "R15",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 40592,
+      "sha256": "ded342cdb394fb45395227beaaa75cc390613cf2581b29cd6d22c12abd6103b2"
+    },
+    {
+      "ref": "R3",
+      "reference": "R3",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 40592,
+      "sha256": "ded342cdb394fb45395227beaaa75cc390613cf2581b29cd6d22c12abd6103b2"
+    },
+    {
+      "ref": "C4",
+      "reference": "C4",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/C_0805_2012Metric.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 43618,
+      "sha256": "9a669c1a2f1ea25b88b401acef6efeaa80a067bd7da9db6993de719a7fbe155c"
+    },
+    {
+      "ref": "SW2",
+      "reference": "SW2",
+      "link": "${KIPRJMOD}/models3d/drawing_derived/ITS1105V_CANDIDATE_DERIVED_at_SW_origin.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 16727,
+      "sha256": "9a4ee4d094ed1d322e031d73b911df6bce585fea8b13eb3fd447ab33209b2f0a"
+    },
+    {
+      "ref": "J5",
+      "reference": "J5",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/PinSocket_1x06_P2.54mm_Horizontal.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 152003,
+      "sha256": "2004306d2eb7f4914be64755016facc6a8a2be0f220ab6024b7692835adaf914"
+    },
+    {
+      "ref": "J5",
+      "reference": "J5",
+      "link": "${KIPRJMOD}/models3d/drawing_derived/REV_D_J5_SENSOR_ENVELOPE_ESTIMATED.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 58171,
+      "sha256": "f306e848393ba73f9d2484cb1c67b48ac1d74dc628ca4dc83d064197af227ec8"
+    },
+    {
+      "ref": "R5",
+      "reference": "R5",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 40592,
+      "sha256": "ded342cdb394fb45395227beaaa75cc390613cf2581b29cd6d22c12abd6103b2"
+    },
+    {
+      "ref": "R10",
+      "reference": "R10",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 40592,
+      "sha256": "ded342cdb394fb45395227beaaa75cc390613cf2581b29cd6d22c12abd6103b2"
+    },
+    {
+      "ref": "R8",
+      "reference": "R8",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 40592,
+      "sha256": "ded342cdb394fb45395227beaaa75cc390613cf2581b29cd6d22c12abd6103b2"
+    },
+    {
+      "ref": "J3",
+      "reference": "J3",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/PinHeader_1x08_P2.54mm_Vertical.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 286283,
+      "sha256": "081e2b47a2d73a4502efc64d77b9002c9a28047b5776a46043c3d9ca37bac9e1"
+    },
+    {
+      "ref": "J3",
+      "reference": "J3",
+      "link": "${KIPRJMOD}/models3d/drawing_derived/REV_D_J3_SENSOR_ENVELOPE_ESTIMATED.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 18541,
+      "sha256": "3f7609c9034ea73913bfa802f0ff2d3f39ffa65ab97bb510582793a592d19a6d"
+    },
+    {
+      "ref": "R11",
+      "reference": "R11",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 40592,
+      "sha256": "ded342cdb394fb45395227beaaa75cc390613cf2581b29cd6d22c12abd6103b2"
+    },
+    {
+      "ref": "R9",
+      "reference": "R9",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 40592,
+      "sha256": "ded342cdb394fb45395227beaaa75cc390613cf2581b29cd6d22c12abd6103b2"
+    },
+    {
+      "ref": "C1",
+      "reference": "C1",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/CP_Elec_6.3x5.4.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 81898,
+      "sha256": "46f919e715e7690f361feabe141d4bd6686ba8f411c7ff5092774b828dd02c71"
+    },
+    {
+      "ref": "R6",
+      "reference": "R6",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 40592,
+      "sha256": "ded342cdb394fb45395227beaaa75cc390613cf2581b29cd6d22c12abd6103b2"
+    },
+    {
+      "ref": "J4",
+      "reference": "J4",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/PinSocket_1x05_P2.54mm_Horizontal.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 128379,
+      "sha256": "58bd51f4d5534eb5ef6b913efe90c1bbc61647c23a45db70b01c24dcdf30a121"
+    },
+    {
+      "ref": "J4",
+      "reference": "J4",
+      "link": "${KIPRJMOD}/models3d/drawing_derived/REV_D_J4_SENSOR_ENVELOPE_ESTIMATED.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 50416,
+      "sha256": "c9fd787b34cfd186118a83f06bf33f783d035ad539edd2be61ffa77d56d6e5be"
+    },
+    {
+      "ref": "R16",
+      "reference": "R16",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 40592,
+      "sha256": "ded342cdb394fb45395227beaaa75cc390613cf2581b29cd6d22c12abd6103b2"
+    },
+    {
+      "ref": "R4",
+      "reference": "R4",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 40592,
+      "sha256": "ded342cdb394fb45395227beaaa75cc390613cf2581b29cd6d22c12abd6103b2"
+    },
+    {
+      "ref": "J1",
+      "reference": "J1",
+      "link": "${KIPRJMOD}/models3d/kicad_generic/PinSocket_2x20_P2.54mm_Vertical.step",
+      "offset_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bytes": 842942,
+      "sha256": "964ca9c969824b42d3f7412f7b3692eaecd9c9e99f66ed085d9548475f676d5a"
+    }
+  ],
+  "hashes_sha256": {
+    "fp-lib-table": "6130506fd1251ad3c19802a194b6262e2a193db130cd737e5bac8c1d0f49d2e7",
+    "Companion.kicad_sym": "4a977f0acda36552155dfb02feecb583e6f7a23380d60a28208e382b8910c06c",
+    "BOM.csv": "c0c38f93b3f5051055aeca228563c999a0e6136ccebac386ea2ee7af02d6fac5",
+    "mechanical_manifest.json": "82f5cd728dbd3090aa23453797d7bbbd836eeabde2253835849bb56ce5436555",
+    "README.md": "d788ad1f07c8dc2a50dcbff0234796ef2b3f305a189a63bcb424611fa07ba4d9",
+    "pi_companion_hat.kicad_sch": "fd997c2258ef56c4bf39ae089e8b26d6d16b0ccdf599f176f5515e8ec46dcb41",
+    "pi_companion_hat.kicad_pro": "179dee86e82b34f0621339cd9b0ac5c853576eaa2df5e62dfa0710d07cc49ad6",
+    "PINMAP.csv": "d427cdaa2ccb17ed1e2b0ea935c12d1eb14e1edb08857c72bf8bfd4be2898962",
+    "sym-lib-table": "4ba9406e108596c301b25c2a4c807aa31d77eebf718a40727bcbffeacd0e2616",
+    "pi_companion_hat.kicad_pcb": "74bc27ec671ff46dd7cee4cd85975e61e4311924e0c48a04ac5435d9aaececaf",
+    "EXTERNAL_PARTS.csv": "8a43f82b36d1787fabb57118b22399ab61296f0e7ef15975e02ee7ae3cdc7f7e",
+    "pi_companion_hat.kicad_prl": "24146db7ef6f8147bff4ec5ebf0cf2155eb5a9a6d66d51a6bfd4207a2b2f581c",
+    "scripts/mechanical_manifest.py": "2b3bdfa958a96181ad0c6eae5fd73a9907cd21c19b0717711c5dd92fa544142c",
+    "scripts/make_amp_socket.py": "3a38e5b2380d4fce2f9417a55374008bf882469c8c099af03c41e41cecc7d329",
+    "scripts/attach_derived_models.py": "dfd159eee76ad04ac6ddc4bc79c49a1209131a6af056acfc3c229750d89944a8",
+    "scripts/route_board.py": "d6d2572343eb0cbf2dfea944bb55efeacca3f1b2151b8dc2092a20a94f54d1b8",
+    "scripts/helpers.py": "60f5aac617b4721c1ab5fad72d62f332b55f273cf87fef262aeba71e6d764358",
+    "scripts/build_board.py": "01c45b446e6aa4b822a6d4bde840fbb5bc8822979b69254c76d3f920d88915cf",
+    "scripts/make_fuse.py": "ce344557cc8523d2a95ad84b41b12afafda2a897fcd61e05b928435452aa3027",
+    "scripts/make_switch.py": "9e2be3aee3702ed35dc984bb7f8bb1539236779dbfa5250ab9ff77f0034cd797",
+    "scripts/attach_local_models.py": "3c5ea6e31f44926f1c56dc13c4fc99eed7b166abff0b3c8145afe2f324f4287a",
+    "scripts/export_tables.py": "342e2ab05b0de59197b578a90484e0661d78456c93557b79585f9ff05cd9c3a7",
+    "scripts/build_design.py": "4719cd40f65c058f2be27b5d52cb6896508195eb2067deccff38c6b853b476f4",
+    "scripts/audit_widths.py": "196d1b32740969b8d2d471fb9697059350f02f68d8fcbeec35f2bf71ca5e01cf",
+    "models3d/MODEL_MANIFEST.json": "a94c8e0694b7af44fb6698a0f6d6deb6b0560980fa602aa3b652dee5683633f3",
+    "models3d/README.md": "e688a261ef6c3bdd2cb8d4151f73f8821879fd3e127e16687e99501d141cd7fa",
+    "models3d/BOM_MODEL_STATUS_REV_C_REFERENCE.csv": "6aadf49ff75afa571c710a8fcc67380eedd8d30685746f92383abe93ae899640",
+    "models3d/BOM_MODEL_STATUS.csv": "0e73da6ede8603c108f8d59886881131606121f0d04d0f69341c1e6600049dd4",
+    "source/before_width_adjustment.kicad_pcb": "fe682849b020dc1bf9a88b94080d92f532af9ce51eef883f8fd93bb4170e97f8",
+    "source/revb_baseline.json": "00f6951cca8c86a03e3ab8e4cfde8496e96aecc86560b288b55202e02ca9b225",
+    "source/revd_baseline.json": "b4b59410df7d7f240106fddc0b795e258206d98e294e3e5b8a025aa6775c3d15",
+    "source/design.json": "949f102c179719ef678a40febd39c8346d541cc7b30c9b186349bda73d7f25cc",
+    "source/revc_baseline.json": "adef3c44e84530f356d312f6179b95228f3b4e2c602eafeffb16f18cdb77c2c3",
+    "docs/TRACE_WIDTH_REVIEW.md": "aa5a18cdb835d809db527b1800ba226b2b7107d1f3de8db5b42edfef86281f9b",
+    "docs/ENGINEERING_NOTES.md": "fd7ecea5e211489d4cc68d0639c3164211b998a3c7cca3f164b0899b18709b69",
+    "docs/AMP_CONTROL_REVIEW.md": "9a26ee8af8b589aaf9f5a5a4eba750406c66ae82361b022e8f33f057adc017b6",
+    "Companion.pretty/Adafruit1542_Cut7_Reversed_3006.kicad_mod": "5fce78fb0446ad081aa924d22abcf5286c51fada49b800f46e62a3e6b21d2c95",
+    "Companion.pretty/ITS1105V_Side_Candidate.kicad_mod": "afe0733f70469172dfa4ab0510939112618521678d2181231b8f88b17665f67c",
+    "Companion.pretty/FSMD1210_Fuzetec_Recommended.kicad_mod": "448c1ac6e0295257bb74b4d5f5b793d89a3b9b8ade024601ab3a33bfbb093f35",
+    "models3d/kicad_generic/PinHeader_1x14_P2.54mm_Vertical.step": "39dfd3637dd67baea70179ebf53ac58e7a07092d0a0ea6667f885c44c4412ffa",
+    "models3d/kicad_generic/PinHeader_1x08_P2.54mm_Vertical.step": "081e2b47a2d73a4502efc64d77b9002c9a28047b5776a46043c3d9ca37bac9e1",
+    "models3d/kicad_generic/PinSocket_1x07_P2.54mm_Horizontal.step": "07700e8acb1eca88b962aa23e081f9a77753d54ca08f9fcddd7921322b286c2d",
+    "models3d/kicad_generic/PinSocket_1x06_P2.54mm_Vertical.step": "e2c12b7d840a927c9ecbbc30b30daffec4c4c3c2bb950dda98a971dc59fdc0f4",
+    "models3d/kicad_generic/LICENSE.md": "45d2bce75e5a4208f5afb01b8fb2c406e700371c4fe2b5f5cd5c443d46db4d8f",
+    "models3d/kicad_generic/PinSocket_1x05_P2.54mm_Horizontal.step": "58bd51f4d5534eb5ef6b913efe90c1bbc61647c23a45db70b01c24dcdf30a121",
+    "models3d/kicad_generic/SOT23_geometry_validation.json": "2b45e2f20d2d7432b32b9b85a070b47dbb9068c26b6934771cd2c91b05ebf721",
+    "models3d/kicad_generic/PinHeader_1x05_P2.54mm_Vertical.step": "f03b716e453f6d4f2a111a227c671d96f92708e72a5a663cd4889296d021f4c3",
+    "models3d/kicad_generic/PinSocket_1x06_P2.54mm_Horizontal.step": "2004306d2eb7f4914be64755016facc6a8a2be0f220ab6024b7692835adaf914",
+    "models3d/kicad_generic/PinSocket_1x07_P2.54mm_Vertical.step": "ea5b937912dc661ec5e804aac6b5afbf539195f619f3d2b7e9a031e44d0e1b40",
+    "models3d/kicad_generic/PinHeader_1x06_P2.54mm_Vertical.step": "d6113af109a14a67c50dcefd1cfc7b43b59b59afa85d808b2319e2452da91318",
+    "models3d/kicad_generic/PinHeader_1x03_P2.54mm_Vertical.step": "b91b4ac5acf1a0d28a676703db972d17b8f11ef26a85b58d60786a69246b921b",
+    "models3d/kicad_generic/D_SMA.step": "1cfddd4e3b1bf22b8fc6ee3258c2aade882ed7b85b528e23b9db42437775a1db",
+    "models3d/kicad_generic/geometry_validation.json": "a6924a82d7e015207056f69eda4111564f7edd82ce6285375e3e2912fe203309",
+    "models3d/kicad_generic/R_0805_2012Metric.step": "ded342cdb394fb45395227beaaa75cc390613cf2581b29cd6d22c12abd6103b2",
+    "models3d/kicad_generic/Fuse_1210_3225Metric.step": "a2f37cb6e4b6f7a8f2d2ebbbf7feddc654cfba27f38f8a8a35d303017fabf2ba",
+    "models3d/kicad_generic/C_0805_2012Metric.step": "9a669c1a2f1ea25b88b401acef6efeaa80a067bd7da9db6993de719a7fbe155c",
+    "models3d/kicad_generic/SOT-23.step": "9fe9af3cc6cf3d3bc3bd3da71731af2037c67f690245102a20e1e39a33e9ade4",
+    "models3d/kicad_generic/CP_Elec_6.3x5.4.step": "46f919e715e7690f361feabe141d4bd6686ba8f411c7ff5092774b828dd02c71",
+    "models3d/kicad_generic/LED_0805_2012Metric.step": "0aa8b791804f5d72a2fc7d1bf231dd9959207d83df8ad801176fbc459f575b98",
+    "models3d/kicad_generic/PinSocket_2x20_P2.54mm_Vertical.step": "964ca9c969824b42d3f7412f7b3692eaecd9c9e99f66ed085d9548475f676d5a",
+    "models3d/kicad_generic/PinSocket_1x14_P2.54mm_Vertical.step": "8e565f2f4e43be0a8820194d8ed2365b945516a5104d6508286d8ee85c85189a",
+    "models3d/kicad_generic/PinHeader_1x02_P2.54mm_Vertical.step": "ea4d0799007ebdd3945072bf255d673d2fe87eb05fda85fd8d7993ad9397da41",
+    "models3d/kicad_generic/PinSocket_1x05_P2.54mm_Vertical.step": "c65e07a9f21343c3a79efcdc9c439aab14cb7f68bb491c08d95d1fdc007b20e1",
+    "models3d/kicad_generic/download_manifest.json": "c08d21e444e3c0860562ca655c73f9d5921a066f4b5cb6577eb5a5cd98bc380d",
+    "models3d/kicad_generic/PinSocket_1x08_P2.54mm_Vertical.step": "ea08834e672b1f96115f4d51e8db44b9d653dd2798afb956a0277425663d5832",
+    "models3d/kicad_generic/PinHeader_1x07_P2.54mm_Vertical.step": "e2494ee514c349bfd27fc085f05e73e35a61d73b2303a72b707c562b1f6b7dc6",
+    "models3d/drawing_derived/REV_D_J5_SENSOR_ENVELOPE_ESTIMATED.step": "f306e848393ba73f9d2484cb1c67b48ac1d74dc628ca4dc83d064197af227ec8",
+    "models3d/drawing_derived/MSP2807_V12_DERIVED_at_J2_gap12.step": "4136b8b14df9a8fab4292d59d55d44ba7689a76f233502c6d2bf9347372765fe",
+    "models3d/drawing_derived/REV_D_J3_SENSOR_ENVELOPE_ESTIMATED.step": "3f7609c9034ea73913bfa802f0ff2d3f39ffa65ab97bb510582793a592d19a6d",
+    "models3d/drawing_derived/ADAFRUIT_CAD_MIT_LICENSE.txt": "f60436644e066301d4c2e8f1f0674a157b1f60e4fd5586717b99dde255cc18cd",
+    "models3d/drawing_derived/README.md": "86161d426ddaa21c2c63ba4f3e352ea5fabd331c5887691020fb8f3beeed7ade",
+    "models3d/drawing_derived/ITS1105V_CANDIDATE_DERIVED_at_SW_origin.step": "9a4ee4d094ed1d322e031d73b911df6bce585fea8b13eb3fd447ab33209b2f0a",
+    "models3d/drawing_derived/REV_D_J4_SENSOR_ENVELOPE_ESTIMATED.step": "c9fd787b34cfd186118a83f06bf33f783d035ad539edd2be61ffa77d56d6e5be",
+    "models3d/drawing_derived/REV_E_AMPLIFIER_MODEL_COORDINATES.json": "3bc67717594235fcfa88a8732197218c30f2660e6b41505d24c775d5e82b1ac5",
+    "models3d/drawing_derived/REV_E_P1542_CUT7_SOCKET_DRAWING_DERIVED.step": "2cbc2cdbded4b573fd1cac26559b873005a8e2446e1d0c6dfd2dd6723ccab773",
+    "models3d/drawing_derived/REV_E_ADAFRUIT3006_OFFICIAL_BOARD_WITH_REFERENCE_TERMINAL.step": "4ea8219a014f10f68f09628bd3b3b88964fffef6463a3a6090c03d7621b7d878",
+    "models3d/drawing_derived/SENSOR_MODEL_COORDINATES.json": "7a66034a8c53bdc8226e6be6f0174d3d51bbb3ff163398ec40d1520fd890921b",
+    "reference/adafruit3006/CAD_LICENSE.txt": "f60436644e066301d4c2e8f1f0674a157b1f60e4fd5586717b99dde255cc18cd",
+    "reference/adafruit3006/SOURCE_MANIFEST.json": "bc2519aa8242da59c003473be6e3efdf391fa13533dd86c3e385c9c83f4a9578",
+    "reference/adafruit3006/license.txt": "1f63e1f4676a433423b2c2ff1ccd9e80093f341f10b81f0ac0106342bc7bbe89",
+    "reference/adafruit3006/README.md": "8076b4135fa98679b5b955b582881c7833388dfedd202abb2bfc36dc255b0c0a",
+    "reference/adafruit3006/Adafruit MAX98357 Breakout.brd": "de54250dee04ac9aa117992ecf2da398a11785ee4310fdfde1480231e2b54f84",
+    "reference/adafruit3006/CAD_README.md": "9ed9beac7600623b7b9bd0d02e1fdcd86610ce22966723179e6c6b618e399dce",
+    "reference/adafruit3006/Adafruit MAX98357 Breakout.sch": "293c896e06264070003c83f09d000e52a9c095b56f83e2eb06711a8eec40ba8f",
+    "PURCHASE_BOM.csv": "514c7422f8d69cd7501c1950c31e53b11d7d3b994b14d000f26198b508d37578",
+    "PURCHASE_BOM_README.md": "e88eb93b0cc1e1f084b4c094f55e464386cac08f27664a7596bfc94e93a14d7e"
+  },
+  "scope": "File portability, reference identity and BOM/native consistency only. No mechanical fit or physical qualification.",
+  "reviewed_at_utc": "2026-10-21T11:36:33.569703+00:00",
+  "model_manifest_matches": true,
+  "step_geometry_result": "PASS",
+  "unique_valid_nonempty_step_files": 20,
+  "snapshot_exclusions": [
+    "assembly/",
+    "outputs/",
+    "reports/",
+    "*.prl",
+    "*.lck",
+    "__pycache__/"
+  ],
+  "snapshot_note": "Native PCB, schematic, project, source, local libraries/models and engineering documents only; mutable assembly/render outputs are separately reviewed and packaged.",
+  "documents_bound_at_utc": "2026-10-21T11:36:52.965730+00:00",
+  "document_changes_after_native_freeze": [
+    "README.md",
+    "docs/TRACE_WIDTH_REVIEW.md",
+    "docs/ENGINEERING_NOTES.md",
+    "docs/AMP_CONTROL_REVIEW.md"
+  ],
+  "procurement_annotation_refresh_at_utc": "2026-10-21T11:43:34.399244+00:00",
+  "procurement_annotation_changes": [
+    "BOM.csv",
+    "scripts/export_tables.py"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "final_native_pcb_sha256": "74bc27ec671ff46dd7cee4cd85975e61e4311924e0c48a04ac5435d9aaececaf",
+  "mechanical_checkpoint_pcb_sha256": "74bc27ec671ff46dd7cee4cd85975e61e4311924e0c48a04ac5435d9aaececaf",
+  "checkpoint_role": "Source of mechanical positions/pads/drills in this assembly. Not claimed to be the final electrical file hash.",
+  "all_footprint_positions_rotations_pad_sizes_and_drills_match": true,
+  "different_references": [],
+  "manifest_sha256": "82f5cd728dbd3090aa23453797d7bbbd836eeabde2253835849bb56ce5436555",
+  "note": "Copper, electrical DRC and final model links are separately reviewed in the PCB package. This binding checks mechanical placement equivalence only."
+}

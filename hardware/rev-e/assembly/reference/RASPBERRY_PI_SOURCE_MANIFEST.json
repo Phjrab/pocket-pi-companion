@@ -1,0 +1,31 @@
+{
+  "retrieved_utc": "2026-10-21",
+  "publisher": "Raspberry Pi Ltd",
+  "source_portal": "https://pip.raspberrypi.com/categories/892-raspberry-pi-5",
+  "files": [
+    {
+      "file": "raspberry-pi-5-mechanical-drawing.pdf",
+      "url": "https://pip-assets.raspberrypi.com/categories/892-raspberry-pi-5/documents/RP-008347-DS-1-raspberry-pi-5-mechanical-drawing.pdf?disposition=inline",
+      "bytes": 174949,
+      "sha256": "5dd680d6c1f5e7aa9c7b020695e315d04aac862df82ff01d4e9041cd0668d7f2"
+    },
+    {
+      "file": "raspberry-pi-active-cooler-mechanical-drawing.pdf",
+      "url": "https://pip-assets.raspberrypi.com/categories/993-raspberry-pi-active-cooler/documents/RP-008187-DS-1-raspberry-pi-active-cooler-mechanical-drawing.pdf?disposition=inline",
+      "bytes": 233138,
+      "sha256": "3cc3bccc4b58d0690c2b18251cffc3863091305c32fd5d198f152722ba2bd09f"
+    },
+    {
+      "file": "raspberry-pi-5-official-step.zip",
+      "url": "https://pip-assets.raspberrypi.com/categories/892-raspberry-pi-5/documents/RP-010083-CA-1-rpi-5%203D%20STEP%20-%20No%20Graphics%20small%20file.zip",
+      "bytes": 13270704,
+      "sha256": "6841637b4cfa97637bf34b529bfe896f24d9634b2c40b57a156781f55d88f06f"
+    },
+    {
+      "file": "hat-plus-specification.pdf",
+      "url": "https://datasheets.raspberrypi.com/hat/hat-plus-specification.pdf",
+      "bytes": 1210200,
+      "sha256": "3a0932253767147038383162ac9f4b5aac3adb048c30bd1f9177a462a054ca1e"
+    }
+  ]
+}

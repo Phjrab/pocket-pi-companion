@@ -1,0 +1,43 @@
+Reference,Model,Provenance,Fit status
+C3,${KIPRJMOD}/models3d/kicad_generic/C_0805_2012Metric.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+F1,${KIPRJMOD}/models3d/kicad_generic/Fuse_1210_3225Metric.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+SW1,${KIPRJMOD}/models3d/drawing_derived/ITS1105V_CANDIDATE_DERIVED_at_SW_origin.step,Drawing-derived / estimated,Conditional; no purchasedpart fit approval
+R7,${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+J2,${KIPRJMOD}/models3d/kicad_generic/PinSocket_1x14_P2.54mm_Vertical.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+J2,${KIPRJMOD}/models3d/drawing_derived/MSP2807_V12_DERIVED_at_J2_gap12.step,Drawing-derived / estimated,Conditional; no purchasedpart fit approval
+R2,${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+J8,${KIPRJMOD}/models3d/kicad_generic/PinHeader_1x02_P2.54mm_Vertical.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+R12,${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+D2,${KIPRJMOD}/models3d/kicad_generic/LED_0805_2012Metric.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+R14,${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+C2,${KIPRJMOD}/models3d/kicad_generic/C_0805_2012Metric.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+Q2,${KIPRJMOD}/models3d/kicad_generic/SOT-23.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+J9,${KIPRJMOD}/models3d/kicad_generic/PinHeader_1x03_P2.54mm_Vertical.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+Q1,${KIPRJMOD}/models3d/kicad_generic/SOT-23.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+R1,${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+C5,${KIPRJMOD}/models3d/kicad_generic/C_0805_2012Metric.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+J14,${KIPRJMOD}/models3d/kicad_generic/PinHeader_1x02_P2.54mm_Vertical.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+J6,${KIPRJMOD}/models3d/drawing_derived/REV_E_ADAFRUIT3006_OFFICIAL_BOARD_WITH_REFERENCE_TERMINAL.step,OfficialPCB + distinct reference terminal/header,Conditional; no purchasedpart fit approval
+J6,${KIPRJMOD}/models3d/drawing_derived/REV_E_P1542_CUT7_SOCKET_DRAWING_DERIVED.step,Drawing-derived / estimated,Conditional; no purchasedpart fit approval
+R13,${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+SW3,${KIPRJMOD}/models3d/drawing_derived/ITS1105V_CANDIDATE_DERIVED_at_SW_origin.step,Drawing-derived / estimated,Conditional; no purchasedpart fit approval
+R15,${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+R3,${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+C4,${KIPRJMOD}/models3d/kicad_generic/C_0805_2012Metric.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+SW2,${KIPRJMOD}/models3d/drawing_derived/ITS1105V_CANDIDATE_DERIVED_at_SW_origin.step,Drawing-derived / estimated,Conditional; no purchasedpart fit approval
+J5,${KIPRJMOD}/models3d/kicad_generic/PinSocket_1x06_P2.54mm_Horizontal.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+J5,${KIPRJMOD}/models3d/drawing_derived/REV_D_J5_SENSOR_ENVELOPE_ESTIMATED.step,Drawing-derived / estimated,Conditional; no purchasedpart fit approval
+R5,${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+R10,${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+R8,${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+J3,${KIPRJMOD}/models3d/kicad_generic/PinHeader_1x08_P2.54mm_Vertical.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+J3,${KIPRJMOD}/models3d/drawing_derived/REV_D_J3_SENSOR_ENVELOPE_ESTIMATED.step,Drawing-derived / estimated,Conditional; no purchasedpart fit approval
+R11,${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+R9,${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+C1,${KIPRJMOD}/models3d/kicad_generic/CP_Elec_6.3x5.4.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+R6,${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+J4,${KIPRJMOD}/models3d/kicad_generic/PinSocket_1x05_P2.54mm_Horizontal.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+J4,${KIPRJMOD}/models3d/drawing_derived/REV_D_J4_SENSOR_ENVELOPE_ESTIMATED.step,Drawing-derived / estimated,Conditional; no purchasedpart fit approval
+R16,${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+R4,${KIPRJMOD}/models3d/kicad_generic/R_0805_2012Metric.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval
+J1,${KIPRJMOD}/models3d/kicad_generic/PinSocket_2x20_P2.54mm_Vertical.step,Official KiCad nominal package,Conditional; no purchasedpart fit approval

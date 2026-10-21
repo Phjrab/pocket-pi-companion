@@ -1,0 +1,330 @@
+"""Local, opt-in voice adapters. See docs/VOICE_BACKENDS.md for setup/contracts."""
+from __future__ import annotations
+
+from concurrent.futures import Future, CancelledError
+from dataclasses import dataclass
+import http.client
+import ipaddress
+import json
+import os
+from pathlib import Path
+import queue
+import selectors
+import signal
+import subprocess
+import tempfile
+import threading
+import time
+from urllib.parse import urlsplit
+import wave
+
+
+class VoiceError(RuntimeError):
+    """A local backend failed or exceeded a configured resource limit."""
+
+
+class CancelToken:
+    def __init__(self):
+        self._event = threading.Event()
+
+    def cancel(self):
+        self._event.set()
+
+    def check(self):
+        if self._event.is_set():
+            raise CancelledError()
+
+
+class CommandRunner:
+    """POSIX subprocess runner. Never invokes a shell; bounds captured output."""
+    def __init__(self, max_output_bytes=65536, kill_grace=0.3):
+        if max_output_bytes < 1 or kill_grace <= 0:
+            raise ValueError("Invalid process limits")
+        self.max_output_bytes = max_output_bytes
+        self.kill_grace = kill_grace
+
+    def _stop(self, process):
+        # The leader is intentionally not reaped until all group signals have
+        # been sent: retaining its PID prevents a reused-PID/process-group race.
+        for sig in (signal.SIGTERM, signal.SIGKILL):
+            try:
+                os.killpg(process.pid, sig)
+            except ProcessLookupError:
+                break
+            if sig == signal.SIGTERM:
+                time.sleep(self.kill_grace)
+        process.wait(timeout=self.kill_grace + 1)
+
+    def run(self, argv, token, timeout=60, watched_files=()):
+        """watched_files is an iterable of (Path, maximum bytes) pairs."""
+        if isinstance(argv, str) or not argv or timeout <= 0:
+            raise ValueError("Expected an argument list and a positive timeout")
+        token.check()
+        process = subprocess.Popen(list(argv), stdin=subprocess.DEVNULL,
+                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                   start_new_session=True, shell=False)
+        output = bytearray()
+        deadline = time.monotonic() + timeout
+        try:
+            with selectors.DefaultSelector() as selector:
+                selector.register(process.stdout, selectors.EVENT_READ)
+                while selector.get_map():
+                    token.check()
+                    if time.monotonic() >= deadline:
+                        raise VoiceError("Local command timed out")
+                    for path, maximum in watched_files:
+                        if Path(path).exists() and Path(path).stat().st_size > maximum:
+                            raise VoiceError("Backend output file exceeded limit")
+                    for key, _ in selector.select(0.05):
+                        block = os.read(key.fileobj.fileno(), 4096)
+                        if not block:
+                            selector.unregister(key.fileobj)
+                        else:
+                            output.extend(block)
+                            if len(output) > self.max_output_bytes:
+                                raise VoiceError("Local command output exceeded limit")
+                status = None
+                while status is None:
+                    # WNOWAIT observes exit without reaping the process-group leader.
+                    status = os.waitid(os.P_PID, process.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+                    if status is not None:
+                        break
+                    token.check()
+                    if time.monotonic() >= deadline:
+                        raise VoiceError("Local command timed out")
+                    for path, maximum in watched_files:
+                        if Path(path).exists() and Path(path).stat().st_size > maximum:
+                            raise VoiceError("Backend output file exceeded limit")
+                    time.sleep(0.02)
+                token.check()
+                for path, maximum in watched_files:
+                    if Path(path).exists() and Path(path).stat().st_size > maximum:
+                        raise VoiceError("Backend output file exceeded limit")
+                if status.si_code != os.CLD_EXITED or status.si_status != 0:
+                    raise VoiceError(f"Local command failed with exit status {status.si_status}")
+            return output.decode("utf-8", errors="replace")
+        finally:
+            self._stop(process)
+            process.stdout.close()
+
+
+def _bounded_text(path, limit=16384):
+    with open(path, "rb") as file:
+        content = file.read(limit + 1)
+    if len(content) > limit:
+        raise VoiceError("Text output exceeded limit")
+    text = content.decode("utf-8").strip()
+    if not text:
+        raise VoiceError("Backend returned empty text")
+    return text
+
+
+def _validate_wav(path, max_bytes=16_000_000, asr=False):
+    path = Path(path)
+    if not path.is_file() or path.stat().st_size > max_bytes:
+        raise VoiceError("WAV missing or too large")
+    try:
+        with wave.open(str(path), "rb") as audio:
+            if audio.getnframes() < 1 or audio.getframerate() <= 0:
+                raise VoiceError("Empty WAV")
+            if asr and (audio.getnchannels(), audio.getsampwidth(), audio.getframerate()) != (1, 2, 16000):
+                raise VoiceError("ASR input must be mono 16-bit PCM at 16000 Hz")
+            if audio.getnframes() / audio.getframerate() > 120:
+                raise VoiceError("WAV exceeds 120 seconds")
+            expected = audio.getnframes() * audio.getnchannels() * audio.getsampwidth()
+            if expected > max_bytes or len(audio.readframes(audio.getnframes())) != expected:
+                raise VoiceError("Truncated or oversized WAV payload")
+    except (wave.Error, EOFError) as exc:
+        raise VoiceError("Invalid PCM WAV") from exc
+
+
+class WhisperASR:
+    def __init__(self, executable, model, runner=None, language="ko", timeout=90):
+        self.executable, self.model = str(executable), str(model)
+        self.runner = runner or CommandRunner()
+        self.language, self.timeout = language, timeout
+
+    def transcribe(self, wav, token):
+        _validate_wav(wav, asr=True)
+        with tempfile.TemporaryDirectory(prefix="pocket-asr-") as temp:
+            prefix = Path(temp) / "transcript"
+            text_path = prefix.with_suffix(".txt")
+            self.runner.run([self.executable, "-m", self.model, "-f", str(Path(wav).resolve()),
+                             "-l", self.language, "-otxt", "-of", str(prefix)], token,
+                            timeout=self.timeout, watched_files=[(text_path, 16384)])
+            token.check()
+            return _bounded_text(text_path)
+
+
+class LocalLLM:
+    """Direct numeric-loopback HTTP only: no proxies, redirects, DNS, cloud API."""
+    def __init__(self, endpoint="http://127.0.0.1:8080/v1/chat/completions",
+                 model="local", timeout=20, max_tokens=160, connection_factory=None,
+                 system_prompt="한국어로 짧고 친근하게 답하세요. 두 문장 이내로 답하세요."):
+
+        parsed = urlsplit(endpoint)
+        try:
+            local = ipaddress.ip_address(parsed.hostname or "").is_loopback
+        except ValueError:
+            local = False
+        if (parsed.scheme != "http" or not local or parsed.username or parsed.password
+                or parsed.query or parsed.fragment or parsed.path != "/v1/chat/completions"):
+            raise ValueError("LLM endpoint must be numeric loopback HTTP /v1/chat/completions")
+        if not 0 < timeout <= 120 or not 1 <= max_tokens <= 1024:
+            raise ValueError("Invalid LLM limits")
+        self.host, self.port, self.path = parsed.hostname, parsed.port or 80, parsed.path
+        self.model, self.timeout, self.max_tokens = model, timeout, max_tokens
+        self.system_prompt = system_prompt
+        self.connection_factory = connection_factory or http.client.HTTPConnection
+
+    def reply(self, text, token):
+        if not text.strip() or len(text.encode("utf-8")) > 16384:
+            raise VoiceError("Invalid LLM input length")
+        if not isinstance(self.system_prompt, str) or len(self.system_prompt.encode("utf-8")) > 16384:
+            raise VoiceError("Invalid system prompt length")
+        token.check()
+        connection = self.connection_factory(self.host, self.port, timeout=self.timeout)
+        try:
+            payload = json.dumps({"model": self.model, "stream": False,
+                                  "max_tokens": self.max_tokens, "messages": [
+                                      {"role": "system", "content": self.system_prompt},
+                                      {"role": "user", "content": text}]}).encode("utf-8")
+            connection.request("POST", self.path, payload, {"Content-Type": "application/json"})
+            response = connection.getresponse()
+            if response.status != 200:
+                raise VoiceError(f"Local LLM returned HTTP {response.status}")
+            body = response.read(65537)
+            token.check()
+            if len(body) > 65536:
+                raise VoiceError("LLM response exceeded limit")
+            try:
+                answer = json.loads(body)["choices"][0]["message"]["content"]
+            except (ValueError, KeyError, IndexError, TypeError) as exc:
+                raise VoiceError("Invalid LLM response") from exc
+            if not isinstance(answer, str) or not answer.strip() or len(answer.encode("utf-8")) > 16384:
+                raise VoiceError("Invalid LLM reply length")
+            return answer.strip()
+        finally:
+            connection.close()
+
+
+class CommandTTS:
+    """Trusted local wrapper: UTF-8 input file -> PCM WAV; Korean voice explicit."""
+    def __init__(self, command, voice, language="ko", runner=None, timeout=60):
+        if isinstance(command, str) or not command or not voice or language != "ko":
+            raise ValueError("Provide argument list and explicit Korean voice")
+        joined = " ".join(command)
+        if not all(field in joined for field in ("{text_file}", "{output_wav}", "{voice}")):
+            raise ValueError("TTS command requires {text_file}, {output_wav}, and {voice}")
+        self.command, self.voice = tuple(command), voice
+        self.runner, self.timeout = runner or CommandRunner(), timeout
+
+    def synthesize(self, text, output_wav, token):
+        if not text.strip() or len(text.encode("utf-8")) > 16384:
+            raise VoiceError("Invalid TTS input length")
+        output_wav = Path(output_wav)
+        # Generate privately; publish only a complete, validated result.
+        with tempfile.TemporaryDirectory(prefix="pocket-tts-", dir=output_wav.parent) as temp:
+            text_file, wav_file = Path(temp) / "input.txt", Path(temp) / "output.wav"
+            text_file.write_text(text, encoding="utf-8")
+            values = {"text_file": str(text_file.resolve()), "output_wav": str(wav_file.resolve()), "voice": self.voice}
+            argv = [part.format_map(values) for part in self.command]
+            self.runner.run(argv, token, timeout=self.timeout, watched_files=[(wav_file, 16_000_000)])
+            token.check()
+            _validate_wav(wav_file)
+            os.replace(wav_file, output_wav)
+        return output_wav
+
+
+@dataclass(frozen=True)
+class VoiceResult:
+    transcript: str
+    reply: str
+    wav_path: Path
+
+
+class VoicePipeline:
+    def __init__(self, asr, llm, tts):
+        self.asr, self.llm, self.tts = asr, llm, tts
+
+    def run(self, wav, output_wav, token):
+        transcript = self.asr.transcribe(wav, token)
+        token.check()
+        reply = self.llm.reply(transcript, token)
+        token.check()
+        path = self.tts.synthesize(reply, output_wav, token)
+        token.check()
+        return VoiceResult(transcript, reply, Path(path))
+
+
+class VoiceWorker:
+    """One worker and bounded pending queue. submit raises queue.Full when busy.
+
+    cancel_current does not cancel waiting requests. close cancels both. HTTP
+    cancellation is checked on return; an in-flight request is subject to the
+    configured socket inactivity timeout, not immediate cancellation.
+    """
+    def __init__(self, pipeline, max_pending=1):
+        if max_pending < 1:
+            raise ValueError("max_pending must be positive")
+        self.pipeline = pipeline
+        self._queue = queue.Queue(maxsize=max_pending)
+        self._lock = threading.Lock()
+        self._closed = False
+        self._current = None
+        self._thread = threading.Thread(target=self._work, name="local-voice", daemon=True)
+        self._thread.start()
+
+    def submit(self, wav, output_wav):
+        with self._lock:
+            if self._closed:
+                raise RuntimeError("Voice worker is closed")
+            future = Future()
+            self._queue.put_nowait((future, wav, output_wav))
+            return future
+
+    def cancel_current(self):
+        with self._lock:
+            if self._current:
+                self._current.cancel()
+
+    def _work(self):
+        while True:
+            with self._lock:
+                if self._closed:
+                    return
+                try:
+                    future, wav, output_wav = self._queue.get_nowait()
+                except queue.Empty:
+                    future = None
+                if future is not None:
+                    token = self._current = CancelToken()
+            if future is None:
+                time.sleep(0.02)
+                continue
+            try:
+                if future.set_running_or_notify_cancel():
+                    try:
+                        future.set_result(self.pipeline.run(wav, output_wav, token))
+                    except Exception as exc:
+                        future.set_exception(exc)
+            finally:
+                with self._lock:
+                    self._current = None
+                self._queue.task_done()
+
+    def close(self, timeout=25):
+        with self._lock:
+            self._closed = True
+            if self._current:
+                self._current.cancel()
+            while True:
+                try:
+                    future, _, _ = self._queue.get_nowait()
+                except queue.Empty:
+                    break
+                future.cancel()
+                self._queue.task_done()
+        self._thread.join(timeout)
+        if self._thread.is_alive():
+            raise TimeoutError("Voice worker still stopping; wait for backend timeout")

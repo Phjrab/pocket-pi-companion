@@ -1,0 +1,5 @@
+{
+  "hardware": {"spi_hz":16000000,"accel_address":83,"light_address":35,"touch_calibration":null},
+  "audio": {"capture_device":"default","playback_device":"default","record_seconds":5},
+  "voice": {"enabled":false,"note":"See docs/VOICE_BACKENDS.md. Models, Korean TTS voice and ALSA full-duplex card must be configured locally."}
+}

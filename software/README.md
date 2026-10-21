@@ -1,0 +1,56 @@
+# Pocket Pi Companion software MVP
+
+A local-first Python runtime for Raspberry Pi 5 8GB, REV E HAT and a 320×240 color SPI display. **VM-tested software prototype, not hardware-certified firmware.** No robot interfaces or cloud API calls exist.
+
+## Quick start (desktop or VM)
+
+Python 3.11+ and Pillow are required. From this directory:
+
+```sh
+python -m venv .venv
+. .venv/bin/activate
+pip install -e .
+python -m pocket_pi.app --mode demo --output demo-output
+python -m pocket_pi.app --mode desktop
+python -m unittest discover -s tests -v
+```
+
+Desktop requires Tk (`python3-tk` on Debian). Install `fonts-noto-cjk` for Korean text. Demo export needs neither a display server nor GPIO. Dependencies are version-ranged, not a reproducible lock; see test report for versions actually tested.
+
+Keys: Space starts a five-second dialogue capture (or explicitly labelled simulation), Tab switches character, M opens settings/advances row, Space changes selected value, Escape cancels/closes. T simulates tilt; D/L simulate dark/light. Click the top bar for settings. Settings include character, volume, brightness, animation, dialogue and pixel mode. Mouse/touch selects and changes a row. On hardware MENU advances, PTT changes, BACK closes; brightness and volume cycle 0..100 in ten-point steps.
+
+Settings are validated and atomically replaced at `~/.config/pocket-pi/settings.json`. Malformed files fail visibly instead of silently resetting preferences. Use `--settings` for another path. No chat history or audio recordings are persisted by this application. Temporary WAVs are removed after each turn. Only one turn runs at a time; cancel invalidates old result messages. Shutdown waits up to3seconds for the worker; an in-flight HTTP socket call can remain alive until its20second timeout in the daemon worker, with no subsequent audio playback. The process may exit before that daemon finishes.
+
+## Characters and animation
+
+Usagi, Chiikawa and Speaki now use original-source images only. **The earlier code-drawn substitute characters have been removed at the user's request.** Missing assets show a text-only missing-asset screen, never a substitute likeness. Runtime preserves original aspect ratio and applies whole-image bobbing/scale changes. Expressions come only from provided original frames. No invented eyes/mouth are drawn over the original, and no phoneme lip-sync is claimed.
+
+`config/personas.json` is an editable example. Use `--personas config/personas.json` after editing; installed defaults are packaged in `pocket_pi/config/`. Tone, reaction text and system prompts are project interpretations, not canon. Source images do not establish personality facts.
+
+Use `--assets /path/to/private-skins`. After the repository is confirmed private and the source asset pack is included at `assets/private_characters`, run `python -m pocket_pi.app --mode desktop --assets assets/private_characters` (or add the same option to demo/Pi mode). This path is not silently auto-loaded, keeping asset use explicit. Each character directory accepts `idle.png`, `touch.png`, etc., or GIFs. States: idle, listen, think, speak, touch, tilt, dark, error. Missing states fall back to idle. Optional `animation.json` defines original frame sequences:
+
+```json
+{"states":{"idle":{"frames":["original-1.png"],"frame_ms":250},"touch":{"frames":["original-2.png"],"frame_ms":250}}}
+```
+
+Frames are selected without altering faces. GIF frame delays are preserved with a20ms minimum. Limits:120 frames,16million decoded pixels per file,64KiB manifest. Every source asset must have recorded provenance and usage conditions. Publicly viewable does not mean openly licensed; a private repository or personal use does not itself grant redistribution rights. Keep originals and credits together, preserve original bytes and do not commit assets publicly. Use only material allowed for the intended use. No image downloading is performed by the app.
+
+## Real local dialogue
+
+Read [VOICE_BACKENDS.md](docs/VOICE_BACKENDS.md). The shipped config has voice disabled and honestly shows a simulated conversation. Enabling voice requires installed whisper.cpp, a locally stored model, a running loopback llama.cpp server, an explicitly configured TTS command/voice and working ALSA audio. No model is bundled or downloaded automatically. Set voice.llm_model to the model identifier accepted by your local server (default local). Korean TTS must be installed and separately verified; no Korean voice quality/performance claim is made.
+
+The app records bounded 16 kHz mono WAV input with arecord, transcribes, generates a response, synthesizes a WAV and plays it using aplay. It applies persisted volume as actual 16-bit PCM gain, not just a UI icon. Amp enable is acknowledged by the main loop before playback and disabled on cancellation/exit. Recording is fixed duration, not VAD or hold-to-talk. Audio input/output device names are configurable. See adapter docs for cancellation limitations.
+
+## Pi hardware bring-up
+
+Read [HARDWARE.md](docs/HARDWARE.md) first. `pip install -e '.[pi]'` installs optional interfaces. Do not start Pi mode on unverified wiring. Only after electrical/pinmap/power checks:
+
+```sh
+pocket-pi --mode pi --config config/example.json --hardware-confirmed
+```
+
+`--hardware-confirmed` is an operator acknowledgement, not certification. This release does not modify OS boot configuration, install overlays or enable services. No autostart unit is installed. Use Ctrl+C to stop. ADC, I2S, SPI, sensor timing, thermals, actual frame rate and model latency require real Pi validation.
+
+## Evidence
+
+[TEST_REPORT.md](docs/TEST_REPORT.md), [state previews](docs/demo/contact-sheet.png), [settings](docs/demo/settings.png), [animation](docs/demo/animation.gif). Previews are actual rendered runtime output, not photographs of a physical board.

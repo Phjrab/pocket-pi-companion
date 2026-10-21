@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+.env.*
+!.env.example
+*.kicad_prl
+~*.lck
+*.FCBak
+hardware/**/cache/
+
+# Locally restored byte-identical archives
+archive/Companion_REV_C_CaseFree_CAD_DRAFT.zip
+archive/Companion_REV_D_CaseFree_CAD_DRAFT.zip
+hardware/rev-e/assembly/reference/raspberry-pi-5-official-step.zip

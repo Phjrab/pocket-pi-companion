@@ -1,0 +1,185 @@
+import io
+import json
+from pathlib import Path
+import queue
+import sys
+import tempfile
+import threading
+import time
+import unittest
+from concurrent.futures import CancelledError
+from unittest.mock import Mock
+import wave
+
+from pocket_pi.voice import (CancelToken, CommandRunner, CommandTTS, LocalLLM,
+                             VoiceError, VoicePipeline, VoiceWorker, WhisperASR)
+
+
+def make_wav(path, rate=16000):
+    with wave.open(str(path), "wb") as out:
+        out.setnchannels(1)
+        out.setsampwidth(2)
+        out.setframerate(rate)
+        out.writeframes(b"\0\0" * 160)
+
+
+class VoiceTests(unittest.TestCase):
+    def test_command_success(self):
+        self.assertEqual(CommandRunner().run([sys.executable, "-c", "print('ok')"], CancelToken()).strip(), "ok")
+
+    def test_command_no_shell(self):
+        with self.assertRaises(ValueError):
+            CommandRunner().run("echo nope", CancelToken())
+        argument = "$(touch /not-executed); &"
+        result = CommandRunner().run([sys.executable, "-c", "import sys; print(sys.argv[1])", argument], CancelToken())
+        self.assertEqual(result.strip(), argument)
+
+    def test_command_output_bounded(self):
+        with self.assertRaises(VoiceError):
+            CommandRunner(max_output_bytes=100).run([sys.executable, "-c", "print('x'*1000)"], CancelToken())
+
+    def test_command_timeout(self):
+        start = time.monotonic()
+        with self.assertRaises(VoiceError):
+            CommandRunner(kill_grace=.03).run([sys.executable, "-c", "import time; time.sleep(5)"], CancelToken(), timeout=.1)
+        self.assertLess(time.monotonic() - start, 2)
+
+    def test_command_cancellation(self):
+        token = CancelToken()
+        timer = threading.Timer(.1, token.cancel)
+        timer.start()
+        try:
+            with self.assertRaises(CancelledError):
+                CommandRunner(kill_grace=.03).run([sys.executable, "-c", "import time; time.sleep(5)"], token)
+        finally:
+            timer.join()
+
+    def test_cancel_kills_descendants(self):
+        with tempfile.TemporaryDirectory() as temp:
+            marker = Path(temp) / "survived"
+            child = "import time,pathlib,sys,signal; signal.signal(signal.SIGTERM, signal.SIG_IGN); time.sleep(.7); pathlib.Path(sys.argv[1]).touch()"
+            parent = "import subprocess,sys,time; subprocess.Popen([sys.executable,'-c',sys.argv[1],sys.argv[2]]); time.sleep(5)"
+            token = CancelToken()
+            timer = threading.Timer(.15, token.cancel)
+            timer.start()
+            try:
+                with self.assertRaises(CancelledError):
+                    CommandRunner(kill_grace=.03).run([sys.executable, "-c", parent, child, str(marker)], token)
+            finally:
+                timer.join()
+            time.sleep(.8)
+            self.assertFalse(marker.exists())
+
+    def test_command_file_limit(self):
+        with tempfile.TemporaryDirectory() as temp:
+            file = Path(temp) / "large"
+            with self.assertRaises(VoiceError):
+                CommandRunner().run([sys.executable, "-c", "import pathlib,sys; pathlib.Path(sys.argv[1]).write_bytes(b'x'*200)", str(file)], CancelToken(), watched_files=[(file, 100)])
+
+    def test_whisper_cli_contract(self):
+        runner = Mock()
+        def run(argv, token, **kwargs):
+            self.assertEqual(argv[:3], ["whisper-cli", "-m", "/model.bin"])
+            self.assertIn("-otxt", argv)
+            Path(argv[argv.index("-of") + 1] + ".txt").write_text("안녕", encoding="utf-8")
+        runner.run.side_effect = run
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "input.wav"
+            make_wav(path)
+            self.assertEqual(WhisperASR("whisper-cli", "/model.bin", runner).transcribe(path, CancelToken()), "안녕")
+
+    def test_whisper_rejects_wrong_audio(self):
+        runner = Mock()
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "input.wav"
+            make_wav(path, 22050)
+            with self.assertRaises(VoiceError):
+                WhisperASR("whisper-cli", "/model.bin", runner).transcribe(path, CancelToken())
+        runner.run.assert_not_called()
+
+    def test_llm_rejects_nonlocal_and_redirectable_urls(self):
+        for endpoint in ["http://example.com/v1/chat/completions", "http://localhost:8080/v1/chat/completions", "https://127.0.0.1/v1/chat/completions", "http://127.0.0.1/v1/chat/completions?q=1", "http://user@127.0.0.1/v1/chat/completions"]:
+            with self.subTest(endpoint=endpoint), self.assertRaises(ValueError):
+                LocalLLM(endpoint)
+        LocalLLM("http://[::1]:8080/v1/chat/completions")
+
+    def test_llm_request_and_response(self):
+        response = Mock(status=200)
+        response.read.return_value = json.dumps({"choices": [{"message": {"content": "안녕!"}}]}).encode()
+        connection = Mock()
+        connection.getresponse.return_value = response
+        factory = Mock(return_value=connection)
+        self.assertEqual(LocalLLM(connection_factory=factory, system_prompt="custom persona").reply("안녕", CancelToken()), "안녕!")
+        request = connection.request.call_args.args
+        self.assertEqual(request[:2], ("POST", "/v1/chat/completions"))
+        self.assertFalse(json.loads(request[2])["stream"])
+        self.assertEqual(json.loads(request[2])["messages"][0]["content"], "custom persona")
+        connection.close.assert_called_once()
+
+    def test_llm_rejects_redirect(self):
+        connection = Mock()
+        connection.getresponse.return_value.status = 302
+        with self.assertRaises(VoiceError):
+            LocalLLM(connection_factory=Mock(return_value=connection)).reply("hello", CancelToken())
+        connection.getresponse.return_value.read.assert_not_called()
+
+    def test_llm_bounded_response(self):
+        response = Mock(status=200)
+        response.read.return_value = b"x" * 65537
+        connection = Mock()
+        connection.getresponse.return_value = response
+        with self.assertRaises(VoiceError):
+            LocalLLM(connection_factory=Mock(return_value=connection)).reply("hello", CancelToken())
+
+    def test_tts_explicit_voice(self):
+        for voice, language in [("", "ko"), ("voice", "en")]:
+            with self.assertRaises(ValueError):
+                CommandTTS(["tts", "{text_file}", "{output_wav}", "{voice}"], voice, language)
+
+    def test_tts_contract(self):
+        runner = Mock()
+        def run(argv, token, **kwargs):
+            self.assertEqual(Path(argv[1]).read_text(), "안녕하세요")
+            self.assertEqual(argv[3], "licensed-korean-voice")
+            make_wav(argv[2])
+        runner.run.side_effect = run
+        with tempfile.TemporaryDirectory() as temp:
+            out = Path(temp) / "reply.wav"
+            tts = CommandTTS(["tts", "{text_file}", "{output_wav}", "{voice}"], "licensed-korean-voice", runner=runner)
+            self.assertEqual(tts.synthesize("안녕하세요", out, CancelToken()), out)
+            self.assertTrue(out.is_file())
+            self.assertEqual(list(Path(temp).iterdir()), [out])
+
+    def test_pipeline(self):
+        asr, llm, tts = Mock(), Mock(), Mock()
+        asr.transcribe.return_value = "hello"
+        llm.reply.return_value = "hi"
+        tts.synthesize.return_value = Path("out.wav")
+        result = VoicePipeline(asr, llm, tts).run("in.wav", "out.wav", CancelToken())
+        self.assertEqual((result.transcript, result.reply, result.wav_path), ("hello", "hi", Path("out.wav")))
+
+    def test_worker_bounded_queue_and_cancel(self):
+        started = threading.Event()
+        def run(wav, out, token):
+            started.set()
+            while True:
+                token.check()
+                time.sleep(.01)
+        pipeline = Mock()
+        pipeline.run.side_effect = run
+        worker = VoiceWorker(pipeline, max_pending=1)
+        first = worker.submit("in.wav", "out.wav")
+        self.assertTrue(started.wait(1))
+        waiting = worker.submit("two.wav", "two-out.wav")
+        with self.assertRaises(queue.Full):
+            worker.submit("three.wav", "three-out.wav")
+        worker.close(timeout=2)
+        with self.assertRaises(CancelledError):
+            first.result()
+        self.assertTrue(waiting.cancelled())
+        with self.assertRaises(RuntimeError):
+            worker.submit("in.wav", "out.wav")
+
+
+if __name__ == "__main__":
+    unittest.main()

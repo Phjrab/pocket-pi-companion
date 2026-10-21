@@ -1,0 +1,15 @@
+{
+  "character": "speaki",
+  "sources": [
+    {
+      "file": "original-1.png",
+      "source": "User attachment image(6).png, supplied in this conversation"
+    },
+    {
+      "file": "original-2.png",
+      "source": "User attachment image(7).png, supplied in this conversation"
+    }
+  ],
+  "license": "Unverified. User authorized personal project use; not a redistribution license. Do not publish publicly.",
+  "modification": "Original files copied byte-for-byte; runtime whole-image scaling/bobbing and frame selection only; no face redraw."
+}

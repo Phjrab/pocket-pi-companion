@@ -1,0 +1,142 @@
+{
+  "project": "review-evidence/final_native_v2",
+  "result": "PASS",
+  "counts": {
+    "components": 38,
+    "physical_footprints": 45,
+    "electrical_pads_checked": 145,
+    "schematic_pins_checked": 145
+  },
+  "issues": [],
+  "unchanged_interfaces": {
+    "J1": true,
+    "J2": true,
+    "J3": true,
+    "J4": true,
+    "J5": true,
+    "SW1": true,
+    "SW2": true,
+    "SW3": true,
+    "J8": true,
+    "J9": true,
+    "J14": true
+  },
+  "changes_from_rev_d": [
+    {
+      "reference": "D1",
+      "change": "removed"
+    },
+    {
+      "reference": "J5",
+      "changed_fields": [
+        "x"
+      ]
+    },
+    {
+      "reference": "J6",
+      "changed_fields": [
+        "value",
+        "fp",
+        "x",
+        "y",
+        "angle"
+      ]
+    },
+    {
+      "reference": "Q1",
+      "change": "added"
+    },
+    {
+      "reference": "Q2",
+      "change": "added"
+    },
+    {
+      "reference": "R1",
+      "changed_fields": [
+        "value",
+        "pins",
+        "x",
+        "y"
+      ]
+    },
+    {
+      "reference": "R15",
+      "change": "added"
+    },
+    {
+      "reference": "R16",
+      "change": "added"
+    },
+    {
+      "reference": "R2",
+      "changed_fields": [
+        "value",
+        "pins",
+        "y"
+      ]
+    },
+    {
+      "reference": "R3",
+      "changed_fields": [
+        "value",
+        "x",
+        "y"
+      ]
+    }
+  ],
+  "non_electrical_extra_footprints": [
+    {
+      "reference": "H6",
+      "value": "M3 LCD direct spacer",
+      "non_electrical": true
+    },
+    {
+      "reference": "H5",
+      "value": "M3 LCD direct spacer",
+      "non_electrical": true
+    },
+    {
+      "reference": "H1",
+      "value": "M2.5 Pi spacer",
+      "non_electrical": true
+    },
+    {
+      "reference": "H8",
+      "value": "M3 LCD direct spacer",
+      "non_electrical": true
+    },
+    {
+      "reference": "H2",
+      "value": "M2.5 Pi spacer",
+      "non_electrical": true
+    },
+    {
+      "reference": "H7",
+      "value": "M3 LCD direct spacer",
+      "non_electrical": true
+    },
+    {
+      "reference": "H3",
+      "value": "M2.5 Pi spacer",
+      "non_electrical": true
+    },
+    {
+      "reference": "H4",
+      "value": "M2.5 Pi spacer",
+      "non_electrical": true
+    }
+  ],
+  "native_hashes": {
+    "pi_companion_hat.kicad_sch": "fd997c2258ef56c4bf39ae089e8b26d6d16b0ccdf599f176f5515e8ec46dcb41",
+    "pi_companion_hat.kicad_pcb": "74bc27ec671ff46dd7cee4cd85975e61e4311924e0c48a04ac5435d9aaececaf",
+    "source/design.json": "949f102c179719ef678a40febd39c8346d541cc7b30c9b186349bda73d7f25cc"
+  },
+  "rev_d_hashes": {
+    "pi_companion_hat.kicad_sch": "a9a0bd304ae842e1ab046f9721d7eabc663be64cbe932e5a263b00533ce64f22",
+    "pi_companion_hat.kicad_pcb": "88ef14084a16d59f18dceed554eb61691fc5d86c4802838ab9783f76768c8d79",
+    "mechanical_manifest.json": "7136b112fe0769ae2a517288c2c7be68462390278ece268b25744609a790ffd2"
+  },
+  "fabrication_status": "HOLD",
+  "fit_status": "HOLD",
+  "powered_validation_status": "NOT TESTED / HOLD"
+}

@@ -1,0 +1,31 @@
+[
+  {
+    "archive": "archive/Companion_REV_C_CaseFree_CAD_DRAFT.zip",
+    "sha256": "febd8e02573181d05fe7b3ee07a8287a839e520ae344983fcd5572cdcc511ea2",
+    "bytes": 18262806,
+    "parts": [
+      "archive/Companion_REV_C_CaseFree_CAD_DRAFT.zip.part01",
+      "archive/Companion_REV_C_CaseFree_CAD_DRAFT.zip.part02",
+      "archive/Companion_REV_C_CaseFree_CAD_DRAFT.zip.part03"
+    ]
+  },
+  {
+    "archive": "archive/Companion_REV_D_CaseFree_CAD_DRAFT.zip",
+    "sha256": "6c9a1b5281424c1a465f75d84682b9d9fb269ac36e1f802c9d497623ffde7a19",
+    "bytes": 20537845,
+    "parts": [
+      "archive/Companion_REV_D_CaseFree_CAD_DRAFT.zip.part01",
+      "archive/Companion_REV_D_CaseFree_CAD_DRAFT.zip.part02",
+      "archive/Companion_REV_D_CaseFree_CAD_DRAFT.zip.part03"
+    ]
+  },
+  {
+    "archive": "hardware/rev-e/assembly/reference/raspberry-pi-5-official-step.zip",
+    "sha256": "6841637b4cfa97637bf34b529bfe896f24d9634b2c40b57a156781f55d88f06f",
+    "bytes": 13270704,
+    "parts": [
+      "hardware/rev-e/assembly/reference/raspberry-pi-5-official-step.zip.part01",
+      "hardware/rev-e/assembly/reference/raspberry-pi-5-official-step.zip.part02"
+    ]
+  }
+]

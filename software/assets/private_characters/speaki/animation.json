@@ -1,0 +1,21 @@
+{
+  "states": {
+    "idle": {
+      "frames": [
+        "original-1.png"
+      ]
+    },
+    "touch": {
+      "frames": [
+        "original-2.png"
+      ]
+    },
+    "speak": {
+      "frames": [
+        "original-1.png",
+        "original-2.png"
+      ],
+      "frame_ms": 600
+    }
+  }
+}

@@ -1,0 +1,147 @@
+﻿Reference,Pad,Pin function,Net,Pi physical pin / GPIO,Description
+J1,1,3V3,+3V3,1 / 3V3; 17 / 3V3,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,2,5V,+5V,2 / 5V; 4 / 5V,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,3,GPIO2_SDA1,I2C_SDA,3 / GPIO2_SDA1,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,4,5V,+5V,2 / 5V; 4 / 5V,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,5,GPIO3_SCL1,I2C_SCL,5 / GPIO3_SCL1,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,6,GND,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,7,GPIO4,ACCEL_INT,7 / GPIO4,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,8,GPIO14_TXD,NC,,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,9,GND,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,10,GPIO15_RXD,NC,,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,11,GPIO17,TOUCH_IRQ,11 / GPIO17,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,12,GPIO18_PCM_CLK,I2S_BCLK,12 / GPIO18_PCM_CLK,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,13,GPIO27,NC,,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,14,GND,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,15,GPIO22,AMP_ENABLE,15 / GPIO22,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,16,GPIO23,LCD_BL,16 / GPIO23,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,17,3V3,+3V3,1 / 3V3; 17 / 3V3,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,18,GPIO24,LCD_RESET,18 / GPIO24,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,19,GPIO10_MOSI,SPI_MOSI,19 / GPIO10_MOSI,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,20,GND,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,21,GPIO9_MISO,SPI_MISO,21 / GPIO9_MISO,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,22,GPIO25,LCD_DC,22 / GPIO25,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,23,GPIO11_SCLK,SPI_SCLK,23 / GPIO11_SCLK,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,24,GPIO8_CE0,LCD_CS,24 / GPIO8_CE0,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,25,GND,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,26,GPIO7_CE1,TOUCH_CS,26 / GPIO7_CE1,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,27,ID_SD_GPIO0,NC,,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,28,ID_SC_GPIO1,NC,,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,29,GPIO5,KEY_PTT,29 / GPIO5,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,30,GND,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,31,GPIO6,KEY_BACK,31 / GPIO6,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,32,GPIO12,NC,,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,33,GPIO13,NC,,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,34,GND,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,35,GPIO19_PCM_FS,I2S_LRCLK,35 / GPIO19_PCM_FS,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,36,GPIO16,KEY_MENU,36 / GPIO16,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,37,GPIO26,STATUS_GPIO,37 / GPIO26,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,38,GPIO20_PCM_DIN,I2S_MIC,38 / GPIO20_PCM_DIN,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,39,GND,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J1,40,GPIO21_PCM_DOUT,I2S_SPK,40 / GPIO21_PCM_DOUT,"Underside Pi GPIO socket. Pi origin0,0. Required25mm Pi-top to carrier-bottom clear gap needs verified direct plug extension and spacers; no external5V input."
+J2,1,VCC_SELECT,LCD_VCC,,"TOP upward female socket. OfficialV1.2 front-up portrait rotated90CW plus3.2,6.1. Pin1 at5.2,14.59 and14 at5.2,47.61. Actual female depth and purchased module must match.12mm gap is conditional."
+J2,2,GND,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,"TOP upward female socket. OfficialV1.2 front-up portrait rotated90CW plus3.2,6.1. Pin1 at5.2,14.59 and14 at5.2,47.61. Actual female depth and purchased module must match.12mm gap is conditional."
+J2,3,CS,LCD_CS,24 / GPIO8_CE0,"TOP upward female socket. OfficialV1.2 front-up portrait rotated90CW plus3.2,6.1. Pin1 at5.2,14.59 and14 at5.2,47.61. Actual female depth and purchased module must match.12mm gap is conditional."
+J2,4,RESET,LCD_RESET,18 / GPIO24,"TOP upward female socket. OfficialV1.2 front-up portrait rotated90CW plus3.2,6.1. Pin1 at5.2,14.59 and14 at5.2,47.61. Actual female depth and purchased module must match.12mm gap is conditional."
+J2,5,DC,LCD_DC,22 / GPIO25,"TOP upward female socket. OfficialV1.2 front-up portrait rotated90CW plus3.2,6.1. Pin1 at5.2,14.59 and14 at5.2,47.61. Actual female depth and purchased module must match.12mm gap is conditional."
+J2,6,SDI_MOSI,SPI_MOSI,19 / GPIO10_MOSI,"TOP upward female socket. OfficialV1.2 front-up portrait rotated90CW plus3.2,6.1. Pin1 at5.2,14.59 and14 at5.2,47.61. Actual female depth and purchased module must match.12mm gap is conditional."
+J2,7,SCK,SPI_SCLK,23 / GPIO11_SCLK,"TOP upward female socket. OfficialV1.2 front-up portrait rotated90CW plus3.2,6.1. Pin1 at5.2,14.59 and14 at5.2,47.61. Actual female depth and purchased module must match.12mm gap is conditional."
+J2,8,LED_SELECT,LCD_LED,,"TOP upward female socket. OfficialV1.2 front-up portrait rotated90CW plus3.2,6.1. Pin1 at5.2,14.59 and14 at5.2,47.61. Actual female depth and purchased module must match.12mm gap is conditional."
+J2,9,SDO_MISO,LCD_SDO_OPTION,,"TOP upward female socket. OfficialV1.2 front-up portrait rotated90CW plus3.2,6.1. Pin1 at5.2,14.59 and14 at5.2,47.61. Actual female depth and purchased module must match.12mm gap is conditional."
+J2,10,T_CLK,SPI_SCLK,23 / GPIO11_SCLK,"TOP upward female socket. OfficialV1.2 front-up portrait rotated90CW plus3.2,6.1. Pin1 at5.2,14.59 and14 at5.2,47.61. Actual female depth and purchased module must match.12mm gap is conditional."
+J2,11,T_CS,TOUCH_CS,26 / GPIO7_CE1,"TOP upward female socket. OfficialV1.2 front-up portrait rotated90CW plus3.2,6.1. Pin1 at5.2,14.59 and14 at5.2,47.61. Actual female depth and purchased module must match.12mm gap is conditional."
+J2,12,T_DIN,SPI_MOSI,19 / GPIO10_MOSI,"TOP upward female socket. OfficialV1.2 front-up portrait rotated90CW plus3.2,6.1. Pin1 at5.2,14.59 and14 at5.2,47.61. Actual female depth and purchased module must match.12mm gap is conditional."
+J2,13,T_DO,SPI_MISO,21 / GPIO9_MISO,"TOP upward female socket. OfficialV1.2 front-up portrait rotated90CW plus3.2,6.1. Pin1 at5.2,14.59 and14 at5.2,47.61. Actual female depth and purchased module must match.12mm gap is conditional."
+J2,14,T_IRQ,TOUCH_IRQ,11 / GPIO17,"TOP upward female socket. OfficialV1.2 front-up portrait rotated90CW plus3.2,6.1. Pin1 at5.2,14.59 and14 at5.2,47.61. Actual female depth and purchased module must match.12mm gap is conditional."
+J3,1,GND,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,"Component face up, header left; GND first at top. Low-profile soldered header, module underside nominal4mm above carrier. Actual pitch, board edge, chip height and solder/lead trim require measurement. Not a tall socket; addr0x53."
+J3,2,VCC_3V3,+3V3,1 / 3V3; 17 / 3V3,"Component face up, header left; GND first at top. Low-profile soldered header, module underside nominal4mm above carrier. Actual pitch, board edge, chip height and solder/lead trim require measurement. Not a tall socket; addr0x53."
+J3,3,CS_HIGH,+3V3,1 / 3V3; 17 / 3V3,"Component face up, header left; GND first at top. Low-profile soldered header, module underside nominal4mm above carrier. Actual pitch, board edge, chip height and solder/lead trim require measurement. Not a tall socket; addr0x53."
+J3,4,INT1,ACCEL_INT,7 / GPIO4,"Component face up, header left; GND first at top. Low-profile soldered header, module underside nominal4mm above carrier. Actual pitch, board edge, chip height and solder/lead trim require measurement. Not a tall socket; addr0x53."
+J3,5,INT2,NC,,"Component face up, header left; GND first at top. Low-profile soldered header, module underside nominal4mm above carrier. Actual pitch, board edge, chip height and solder/lead trim require measurement. Not a tall socket; addr0x53."
+J3,6,SDO_LOW,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,"Component face up, header left; GND first at top. Low-profile soldered header, module underside nominal4mm above carrier. Actual pitch, board edge, chip height and solder/lead trim require measurement. Not a tall socket; addr0x53."
+J3,7,SDA,I2C_SDA,3 / GPIO2_SDA1,"Component face up, header left; GND first at top. Low-profile soldered header, module underside nominal4mm above carrier. Actual pitch, board edge, chip height and solder/lead trim require measurement. Not a tall socket; addr0x53."
+J3,8,SCL,I2C_SCL,5 / GPIO3_SCL1,"Component face up, header left; GND first at top. Low-profile soldered header, module underside nominal4mm above carrier. Actual pitch, board edge, chip height and solder/lead trim require measurement. Not a tall socket; addr0x53."
+J4,1,ADDR,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,"Carrier right-angle female opens+Y; vertical module optical face outward+Y. From that face with header bottom, left to right ADDR SDA SCL GND VCC. Socket mouthY58.03/axisZ1.27; estimated PCB rearY60.57. Exact domestic socket, male engagement and retention unverified."
+J4,2,SDA,I2C_SDA,3 / GPIO2_SDA1,"Carrier right-angle female opens+Y; vertical module optical face outward+Y. From that face with header bottom, left to right ADDR SDA SCL GND VCC. Socket mouthY58.03/axisZ1.27; estimated PCB rearY60.57. Exact domestic socket, male engagement and retention unverified."
+J4,3,SCL,I2C_SCL,5 / GPIO3_SCL1,"Carrier right-angle female opens+Y; vertical module optical face outward+Y. From that face with header bottom, left to right ADDR SDA SCL GND VCC. Socket mouthY58.03/axisZ1.27; estimated PCB rearY60.57. Exact domestic socket, male engagement and retention unverified."
+J4,4,GND,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,"Carrier right-angle female opens+Y; vertical module optical face outward+Y. From that face with header bottom, left to right ADDR SDA SCL GND VCC. Socket mouthY58.03/axisZ1.27; estimated PCB rearY60.57. Exact domestic socket, male engagement and retention unverified."
+J4,5,VCC,+3V3,1 / 3V3; 17 / 3V3,"Carrier right-angle female opens+Y; vertical module optical face outward+Y. From that face with header bottom, left to right ADDR SDA SCL GND VCC. Socket mouthY58.03/axisZ1.27; estimated PCB rearY60.57. Exact domestic socket, male engagement and retention unverified."
+J5,1,SELECT_LOW,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,"Carrier right-angle female opens+Y; vertical microphone acoustic LABEL face outward+Y, straight male pins face inward. Header bottom, left to right SEL LRCL DOUT BCLK GND3V. Mechanical engagement/retention unverified."
+J5,2,LRCL,I2S_LRCLK,35 / GPIO19_PCM_FS,"Carrier right-angle female opens+Y; vertical microphone acoustic LABEL face outward+Y, straight male pins face inward. Header bottom, left to right SEL LRCL DOUT BCLK GND3V. Mechanical engagement/retention unverified."
+J5,3,DOUT,I2S_MIC,38 / GPIO20_PCM_DIN,"Carrier right-angle female opens+Y; vertical microphone acoustic LABEL face outward+Y, straight male pins face inward. Header bottom, left to right SEL LRCL DOUT BCLK GND3V. Mechanical engagement/retention unverified."
+J5,4,BCLK,I2S_BCLK,12 / GPIO18_PCM_CLK,"Carrier right-angle female opens+Y; vertical microphone acoustic LABEL face outward+Y, straight male pins face inward. Header bottom, left to right SEL LRCL DOUT BCLK GND3V. Mechanical engagement/retention unverified."
+J5,5,GND,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,"Carrier right-angle female opens+Y; vertical microphone acoustic LABEL face outward+Y, straight male pins face inward. Header bottom, left to right SEL LRCL DOUT BCLK GND3V. Mechanical engagement/retention unverified."
+J5,6,3V3,+3V3,1 / 3V3; 17 / 3V3,"Carrier right-angle female opens+Y; vertical microphone acoustic LABEL face outward+Y, straight male pins face inward. Header bottom, left to right SEL LRCL DOUT BCLK GND3V. Mechanical engagement/retention unverified."
+J6,1,VIN,AMP_5V,,"Selected Adafruit3006 officialmono CAD. Component face outward+Y. Physical left to right LRC BCLK DIN GAIN SD GND VIN; logical1VIN at right.1542 cut7 socket nominal9.86mm mouth,1.25mm axis. Keep pre-soldered speaker terminal. GAIN open9dB; fail-safe clamp intended LEFT. Actual mating/terminal revision and retention conditional."
+J6,2,GND,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,"Selected Adafruit3006 officialmono CAD. Component face outward+Y. Physical left to right LRC BCLK DIN GAIN SD GND VIN; logical1VIN at right.1542 cut7 socket nominal9.86mm mouth,1.25mm axis. Keep pre-soldered speaker terminal. GAIN open9dB; fail-safe clamp intended LEFT. Actual mating/terminal revision and retention conditional."
+J6,3,SD_MODE,AMP_SD,,"Selected Adafruit3006 officialmono CAD. Component face outward+Y. Physical left to right LRC BCLK DIN GAIN SD GND VIN; logical1VIN at right.1542 cut7 socket nominal9.86mm mouth,1.25mm axis. Keep pre-soldered speaker terminal. GAIN open9dB; fail-safe clamp intended LEFT. Actual mating/terminal revision and retention conditional."
+J6,4,GAIN,NC,,"Selected Adafruit3006 officialmono CAD. Component face outward+Y. Physical left to right LRC BCLK DIN GAIN SD GND VIN; logical1VIN at right.1542 cut7 socket nominal9.86mm mouth,1.25mm axis. Keep pre-soldered speaker terminal. GAIN open9dB; fail-safe clamp intended LEFT. Actual mating/terminal revision and retention conditional."
+J6,5,DIN,I2S_SPK,40 / GPIO21_PCM_DOUT,"Selected Adafruit3006 officialmono CAD. Component face outward+Y. Physical left to right LRC BCLK DIN GAIN SD GND VIN; logical1VIN at right.1542 cut7 socket nominal9.86mm mouth,1.25mm axis. Keep pre-soldered speaker terminal. GAIN open9dB; fail-safe clamp intended LEFT. Actual mating/terminal revision and retention conditional."
+J6,6,BCLK,I2S_BCLK,12 / GPIO18_PCM_CLK,"Selected Adafruit3006 officialmono CAD. Component face outward+Y. Physical left to right LRC BCLK DIN GAIN SD GND VIN; logical1VIN at right.1542 cut7 socket nominal9.86mm mouth,1.25mm axis. Keep pre-soldered speaker terminal. GAIN open9dB; fail-safe clamp intended LEFT. Actual mating/terminal revision and retention conditional."
+J6,7,LRC,I2S_LRCLK,35 / GPIO19_PCM_FS,"Selected Adafruit3006 officialmono CAD. Component face outward+Y. Physical left to right LRC BCLK DIN GAIN SD GND VIN; logical1VIN at right.1542 cut7 socket nominal9.86mm mouth,1.25mm axis. Keep pre-soldered speaker terminal. GAIN open9dB; fail-safe clamp intended LEFT. Actual mating/terminal revision and retention conditional."
+F1,1,1,+5V,2 / 5V; 4 / 5V,FSMD110-16-1210R. Vendor recommended1.00x2.80 pads at3.00mm centers.1.1A hold only23C; derates0.77A at60C. Actual load/ambient and domestic stock need revalidation.
+F1,2,2,AMP_5V,,FSMD110-16-1210R. Vendor recommended1.00x2.80 pads at3.00mm centers.1.1A hold only23C; derates0.77A at60C. Actual load/ambient and domestic stock need revalidation.
+C1,1,1,AMP_5V,,
+C1,2,2,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,
+C2,1,1,AMP_5V,,
+C2,2,2,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,
+R1,1,1,AMP_ENABLE,15 / GPIO22,GPIO22 series gate resistor; together with1k gate pulldown gives about3mA GPIO load.
+R1,2,2,AMP_EN_GATE,,GPIO22 series gate resistor; together with1k gate pulldown gives about3mA GPIO load.
+R2,1,1,AMP_EN_GATE,,Strong gate pulldown suppresses weak boot pulls. Output GPIO high intentionally enables audio.
+R2,2,2,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,Strong gate pulldown suppresses weak boot pulls. Output GPIO high intentionally enables audio.
+R3,1,1,AMP_SD,,Weak SD-to-GND bias; do not retain old10k because it would compromise LEFT selection at low amplifier supply.
+R3,2,2,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,Weak SD-to-GND bias; do not retain old10k because it would compromise LEFT selection at low amplifier supply.
+R4,1,1,LCD_BL,16 / GPIO23,
+R4,2,2,LCD_BL_LOGIC,,
+R5,1,1,STATUS_GPIO,37 / GPIO26,
+R5,2,2,LED_A,,
+D2,1,K,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,"Real carrier-mounted status LED. Cathode pad1GND, anode pad2LED_A viaR5. Exact domestic LED stock pending."
+D2,2,A,LED_A,,"Real carrier-mounted status LED. Cathode pad1GND, anode pad2LED_A viaR5. Exact domestic LED stock pending."
+SW1,1,CONTACT_1,KEY_PTT_EXT,,"Direct PCB side switch. Actuator faceX90.75, press-X. Signal rowX87.6 and anchorsX85.1. Candidate ILOSAM drawing vs seller maker mismatch blocks fabrication; verify bracket isolation."
+SW1,2,CONTACT_2,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,"Direct PCB side switch. Actuator faceX90.75, press-X. Signal rowX87.6 and anchorsX85.1. Candidate ILOSAM drawing vs seller maker mismatch blocks fabrication; verify bracket isolation."
+R6,1,1,+3V3,1 / 3V3; 17 / 3V3,
+R6,2,2,KEY_PTT,29 / GPIO5,
+C3,1,1,KEY_PTT,29 / GPIO5,
+C3,2,2,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,
+SW2,1,CONTACT_1,KEY_BACK_EXT,,"Direct PCB side switch. Actuator faceX90.75, press-X. Signal rowX87.6 and anchorsX85.1. Candidate ILOSAM drawing vs seller maker mismatch blocks fabrication; verify bracket isolation."
+SW2,2,CONTACT_2,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,"Direct PCB side switch. Actuator faceX90.75, press-X. Signal rowX87.6 and anchorsX85.1. Candidate ILOSAM drawing vs seller maker mismatch blocks fabrication; verify bracket isolation."
+R7,1,1,+3V3,1 / 3V3; 17 / 3V3,
+R7,2,2,KEY_BACK,31 / GPIO6,
+C4,1,1,KEY_BACK,31 / GPIO6,
+C4,2,2,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,
+SW3,1,CONTACT_1,KEY_MENU_EXT,,"Direct PCB side switch. Actuator faceX90.75, press-X. Signal rowX87.6 and anchorsX85.1. Candidate ILOSAM drawing vs seller maker mismatch blocks fabrication; verify bracket isolation."
+SW3,2,CONTACT_2,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,"Direct PCB side switch. Actuator faceX90.75, press-X. Signal rowX87.6 and anchorsX85.1. Candidate ILOSAM drawing vs seller maker mismatch blocks fabrication; verify bracket isolation."
+R8,1,1,+3V3,1 / 3V3; 17 / 3V3,
+R8,2,2,KEY_MENU,36 / GPIO16,
+C5,1,1,KEY_MENU,36 / GPIO16,
+C5,2,2,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,
+#FLG01,1,AMP_5V_PRESENT,AMP_5V,,ERC source annotation after passive fuse
+J8,1,PI_3V3,+3V3,1 / 3V3; 17 / 3V3,OPEN by default. NO 5V LCD option in Rev B. Connect only after confirming module 3.3V input/bypass configuration and current budget. Entire unknown LCD remains unplugged.
+J8,2,LCD_VCC,LCD_VCC,,OPEN by default. NO 5V LCD option in Rev B. Connect only after confirming module 3.3V input/bypass configuration and current budget. Entire unknown LCD remains unplugged.
+J9,1,3V3_FIXED,+3V3,1 / 3V3; 17 / 3V3,Open by default. Logic position is NOT a power backlight driver. Verify LED input circuit/current first; add external driver if needed.
+J9,2,LCD_LED,LCD_LED,,Open by default. Logic position is NOT a power backlight driver. Verify LED input circuit/current first; add external driver if needed.
+J9,3,BL_LOGIC_ONLY,LCD_BL_LOGIC,,Open by default. Logic position is NOT a power backlight driver. Verify LED input circuit/current first; add external driver if needed.
+R9,1,1,+3V3,1 / 3V3; 17 / 3V3,
+R9,2,2,LCD_CS,24 / GPIO8_CE0,
+R10,1,1,+3V3,1 / 3V3; 17 / 3V3,
+R10,2,2,TOUCH_CS,26 / GPIO7_CE1,
+R11,1,1,KEY_PTT,29 / GPIO5,
+R11,2,2,KEY_PTT_EXT,,
+R12,1,1,KEY_BACK,31 / GPIO6,
+R12,2,2,KEY_BACK_EXT,,
+R13,1,1,KEY_MENU,36 / GPIO16,
+R13,2,2,KEY_MENU_EXT,,
+J14,1,LCD_SDO,LCD_SDO_OPTION,,OPEN by default: write-only LCD bring-up. Touch T_DO remains on MISO. Close only after confirming actual LCD SDO tri-state when CS high.
+J14,2,SPI_MISO,SPI_MISO,21 / GPIO9_MISO,OPEN by default: write-only LCD bring-up. Touch T_DO remains on MISO. Close only after confirming actual LCD SDO tri-state when CS high.
+R14,1,1,LCD_BL_LOGIC,,
+R14,2,2,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,
+Q1,1,G,AMP_MUTE_GATE,,"Default-on NMOS SD clamp, gate powered only from fused AMP5V throughR15. G1 S2 D3. NoGPIO-to-SD DC path."
+Q1,2,S,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,"Default-on NMOS SD clamp, gate powered only from fused AMP5V throughR15. G1 S2 D3. NoGPIO-to-SD DC path."
+Q1,3,D,AMP_SD,,"Default-on NMOS SD clamp, gate powered only from fused AMP5V throughR15. G1 S2 D3. NoGPIO-to-SD DC path."
+Q2,1,G,AMP_EN_GATE,,"GPIO22 high turnsQ2on, dischargesQ1gate and releases mute. G1 S2 D3. Gatepulldown1k; activeGPIOhigh overrides mute by design."
+Q2,2,S,GND,6 / GND; 9 / GND; 14 / GND; 20 / GND; 25 / GND; 30 / GND; 34 / GND; 39 / GND,"GPIO22 high turnsQ2on, dischargesQ1gate and releases mute. G1 S2 D3. Gatepulldown1k; activeGPIOhigh overrides mute by design."
+Q2,3,D,AMP_MUTE_GATE,,"GPIO22 high turnsQ2on, dischargesQ1gate and releases mute. G1 S2 D3. Gatepulldown1k; activeGPIOhigh overrides mute by design."
+R15,1,1,AMP_5V,,"Default-onQ1 gate bias fromamp rail, notPi3V3; enabled draw up to5.56mA."
+R15,2,2,AMP_MUTE_GATE,,"Default-onQ1 gate bias fromamp rail, notPi3V3; enabled draw up to5.56mA."
+R16,1,1,AMP_5V,,AMP5V-derivedSD pullup explicitly selectsLEFT; dominates leakage ofQ1 and originalmodule1M network. NotGPIO-powered.
+R16,2,2,AMP_SD,,AMP5V-derivedSD pullup explicitly selectsLEFT; dominates leakage ofQ1 and originalmodule1M network. NotGPIO-powered.

@@ -1,0 +1,160 @@
+(footprint "FSMD1210_Fuzetec_Recommended"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(descr "Fuzetec FSMD1210 VerA5 p4 recommended pattern: 1.00x2.80 pads, 3.00 centers. Exact FSMD110-16-1210R.")
+	(property "Reference" "REF**"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(uuid "86541c80-14ed-4eed-ac2f-52fe17dbd504")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "FSMD1210_Fuzetec_Recommended"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "21347db0-d5c6-4a1d-a5cb-c65a0b0d330e")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "848666a3-e35c-4703-a305-0f7f3088f234")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "ed194e20-7c8a-4647-a158-fa62193a3d90")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(fp_line
+		(start -2.25 -1.65)
+		(end 2.25 -1.65)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "8e0df7ee-8142-43a1-b4dc-373e06fdf2f5")
+	)
+	(fp_line
+		(start -2.25 1.65)
+		(end -2.25 -1.65)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "3dcf843d-92f8-428a-a50f-b486291584aa")
+	)
+	(fp_line
+		(start 2.25 -1.65)
+		(end 2.25 1.65)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "5849ba3d-576a-48b7-8151-0279e55c9af4")
+	)
+	(fp_line
+		(start 2.25 1.65)
+		(end -2.25 1.65)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "22898ebb-2ba4-42ae-9e9f-6ac69660d2d0")
+	)
+	(fp_line
+		(start -1.6 -1.25)
+		(end 1.6 -1.25)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "0f569c73-e3a2-4ff4-a84f-7310f16137c5")
+	)
+	(fp_line
+		(start -1.6 1.25)
+		(end -1.6 -1.25)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "ed72d928-31a0-466b-a83a-87b9646ebdb5")
+	)
+	(fp_line
+		(start 1.6 -1.25)
+		(end 1.6 1.25)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "42ddc217-6438-4667-85b1-6ff27a24818d")
+	)
+	(fp_line
+		(start 1.6 1.25)
+		(end -1.6 1.25)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "47c95cc6-cb76-4696-816b-9fe0a491bdb4")
+	)
+	(pad "1" smd rect
+		(at -1.5 0)
+		(size 1 2.8)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "7ff45cdb-8fa4-4a22-942b-17fd577dc38b")
+	)
+	(pad "2" smd rect
+		(at 1.5 0)
+		(size 1 2.8)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "7fe845a0-946e-4d4d-a7d9-04447774defc")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/models3d/kicad_generic/Fuse_1210_3225Metric.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)
