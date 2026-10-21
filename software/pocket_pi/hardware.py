@@ -45,7 +45,7 @@ class ILI9341:
 class PiHardware:
     """Explicit opt-in only; resources close on partial construction and exit."""
     def __init__(self, config):
-        self.resources=[];self.display=None;self.amp=None;self.last_sensor=0;self.last_touch=0;self.prev={}
+        self.resources=[];self.display=None;self.amp=None;self.last_sensor=0;self.last_touch=0;self.prev={};self.touch_down=False;self.touch_position=(0,0)
         try:
             from gpiozero import Button, DigitalOutputDevice, PWMOutputDevice
             from gpiozero.pins.lgpio import LGPIOFactory
@@ -79,7 +79,10 @@ class PiHardware:
             val=b.is_pressed
             if val and not self.prev.get(k,False):events.append(({'ptt':'listen','back':'cancel','menu':'menu'}[k],None))
             self.prev[k]=val
-        if self.irq.is_pressed and now-self.last_touch>.35:
+        pressed=self.irq.is_pressed
+        if not pressed and self.touch_down:
+            events.append(('pointer_up',self.touch_position));self.touch_down=False
+        if pressed and now-self.last_touch>.04:
             #Touch coordinates are diagnostic only until panel calibration is measured.
             y=self.touch.xfer2([0x90,0,0]);x=self.touch.xfer2([0xD0,0,0])
             self.touch.xfer2([0x00,0,0])
@@ -90,7 +93,8 @@ class PiHardware:
                     if c.get('swap_xy'):xx,yy=yy,xx
                     if c.get('invert_x'):xx=1-xx
                     if c.get('invert_y'):yy=1-yy
-                    events.append(('tap',(max(0,min(319,int(xx*320))),max(0,min(239,int(yy*240))))))
+                    self.touch_position=(max(0,min(319,int(xx*320))),max(0,min(239,int(yy*240))))
+                    events.append(('pointer_move' if self.touch_down else 'pointer_down',self.touch_position));self.touch_down=True
                 else: events.append(('touch','Touch: calibrate for menu coordinates'))
             self.last_touch=now
         if now>=self.sensor_ready and now-self.last_sensor>.25:

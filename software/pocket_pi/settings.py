@@ -1,6 +1,6 @@
 import json, os, tempfile
 from pathlib import Path
-DEFAULTS={'character':'usagi','volume':60,'brightness':70,'animation':True,'dialogue':True,'pixel':False}
+DEFAULTS={'character':'usagi','volume':60,'brightness':70,'animation':True,'dialogue':True,'pixel':False,'reaction':70}
 
 def validate(data):
     if not isinstance(data,dict):raise ValueError('Settings must be an object')
@@ -8,7 +8,7 @@ def validate(data):
     for k,v in data.items():
         if k not in out:raise ValueError('Unknown setting:'+k)
         if k=='character' and v not in ('usagi','chiikawa','speaki'):raise ValueError('Unknown character')
-        if k in ('volume','brightness') and (type(v) is not int or not 0<=v<=100):raise ValueError('Level must be0..100 integer')
+        if k in ('volume','brightness','reaction') and (type(v) is not int or not 0<=v<=100):raise ValueError('Level must be0..100 integer')
         if k in ('animation','dialogue','pixel') and type(v) is not bool:raise ValueError('Toggle must be boolean')
         out[k]=v
     return out

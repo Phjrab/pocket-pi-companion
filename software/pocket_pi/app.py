@@ -2,11 +2,13 @@
 import argparse, json, queue, tempfile, threading, time, wave, array, sys
 from pathlib import Path
 from PIL import Image, ImageDraw
+from .gestures import Gestures
 from .state import Companion, Mood, CHARACTERS
 from .settings import Settings
 from .render import Renderer, font
 from .voice import CancelToken, CommandRunner, WhisperASR, LocalLLM, CommandTTS
 
+MENU_KEYS=('character','volume','brightness','animation','dialogue','pixel','reaction','emotion_demo')
 ROOT=Path(__file__).resolve().parent
 
 class App:
@@ -14,6 +16,7 @@ class App:
         self.settings,self.config,self.personas,self.renderer,self.hw=settings,config,personas,renderer,hardware
         self.state=Companion(character=settings.values['character']);self.menu=False;self.selected=0
         self.events=queue.Queue(maxsize=32);self.token=None;self.thread=None;self.generation=0;self.closed=False
+        self.gestures=Gestures();self.demo_index=0
         self.apply_settings()
     def apply_settings(self):
         self.state.character=self.settings.values['character'];self.renderer.pixel=self.settings.values['pixel']
@@ -23,6 +26,7 @@ class App:
         except queue.Full:pass
     def cancel(self):
         self.generation+=1
+        self.gestures.clear()
         if self.token:self.token.cancel()
         if self.hw:self.hw.speaker(False)
         self.state.event('cancel',time.monotonic())
@@ -82,20 +86,26 @@ class App:
         finally:self.emit('audio_off',None,gen)
     def event(self,name,value=None):
         now=time.monotonic()
+        if name in ('pointer_down','pointer_move','pointer_up'):
+            for e,p in self.gestures.feed(name.split('_')[1],value,now):self.event(e,p)
+            return
+        if name in ('doubletap','longpress','pet'):
+            if self.menu:return
+            self.react(name,now);return
         if name=='menu':
-            if self.menu:self.selected=(self.selected+1)%6
+            if self.menu:self.selected=(self.selected+1)%len(MENU_KEYS)
             else:self.menu=True
             return
         if name=='tap':
             x,y=value
             if self.menu:
                 if y<35:self.menu=False
-                elif 40<=y<208:self.selected=min(5,(y-40)//28);self.change()
+                elif 40<=y<208:self.selected=min(7,(y-40)//21);self.change()
             elif y<35:self.menu=True
             else:self.event('touch','Hello!')
             return
         if name=='next':
-            if self.menu:self.selected=(self.selected+1)%6
+            if self.menu:self.selected=(self.selected+1)%len(MENU_KEYS)
             else:self.settings.update(character=CHARACTERS[(CHARACTERS.index(self.state.character)+1)%3]);self.apply_settings()
             return
         if name=='cancel':
@@ -105,16 +115,28 @@ class App:
             if self.menu:self.change()
             else:self.talk()
             return
+        if name=='touch' and self.state.mood in (Mood.LISTEN,Mood.THINK,Mood.SPEAK,Mood.ERROR):return
         previous_mood=self.state.mood
         self.state.event(name,now,value)
         reactions=self.personas.get(self.state.character,{}).get('reactions',{})
         if name in reactions and self.state.mood=={'touch':Mood.TOUCH,'tilt':Mood.TILT,'light':Mood.DARK}.get(name) and (name!='light' or previous_mood!=Mood.DARK):
             self.state.message=reactions[name]
+        if name=='touch':self.react('tap',now)
+        elif name=='tilt' and abs(float(value))>25:self.react('tilt',now)
+        elif name=='light' and self.state.mood==Mood.DARK and previous_mood!=Mood.DARK:self.react('dark',now)
+    def react(self,gesture,now):
+        defaults={'tap':'happy','doubletap':'surprised','longpress':'calm','pet':'happy','tilt':'surprised','dark':'sleepy'}
+        mapping=self.personas.get(self.state.character,{}).get('emotion_map',{})
+        emotion=mapping.get(gesture,defaults.get(gesture,'curious'))
+        self.state.react(emotion,now,self.settings.values['reaction']/100,priority=2 if gesture in ('doubletap','pet','longpress') else 1,duration=4)
     def change(self):
-        key=('character','volume','brightness','animation','dialogue','pixel')[self.selected]
+        key=MENU_KEYS[self.selected]
+        if key=='emotion_demo':
+            moods=('happy','surprised','calm','sleepy','curious');self.menu=False
+            self.state.react(moods[self.demo_index%5],time.monotonic(),self.settings.values['reaction']/100,priority=3,duration=5);self.demo_index+=1;return
         old=self.settings.values[key]
         if key=='character':new=CHARACTERS[(CHARACTERS.index(old)+1)%3]
-        elif key in ('volume','brightness'):new=(old+10)%110
+        elif key in ('volume','brightness','reaction'):new=(old+10)%110
         else:new=not old
         self.settings.update(**{key:new});self.apply_settings()
     def tick(self):
@@ -132,16 +154,17 @@ class App:
             else:self.state.event(event,now,value)
         if self.hw:
             for e,v in self.hw.poll(now):self.event(e,v)
+        for e,p in self.gestures.tick(now):self.event(e,p)
         self.state.tick(now)
     def frame(self,elapsed):
         im=self.renderer.draw(self.state,elapsed if self.settings.values['animation'] else 0)
         if self.menu:
             d=ImageDraw.Draw(im);d.rectangle((0,0,319,239),fill='#152235')
             d.text((14,12),'SETTINGS / tap title to close',font=font(14),fill='#d6edf7')
-            for n,k in enumerate(('character','volume','brightness','animation','dialogue','pixel')):
-                y=40+n*28
-                if n==self.selected:d.rounded_rectangle((8,y,312,y+25),5,fill='#344e66')
-                d.text((16,y+5),f'{k.upper():12} {self.settings.values[k]}',font=font(12),fill='white')
+            for n,k in enumerate(MENU_KEYS):
+                y=40+n*21
+                if n==self.selected:d.rounded_rectangle((8,y,312,y+20),5,fill='#344e66')
+                d.text((16,y+5),f'{k.upper():12} {self.settings.values.get(k,"RUN")}',font=font(12),fill='white')
             d.text((12,218),'MENU: next / PTT: change / BACK: close',font=font(10),fill='#a1c9de')
         return im
     def close(self):
@@ -205,7 +228,9 @@ def main(argv=None):
             root.bind('<space>',lambda e:app.event('listen'));root.bind('<Tab>',lambda e:app.event('next'))
             root.bind('<Escape>',lambda e:app.event('cancel'));root.bind('m',lambda e:app.event('menu'))
             root.bind('t',lambda e:app.event('tilt',40));root.bind('d',lambda e:app.event('light',2));root.bind('l',lambda e:app.event('light',100))
-            label.bind('<Button-1>',lambda e:app.event('tap',(e.x//2,e.y//2)))
+            label.bind('<ButtonPress-1>',lambda e:app.event('pointer_down',(e.x//2,e.y//2)))
+            label.bind('<B1-Motion>',lambda e:app.event('pointer_move',(e.x//2,e.y//2)))
+            label.bind('<ButtonRelease-1>',lambda e:app.event('pointer_up',(e.x//2,e.y//2)))
             def close():app.close();root.destroy()
             root.protocol('WM_DELETE_WINDOW',close);update();root.mainloop()
     finally:

@@ -34,3 +34,9 @@ Regression tests now cover multiline Korean/CRLF replies (normalized before text
 35tests pass after replacing all substitute character drawings with original PNG/GIF/manifest frame loading. Regression tests cover original frame selection, state fallback and directory escape prevention. Current screenshots were regenerated with the selected original-source asset directory; the displayed command uses its intended private repository location.
 
 Original-source preview regenerated using official Chiikawa/Usagi standing stills and two-frame car pose sprite sheets, plus two user-supplied Speaki still expressions. Full source originals remain byte-for-byte preserved outside the repository pending private visibility confirmation. Verified GIF timing regression included.
+
+## Interactive emotion update (supersedes previous test count)
+
+40tests passed (2.761s) after pointer gesture recognition, priority/decay/cancel behavior, reaction strength and emotion demo settings, persona mappings, and source GIF emotion selection. Added12 internet-source GIFs across3characters with provenance in assets/private_characters/EXPANDED_SOURCE_CREDITS.json. GIF sources are not represented as official or licensed for redistribution. Cached decoded frames are reduced to172×146 while original GIFs are preserved. Python3.11 f-string syntax compatibility was checked during review.
+
+Reproduce24second demonstration: `PYTHONPATH=. python scripts/render_interactions.py`. Outputs docs/demo/interactive-emotions.gif and interactive-emotions.png. No physical gesture, sensor, audio or LLM validation was performed.

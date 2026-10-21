@@ -25,8 +25,8 @@ class Renderer:
     def __init__(self, asset_dir=None, pixel=False):
         self.assets = Path(asset_dir).resolve() if asset_dir else None
         self.pixel = pixel
-        self.cache={}
-    def sprite(self, character, mood, elapsed=0):
+        self.cache={};self.expression_fallback=False
+    def sprite(self, character, mood, elapsed=0, emotion=None):
         if not self.assets:return None
         root=(self.assets/character).resolve()
         if not root.is_relative_to(self.assets):raise ValueError('Asset path escapes root')
@@ -37,7 +37,9 @@ class Renderer:
                 if manifest.stat().st_size>65536:raise ValueError('Manifest too large')
                 self.cache[manifest]=json.loads(manifest.read_text())
             states=self.cache[manifest].get('states',{})
-            spec=states.get(mood.value,states.get('idle'))
+            spec=states.get(emotion) if emotion and emotion!='neutral' else None
+            self.expression_fallback=bool(emotion and emotion!='neutral' and not spec)
+            spec=spec or states.get(mood.value,states.get('idle'))
             if spec:
                 frames=spec['frames'];duration=spec.get('frame_ms',250)
                 if not isinstance(frames,list) or not 1<=len(frames)<=120:raise ValueError('Expected1..120 frames')
@@ -56,9 +58,9 @@ class Renderer:
             frames=[];durations=[]
             with Image.open(p) as im:
                 count=getattr(im,'n_frames',1)
-                if count>120 or im.width*im.height*count>16_000_000:raise ValueError('Animation too large')
+                if count>240 or im.width*im.height*count>40_000_000:raise ValueError('Animation too large')
                 for i in range(count):
-                    im.seek(i);frames.append(im.convert('RGBA').copy());durations.append(max(20,int(im.info.get('duration',100))))
+                    im.seek(i);frame=im.convert('RGBA');frame.thumbnail((172,146),Image.Resampling.LANCZOS);frames.append(frame);durations.append(max(20,int(im.info.get('duration',100))))
             self.cache[p]=(frames,durations)
         frames,durations=self.cache[p];position=max(0,elapsed)*1000%sum(durations)
         for frame,duration in zip(frames,durations):
@@ -71,17 +73,20 @@ class Renderer:
         d.rounded_rectangle((8,8,312,33),8,fill='#24344a')
         d.text((17,13),state.character.upper(),font=font(12),fill=accent)
         d.text((230,14),state.mood.value.upper(),font=font(10),fill='#d9e8ee')
-        bob=int(math.sin(elapsed*3)*3); sprite=self.sprite(state.character,state.mood,elapsed)
+        bob=int(math.sin(elapsed*3)*(3+state.intensity*4)); self.expression_fallback=False
+        sprite=self.sprite(state.character,state.mood,elapsed,state.emotion)
         if sprite:
             # Preserve all original pixels/aspect ratio, only whole-image motion/scale.
             pulse=1+.025*math.sin(elapsed*5) if state.mood in (Mood.SPEAK,Mood.TOUCH) else 1
             sprite.thumbnail((int(160*pulse),int(136*pulse)),Image.Resampling.NEAREST if self.pixel else Image.Resampling.LANCZOS)
             im.paste(sprite,((320-sprite.width)//2,43+bob),sprite)
-            d.text((80,178),'SOURCE ART / PRIVATE USE',font=font(10),fill='#97a5b8')
+            d.text((80,178),('BASE ART / '+state.emotion.upper()) if self.expression_fallback else ('SOURCE ART / '+state.emotion.upper()),font=font(10),fill='#97a5b8')
         else:
             d.text((73,92),'ORIGINAL ASSET REQUIRED',font=font(12),fill=accent)
             d.text((70,115),'No substitute character drawing',font=font(11),fill='#a9bbce')
             d.text((133,145),'.'*(int(elapsed*3)%3+1),font=font(18),fill=accent)
+        if state.intensity:
+            d.rectangle((10,37,10+int(100*state.intensity),39),fill=accent)
         # Wrap without silently overflowing the tiny screen; latest 2-line preview only.
         text=' '.join(state.message.splitlines()); lines=[]; line=''
         for c in text:

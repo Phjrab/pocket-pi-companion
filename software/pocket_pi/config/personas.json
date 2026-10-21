@@ -13,6 +13,14 @@
     "verified_traits": {
       "source": "https://www.anime-chiikawa.jp/chara.html",
       "summary": "Chiikawa friend; often calls out loudly with Ura/Yaha."
+    },
+    "emotion_map": {
+      "tap": "happy",
+      "doubletap": "excited",
+      "longpress": "calm",
+      "pet": "happy",
+      "tilt": "surprised",
+      "dark": "sleepy"
     }
   },
   "chiikawa": {
@@ -28,6 +36,14 @@
     "verified_traits": {
       "source": "https://www.anime-chiikawa.jp/chara.html",
       "summary": "A little tearful but kind; works by weeding and monster hunting."
+    },
+    "emotion_map": {
+      "tap": "happy",
+      "doubletap": "surprised",
+      "longpress": "calm",
+      "pet": "happy",
+      "tilt": "surprised",
+      "dark": "sleepy"
     }
   },
   "speaki": {
@@ -43,6 +59,14 @@
     "verified_traits": {
       "source": "User supplied two reference stills",
       "summary": "Canonical personality not verified; do not infer traits from costume."
+    },
+    "emotion_map": {
+      "tap": "happy",
+      "doubletap": "excited",
+      "longpress": "calm",
+      "pet": "touched",
+      "tilt": "surprised",
+      "dark": "sleepy"
     }
   }
 }

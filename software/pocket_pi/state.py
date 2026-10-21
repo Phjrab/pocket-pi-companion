@@ -14,7 +14,21 @@ class Companion:
     lux: float = 100.0
     tilt: float = 0.0
     expires: float = 0.0
+    emotion: str = 'neutral'
+    intensity: float = 0.0
+    emotion_until: float = 0.0
+    emotion_start: float = 0.0
+    peak: float = 0.0
+    priority: int = 0
+    def react(self,emotion,now,strength=1,priority=1,duration=3):
+        if self.mood in (Mood.LISTEN,Mood.THINK,Mood.SPEAK,Mood.ERROR):return False
+        if priority<self.priority and now<self.emotion_until:return False
+        self.emotion=emotion;self.peak=max(0,min(1,strength));self.intensity=self.peak
+        self.emotion_start=now;self.emotion_until=now+duration;self.priority=priority
+        return True
     def event(self, name, now, value=None):
+        if name in ('cancel','listen','think','speak','error'):
+            self.emotion='neutral';self.intensity=0;self.emotion_until=0;self.priority=0
         if name == 'next':
             self.character = CHARACTERS[(CHARACTERS.index(self.character)+1)%len(CHARACTERS)]
         elif name == 'cancel':
@@ -31,6 +45,9 @@ class Companion:
             if value is not None: self.message = str(value)[:300]
             self.expires = now+2 if name == 'touch' else 0
     def tick(self, now):
+        if self.emotion_until:
+            self.intensity=self.peak*max(0,(self.emotion_until-now)/(self.emotion_until-self.emotion_start))
+            if now>=self.emotion_until:self.emotion='neutral';self.emotion_until=0;self.priority=0
         if self.expires and now >= self.expires:
             self.mood = Mood.DARK if self.lux < 10 else Mood.IDLE
             self.expires = 0

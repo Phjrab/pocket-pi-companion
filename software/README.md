@@ -17,7 +17,7 @@ python -m unittest discover -s tests -v
 
 Desktop requires Tk (`python3-tk` on Debian). Install `fonts-noto-cjk` for Korean text. Demo export needs neither a display server nor GPIO. Dependencies are version-ranged, not a reproducible lock; see test report for versions actually tested.
 
-Keys: Space starts a five-second dialogue capture (or explicitly labelled simulation), Tab switches character, M opens settings/advances row, Space changes selected value, Escape cancels/closes. T simulates tilt; D/L simulate dark/light. Click the top bar for settings. Settings include character, volume, brightness, animation, dialogue and pixel mode. Mouse/touch selects and changes a row. On hardware MENU advances, PTT changes, BACK closes; brightness and volume cycle 0..100 in ten-point steps.
+Keys: Space starts a five-second dialogue capture (or explicitly labelled simulation), Tab switches character, M opens settings/advances row, Space changes selected value, Escape cancels/closes. T simulates tilt; D/L simulate dark/light. Click the top bar for settings. Settings include character, volume, brightness, animation, dialogue, pixel mode, reaction intensity and an emotion demo. See [INTERACTIONS.md](docs/INTERACTIONS.md) for tap/doubletap/hold/pet gestures. Mouse/touch selects and changes a row. On hardware MENU advances, PTT changes, BACK closes; brightness and volume cycle 0..100 in ten-point steps.
 
 Settings are validated and atomically replaced at `~/.config/pocket-pi/settings.json`. Malformed files fail visibly instead of silently resetting preferences. Use `--settings` for another path. No chat history or audio recordings are persisted by this application. Temporary WAVs are removed after each turn. Only one turn runs at a time; cancel invalidates old result messages. Shutdown waits up to3seconds for the worker; an in-flight HTTP socket call can remain alive until its20second timeout in the daemon worker, with no subsequent audio playback. The process may exit before that daemon finishes.
 
@@ -33,7 +33,7 @@ Use `--assets /path/to/private-skins`. After the repository is confirmed private
 {"states":{"idle":{"frames":["original-1.png"],"frame_ms":250},"touch":{"frames":["original-2.png"],"frame_ms":250}}}
 ```
 
-Frames are selected without altering faces. GIF frame delays are preserved with a20ms minimum. Limits:120 frames,16million decoded pixels per file,64KiB manifest. Every source asset must have recorded provenance and usage conditions. Publicly viewable does not mean openly licensed; a private repository or personal use does not itself grant redistribution rights. Keep originals and credits together, preserve original bytes and do not commit assets publicly. Use only material allowed for the intended use. No image downloading is performed by the app.
+Frames are selected without altering faces. GIF frame delays are preserved with a20ms minimum. Limits:240 GIF frames,40million decoded source pixels per file (cached frames are resized to at most172×146); manifest sequences permit120entries,64KiB manifest. Every source asset must have recorded provenance and usage conditions. Publicly viewable does not mean openly licensed; a private repository or personal use does not itself grant redistribution rights. Keep originals and credits together, preserve original bytes and do not commit assets publicly. Use only material allowed for the intended use. No image downloading is performed by the app.
 
 ## Real local dialogue
 
