@@ -14,17 +14,17 @@
     },
     "sad": {
       "frames": [
-        "sad.gif"
+        "sad.png"
       ]
     },
     "happy": {
       "frames": [
-        "happy.gif"
+        "happy.png"
       ]
     },
     "sleepy": {
       "frames": [
-        "sleepy.gif"
+        "sleepy.png"
       ]
     }
   },

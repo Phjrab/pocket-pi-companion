@@ -1,3 +1,6 @@
+test_alpha_timing_disposal (test_apng.APNGTest.test_alpha_timing_disposal) ... ok
+test_apng_default_poster_not_animation (test_apng.APNGTest.test_apng_default_poster_not_animation) ... ok
+test_cache_budget_eviction (test_apng.APNGTest.test_cache_budget_eviction) ... ok
 test_assets (test_core.CoreTest.test_assets) ... ok
 test_atomic_save_failure (test_core.CoreTest.test_atomic_save_failure) ... ok
 test_audio_ack_and_stale_results (test_core.CoreTest.test_audio_ack_and_stale_results) ... ok
@@ -40,6 +43,6 @@ test_whisper_rejects_wrong_audio (test_voice.VoiceTests.test_whisper_rejects_wro
 test_worker_bounded_queue_and_cancel (test_voice.VoiceTests.test_worker_bounded_queue_and_cancel) ... ok
 
 ----------------------------------------------------------------------
-Ran 40 tests in 2.761s
+Ran 43 tests in 2.767s
 
 OK

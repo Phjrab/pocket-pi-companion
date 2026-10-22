@@ -1,6 +1,7 @@
 """Original-source image rendering. Never invents facial features."""
 import math
 import json
+from collections import OrderedDict
 from functools import lru_cache
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
@@ -22,10 +23,11 @@ def rgb565(image):
     return bytes(out)
 
 class Renderer:
-    def __init__(self, asset_dir=None, pixel=False):
+    def __init__(self, asset_dir=None, pixel=False, cache_bytes=32*1024*1024):
         self.assets = Path(asset_dir).resolve() if asset_dir else None
         self.pixel = pixel
         self.cache={};self.expression_fallback=False
+        self.frame_cache=OrderedDict();self.cache_bytes=cache_bytes;self.cached_bytes=0
     def sprite(self, character, mood, elapsed=0, emotion=None):
         if not self.assets:return None
         root=(self.assets/character).resolve()
@@ -54,15 +56,28 @@ class Renderer:
     def load_frame(self,path,elapsed):
         p=path.resolve()
         if not p.is_relative_to(self.assets):raise ValueError('Asset path escapes root')
-        if p not in self.cache:
+        if p not in self.frame_cache:
             frames=[];durations=[]
             with Image.open(p) as im:
                 count=getattr(im,'n_frames',1)
+                start=1 if im.info.get('default_image',False) else 0
                 if count>240 or im.width*im.height*count>40_000_000:raise ValueError('Animation too large')
-                for i in range(count):
-                    im.seek(i);frame=im.convert('RGBA');frame.thumbnail((172,146),Image.Resampling.LANCZOS);frames.append(frame);durations.append(max(20,int(im.info.get('duration',100))))
-            self.cache[p]=(frames,durations)
-        frames,durations=self.cache[p];position=max(0,elapsed)*1000%sum(durations)
+                scale=min(1,172/im.width,146/im.height)
+                estimate=(count-start)*max(1,round(im.width*scale))*max(1,round(im.height*scale))*4
+                if estimate>self.cache_bytes:raise ValueError('Animation exceeds frame cache budget')
+                while self.frame_cache and self.cached_bytes+estimate>self.cache_bytes:
+                    _,(_,_,size)=self.frame_cache.popitem(last=False);self.cached_bytes-=size
+                for i in range(start,count):
+                    # Pillow composites APNG disposal/blend before convert; never flatten alpha.
+                    im.seek(i);frame=im.convert('RGBA');frame.thumbnail((172,146),Image.Resampling.LANCZOS)
+                    frames.append(frame);durations.append(max(20,int(im.info.get('duration',100))))
+            size=sum(f.width*f.height*4 for f in frames)
+            while self.frame_cache and self.cached_bytes+size>self.cache_bytes:
+                _,(_,_,old)=self.frame_cache.popitem(last=False);self.cached_bytes-=old
+            if size>self.cache_bytes:raise ValueError('Animation exceeds frame cache budget')
+            self.frame_cache[p]=(frames,durations,size);self.cached_bytes+=size
+        self.frame_cache.move_to_end(p)
+        frames,durations,_=self.frame_cache[p];position=max(0,elapsed)*1000%sum(durations)
         for frame,duration in zip(frames,durations):
             if position<duration:return frame.copy()
             position-=duration

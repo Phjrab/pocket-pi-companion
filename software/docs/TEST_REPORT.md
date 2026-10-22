@@ -40,3 +40,9 @@ Original-source preview regenerated using official Chiikawa/Usagi standing still
 40tests passed (2.761s) after pointer gesture recognition, priority/decay/cancel behavior, reaction strength and emotion demo settings, persona mappings, and source GIF emotion selection. Added12 internet-source GIFs across3characters with provenance in assets/private_characters/EXPANDED_SOURCE_CREDITS.json. GIF sources are not represented as official or licensed for redistribution. Cached decoded frames are reduced to172×146 while original GIFs are preserved. Python3.11 f-string syntax compatibility was checked during review.
 
 Reproduce24second demonstration: `PYTHONPATH=. python scripts/render_interactions.py`. Outputs docs/demo/interactive-emotions.gif and interactive-emotions.png. No physical gesture, sensor, audio or LLM validation was performed.
+
+## Transparent APNG update (latest)
+
+43tests passed in2.767s. Added APNG duration/disposal/alpha-background composite, default-poster exclusion, and bounded32MiB LRU eviction/rejection regressions.12transparent APNG files replace runtime GIF selections; all813source frames and timing were verified by asset preparation, with original GIFs preserved. Regenerated24second interactive-emotions.gif and contact sheet use transparent runtime frames. Actual Pi RAM/latency and hardware remain untested.
+
+APNG runtime integration measurement: all12 real files loaded through Renderer with alpha extrema0..255. Cached frames stayed below32MiB (maximum32,896,904bytes), VM process peak RSS51,436KiB, initial loads0.063..0.798seconds. Details: apng-runtime-check.json. This is implementer validation, not a completed new independent review or a Pi benchmark.

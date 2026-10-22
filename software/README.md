@@ -54,3 +54,5 @@ pocket-pi --mode pi --config config/example.json --hardware-confirmed
 ## Evidence
 
 [TEST_REPORT.md](docs/TEST_REPORT.md), [state previews](docs/demo/contact-sheet.png), [settings](docs/demo/settings.png), [animation](docs/demo/animation.gif). Previews are actual rendered runtime output, not photographs of a physical board.
+
+Transparent animation update:12APNG cutouts now replace GIFs in runtime emotion manifests. Original GIFs remain archived unchanged; CUTOUT_MANIFEST.json records provenance/transforms. Pillow preserves APNG alpha, duration, blend/disposal and excludes a separate default poster. Decoded-frame LRU cache is limited to32MiB; source image decoding and Python/Pillow overhead are additional, so this is not a total-process RAM limit. First loads/evicted reloads can pause the UI.

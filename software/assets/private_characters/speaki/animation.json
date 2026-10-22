@@ -19,32 +19,32 @@
     },
     "curious": {
       "frames": [
-        "curious.gif"
+        "curious.png"
       ]
     },
     "surprised": {
       "frames": [
-        "surprised.gif"
+        "surprised.png"
       ]
     },
     "happy": {
       "frames": [
-        "happy.gif"
+        "happy.png"
       ]
     },
     "calm": {
       "frames": [
-        "calm.gif"
+        "calm.png"
       ]
     },
     "touched": {
       "frames": [
-        "touched.gif"
+        "touched.png"
       ]
     },
     "excited": {
       "frames": [
-        "excited.gif"
+        "excited.png"
       ]
     }
   }

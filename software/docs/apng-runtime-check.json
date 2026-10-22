@@ -1,0 +1,126 @@
+{
+  "files": [
+    {
+      "character": "usagi",
+      "emotion": "happy",
+      "seconds": 0.105,
+      "cached_bytes": 1534752,
+      "alpha_extrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "character": "usagi",
+      "emotion": "sad",
+      "seconds": 0.404,
+      "cached_bytes": 5872592,
+      "alpha_extrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "character": "usagi",
+      "emotion": "excited",
+      "seconds": 0.063,
+      "cached_bytes": 8771568,
+      "alpha_extrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "character": "chiikawa",
+      "emotion": "sad",
+      "seconds": 0.513,
+      "cached_bytes": 14377392,
+      "alpha_extrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "character": "chiikawa",
+      "emotion": "happy",
+      "seconds": 0.116,
+      "cached_bytes": 16930056,
+      "alpha_extrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "character": "chiikawa",
+      "emotion": "sleepy",
+      "seconds": 0.798,
+      "cached_bytes": 32362840,
+      "alpha_extrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "character": "speaki",
+      "emotion": "curious",
+      "seconds": 0.18,
+      "cached_bytes": 32896904,
+      "alpha_extrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "character": "speaki",
+      "emotion": "surprised",
+      "seconds": 0.343,
+      "cached_bytes": 31962600,
+      "alpha_extrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "character": "speaki",
+      "emotion": "happy",
+      "seconds": 0.351,
+      "cached_bytes": 32533896,
+      "alpha_extrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "character": "speaki",
+      "emotion": "calm",
+      "seconds": 0.697,
+      "cached_bytes": 31449424,
+      "alpha_extrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "character": "speaki",
+      "emotion": "touched",
+      "seconds": 0.33,
+      "cached_bytes": 19687120,
+      "alpha_extrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "character": "speaki",
+      "emotion": "excited",
+      "seconds": 0.552,
+      "cached_bytes": 26694400,
+      "alpha_extrema": [
+        0,
+        255
+      ]
+    }
+  ],
+  "peak_rss_kib": 51436,
+  "note": "VM process RSS includes Pillow and transient decoding; not Pi benchmark."
+}
