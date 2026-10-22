@@ -102,13 +102,13 @@ class Renderer:
             if position<duration:return frame.copy()
             position-=duration
         return frames[-1].copy()
-    def draw(self, state, elapsed=0):
+    def draw(self, state, elapsed=0, bottom_reserved=0):
         im=Image.new('RGB',(320,240),'#152235'); d=ImageDraw.Draw(im)
         self.expression_fallback=False;self.current_bounds=None
         sprite=self.sprite(state.character,state.mood,elapsed,state.emotion)
         # Fixed union of alpha bounds over the entire animation, never per-frame zoom.
         subtitle=state.mood in (Mood.LISTEN,Mood.THINK,Mood.SPEAK,Mood.ERROR) and bool(state.message.strip())
-        area=(8,8,312,194 if subtitle else 232)
+        area=(8,8,312,min(194 if subtitle else 232,240-bottom_reserved))
         if sprite:
             if self.current_bounds:sprite=sprite.crop(self.current_bounds)
             w,h=sprite.size;available_w=area[2]-area[0];available_h=area[3]-area[1]-8

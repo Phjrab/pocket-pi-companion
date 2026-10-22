@@ -38,3 +38,9 @@ class CharacterLayout(unittest.TestCase):
             r=Renderer(d);a=r.sprite('usagi',Mood.IDLE,0);bounds=r.current_bounds
             b=r.sprite('usagi',Mood.IDLE,.15)
             self.assertEqual(a.size,b.size);self.assertEqual(bounds,r.current_bounds);self.assertEqual(bounds,(0,0,30,20))
+
+    def test_clean_countdown_area_not_over_character(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)/'usagi';root.mkdir();Image.new('RGBA',(50,100),'red').save(root/'idle.png')
+            im=Renderer(d).draw(Companion(),.5,bottom_reserved=40)
+            self.assertFalse(any(im.getpixel((x,y))==(255,0,0) for y in range(200,240) for x in range(320)))

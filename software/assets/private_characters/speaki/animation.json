@@ -46,6 +46,11 @@
       "frames": [
         "excited.png"
       ]
+    },
+    "cleaning": {
+      "frames": [
+        "cleaning.png"
+      ]
     }
   }
 }

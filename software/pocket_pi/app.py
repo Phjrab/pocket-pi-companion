@@ -20,6 +20,8 @@ class App:
         self.last_input=time.monotonic();self.sleeping=False;self.clean_until=0;self.ignore_pointer=False
         self.apply_settings()
     def apply_settings(self):
+        if self.state.character!=self.settings.values['character']:
+            self.state.event('cancel',time.monotonic());self.clean_until=0;self.sleeping=False;self.gestures.clear()
         self.state.character=self.settings.values['character'];self.renderer.pixel=self.settings.values['pixel']
         if self.hw:self.hw.brightness(self.settings.values['brightness'])
     def emit(self,event,value,generation):
@@ -214,7 +216,7 @@ class App:
             self.sleeping=True;self.gestures.clear();self.state.react('sleepy',now,.4,priority=4,duration=10**9)
         self.state.tick(now)
     def frame(self,elapsed):
-        im=self.renderer.draw(self.state,elapsed if self.settings.values['animation'] else 0)
+        im=self.renderer.draw(self.state,elapsed if self.settings.values['animation'] else 0,bottom_reserved=40 if self.clean_until else 0)
         if self.menu:
             d=ImageDraw.Draw(im);d.rectangle((0,0,319,239),fill='#152235')
             d.text((14,12),'SETTINGS / close         >',font=font(14),fill='#d6edf7')
