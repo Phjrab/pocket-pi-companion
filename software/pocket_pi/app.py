@@ -2,6 +2,7 @@
 import argparse, json, queue, tempfile, threading, time, wave, array, sys
 from pathlib import Path
 from PIL import Image, ImageDraw
+from .intents import animation_intent
 from .gestures import Gestures
 from .state import Companion, Mood, CHARACTERS
 from .settings import Settings
@@ -17,11 +18,11 @@ class App:
         self.state=Companion(character=settings.values['character']);self.menu=False;self.selected=0
         self.events=queue.Queue(maxsize=32);self.token=None;self.thread=None;self.generation=0;self.closed=False
         self.gestures=Gestures();self.demo_index=0
-        self.last_input=time.monotonic();self.sleeping=False;self.clean_until=0;self.ignore_pointer=False
+        self.intent_generation=-1;self.last_reaction={};self.last_input=time.monotonic();self.sleeping=False;self.clean_until=0;self.ignore_pointer=False
         self.apply_settings()
     def apply_settings(self):
         if self.state.character!=self.settings.values['character']:
-            self.state.event('cancel',time.monotonic());self.clean_until=0;self.sleeping=False;self.gestures.clear()
+            self.cancel();self.clean_until=0;self.sleeping=False;self.gestures.clear()
         self.state.character=self.settings.values['character'];self.renderer.pixel=self.settings.values['pixel']
         if self.hw:self.hw.brightness(self.settings.values['brightness'])
     def emit(self,event,value,generation):
@@ -29,7 +30,7 @@ class App:
         except queue.Full:pass
     def cancel(self):
         self.generation+=1
-        self.gestures.clear()
+        self.gestures.clear();self.last_reaction.clear()
         if self.token:self.token.cancel()
         if self.hw:self.hw.speaker(False)
         self.state.event('cancel',time.monotonic())
@@ -58,6 +59,8 @@ class App:
                 self.emit('think','Transcribing locally...',gen)
                 asr=WhisperASR(cfg['whisper_executable'],cfg['whisper_model'])
                 text=asr.transcribe(wav,token)
+                if animation_intent(text) and character=='speaki' and 'cleaning' in self.available_motions(character):
+                    token.check();self.emit('user_intent',(character,text),gen);return
                 llm=LocalLLM(endpoint=cfg.get('llm_endpoint','http://127.0.0.1:8080/v1/chat/completions'),model=cfg.get('llm_model','local'),system_prompt=self.personas[character]['system_prompt'])
                 reply=llm.reply(text,token)
                 tts=CommandTTS(cfg['tts_command'],cfg['tts_voice']);tts.synthesize(reply,out,token)
@@ -90,7 +93,7 @@ class App:
     def event(self,name,value=None):
         now=time.monotonic()
         touch_event=name in ('pointer_down','pointer_move','pointer_up','tap','touch','doubletap','longpress','pet')
-        explicit=touch_event or name in ('menu','next','cancel','listen','favorite','clean')
+        explicit=touch_event or name in ('menu','next','cancel','listen','favorite','clean','user_text')
         if self.clean_until:
             if name=='cancel':self.clean_until=0;self.gestures.clear();self.last_input=now;self.state.event('cancel',now)
             return
@@ -103,6 +106,8 @@ class App:
                 self.ignore_pointer=name=='pointer_down'
             return
         if explicit:self.last_input=now
+        if name=='user_text':
+            self.handle_text(value,now);return
         if name=='favorite':self.play_favorite(now);return
         if name=='clean':self.start_clean(now);return
         if name in ('pointer_down','pointer_move','pointer_up'):
@@ -146,14 +151,25 @@ class App:
         if name=='touch':self.react('tap',now)
         elif name=='tilt' and abs(float(value))>25:self.react('tilt',now)
         elif name=='light' and self.state.mood==Mood.DARK and previous_mood!=Mood.DARK:self.react('dark',now)
+    def handle_text(self,text,now):
+        intent=animation_intent(text)
+        if intent=='cleaning' and self.state.character=='speaki' and intent in self.available_motions():
+            if now-self.last_reaction.get(intent,-1e9)<1:return False
+            accepted=self.state.react(intent,now,1,priority=3,duration=2.91)
+            if accepted:self.last_reaction[intent]=now
+            return accepted
+        return False
     def react(self,gesture,now):
+        if now-self.last_reaction.get(gesture,-1e9)<1:return False
         defaults={'tap':'happy','doubletap':'surprised','longpress':'calm','pet':'happy','tilt':'surprised','dark':'sleepy'}
         mapping=self.personas.get(self.state.character,{}).get('emotion_map',{})
         emotion=mapping.get(gesture,defaults.get(gesture,'curious'))
-        self.state.react(emotion,now,self.settings.values['reaction']/100,priority=2 if gesture in ('doubletap','pet','longpress') else 1,duration=4)
-    def available_motions(self):
+        accepted=self.state.react(emotion,now,self.settings.values['reaction']/100,priority=2 if gesture in ('doubletap','pet','longpress') else 1,duration=4)
+        if accepted:self.last_reaction[gesture]=now
+        return accepted
+    def available_motions(self,character=None):
         if not self.renderer.assets:return []
-        path=self.renderer.assets/self.state.character/'animation.json'
+        path=self.renderer.assets/(character or self.state.character)/'animation.json'
         try:
             if not path.resolve().is_relative_to(self.renderer.assets):return []
             states=json.loads(path.read_text()).get('states',{})
@@ -199,7 +215,12 @@ class App:
             try:gen,event,value=self.events.get_nowait()
             except queue.Empty:break
             if gen!=self.generation:continue
-            if event=='audio_on':
+            if event=='user_intent':
+                character,text=value
+                if character!=self.state.character or self.intent_generation==gen:continue
+                self.intent_generation=gen
+                self.state.event('cancel',now);self.handle_text(text,now)
+            elif event=='audio_on':
                 if self.hw:self.hw.speaker(True)
                 if value is not None:value.set()
             elif event in ('audio_off','idle'):
@@ -216,7 +237,8 @@ class App:
             self.sleeping=True;self.gestures.clear();self.state.react('sleepy',now,.4,priority=4,duration=10**9)
         self.state.tick(now)
     def frame(self,elapsed):
-        im=self.renderer.draw(self.state,elapsed if self.settings.values['animation'] else 0,bottom_reserved=40 if self.clean_until else 0)
+        animation_time=max(0,time.monotonic()-self.state.emotion_start) if self.state.emotion!='neutral' else elapsed
+        im=self.renderer.draw(self.state,animation_time if self.settings.values['animation'] else 0,bottom_reserved=40 if self.clean_until else 0)
         if self.menu:
             d=ImageDraw.Draw(im);d.rectangle((0,0,319,239),fill='#152235')
             d.text((14,12),'SETTINGS / close         >',font=font(14),fill='#d6edf7')
@@ -290,6 +312,11 @@ def main(argv=None):
                 photo=ImageTk.PhotoImage(frame);label.configure(image=photo);label.image=photo;root.after(50,update)
             root.bind('<space>',lambda e:app.event('listen'));root.bind('<Tab>',lambda e:app.event('next'))
             root.bind('<Escape>',lambda e:app.event('cancel'));root.bind('m',lambda e:app.event('menu'))
+            def text_request(event=None):
+                from tkinter.simpledialog import askstring
+                text=askstring('Local animation request (not AI)','예: 청소해줘 / 닦아줘',parent=root)
+                if text is not None:app.event('user_text',text)
+            root.bind('<Return>',text_request)
             root.bind('f',lambda e:app.event('favorite'));root.bind('c',lambda e:app.event('clean'))
             root.bind('t',lambda e:app.event('tilt',40));root.bind('d',lambda e:app.event('light',2));root.bind('l',lambda e:app.event('light',100))
             label.bind('<ButtonPress-1>',lambda e:app.event('pointer_down',(e.x//2,e.y//2)))

@@ -22,6 +22,7 @@ class Companion:
     priority: int = 0
     def react(self,emotion,now,strength=1,priority=1,duration=3):
         if self.mood in (Mood.LISTEN,Mood.THINK,Mood.SPEAK,Mood.ERROR):return False
+        if emotion==self.emotion and now<self.emotion_until and priority<=self.priority:return False
         if priority<self.priority and now<self.emotion_until:return False
         self.emotion=emotion;self.peak=max(0,min(1,strength));self.intensity=self.peak
         self.emotion_start=now;self.emotion_until=now+duration;self.priority=priority
@@ -47,7 +48,9 @@ class Companion:
     def tick(self, now):
         if self.emotion_until:
             self.intensity=self.peak*max(0,(self.emotion_until-now)/(self.emotion_until-self.emotion_start))
-            if now>=self.emotion_until:self.emotion='neutral';self.emotion_until=0;self.priority=0
+            if now>=self.emotion_until:
+                self.emotion='neutral';self.emotion_until=0;self.priority=0
+                if self.mood in (Mood.TOUCH,Mood.TILT):self.mood=Mood.IDLE;self.expires=0
         if self.expires and now >= self.expires:
             self.mood = Mood.DARK if self.lux < 10 else Mood.IDLE
             self.expires = 0

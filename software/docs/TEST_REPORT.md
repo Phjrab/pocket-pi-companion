@@ -46,3 +46,7 @@ Reproduce24second demonstration: `PYTHONPATH=. python scripts/render_interaction
 43tests passed in2.767s. Added APNG duration/disposal/alpha-background composite, default-poster exclusion, and bounded32MiB LRU eviction/rejection regressions.12transparent APNG files replace runtime GIF selections; all813source frames and timing were verified by asset preparation, with original GIFs preserved. Regenerated24second interactive-emotions.gif and contact sheet use transparent runtime frames. Actual Pi RAM/latency and hardware remain untested.
 
 APNG runtime integration measurement: all12 real files loaded through Renderer with alpha extrema0..255. Cached frames stayed below32MiB (maximum32,896,904bytes), VM process peak RSS51,436KiB, initial loads0.063..0.798seconds. Details: apng-runtime-check.json. This is implementer validation, not a completed new independent review or a Pi benchmark.
+
+## Interaction-first update
+
+Added exact bounded ASR-transcript intent routing before LLM, character/cancellation checks, same-emotion anti-restart and gesture cooldown, and reaction-relative playback clock. Added transcript-injection tests (no microphone/model), unsafe/non-request negative cases, clean animation vs touch-lock separation, priority/expiry and clock regression. See `reaction-test-output.txt` and `INTERACTIONS.md`; demo in `demo/reactions/`. Original source assets unchanged.

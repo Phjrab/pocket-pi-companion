@@ -1,0 +1,71 @@
+{
+  "input": "synthetic pointer and user transcript, not microphone recording",
+  "events": {
+    "10": [
+      "pointer_down",
+      [
+        150,
+        100
+      ]
+    ],
+    "12": [
+      "pointer_up",
+      [
+        150,
+        100
+      ]
+    ],
+    "110": [
+      "pointer_down",
+      [
+        100,
+        100
+      ]
+    ],
+    "112": [
+      "pointer_move",
+      [
+        150,
+        100
+      ]
+    ],
+    "114": [
+      "pointer_up",
+      [
+        180,
+        100
+      ]
+    ],
+    "210": [
+      "user_text",
+      "청소해줘"
+    ]
+  },
+  "snapshots": [
+    {
+      "seconds": 0.0,
+      "emotion": "neutral",
+      "touch_lock": false
+    },
+    {
+      "seconds": 1.25,
+      "emotion": "happy",
+      "touch_lock": false
+    },
+    {
+      "seconds": 6.0,
+      "emotion": "touched",
+      "touch_lock": false
+    },
+    {
+      "seconds": 11.0,
+      "emotion": "cleaning",
+      "touch_lock": false
+    },
+    {
+      "seconds": 14.75,
+      "emotion": "neutral",
+      "touch_lock": false
+    }
+  ]
+}

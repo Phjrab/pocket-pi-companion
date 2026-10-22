@@ -17,7 +17,7 @@ A local-first Raspberry Pi companion prototype with original-source character im
 | FreeCAD assembly | [native FCStd](hardware/rev-e/assembly/Companion_REV_E_CaseFree_DRAFT.FCStd) | Editable nominal/reference assembly |
 | Full STEP | [compressed STEP](hardware/rev-e/assembly/exports/Companion_REV_E_STEP_DRAFT.zip) | Extract before opening |
 | Hardware pin contract | [PINMAP.csv](hardware/rev-e/PINMAP.csv) | REV E source mapping |
-| Software | [MVP and quick start](software/README.md) | 56 VM tests pass; actual Pi, audio and local models unvalidated |
+| Software | [MVP and quick start](software/README.md) | 64 VM tests pass; actual Pi, audio and local models unvalidated |
 | Sourcing evidence | [docs/sourcing](docs/sourcing) | Dated evidence, not a live inventory promise |
 | Owner-authorized conversation archive | [docs/conversation](docs/conversation) | Historical decisions, not current engineering truth |
 | Superseded prototypes | [archive](archive) | Historical only; do not fabricate |
