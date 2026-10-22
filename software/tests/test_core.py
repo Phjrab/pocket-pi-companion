@@ -28,7 +28,8 @@ class CoreTest(unittest.TestCase):
         r=Renderer()
         for c in ('usagi','chiikawa','speaki'):
             for m in Mood:self.assertEqual(r.draw(Companion(c,m),.3).size,(320,240))
-        self.assertNotEqual(r.draw(Companion(mood=Mood.SPEAK),0).tobytes(),r.draw(Companion(mood=Mood.SPEAK),.5).tobytes())
+        # Missing assets now show a stable, text-only error instead of fake animation.
+        self.assertTrue(r.draw(Companion(mood=Mood.SPEAK),0).tobytes()==r.draw(Companion(mood=Mood.SPEAK),.5).tobytes())
     def test_rgb565(self):
         self.assertEqual(rgb565(Image.new('RGB',(1,1),'red')),b'\xf8\x00')
         self.assertEqual(rgb565(Image.new('RGB',(1,1),'green')),b'\x04\x00')

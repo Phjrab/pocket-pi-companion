@@ -28,6 +28,7 @@ class Renderer:
         self.pixel = pixel
         self.cache={};self.expression_fallback=False
         self.frame_cache=OrderedDict();self.cache_bytes=cache_bytes;self.cached_bytes=0
+        self.current_bounds=None;self.animation_bounds={}
     def sprite(self, character, mood, elapsed=0, emotion=None):
         if not self.assets:return None
         root=(self.assets/character).resolve()
@@ -47,7 +48,21 @@ class Renderer:
                 if not isinstance(frames,list) or not 1<=len(frames)<=120:raise ValueError('Expected1..120 frames')
                 if type(duration) is not int or not 20<=duration<=10000:raise ValueError('Invalid frame duration')
                 name=frames[int(max(0,elapsed)*1000/duration)%len(frames)]
-                return self.load_frame(root/name,elapsed)
+                if len(frames)==1:return self.load_frame(root/name,elapsed)
+                # Multi-file expression sequences share one centered canvas and union.
+                loaded=[]
+                for filename in frames:
+                    frame=self.load_frame(root/filename,elapsed);loaded.append((frame,self.current_bounds))
+                width=max(f.width for f,b in loaded);height=max(f.height for f,b in loaded)
+                boxes=[]
+                for f,b in loaded:
+                    if b:
+                        dx=(width-f.width)//2;dy=(height-f.height)//2
+                        boxes.append((b[0]+dx,b[1]+dy,b[2]+dx,b[3]+dy))
+                self.current_bounds=(min(b[0] for b in boxes),min(b[1] for b in boxes),max(b[2] for b in boxes),max(b[3] for b in boxes)) if boxes else None
+                selected=loaded[int(max(0,elapsed)*1000/duration)%len(frames)][0]
+                canvas=Image.new('RGBA',(width,height));canvas.paste(selected,((width-selected.width)//2,(height-selected.height)//2))
+                return canvas
         for state in (mood.value,'idle'):
             for ext in ('gif','png'):
                 p=root/(state+'.'+ext)
@@ -76,6 +91,11 @@ class Renderer:
                 _,(_,_,old)=self.frame_cache.popitem(last=False);self.cached_bytes-=old
             if size>self.cache_bytes:raise ValueError('Animation exceeds frame cache budget')
             self.frame_cache[p]=(frames,durations,size);self.cached_bytes+=size
+        if p not in self.animation_bounds:
+            boxes=[f.getchannel('A').getbbox() for f in self.frame_cache[p][0]]
+            boxes=[b for b in boxes if b]
+            self.animation_bounds[p]=(min(b[0] for b in boxes),min(b[1] for b in boxes),max(b[2] for b in boxes),max(b[3] for b in boxes)) if boxes else None
+        self.current_bounds=self.animation_bounds[p]
         self.frame_cache.move_to_end(p)
         frames,durations,_=self.frame_cache[p];position=max(0,elapsed)*1000%sum(durations)
         for frame,duration in zip(frames,durations):
@@ -84,31 +104,31 @@ class Renderer:
         return frames[-1].copy()
     def draw(self, state, elapsed=0):
         im=Image.new('RGB',(320,240),'#152235'); d=ImageDraw.Draw(im)
-        accent,fill=PALETTES[state.character]
-        d.rounded_rectangle((8,8,312,33),8,fill='#24344a')
-        d.text((17,13),state.character.upper(),font=font(12),fill=accent)
-        d.text((230,14),state.mood.value.upper(),font=font(10),fill='#d9e8ee')
-        bob=int(math.sin(elapsed*3)*(3+state.intensity*4)); self.expression_fallback=False
+        self.expression_fallback=False;self.current_bounds=None
         sprite=self.sprite(state.character,state.mood,elapsed,state.emotion)
+        # Fixed union of alpha bounds over the entire animation, never per-frame zoom.
+        subtitle=state.mood in (Mood.LISTEN,Mood.THINK,Mood.SPEAK,Mood.ERROR) and bool(state.message.strip())
+        area=(8,8,312,194 if subtitle else 232)
         if sprite:
-            # Preserve all original pixels/aspect ratio, only whole-image motion/scale.
-            pulse=1+.025*math.sin(elapsed*5) if state.mood in (Mood.SPEAK,Mood.TOUCH) else 1
-            sprite.thumbnail((int(160*pulse),int(136*pulse)),Image.Resampling.NEAREST if self.pixel else Image.Resampling.LANCZOS)
-            im.paste(sprite,((320-sprite.width)//2,43+bob),sprite)
-            d.text((80,178),('BASE ART / '+state.emotion.upper()) if self.expression_fallback else ('SOURCE ART / '+state.emotion.upper()),font=font(10),fill='#97a5b8')
+            if self.current_bounds:sprite=sprite.crop(self.current_bounds)
+            w,h=sprite.size;available_w=area[2]-area[0];available_h=area[3]-area[1]-8
+            scale=min(available_w/w,available_h/h)
+            sprite=sprite.resize((max(1,round(w*scale)),max(1,round(h*scale))),Image.Resampling.NEAREST if self.pixel else Image.Resampling.LANCZOS)
+            bob=round(math.sin(elapsed*3)*3)
+            x=(320-sprite.width)//2;y=area[1]+(area[3]-area[1]-sprite.height)//2+bob
+            im.paste(sprite,(x,y),sprite)
         else:
-            d.text((73,92),'ORIGINAL ASSET REQUIRED',font=font(12),fill=accent)
-            d.text((70,115),'No substitute character drawing',font=font(11),fill='#a9bbce')
-            d.text((133,145),'.'*(int(elapsed*3)%3+1),font=font(18),fill=accent)
-        if state.intensity:
-            d.rectangle((10,37,10+int(100*state.intensity),39),fill=accent)
-        # Wrap without silently overflowing the tiny screen; latest 2-line preview only.
-        text=' '.join(state.message.splitlines()); lines=[]; line=''
-        for c in text:
-            if d.textlength(line+c,font=font(11))>288: lines.append(line);line=''
-            line+=c
-        lines.append(line)
-        for n,line in enumerate(lines[:2]): d.text((16,194+n*14),line,font=font(11),fill='#e8edf4')
-        d.text((16,226),'SPACE: talk  TAB: skin  ESC: cancel',font=font(9),fill='#91a4b8')
-        if self.pixel: im=im.resize((160,120),Image.Resampling.NEAREST).resize((320,240),Image.Resampling.NEAREST)
+            d.text((85,108),'캐릭터 이미지 없음',font=font(15),fill='#d9e8ee')
+        # Small unobtrusive menu affordance. Existing title-area touch and M key work.
+        d.rounded_rectangle((291,4,317,27),5,fill='#24344a')
+        for y in (10,15,20):d.line((298,y,310,y),fill='#c4d5e7',width=1)
+        if subtitle:
+            text=' '.join(state.message.splitlines());lines=[];line=''
+            for c in text:
+                if d.textlength(line+c,font=font(12))>292:lines.append(line);line=''
+                line+=c
+            lines.append(line)
+            d.rounded_rectangle((6,197,314,238),5,fill='#24344a')
+            for n,line in enumerate(lines[:2]):d.text((14,201+n*16),line,font=font(12),fill='#e8edf4')
+        if self.pixel:im=im.resize((160,120),Image.Resampling.NEAREST).resize((320,240),Image.Resampling.NEAREST)
         return im
