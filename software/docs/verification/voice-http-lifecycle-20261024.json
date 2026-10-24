@@ -1,0 +1,38 @@
+{
+  "baseline_commit": "479e91955b7f7d2fa31b00d558a03cdaf6e24d0f",
+  "environment": "x86_64 VM / Python 3.12.14",
+  "scope": "Loopback HTTP fixtures only; no model, audio, GPIO, or Pi measurements",
+  "measurements": [
+    {
+      "fixture": "headers",
+      "result": "CancelledError",
+      "total_seconds": 0.1014,
+      "after_cancel_seconds": 0.0204
+    },
+    {
+      "fixture": "body",
+      "result": "CancelledError",
+      "total_seconds": 0.1018,
+      "after_cancel_seconds": 0.0202
+    },
+    {
+      "fixture": "close",
+      "result": "CancelledError",
+      "total_seconds": 0.1013,
+      "after_cancel_seconds": 0.0203
+    },
+    {
+      "fixture": "chunked",
+      "result": "CancelledError",
+      "total_seconds": 0.102,
+      "after_cancel_seconds": 0.0204
+    },
+    {
+      "fixture": "trickle",
+      "budget_seconds": 0.18,
+      "result": "Local LLM wall-clock deadline exceeded",
+      "total_seconds": 0.182
+    }
+  ],
+  "remaining_watcher_threads": []
+}

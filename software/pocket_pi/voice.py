@@ -11,6 +11,7 @@ from pathlib import Path
 import queue
 import selectors
 import signal
+import socket
 import subprocess
 import tempfile
 import threading
@@ -29,6 +30,9 @@ class CancelToken:
 
     def cancel(self):
         self._event.set()
+
+    def is_cancelled(self):
+        return self._event.is_set()
 
     def check(self):
         if self._event.is_set():
@@ -183,18 +187,53 @@ class LocalLLM:
         if not isinstance(self.system_prompt, str) or len(self.system_prompt.encode("utf-8")) > 16384:
             raise VoiceError("Invalid system prompt length")
         token.check()
-        connection = self.connection_factory(self.host, self.port, timeout=self.timeout)
+        # Loopback connect is bounded separately so cancellation cannot be stuck
+        # behind a full generation timeout before a socket exists to interrupt.
+        deadline = time.monotonic() + self.timeout
+        connection = self.connection_factory(self.host, self.port, timeout=min(self.timeout, .25))
+        finished = threading.Event()
+        expired = threading.Event()
+        watcher = None
+        transport = None
+        response = None
+
+        def check_request():
+            token.check()
+            if expired.is_set() or time.monotonic() >= deadline:
+                raise VoiceError("Local LLM wall-clock deadline exceeded")
+
+        def interrupt_http():
+            while not finished.wait(.02):
+                if token.is_cancelled() or time.monotonic() >= deadline:
+                    if time.monotonic() >= deadline:
+                        expired.set()
+                    # Retain the socket even when HTTPConnection clears .sock
+                    # for a Connection: close response. shutdown wakes a blocking
+                    # buffered read; close alone does not reliably do that.
+                    try:
+                        transport.shutdown(socket.SHUT_RDWR)
+                    except OSError:
+                        pass
+                    return
+
         try:
+            connection.connect()
+            transport = connection.sock
+            check_request()
+            transport.settimeout(max(.001, deadline - time.monotonic()))
+            watcher = threading.Thread(target=interrupt_http, name="local-llm-deadline", daemon=True)
+            watcher.start()
             payload = json.dumps({"model": self.model, "stream": False,
                                   "max_tokens": self.max_tokens, "messages": [
                                       {"role": "system", "content": self.system_prompt},
                                       {"role": "user", "content": text}]}).encode("utf-8")
             connection.request("POST", self.path, payload, {"Content-Type": "application/json"})
             response = connection.getresponse()
+            check_request()
             if response.status != 200:
                 raise VoiceError(f"Local LLM returned HTTP {response.status}")
             body = response.read(65537)
-            token.check()
+            check_request()
             if len(body) > 65536:
                 raise VoiceError("LLM response exceeded limit")
             try:
@@ -203,8 +242,17 @@ class LocalLLM:
                 raise VoiceError("Invalid LLM response") from exc
             if not isinstance(answer, str) or not answer.strip() or len(answer.encode("utf-8")) > 16384:
                 raise VoiceError("Invalid LLM reply length")
+            check_request()
             return answer.strip()
+        except (OSError, http.client.HTTPException) as exc:
+            check_request()
+            raise VoiceError("Local LLM connection failed") from exc
         finally:
+            finished.set()
+            if watcher is not None:
+                watcher.join()
+            if response is not None:
+                response.close()
             connection.close()
 
 
@@ -261,8 +309,8 @@ class VoiceWorker:
     """One worker and bounded pending queue. submit raises queue.Full when busy.
 
     cancel_current does not cancel waiting requests. close cancels both. HTTP
-    cancellation is checked on return; an in-flight request is subject to the
-    configured socket inactivity timeout, not immediate cancellation.
+    cancellation interrupts connected HTTP I/O and enforces a wall-clock deadline.
+    This does not guarantee that the independent server stops model generation.
     """
     def __init__(self, pipeline, max_pending=1):
         if max_pending < 1:
@@ -328,3 +376,4 @@ class VoiceWorker:
         self._thread.join(timeout)
         if self._thread.is_alive():
             raise TimeoutError("Voice worker still stopping; wait for backend timeout")
+

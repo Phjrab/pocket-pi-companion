@@ -50,10 +50,20 @@ present: do not configure a model-router automatic download path. The configured
 independently configured server itself has no network access.
 
 The adapter caps response bytes at 64 KiB and reply/input text at 16 KiB.
-Socket inactivity timeout defaults to 20 seconds. Cancellation is checked before
-and after HTTP work; it does not instantly interrupt a blocking HTTP operation
-or guarantee the server immediately stops generation. This is not a strict
-wall-clock deadline against a misbehaving server that continually trickles data.
+The `timeout` defaults to 20 seconds and is now an elapsed wall-clock budget,
+including HTTP headers and response body, not a reset-on-each-byte inactivity
+budget. A per-request watcher checks cancellation and the deadline every 20 ms
+and shuts down the retained socket to interrupt blocked HTTP reads, including
+`Connection: close` responses. Numeric-loopback connection establishment has a
+separate maximum 250 ms timeout (or the shorter remaining request budget).
+Cancellation/deadline cleanup joins the watcher and closes the connection before
+returning. These are best-effort OS scheduling bounds, not hard real-time
+promises. Cancellation wins if cancellation and deadline occur together.
+
+Disconnecting the client does not guarantee that the independent model server
+immediately stops generation or frees its model memory. Validate that behavior
+with your chosen llama.cpp build. No new cloud endpoint, model download, or
+background inference service is introduced.
 
 Official endpoint and server reference, checked 2026-10-21:
 https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md
@@ -123,9 +133,33 @@ logged by this module, and command-error messages do not expose process output.
 
 ```
 cd software
-PYTHONPATH=. python -m unittest discover -s tests -p test_voice.py -v
+PYTHONPATH=. python -m unittest discover -s tests -p 'test_voice*.py' -v
 ```
 
 Tests use fake backends plus harmless local Python subprocesses. Passing them
 does not establish model accuracy, Korean voice quality, real-time speed, or
 hardware behavior. Validate those on the actual device and chosen model builds.
+
+
+### HTTP lifecycle regression checks (VM, no model required)
+
+`tests/test_voice_http_lifecycle.py` starts ephemeral numeric-loopback HTTP
+fixtures. It covers cancellation while waiting for headers, fixed-length and
+EOF-framed bodies, trickling responses exceeding an elapsed deadline, worker
+shutdown before TTS, pre-cancelled requests, and successful requests after an
+error. It checks that watcher threads do not remain after completion.
+
+Run just the model-free adapter suites (private character images not needed):
+
+```sh
+PYTHONPATH=. python -m unittest discover -s tests -p test_voice.py -v
+PYTHONPATH=. python -m unittest discover -s tests -p test_voice_http_lifecycle.py -v
+```
+
+The broader `test_voice_motion.py` integration suite also needs the private
+character pack. A text-only source snapshot cannot validate its image-dependent
+paths. Loopback fixture latency is not Raspberry Pi inference latency.
+
+A recorded x86_64 VM fixture run is in
+`verification/voice-http-lifecycle-20261024.json`. It is a regression demonstration,
+not a real-device or language-model benchmark. No hardware deployment was performed.
