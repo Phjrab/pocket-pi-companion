@@ -164,7 +164,7 @@ class LocalLLM:
     """Direct numeric-loopback HTTP only: no proxies, redirects, DNS, cloud API."""
     def __init__(self, endpoint="http://127.0.0.1:8080/v1/chat/completions",
                  model="local", timeout=20, max_tokens=160, connection_factory=None,
-                 system_prompt="한국어로 짧고 친근하게 답하세요. 두 문장 이내로 답하세요."):
+                 system_prompt="한국어로 짧고 친근하게 답하세요. 두 문장 이내로 답하세요.", history=()):
 
         parsed = urlsplit(endpoint)
         try:
@@ -179,6 +179,19 @@ class LocalLLM:
         self.host, self.port, self.path = parsed.hostname, parsed.port or 80, parsed.path
         self.model, self.timeout, self.max_tokens = model, timeout, max_tokens
         self.system_prompt = system_prompt
+        self.history = tuple(history)
+        if len(self.history) > 8 or len(self.history) % 2:
+            raise ValueError("History must contain at most four complete turns")
+        history_bytes = 0
+        for index, entry in enumerate(self.history):
+            if (not isinstance(entry, (tuple, list)) or len(entry) != 2
+                    or entry[0] != ("user" if index % 2 == 0 else "assistant")
+                    or not isinstance(entry[1], str) or not entry[1].strip()):
+                raise ValueError("Invalid conversation history")
+            history_bytes += len(entry[1].encode("utf-8"))
+        if history_bytes > 8192:
+            raise ValueError("Conversation history exceeded limit")
+        self.history = tuple((role, content) for role, content in self.history)
         self.connection_factory = connection_factory or http.client.HTTPConnection
 
     def reply(self, text, token):
@@ -226,6 +239,7 @@ class LocalLLM:
             payload = json.dumps({"model": self.model, "stream": False,
                                   "max_tokens": self.max_tokens, "messages": [
                                       {"role": "system", "content": self.system_prompt},
+                                      *({"role": role, "content": content} for role, content in self.history),
                                       {"role": "user", "content": text}]}).encode("utf-8")
             connection.request("POST", self.path, payload, {"Content-Type": "application/json"})
             response = connection.getresponse()

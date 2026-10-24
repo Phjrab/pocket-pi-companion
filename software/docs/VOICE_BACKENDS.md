@@ -125,8 +125,9 @@ Use OS-level disk quotas/network isolation if that enforcement is required.
 
 Temporary transcript/text/synthesis files are deleted on exit. Final reply WAVs
 remain at the caller's requested path; the caller owns deletion and audio
-playback. Microphone capture, playback, face animation, conversation history,
-and hardware drivers are outside these adapters. No transcript or reply is
+playback. Microphone capture, playback, face animation, and hardware drivers are outside
+these adapters. LocalLLM accepts an optional bounded history snapshot; the app
+owns its volatile per-character storage and lifecycle. See CONVERSATION_MEMORY.md. No transcript or reply is
 logged by this module, and command-error messages do not expose process output.
 
 ## Verification
@@ -163,3 +164,8 @@ paths. Loopback fixture latency is not Raspberry Pi inference latency.
 A recorded x86_64 VM fixture run is in
 `verification/voice-http-lifecycle-20261024.json`. It is a regression demonstration,
 not a real-device or language-model benchmark. No hardware deployment was performed.
+
+`LocalLLM(history=(("user", "previous question"), ("assistant", "previous reply")))`
+accepts at most four complete alternating turns totaling 8,192 UTF-8 content
+bytes. The adapter copies the snapshot and rejects malformed roles, odd-length
+history, or oversized content before connecting. Omit history for stateless use.

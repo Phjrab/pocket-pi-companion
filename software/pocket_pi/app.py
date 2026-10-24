@@ -2,6 +2,7 @@
 import argparse, json, queue, tempfile, threading, time, wave, array, sys
 from pathlib import Path
 from PIL import Image, ImageDraw
+from .memory import ConversationMemory
 from .intents import animation_intent
 from .gestures import Gestures
 from .state import Companion, Mood, CHARACTERS
@@ -9,7 +10,7 @@ from .settings import Settings
 from .render import Renderer, font
 from .voice import CancelToken, CommandRunner, WhisperASR, LocalLLM, CommandTTS
 
-MENU_KEYS=('character','volume','brightness','animation','dialogue','pixel','reaction','emotion_demo','sleep_seconds','favorite_select','favorite_play','screen_clean')
+MENU_KEYS=('character','volume','brightness','animation','dialogue','pixel','reaction','emotion_demo','sleep_seconds','favorite_select','favorite_play','screen_clean','clear_memory')
 ROOT=Path(__file__).resolve().parent
 
 class App:
@@ -17,6 +18,8 @@ class App:
         self.settings,self.config,self.personas,self.renderer,self.hw=settings,config,personas,renderer,hardware
         self.state=Companion(character=settings.values['character']);self.menu=False;self.selected=0
         self.events=queue.Queue(maxsize=32);self.token=None;self.thread=None;self.generation=0;self.closed=False
+        self.memories={character:ConversationMemory() for character in CHARACTERS}
+        self.memory_generation=-1
         self.gestures=Gestures();self.demo_index=0
         self.intent_generation=-1;self.last_reaction={};self.last_input=time.monotonic();self.sleeping=False;self.clean_until=0;self.ignore_pointer=False
         self.apply_settings()
@@ -35,14 +38,16 @@ class App:
         if self.hw:self.hw.speaker(False)
         self.state.event('cancel',time.monotonic())
     def talk(self):
+        if self.closed:return
         if not self.settings.values['dialogue']:
             self.state.message='Dialogue is disabled in settings';return
         if self.thread and self.thread.is_alive():
             self.state.message='Still finishing previous request';return
+        self.drain_voice_events(time.monotonic())
         self.generation+=1;gen=self.generation;self.token=CancelToken()
         self.state.event('listen',time.monotonic(),'Listening...')
-        self.thread=threading.Thread(target=self.voice_turn,args=(gen,self.token,self.state.character),daemon=True);self.thread.start()
-    def voice_turn(self,gen,token,character):
+        self.thread=threading.Thread(target=self.voice_turn,args=(gen,self.token,self.state.character,self.memories[self.state.character].snapshot()),daemon=True);self.thread.start()
+    def voice_turn(self,gen,token,character,history=()):
         try:
             cfg=self.config.get('voice',{})
             if not cfg.get('enabled'):
@@ -61,7 +66,7 @@ class App:
                 text=asr.transcribe(wav,token)
                 if animation_intent(text) and character=='speaki' and 'cleaning' in self.available_motions(character):
                     token.check();self.emit('user_intent',(character,text),gen);return
-                llm=LocalLLM(endpoint=cfg.get('llm_endpoint','http://127.0.0.1:8080/v1/chat/completions'),model=cfg.get('llm_model','local'),system_prompt=self.personas[character]['system_prompt'])
+                llm=LocalLLM(endpoint=cfg.get('llm_endpoint','http://127.0.0.1:8080/v1/chat/completions'),model=cfg.get('llm_model','local'),system_prompt=self.personas[character]['system_prompt'],history=history)
                 reply=llm.reply(text,token)
                 tts=CommandTTS(cfg['tts_command'],cfg['tts_voice']);tts.synthesize(reply,out,token)
                 token.check();self.emit('speak',reply,gen)
@@ -86,6 +91,7 @@ class App:
                     if time.monotonic()>deadline:raise TimeoutError('Playback enable acknowledgement timed out')
                 token.check()
                 runner.run(['aplay','-q','-D',acfg.get('playback_device','default'),str(scaled)],token,timeout=90)
+                token.check();self.emit('completed_turn',(character,text,reply),gen)
                 self.emit('idle',reply,gen)
         except Exception as e:
             if gen==self.generation:self.emit('error',str(e)[:160],gen)
@@ -190,6 +196,9 @@ class App:
         if 'cleaning' in self.available_motions():self.state.react('cleaning',now,1,priority=3,duration=15)
     def change(self):
         key=MENU_KEYS[self.selected]
+        if key=='clear_memory':
+            self.cancel();self.memories[self.state.character].clear()
+            self.state.message='현재 캐릭터의 대화 기억을 지웠습니다.';self.menu=False;return
         if key=='favorite_play':self.play_favorite(time.monotonic());return
         if key=='screen_clean':self.start_clean(time.monotonic());return
         if key=='favorite_select':
@@ -209,13 +218,17 @@ class App:
         elif key in ('volume','brightness','reaction'):new=(old+10)%110
         else:new=not old
         self.settings.update(**{key:new});self.apply_settings()
-    def tick(self):
-        now=time.monotonic()
+    def drain_voice_events(self,now):
         while True:
             try:gen,event,value=self.events.get_nowait()
             except queue.Empty:break
             if gen!=self.generation:continue
-            if event=='user_intent':
+            if event=='completed_turn':
+                character,text,reply=value
+                if not self.closed and character==self.state.character and self.memory_generation!=gen:
+                    self.memory_generation=gen
+                    self.memories[character].remember(text,reply)
+            elif event=='user_intent':
                 character,text=value
                 if character!=self.state.character or self.intent_generation==gen:continue
                 self.intent_generation=gen
@@ -227,6 +240,9 @@ class App:
                 if self.hw:self.hw.speaker(False)
                 if event=='idle':self.state.mood=Mood.IDLE;self.state.message=value
             else:self.state.event(event,now,value)
+    def tick(self):
+        now=time.monotonic()
+        self.drain_voice_events(now)
         if self.hw:
             for e,v in self.hw.poll(now):self.event(e,v)
         for e,p in self.gestures.tick(now):self.event(e,p)
@@ -254,6 +270,7 @@ class App:
         return im
     def close(self):
         self.closed=True;self.cancel()
+        for memory in self.memories.values():memory.clear()
         if self.thread:self.thread.join(timeout=3)
         if self.hw:self.hw.close()
 
@@ -328,3 +345,4 @@ def main(argv=None):
         if hw:hw.close()
 
 if __name__=='__main__':main()
+
