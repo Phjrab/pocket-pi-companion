@@ -50,7 +50,8 @@ performed. A0 downloaded fonts-noto-cjk and installed only
 
 A0 identified QDtech MPI1001 USB 0484:5750, `/dev/input/event5`, mouse0,
 ABS with direct input property. User reports HDMI touch only, no microphone,
-keyboard or mouse. Physical touch behavior remains pending.
+keyboard or mouse. The user subsequently confirmed the physical screen and
+character selection, settings navigation and fullscreen touch controls worked.
 
 ## Local acceptance harness
 
@@ -67,6 +68,6 @@ Capture failure fails the requested acceptance run. No desktop-wide fallback.
 A1 performed local syntax and --help checks. A0 completed live native/compact
 GUI checks (82 assertions), app-region screenshot inspection, full Pi suite
 (139/139), and local LLM text-only checks. The actual UI remains running in the
-local graphical session. User confirmation of physical finger input remains
-pending. See [final integration evidence](PI_VALIDATION_20261114.md) for scope
+local graphical session. User confirmation of the physical screen and three
+finger-input flows was received on 2026-11-14. See [final integration evidence](PI_VALIDATION_20261114.md) for scope
 and limitations.

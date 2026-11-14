@@ -140,10 +140,16 @@ screen area, reducing even a fullscreen root to 1280×338. Inspection showed
 fold that keyboard temporarily; no display-server or keyboard settings were
 changed. The original geometry checks were retained and passed afterward.
 
-Native control checks use synthetic Tk events and widget invocations. They are
-not physical finger input. The user confirmed a touch-only HDMI monitor, and
-its USB controller is enumerated; user confirmation of the live display and
-three finger-input flows remains pending at report time.
+Native automated checks use synthetic Tk events and widget invocations, not
+physical finger input. On 2026-11-14 the user separately confirmed that the
+physical HDMI screen and all three finger-input flows worked: character
+selection, settings open/next/close, and fullscreen switching. This completes
+the physical display/touch acceptance for those flows. It does not establish
+audio, sensor, long-duration or physical disconnect acceptance.
+
+At the user's subsequent request to show the screen again, A0 confirmed HDMI
+remained enabled at 1280×800 and restarted the exited app in fullscreen using
+the saved user settings. No monitor mode, display server or boot setting changed.
 
 ## Local LLM text-only acceptance
 

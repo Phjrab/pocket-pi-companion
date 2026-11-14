@@ -170,7 +170,7 @@ and [Linux BH1750 driver](https://github.com/torvalds/linux/blob/master/drivers/
 - [x] Pi OS/architecture and local graphical session identified
 - [x] Live HDMI-session startup, resize/fullscreen and synthetic input checked
 - [x] Original assets visually confirmed in app-region captures
-- [ ] User confirms physical screen and finger input
+- [x] User confirms physical screen and character/settings/fullscreen finger input
 - [ ] Actual microphone, speaker and volume tested
 - [x] Local LLM text-only path measured (two samples, not quality acceptance)
 - [ ] ASR/Korean TTS and complete voice round-trip latency measured
