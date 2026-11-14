@@ -11,6 +11,7 @@ import time
 
 LOG = logging.getLogger(__name__)
 BUTTON_EVENTS = {'ptt': 'listen', 'back': 'cancel', 'menu': 'menu'}
+SENSOR_ADDRESSES = {'adxl345': (0x53, 0x1D), 'bh1750': (0x23, 0x5C)}
 
 
 def validate_peripherals(config):
@@ -42,6 +43,8 @@ def validate_peripherals(config):
                 raise ValueError('I2C bus must be an integer in 0..255')
             if 'address' in spec and (type(spec['address']) is not int or not 0x08 <= spec['address'] <= 0x77):
                 raise ValueError('I2C address must be a 7-bit integer in 0x08..0x77')
+            if 'address' in spec and spec['address'] not in SENSOR_ADDRESSES[name]:
+                raise ValueError(f'{name} address must be one of {SENSOR_ADDRESSES[name]}')
         for pin in values:
             if type(pin) is not int or not 2 <= pin <= 27:
                 raise ValueError('GPIO must be a BCM integer in 2..27 (not a header pin number)')
@@ -77,6 +80,7 @@ class BreadboardHardware:
         self.devices = {}
         self.status = {}
         self.previous = {}
+        self.sensor_shutdown = {}
         self.last_sensor = float('-inf')
         self.closed = False
         for name, spec in config.items():
@@ -113,11 +117,29 @@ class BreadboardHardware:
         if name == 'adxl345':
             if bus.read_byte_data(address, 0x00) != 0xE5:
                 raise RuntimeError('ADXL345 identity mismatch')
+            # Register before writes: even a failed transaction may have reached
+            # the selected device. An identity mismatch must never cause writes.
+            self.sensor_shutdown[name] = (bus, address)
             bus.write_byte_data(address, 0x31, 0x08)
             bus.write_byte_data(address, 0x2D, 0x08)
         else:
+            self.sensor_shutdown[name] = (bus, address)
             bus.write_byte(address, 0x10)
         return bus, address
+
+    def _stop_sensor(self, name):
+        device = self.sensor_shutdown.pop(name, None)
+        if device is None:
+            return
+        bus, address = device
+        try:
+            if name == 'adxl345':
+                bus.write_byte_data(address, 0x2D, 0x00)  # standby
+            else:
+                bus.write_byte(address, 0x00)  # BH1750 power down
+        except Exception as exc:
+            # Closing the bus releases the host resource, not sensor power.
+            LOG.warning('Peripheral %s shutdown unconfirmed: %s', name, exc)
 
     def _disable(self, name, exc):
         self.status[name] = f'unavailable: {type(exc).__name__}: {exc}'
@@ -128,6 +150,7 @@ class BreadboardHardware:
                 device.off()
             except Exception:
                 pass
+        self._stop_sensor(name)
         for resource in reversed(self.resources.pop(name, [])):
             try:
                 resource.close()
@@ -185,6 +208,8 @@ class BreadboardHardware:
             return
         self.speaker(False)
         self.closed = True
+        for name in tuple(self.sensor_shutdown):
+            self._stop_sensor(name)
         for resources in self.resources.values():
             for resource in reversed(resources):
                 try:

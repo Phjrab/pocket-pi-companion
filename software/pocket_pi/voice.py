@@ -12,6 +12,7 @@ import queue
 import selectors
 import signal
 import socket
+import string
 import subprocess
 import tempfile
 import threading
@@ -22,6 +23,68 @@ import wave
 
 class VoiceError(RuntimeError):
     """A local backend failed or exceeded a configured resource limit."""
+
+
+def _validate_tts_command(command):
+    """Share argument/format validation between preflight and the adapter."""
+    if not isinstance(command, (list, tuple)) or not command:
+        raise ValueError("TTS command must be a nonempty argument array")
+    fields = set()
+    try:
+        for part in command:
+            if not isinstance(part, str) or not part.strip() or "\0" in part:
+                raise ValueError("Invalid TTS argument")
+            for _, field, spec, conversion in string.Formatter().parse(part):
+                if field is not None:
+                    if field not in ("text_file", "output_wav", "voice") or spec or conversion:
+                        raise ValueError("Unsupported TTS placeholder")
+                    fields.add(field)
+    except ValueError as exc:
+        raise ValueError("Invalid TTS command arguments or placeholders") from exc
+    if fields != {"text_file", "output_wav", "voice"}:
+        raise ValueError("TTS command requires {text_file}, {output_wav}, and {voice}")
+
+
+def validate_voice_config(voice, audio):
+    """Validate before capture; return enabled without I/O or changing config.
+
+    Paths and command names need not exist on the validation host. Installation,
+    device availability and Korean model provenance require separate checks.
+    """
+    if not isinstance(voice, dict) or not isinstance(audio, dict):
+        raise ValueError("voice and audio must be JSON objects")
+    enabled = voice.get("enabled", False)
+    if type(enabled) is not bool:
+        raise ValueError("voice.enabled must be a JSON boolean")
+    if not enabled:
+        return False
+
+    def text(value, name):
+        if not isinstance(value, str) or not value.strip() or "\0" in value:
+            raise ValueError(f"{name} must be a nonempty string without NUL")
+        return value
+
+    for key in ("whisper_executable", "whisper_model", "tts_voice"):
+        text(voice.get(key), f"voice.{key}")
+    command = voice.get("tts_command")
+    if not isinstance(command, list) or not command:
+        raise ValueError("voice.tts_command must be a nonempty JSON argument array")
+    _validate_tts_command(command)
+    # Exercise the same endpoint contract as the adapter without connecting.
+    endpoint = text(voice.get("llm_endpoint", "http://127.0.0.1:8080/v1/chat/completions"),
+                    "voice.llm_endpoint")
+    if any(char.isspace() or ord(char) < 32 for char in endpoint):
+        raise ValueError("LLM endpoint must not contain whitespace or control characters")
+    llm = LocalLLM(endpoint=endpoint)
+    if not 1 <= llm.port <= 65535 or urlsplit(endpoint).port == 0:
+        raise ValueError("Invalid LLM port")
+    text(voice.get("llm_model", "local"), "voice.llm_model")
+    seconds = audio.get("record_seconds", 5)
+    if type(seconds) is not int or not 1 <= seconds <= 15:
+        raise ValueError("audio.record_seconds must be an integer in 1..15")
+    for key in ("capture_device", "playback_device"):
+        text(audio.get(key, "default"), f"audio.{key}")
+    return True
 
 
 class CancelToken:
@@ -275,9 +338,7 @@ class CommandTTS:
     def __init__(self, command, voice, language="ko", runner=None, timeout=60):
         if isinstance(command, str) or not command or not voice or language != "ko":
             raise ValueError("Provide argument list and explicit Korean voice")
-        joined = " ".join(command)
-        if not all(field in joined for field in ("{text_file}", "{output_wav}", "{voice}")):
-            raise ValueError("TTS command requires {text_file}, {output_wav}, and {voice}")
+        _validate_tts_command(command)
         self.command, self.voice = tuple(command), voice
         self.runner, self.timeout = runner or CommandRunner(), timeout
 
@@ -294,6 +355,7 @@ class CommandTTS:
             self.runner.run(argv, token, timeout=self.timeout, watched_files=[(wav_file, 16_000_000)])
             token.check()
             _validate_wav(wav_file)
+            token.check()
             os.replace(wav_file, output_wav)
         return output_wav
 

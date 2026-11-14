@@ -43,6 +43,35 @@ class ViewportTests(unittest.TestCase):
         self.assertEqual(d.app.event.call_args.args, ('pointer_up', (319, 120)))
         self.assertFalse(d.dragging)
 
+    def test_new_press_in_margin_rejects_stale_drag(self):
+        d = object.__new__(TkDisplay)
+        d.viewport = Viewport.fit(1920, 1080)
+        d.dragging = False
+        d.app = Mock()
+        d.pointer('pointer_down', types.SimpleNamespace(x=960, y=540))
+        d.app.reset_mock()
+        # A release can be lost when focus changes. A new press must still
+        # obey the viewport boundary instead of inheriting drag clamping.
+        d.pointer('pointer_down', types.SimpleNamespace(x=10, y=20))
+        d.pointer('pointer_move', types.SimpleNamespace(x=960, y=540))
+        d.pointer('pointer_up', types.SimpleNamespace(x=960, y=540))
+        d.app.event.assert_not_called()
+        self.assertFalse(d.dragging)
+
+    def test_escape_cancels_drag_and_exits_fullscreen(self):
+        d = object.__new__(TkDisplay)
+        d.viewport = Viewport.fit(1920, 1080)
+        d.dragging = True
+        d.app = Mock()
+        d.root = Mock()
+        self.assertEqual(d.escape(), 'break')
+        d.app.event.assert_called_once_with('cancel')
+        d.root.attributes.assert_called_once_with('-fullscreen', False)
+        self.assertFalse(d.dragging)
+        d.app.reset_mock()
+        d.pointer('pointer_up', types.SimpleNamespace(x=960, y=540))
+        d.app.event.assert_not_called()
+
     def test_partial_window_initialization_destroys_root(self):
         root = Mock()
         root.title.side_effect = RuntimeError('window setup failed')

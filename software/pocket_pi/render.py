@@ -11,7 +11,10 @@ PALETTES={'usagi':('#f8ce62','#fff3c0'), 'chiikawa':('#efadc6','#fff9ef'), 'spea
 
 @lru_cache(maxsize=16)
 def font(size):
-    for p in ('/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc','/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'):
+    for p in ('/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
+              Path.home()/'.local/share/fonts/NotoSansCJK-Regular.ttc',
+              '/System/Library/Fonts/AppleSDGothicNeo.ttc',
+              '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'):
         if Path(p).exists(): return ImageFont.truetype(p,size)
     return ImageFont.load_default()
 
@@ -47,6 +50,10 @@ class Renderer:
                 frames=spec['frames'];duration=spec.get('frame_ms',250)
                 if not isinstance(frames,list) or not 1<=len(frames)<=120:raise ValueError('Expected1..120 frames')
                 if type(duration) is not int or not 20<=duration<=10000:raise ValueError('Invalid frame duration')
+                # Check the entire sequence before opening any frame, so a
+                # missing earlier file cannot hide an unsafe later path.
+                for filename in frames:
+                    if not (root/filename).resolve().is_relative_to(self.assets):raise ValueError('Asset path escapes root')
                 name=frames[int(max(0,elapsed)*1000/duration)%len(frames)]
                 if len(frames)==1:return self.load_frame(root/name,elapsed)
                 # Multi-file expression sequences share one centered canvas and union.
@@ -102,12 +109,15 @@ class Renderer:
             if position<duration:return frame.copy()
             position-=duration
         return frames[-1].copy()
-    def draw(self, state, elapsed=0, bottom_reserved=0):
+    def draw(self, state, elapsed=0, bottom_reserved=0, scene_only=False):
         im=Image.new('RGB',(320,240),'#152235'); d=ImageDraw.Draw(im)
         self.expression_fallback=False;self.current_bounds=None
-        sprite=self.sprite(state.character,state.mood,elapsed,state.emotion)
+        self.missing_asset=False
+        try:sprite=self.sprite(state.character,state.mood,elapsed,state.emotion)
+        except FileNotFoundError:
+            sprite=None;self.missing_asset=True
         # Fixed union of alpha bounds over the entire animation, never per-frame zoom.
-        subtitle=state.mood in (Mood.LISTEN,Mood.THINK,Mood.SPEAK,Mood.ERROR) and bool(state.message.strip())
+        subtitle=not scene_only and state.mood in (Mood.LISTEN,Mood.THINK,Mood.SPEAK,Mood.ERROR) and bool(state.message.strip())
         area=(8,8,312,min(194 if subtitle else 232,240-bottom_reserved))
         if sprite:
             if self.current_bounds:sprite=sprite.crop(self.current_bounds)
@@ -118,10 +128,11 @@ class Renderer:
             x=(320-sprite.width)//2;y=area[1]+(area[3]-area[1]-sprite.height)//2+bob
             im.paste(sprite,(x,y),sprite)
         else:
-            d.text((85,108),'캐릭터 이미지 없음',font=font(15),fill='#d9e8ee')
+            d.text((85,108),'캐릭터 파일 누락' if self.missing_asset else '캐릭터 이미지 없음',font=font(15),fill='#d9e8ee')
         # Small unobtrusive menu affordance. Existing title-area touch and M key work.
-        d.rounded_rectangle((291,4,317,27),5,fill='#24344a')
-        for y in (10,15,20):d.line((298,y,310,y),fill='#c4d5e7',width=1)
+        if not scene_only:
+            d.rounded_rectangle((291,4,317,27),5,fill='#24344a')
+            for y in (10,15,20):d.line((298,y,310,y),fill='#c4d5e7',width=1)
         if subtitle:
             text=' '.join(state.message.splitlines());lines=[];line=''
             for c in text:

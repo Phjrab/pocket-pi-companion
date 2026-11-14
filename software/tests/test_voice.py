@@ -8,7 +8,7 @@ import threading
 import time
 import unittest
 from concurrent.futures import CancelledError
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 import wave
 
 from pocket_pi.voice import (CancelToken, CommandRunner, CommandTTS, LocalLLM,
@@ -148,6 +148,22 @@ class VoiceTests(unittest.TestCase):
             tts = CommandTTS(["tts", "{text_file}", "{output_wav}", "{voice}"], "licensed-korean-voice", runner=runner)
             self.assertEqual(tts.synthesize("안녕하세요", out, CancelToken()), out)
             self.assertTrue(out.is_file())
+            self.assertEqual(list(Path(temp).iterdir()), [out])
+
+    def test_tts_cancel_during_validation_preserves_existing_output(self):
+        token = CancelToken()
+        runner = Mock()
+        runner.run.side_effect = lambda argv, *_args, **_kwargs: make_wav(argv[2])
+        with tempfile.TemporaryDirectory() as temp:
+            out = Path(temp) / "reply.wav"
+            make_wav(out, rate=22050)
+            original = out.read_bytes()
+            tts = CommandTTS(["tts", "{text_file}", "{output_wav}", "{voice}"],
+                             "licensed-korean-voice", runner=runner)
+            with patch("pocket_pi.voice._validate_wav", side_effect=lambda *_: token.cancel()):
+                with self.assertRaises(CancelledError):
+                    tts.synthesize("안녕하세요", out, token)
+            self.assertEqual(out.read_bytes(), original)
             self.assertEqual(list(Path(temp).iterdir()), [out])
 
     def test_pipeline(self):

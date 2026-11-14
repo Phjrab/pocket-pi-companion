@@ -44,21 +44,23 @@ class TkDisplay:
             self.closed = False
             self.after_id = None
             self.error = None
+            self.touch_ui = None
             self.start = time.monotonic()
             for key, event in (('<space>', 'listen'), ('<Tab>', 'next'), ('m', 'menu'),
                                ('f', 'favorite'), ('c', 'clean')):
-                self.root.bind(key, lambda e, name=event: self.app.event(name))
+                self.root.bind(key, lambda e, name=event: self.shortcut(lambda: self.app.event(name), e))
             self.root.bind('<Escape>', self.escape)
             self.root.bind('<F11>', self.toggle_fullscreen)
             self.root.bind('<Control-q>', lambda e: self.close())
-            self.root.bind('<Return>', self.text_request)
+            self.root.bind('<Return>', lambda e: self.shortcut(self.text_request, e))
             for key, event, value in (('t', 'tilt', 40), ('d', 'light', 2), ('l', 'light', 100)):
-                self.root.bind(key, lambda e, name=event, val=value: self.app.event(name, val))
+                self.root.bind(key, lambda e, name=event, val=value: self.shortcut(lambda: self.app.event(name, val), e))
             self.canvas.bind('<ButtonPress-1>', lambda e: self.pointer('pointer_down', e))
             self.canvas.bind('<B1-Motion>', lambda e: self.pointer('pointer_move', e))
             self.canvas.bind('<ButtonRelease-1>', lambda e: self.pointer('pointer_up', e))
             self.root.protocol('WM_DELETE_WINDOW', self.close)
             self.root.report_callback_exception = self.callback_error
+            self.app.display_actions = {'windowed': self.windowed, 'quit_app': self.close}
         except BaseException:
             self.root.destroy()
             raise
@@ -67,17 +69,40 @@ class TkDisplay:
         self.error = value
         self.close()
 
+    def shortcut(self, callback, event=None):
+        # Toplevel bindings run after the focused widget's class binding.
+        # Leave native activation, typing and focus traversal to that widget.
+        focus = self.root.focus_get()
+        widget = focus if focus is not None else getattr(event, 'widget', None)
+        if widget is not None and widget.winfo_class() in (
+                'Button', 'TButton', 'Entry', 'TEntry', 'Text', 'Spinbox',
+                'TSpinbox', 'TCombobox', 'Scale', 'TScale', 'Listbox',
+                'Checkbutton', 'TCheckbutton', 'Radiobutton', 'TRadiobutton'):
+            return None
+        callback()
+        return 'break'
+
     def toggle_fullscreen(self, event=None):
         self.root.attributes('-fullscreen', not bool(self.root.attributes('-fullscreen')))
         return 'break'
 
     def escape(self, event=None):
+        self.dragging = False
         self.app.event('cancel')
         self.root.attributes('-fullscreen', False)
         return 'break'
 
+    def windowed(self):
+        self.dragging = False
+        self.root.attributes('-fullscreen', False)
+
     def pointer(self, name, event):
-        point = self.viewport.point(event.x, event.y, clamp=self.dragging)
+        if getattr(self, 'touch_ui', None) is not None and self.touch_ui.active and self.app.menu:
+            return
+        # Every press starts a new hit test, even if a previous release was
+        # lost. Only an already accepted drag may extend into the margins.
+        point = self.viewport.point(event.x, event.y,
+                                    clamp=self.dragging and name != 'pointer_down')
         if name == 'pointer_down':
             self.dragging = point is not None
         elif not self.dragging:
@@ -97,10 +122,13 @@ class TkDisplay:
         if self.closed:
             return
         self.app.tick()
-        viewport = Viewport.fit(self.canvas.winfo_width(), self.canvas.winfo_height())
+        large = self.touch_ui is not None and self.touch_ui.refresh(self.root.winfo_width(), self.root.winfo_height())
+        size = self.touch_ui.scene_size if large else (self.canvas.winfo_width(), self.canvas.winfo_height())
+        viewport = Viewport.fit(*size)
         self.viewport = viewport
-        frame = self.app.frame(time.monotonic()-self.start).resize(
-            (viewport.width, viewport.height), Image.Resampling.NEAREST)
+        options = {'scene_only': True} if large else {}
+        frame = self.app.frame(time.monotonic()-self.start, **options).resize(
+            (viewport.width, viewport.height), Image.Resampling.LANCZOS if large else Image.Resampling.NEAREST)
         self.photo = self.photo_factory(frame, master=self.root)
         self.canvas.coords(self.image_id, viewport.x, viewport.y)
         self.canvas.itemconfigure(self.image_id, image=self.photo)
@@ -109,6 +137,8 @@ class TkDisplay:
     def run(self):
         try:
             self.root.update_idletasks()
+            from .hdmi_ui import TouchUI
+            self.touch_ui = TouchUI(self)
             self.update()
             self.root.mainloop()
             if self.error is not None:

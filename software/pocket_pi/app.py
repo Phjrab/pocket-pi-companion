@@ -8,9 +8,10 @@ from .gestures import Gestures
 from .state import Companion, Mood, CHARACTERS
 from .settings import Settings
 from .render import Renderer, font
-from .voice import CancelToken, CommandRunner, WhisperASR, LocalLLM, CommandTTS
+from .voice import CancelToken, CommandRunner, WhisperASR, LocalLLM, CommandTTS, validate_voice_config
 
 MENU_KEYS=('character','volume','brightness','animation','dialogue','pixel','reaction','emotion_demo','sleep_seconds','favorite_select','favorite_play','screen_clean','clear_memory')
+MENU_NEXT_RECT=(272,4,316,32)
 ROOT=Path(__file__).resolve().parent
 
 class App:
@@ -21,6 +22,9 @@ class App:
         self.memories={character:ConversationMemory() for character in CHARACTERS}
         self.memory_generation=-1
         self.gestures=Gestures();self.demo_index=0
+        self.menu_pointer=None
+        self.display_actions={}
+        self.native_scene=False
         self.intent_generation=-1;self.last_reaction={};self.last_input=time.monotonic();self.sleeping=False;self.clean_until=0;self.ignore_pointer=False
         self.apply_settings()
     def apply_settings(self):
@@ -50,7 +54,9 @@ class App:
     def voice_turn(self,gen,token,character,history=()):
         try:
             cfg=self.config.get('voice',{})
-            if not cfg.get('enabled'):
+            acfg=self.config.get('audio',{})
+            enabled=validate_voice_config(cfg,acfg)
+            if not enabled:
                 # Explicit deterministic simulation, not AI/model/audio success.
                 for stage,message in [('listen','DEMO: listening (no microphone)'),('think','DEMO: thinking (no LLM)'),('speak','Hello! This is a local UI demo.')]:
                     token.check();self.emit(stage,message,gen)
@@ -58,8 +64,7 @@ class App:
                 self.emit('idle','Demo finished. Configure local models for speech.',gen);return
             with tempfile.TemporaryDirectory(prefix='pocket-dialogue-') as d:
                 wav=Path(d)/'input.wav';out=Path(d)/'reply.wav';runner=CommandRunner()
-                acfg=self.config.get('audio',{});seconds=int(acfg.get('record_seconds',5))
-                if not 1<=seconds<=15:raise ValueError('record_seconds must be1..15')
+                seconds=acfg.get('record_seconds',5)
                 runner.run(['arecord','-q','-D',acfg.get('capture_device','default'),'-t','wav','-f','S16_LE','-r','16000','-c','1','-d',str(seconds),str(wav)],token,timeout=seconds+5,watched_files=[(wav,1_000_000)])
                 self.emit('think','Transcribing locally...',gen)
                 asr=WhisperASR(cfg['whisper_executable'],cfg['whisper_model'])
@@ -117,31 +122,42 @@ class App:
         if name=='favorite':self.play_favorite(now);return
         if name=='clean':self.start_clean(now);return
         if name in ('pointer_down','pointer_move','pointer_up'):
+            if self.menu:
+                self.gestures.clear()
+                if name=='pointer_down':self.menu_pointer=(value,self.menu_target(value))
+                elif self.menu_pointer is not None:
+                    (x,y),target=self.menu_pointer
+                    if target is None or self.menu_target(value)!=target or (value[0]-x)**2+(value[1]-y)**2>=35**2:self.menu_pointer=None
+                    if name=='pointer_up':
+                        accepted=self.menu_pointer is not None;self.menu_pointer=None
+                        if accepted:self.event('tap',value)
+                return
+            self.menu_pointer=None
             for e,p in self.gestures.feed(name.split('_')[1],value,now):self.event(e,p)
             return
         if name in ('doubletap','longpress','pet'):
             if self.menu:return
             self.react(name,now);return
         if name=='menu':
-            if self.menu:self.selected=(self.selected+1)%len(MENU_KEYS)
+            if self.menu:self.selected=(self.selected+1)%len(self.menu_keys)
             else:self.menu=True
             return
         if name=='tap':
             x,y=value
             if self.menu:
-                if y<35:
-                    if x>240:self.selected=((self.selected//8+1)*8)%len(MENU_KEYS)
-                    else:self.menu=False
-                elif 40<=y<40+min(8,len(MENU_KEYS)-(self.selected//8)*8)*21:
-                    self.selected=(self.selected//8)*8+(y-40)//21;self.change()
-            elif y<35:self.menu=True
+                target=self.menu_target(value)
+                if target=='next':self.selected=((self.selected//8+1)%((len(self.menu_keys)+7)//8))*8
+                elif target=='close':self.menu=False
+                elif isinstance(target,int):self.selected=target;self.change()
+            elif y<35 and not self.native_scene:self.menu=True
             else:self.event('touch','Hello!')
             return
         if name=='next':
-            if self.menu:self.selected=(self.selected+1)%len(MENU_KEYS)
+            if self.menu:self.selected=(self.selected+1)%len(self.menu_keys)
             else:self.settings.update(character=CHARACTERS[(CHARACTERS.index(self.state.character)+1)%3]);self.apply_settings()
             return
         if name=='cancel':
+            self.menu_pointer=None
             if self.menu:self.menu=False
             self.cancel();return
         if name=='listen':
@@ -194,8 +210,22 @@ class App:
     def start_clean(self,now):
         self.cancel();self.menu=False;self.clean_until=now+15;self.gestures.clear()
         if 'cleaning' in self.available_motions():self.state.react('cleaning',now,1,priority=3,duration=15)
+    @property
+    def menu_keys(self):
+        return MENU_KEYS+tuple(self.display_actions)
+    def menu_target(self,pos):
+        x,y=pos
+        if not (0<=x<320 and 0<=y<240):return None
+        if y<35:
+            left,top,right,bottom=MENU_NEXT_RECT
+            return 'next' if left<=x<=right and top<=y<=bottom else 'close'
+        start=(self.selected//8)*8
+        if 40<=y<40+min(8,len(self.menu_keys)-start)*21:return start+(y-40)//21
+        return None
     def change(self):
-        key=MENU_KEYS[self.selected]
+        key=self.menu_keys[self.selected]
+        if key in self.display_actions:
+            self.display_actions[key]();return
         if key=='clear_memory':
             self.cancel();self.memories[self.state.character].clear()
             self.state.message='현재 캐릭터의 대화 기억을 지웠습니다.';self.menu=False;return
@@ -253,28 +283,39 @@ class App:
         if timeout and not self.sleeping and not self.clean_until and not self.menu and self.state.mood not in (Mood.LISTEN,Mood.THINK,Mood.SPEAK,Mood.ERROR) and now-self.last_input>=timeout:
             self.sleeping=True;self.gestures.clear();self.state.react('sleepy',now,.4,priority=4,duration=10**9)
         self.state.tick(now)
-    def frame(self,elapsed):
+    def frame(self,elapsed,scene_only=False):
         animation_time=max(0,time.monotonic()-self.state.emotion_start) if self.state.emotion!='neutral' else elapsed
-        im=self.renderer.draw(self.state,animation_time if self.settings.values['animation'] else 0,bottom_reserved=40 if self.clean_until else 0)
-        if self.menu:
+        draw_options={'scene_only':True} if scene_only else {}
+        im=self.renderer.draw(self.state,animation_time if self.settings.values['animation'] else 0,bottom_reserved=40 if self.clean_until and not scene_only else 0,**draw_options)
+        if self.menu and not scene_only:
             d=ImageDraw.Draw(im);d.rectangle((0,0,319,239),fill='#152235')
-            d.text((14,12),'SETTINGS / close         >',font=font(14),fill='#d6edf7')
-            for n in range((self.selected//8)*8,min(len(MENU_KEYS),(self.selected//8+1)*8)):
-                k=MENU_KEYS[n];y=40+(n%8)*21
+            d.text((14,12),'SETTINGS / close',font=font(14),fill='#d6edf7')
+            d.rounded_rectangle(MENU_NEXT_RECT,5,fill='#344e66')
+            d.text((294,18),'>',anchor='mm',font=font(14),fill='#d6edf7')
+            for n in range((self.selected//8)*8,min(len(self.menu_keys),(self.selected//8+1)*8)):
+                k=self.menu_keys[n];y=40+(n%8)*21
                 if n==self.selected:d.rounded_rectangle((8,y,312,y+20),5,fill='#344e66')
                 value=self.settings.values['favorites'].get(self.state.character,'NONE') if k=='favorite_select' else self.settings.values.get(k,'RUN')
                 if k=='brightness' and getattr(self.hw,'hdmi',False):value='MONITOR CONTROL'
-                d.text((16,y+5),f'{k.upper():12} {value}',font=font(12),fill='white')
-            d.text((12,218),'MENU: next / PTT: change / BACK: close',font=font(10),fill='#a1c9de')
-        if self.clean_until:
+                label=k.replace('_',' ') if k in self.display_actions else k
+                d.text((16,y+5),f'{label.upper():12} {value}',font=font(12),fill='white')
+            hint='Tap row: change / >: next / title: close' if self.display_actions else 'MENU: next / PTT: change / BACK: close'
+            d.text((12,218),hint,font=font(10),fill='#a1c9de')
+        if self.clean_until and not scene_only:
             d=ImageDraw.Draw(im);d.rectangle((0,204,319,239),fill='#24344a')
             d.text((12,210),f'청소 모드 {max(0,int(self.clean_until-time.monotonic())+1)}초 / BACK·ESC 취소',font=font(12),fill='white')
         return im
     def close(self):
-        self.closed=True;self.cancel()
-        for memory in self.memories.values():memory.clear()
-        if self.thread:self.thread.join(timeout=3)
-        if self.hw:self.hw.close()
+        if self.closed:return
+        self.closed=True
+        try:
+            self.cancel()
+            for memory in self.memories.values():memory.clear()
+            if self.thread:
+                self.thread.join(timeout=3)
+                if self.thread.is_alive():raise TimeoutError('Voice worker did not stop within 3 seconds')
+        finally:
+            if self.hw:self.hw.close()
 
 def load_json(path):return json.loads(Path(path).read_text(encoding='utf-8'))
 
@@ -294,6 +335,7 @@ def main(argv=None):
     from .peripherals import validate_peripherals, peripherals_enabled
     peripheral_cfg=cfg.get('peripherals',{})
     try:
+        validate_voice_config(cfg.get('voice',{}),cfg.get('audio',{}))
         validate_peripherals(peripheral_cfg)
         size=tuple(int(n) for n in args.window_size.lower().split('x'))
         if len(size)!=2 or not (320<=size[0]<=7680 and 240<=size[1]<=4320):

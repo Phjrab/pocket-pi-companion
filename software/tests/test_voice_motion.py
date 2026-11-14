@@ -11,7 +11,9 @@ ASSETS=Path(__file__).resolve().parents[1]/'assets/private_characters'
 class VoiceMotion(unittest.TestCase):
     def app(self,d):
         s=Settings(Path(d)/'settings');s.update(character='speaki')
-        return App(s,{'voice':{'enabled':True,'whisper_executable':'stub','whisper_model':'stub'}},{c:{'system_prompt':'test'} for c in ('usagi','chiikawa','speaki')},Renderer(ASSETS))
+        voice={'enabled':True,'whisper_executable':'stub','whisper_model':'stub',
+               'tts_command':['stub','{text_file}','{output_wav}','{voice}'],'tts_voice':'stub'}
+        return App(s,{'voice':voice},{c:{'system_prompt':'test'} for c in ('usagi','chiikawa','speaki')},Renderer(ASSETS))
     def test_exact_intents(self):
         for text in ('청소해줘','닦아 줘!','스핔이 청소해','스피키 바닥 닦아줘'):self.assertEqual(animation_intent(text),'cleaning')
         for text in ('청소하지마','청소가 뭐야','청소해줘 그리고 종료해','"청소해줘"라고 말했어','rm -rf /','a'*100,None):self.assertIsNone(animation_intent(text))
@@ -24,8 +26,9 @@ class VoiceMotion(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d,patch('pocket_pi.app.CommandRunner.run'),patch('pocket_pi.app.WhisperASR.transcribe',return_value='닦아줘'):
             a=self.app(d);a.state.react('happy',0);a.emit('user_intent',('chiikawa','닦아줘'),a.generation);a.tick();self.assertNotEqual(a.state.emotion,'cleaning')
             a.voice_turn(a.generation,CancelToken(),'speaki');a.cancel();a.tick();self.assertEqual(a.state.emotion,'neutral')
-            with patch('pocket_pi.app.WhisperASR.transcribe',side_effect=ValueError('ASR failed')):
+            with patch('pocket_pi.app.WhisperASR.transcribe',side_effect=ValueError('ASR failed')) as asr:
                 a.voice_turn(a.generation,CancelToken(),'speaki');a.tick();self.assertEqual(a.state.mood,Mood.ERROR);self.assertNotEqual(a.state.emotion,'cleaning')
+                asr.assert_called_once();self.assertEqual(a.state.message,'ASR failed')
     def test_no_asset_cooldown_priority(self):
         with tempfile.TemporaryDirectory() as d:
             a=self.app(d);a.handle_text('청소해줘',100);end=a.state.emotion_until
