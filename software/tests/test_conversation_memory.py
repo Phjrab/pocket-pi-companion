@@ -87,13 +87,14 @@ class AppMemoryTests(unittest.TestCase):
             app.events.put_nowait((gen,event,value))
         def synthesize(text,path,token):
             if fail=='tts':raise RuntimeError('TTS failed')
+            self.assertEqual(text, '야하!')  # Meaning stays in display/history, not TTS.
             make_wav(path)
         def command(argv,token,**kwargs):
             if argv[0]=='aplay':
                 if cancel_at_playback:app.cancel();token.check()
                 if fail=='playback':raise RuntimeError('playback failed')
         with patch.object(app,'emit',side_effect=emit),patch('pocket_pi.app.CommandRunner.run',side_effect=command),patch('pocket_pi.app.WhisperASR.transcribe',return_value='오늘은 어때?',side_effect=RuntimeError('ASR failed') if fail=='asr' else None),patch('pocket_pi.app.LocalLLM') as llm,patch('pocket_pi.app.CommandTTS.synthesize',side_effect=synthesize):
-            llm.return_value.reply.return_value='좋아!'
+            llm.return_value.reply.return_value='야하! (좋아!)'
             if fail=='llm':llm.return_value.reply.side_effect=RuntimeError('LLM failed')
             app.voice_turn(app.generation,app.token or CancelToken(),char,app.memories[char].snapshot())
             app.tick()
@@ -102,10 +103,10 @@ class AppMemoryTests(unittest.TestCase):
     def test_completed_audio_turn_is_used_by_next_turn(self):
         app=self.app;char=app.state.character
         self.run_turn()
-        self.assertEqual(app.memories[char].snapshot(),(('user','오늘은 어때?'),('assistant','좋아!')))
+        self.assertEqual(app.memories[char].snapshot(),(('user','오늘은 어때?'),('assistant','야하! (좋아!)')))
         app.generation+=1
         llm=self.run_turn()
-        self.assertEqual(llm.call_args.kwargs['history'],(('user','오늘은 어때?'),('assistant','좋아!')))
+        self.assertEqual(llm.call_args.kwargs['history'],(('user','오늘은 어때?'),('assistant','야하! (좋아!)')))
         self.assertEqual(llm.call_args.kwargs['system_prompt'],char)
         self.assertEqual(len(app.memories[char].snapshot()),4)
         # No transcript/history file is written to the settings directory.
@@ -145,3 +146,4 @@ class AppMemoryTests(unittest.TestCase):
             self.assertEqual(args[3],(('user','previous'),('assistant','answer')))
             app.memories[char].clear()
             self.assertEqual(len(args[3]),2)
+

@@ -1,0 +1,82 @@
+"""Preset data and existing selection-to-local-request integration (no model/hardware)."""
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import Mock, patch
+
+from pocket_pi.app import App
+from pocket_pi.render import Renderer
+from pocket_pi.settings import Settings
+from pocket_pi.state import CHARACTERS
+from pocket_pi.voice import CancelToken, LocalLLM
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class PersonaTests(unittest.TestCase):
+    def setUp(self):
+        self.personas = json.loads((ROOT / 'pocket_pi/config/personas.json').read_text())
+
+    def test_packaged_and_editable_defaults_identical(self):
+        self.assertEqual((ROOT / 'config/personas.json').read_bytes(),
+                         (ROOT / 'pocket_pi/config/personas.json').read_bytes())
+
+    def test_compact_distinct_source_labeled_adaptations(self):
+        prompts = []
+        for character in CHARACTERS:
+            p = self.personas[character]
+            prompts.append(p['system_prompt'])
+            self.assertLessEqual(len(p['system_prompt'].encode('utf-8')), 4096)
+            self.assertIn('기기용', p['system_prompt'])
+            self.assertIn('센서', p['system_prompt'])
+            self.assertFalse(p['device_adaptation']['canonical_dialogue'])
+            self.assertTrue(p['device_adaptation']['examples_are_authored'])
+            self.assertEqual(set(p['emotion_map']), {'tap','doubletap','longpress','pet','tilt','dark'})
+        self.assertEqual(len(set(prompts)), 3)
+        self.assertIn('밈', self.personas['speaki']['system_prompt'])
+
+    def test_only_selected_prompt_enters_system_message(self):
+        for character in CHARACTERS:
+            with self.subTest(character=character):
+                response = Mock(status=200)
+                response.read.return_value = json.dumps({'choices':[{'message':{'content':'반가워요.'}}]}).encode()
+                connection = Mock()
+                connection.getresponse.return_value = response
+                llm = LocalLLM(system_prompt=self.personas[character]['system_prompt'],
+                               connection_factory=Mock(return_value=connection))
+                llm.reply('안녕', CancelToken())
+                payload = json.loads(connection.request.call_args.args[2])
+                self.assertEqual(payload['messages'], [
+                    {'role':'system','content':self.personas[character]['system_prompt']},
+                    {'role':'user','content':'안녕'}])
+                self.assertEqual(payload['max_tokens'], 160)
+                self.assertNotIn('https://', payload['messages'][0]['content'])
+
+    def test_character_switch_passes_actual_preset_and_isolated_history(self):
+        with tempfile.TemporaryDirectory() as d:
+            app = App(Settings(Path(d)/'settings.json'),
+                      {'voice':{'enabled':True,'whisper_executable':'stub','whisper_model':'stub','tts_command':['stub','{text_file}','{output_wav}','{voice}'],'tts_voice':'stub'}},
+                      self.personas, Renderer())
+            self.addCleanup(app.close)
+            app.memories['usagi'].remember('private usagi turn','reply')
+            for character in CHARACTERS:
+                self.assertEqual(app.state.character, character)
+                with patch('pocket_pi.app.CommandRunner.run'), \
+                     patch('pocket_pi.app.WhisperASR.transcribe', return_value='안녕'), \
+                     patch('pocket_pi.app.LocalLLM') as llm:
+                    # Stop after LLM selection; no TTS/audio/device operations.
+                    llm.return_value.reply.side_effect = RuntimeError('test stops before TTS')
+                    app.voice_turn(app.generation, CancelToken(), character,
+                                   app.memories[character].snapshot())
+                    self.assertEqual(llm.call_args.kwargs['system_prompt'],
+                                     self.personas[character]['system_prompt'])
+                    self.assertEqual(llm.call_args.kwargs['history'],
+                                     (('user','private usagi turn'),('assistant','reply'))
+                                     if character=='usagi' else ())
+                app.event('next')
+            self.assertEqual(app.state.character, 'usagi')
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -3,6 +3,7 @@ import argparse, json, queue, tempfile, threading, time, wave, array, sys
 from pathlib import Path
 from PIL import Image, ImageDraw
 from .memory import ConversationMemory
+from .persona_speech import speech_text
 from .motions import names as motion_names
 from .intents import animation_intent
 from .gestures import Gestures
@@ -74,7 +75,8 @@ class App:
                     token.check();self.emit('user_intent',(character,text),gen);return
                 llm=LocalLLM(endpoint=cfg.get('llm_endpoint','http://127.0.0.1:8080/v1/chat/completions'),model=cfg.get('llm_model','local'),system_prompt=self.personas[character]['system_prompt'],history=history)
                 reply=llm.reply(text,token)
-                tts=CommandTTS(cfg['tts_command'],cfg['tts_voice']);tts.synthesize(reply,out,token)
+                spoken=speech_text(character,reply)
+                tts=CommandTTS(cfg['tts_command'],cfg['tts_voice']);tts.synthesize(spoken,out,token)
                 token.check();self.emit('speak',reply,gen)
                 # Software PCM gain applies the persisted volume without guessing ALSA mixer names.
                 scaled=Path(d)/'scaled.wav'
