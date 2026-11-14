@@ -49,6 +49,17 @@ class DesktopEntryTests(unittest.TestCase):
                 content = targets[0].read_text()
                 self.assertIn('Terminal=false', content)
                 self.assertNotIn('/bin/sh', content)
+                default_exec = next(line for line in content.splitlines() if line.startswith('Exec='))
+                self.assertTrue(default_exec.startswith('Exec=' + installer.exec_arg(alias) + ' '))
+                self.assertNotIn('XMODIFIERS', default_exec)
+                args.input_method = 'ibus'
+                installer.install(args)
+                ibus_exec = next(line for line in targets[0].read_text().splitlines() if line.startswith('Exec='))
+                prefix = 'Exec=' + ' '.join(map(installer.exec_arg, ['/usr/bin/env', 'XMODIFIERS=@im=ibus', alias])) + ' '
+                self.assertTrue(ibus_exec.startswith(prefix))
+                self.assertNotIn('GTK_IM_MODULE', ibus_exec)
+                self.assertEqual(ibus_exec[len(prefix):], default_exec[len('Exec=' + installer.exec_arg(alias) + ' '):])
+                args.input_method = None
                 ET.fromstring((home / '.local/share/icons/pocket-pi-local-chat.svg').read_text())
                 installer.install(args)
                 targets[0].write_text('unrelated')

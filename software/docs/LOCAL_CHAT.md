@@ -166,3 +166,12 @@ group, its explicit members contain only that user, and no other account in the
 system account database has that primary group. Shared-group or world-writable
 directories and symlink destinations are refused. Account/group lookup failures
 also refuse the group-writable directory; the installer does not chmod it.
+
+
+For an existing IBus/XIM session, optionally add `--input-method ibus` to the
+shortcut installer. This prefixes the desktop command with
+`/usr/bin/env XMODIFIERS=@im=ibus` before the selected venv Python. It sets no
+GTK input module and does not install or start IBus. Omitting the option keeps
+the normal launch command. The tested Pi uses IBus Hangul and custom Squeekboard
+layouts; see [Korean touchscreen setup and acceptance](verification/KOREAN_INPUT_20261114.md).
+This is an opt-in configuration for that dedicated touchscreen session.

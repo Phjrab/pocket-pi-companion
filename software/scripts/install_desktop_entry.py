@@ -111,6 +111,8 @@ def install(args):
     command = [args.python, root / 'scripts/run_local_chat.py', '--server', args.server,
                '--model', args.model, '--config', args.config, '--assets', args.assets,
                '--settings', args.settings, '--fullscreen', '--desktop-notify']
+    if getattr(args, 'input_method', None) == 'ibus':
+        command = ['/usr/bin/env', 'XMODIFIERS=@im=ibus', *command]
     content = (MARKER + '\n[Desktop Entry]\nType=Application\nName=Pocket Pi\n'
                'Comment=Local companion chat\nTerminal=false\nStartupNotify=false\n'
                'Categories=Game;\nExec=' + ' '.join(map(exec_arg, command)) + '\n'
@@ -125,6 +127,7 @@ def install(args):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--python', type=Path, default=Path(sys.executable))
+    parser.add_argument('--input-method', choices=['ibus'], help='Enable Tk XIM through the existing IBus session')
     for key in ('server', 'model', 'config', 'assets', 'settings'):
         parser.add_argument('--' + key, required=True, type=Path)
     args = parser.parse_args(argv)
