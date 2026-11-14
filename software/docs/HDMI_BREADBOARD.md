@@ -63,6 +63,13 @@ old bitmap UI, but cached artwork resolution still limits character detail.
 
 ## 2. SSH workflow for Codex
 
+Project validation policy: use local code checks and actual Pi verification as
+the completion criteria. GitHub Actions push/pull-request execution is disabled
+at the user's request; the retained workflow is manual-only and is not required
+for routine completion. Do not trigger it unless the user requests CI again.
+Keep code-test results, graphical-session checks and physical touch/audio/sensor
+acceptance separate, and report environment errors or unverified hardware honestly.
+
 1. Identify the machine running Codex and confirm it can reach the Pi. A private
    LAN IP is not generally reachable from a cloud worker. Do not expose SSH to
    the public Internet, disable host checking, change firewall/VPN settings or

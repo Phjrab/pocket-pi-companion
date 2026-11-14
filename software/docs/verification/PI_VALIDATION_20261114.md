@@ -131,8 +131,13 @@ GitHub Actions was added for Python 3.11 and 3.13. The
 failed **before any step started**: GitHub's annotation says recent account
 payments failed or the spending limit must be increased. There were no runner
 logs or test results. CI is blocked, not passed; the Pi results above are
-independent. Account billing/limits were not changed. After the account issue
-is resolved, rerun the workflow to obtain CI evidence.
+independent. Account billing/limits were not changed.
+
+The user subsequently chose local and Pi validation as the completion criteria
+and requested that automatic CI be turned off. Push and pull-request triggers
+were removed; the workflow is manual-only (`workflow_dispatch`). Routine work
+does not require CI or account billing changes. Run it manually only if the
+user requests it again.
 
 The first large-UI GUI run failed because the visible OS keyboard reserved
 screen area, reducing even a fullscreen root to 1280×338. Inspection showed
