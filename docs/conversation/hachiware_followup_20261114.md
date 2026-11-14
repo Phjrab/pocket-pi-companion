@@ -10,3 +10,5 @@ Existing online original-animation reuse could not be established. No unverified
 third-party GIF/sticker binary was committed. Fourth-character integration and
 new Blender-rendered 2D clips are provided as a clearly identified alternative.
 Actual Pi performance is deferred to Codex at the user's request.
+
+Follow-up: owner authorized importing existing internet Hachiware animation into this private personal project. Three Tenor clips added with provenance and unverified license labels; public redistribution is not authorized. Earlier no-download outcome is superseded.

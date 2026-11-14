@@ -40,7 +40,7 @@ class HachiwareTests(unittest.TestCase):
 
     def test_rendered_assets(self):
         root=ASSETS/'hachiware';manifest=json.loads((root/'animation.json').read_text())
-        self.assertIn('Blender',manifest['provenance'])
+        self.assertIn('Tenor',manifest['provenance'])
         r=Renderer(ASSETS)
         for emotion in ('idle','wave','hop','listen','speak','sleepy'):
             a=r.sprite('hachiware',Mood.IDLE,0,emotion)

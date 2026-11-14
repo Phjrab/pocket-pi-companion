@@ -1,0 +1,42 @@
+{
+  "retrieved": "2026-11-14",
+  "scope": "User-approved personal private repository; do not include in public exports without clearance.",
+  "sources": [
+    {
+      "name": "flap",
+      "page": "https://tenor.com/view/hachiware-chiikawa-happy-stimpy-flapping-arms-gif-82452333563293721",
+      "media": "https://media1.tenor.com/m/ASTt9eTxMBkAAAAC/hachiware-chiikawa.gif",
+      "file": "web_flap.png",
+      "source_sha256": "48a73b193a86b88bc976d0635d2957354df99611c98bfef69c026d4692cd999f",
+      "sha256": "4f6f77cf67448e1bb44a14ecf211bfeb1f05db017e41173b7d24f2a5de5bb0b9",
+      "frames": 20,
+      "duration_ms": 2000,
+      "license": "Unverified underlying character/art rights. Private personal project only; no redistribution/commercial permission asserted.",
+      "transformation": "GIF decoded to RGBA APNG, aspect-preserving resize <=172x146; original backgrounds and credits retained."
+    },
+    {
+      "name": "flower",
+      "page": "https://tenor.com/view/hachiware-gif-990426173644883861",
+      "media": "https://media1.tenor.com/m/Db6zW4BaR5UAAAAC/hachiware.gif",
+      "file": "web_flower.png",
+      "source_sha256": "c457056d9486d4e7b6e1e98417484225e4b5055cb0fa0cd2bdbdec8ad86e81b2",
+      "sha256": "328da4ffe98491fe069f84042f6f7f5581f6a625a43161e032664ac6d38b3f9a",
+      "frames": 9,
+      "duration_ms": 1170,
+      "license": "Unverified underlying character/art rights. Private personal project only; no redistribution/commercial permission asserted.",
+      "transformation": "GIF decoded to RGBA APNG, aspect-preserving resize <=172x146; original backgrounds and credits retained."
+    },
+    {
+      "name": "bounce",
+      "page": "https://tenor.com/view/hachiware-bouncing-hachiware-jumping-hachiware-chiikawa-usagi-gif-5952144614043379929",
+      "media": "https://media1.tenor.com/m/UppD_ZvPaNkAAAAC/hachiware-bouncing-hachiware-jumping.gif",
+      "file": "web_bounce.png",
+      "source_sha256": "9a204c204605d267e44256345e30a36dd9f9fc3f772c89521d05ff1fbe2f3892",
+      "sha256": "d5443c339c2f00664328814500c741e9dcd18faf41d08d1956630ac44edafc66",
+      "frames": 14,
+      "duration_ms": 700,
+      "license": "Unverified underlying character/art rights. Private personal project only; no redistribution/commercial permission asserted.",
+      "transformation": "GIF decoded to RGBA APNG, aspect-preserving resize <=172x146; original backgrounds and credits retained."
+    }
+  ]
+}

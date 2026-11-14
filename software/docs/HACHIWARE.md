@@ -1,3 +1,11 @@
+# Update: web 2D clips added (2026-11-14)
+
+After the user explicitly approved personal private-project use, three public Tenor GIFs were downloaded, visually reviewed and converted into small APNGs. Source pages, media URLs, hashes, frame counts and license uncertainty are in `assets/private_characters/hachiware/WEB_SOURCES.json`. No paywall or access restriction was bypassed. Keep repository private. User approval does not establish the rights holder’s license. Do not redistribute/publicly release these assets without clearance.
+
+Default Hachiware art is now original-style web animation: flower (idle/listen/think), flap (happy/touch/wave/speak), bounce (hop/tilt/surprised). These are three independent clips, not thirteen. Sleep/dark currently reuse flower, NOT a true sleep animation. They retain original backgrounds and credits; no background removal or invented frames. Earlier six Blender clips remain selectable through `blender_*` states. Real Pi playback remains untested.
+
+The following is the historical first-pass record; its no-download statement is superseded by this update.
+
 # Hachiware: fourth character (2026-11-14)
 
 The user requested Hachiware alongside the existing three characters, both in
