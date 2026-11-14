@@ -8,6 +8,7 @@ description = "Local-first color companion runtime for Raspberry Pi 5"
 requires-python = ">=3.11"
 dependencies = ["Pillow>=10,<13"]
 [project.optional-dependencies]
+breadboard = ["gpiozero>=2.0,<3", "lgpio>=0.2.2,<1", "smbus2>=0.4,<1"]
 pi = ["gpiozero>=2.0,<3", "lgpio>=0.2.2,<1", "spidev>=3.6,<4", "smbus2>=0.4,<1"]
 [project.scripts]
 pocket-pi = "pocket_pi.app:main"

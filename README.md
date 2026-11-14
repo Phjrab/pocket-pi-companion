@@ -2,7 +2,9 @@
 
 A local-first Raspberry Pi companion prototype with original-source character images, voice integration interfaces and custom hardware.
 
-라즈베리파이 5 8GB, 2.8인치 SPI 터치 LCD, 센서와 I2S 오디오를 사용하는 휴대형 AI 캐릭터 프로젝트입니다.
+현재 개발 방향은 **라즈베리파이 5 + Raspberry Pi OS 64비트 + 외부 HDMI 디스플레이 + 빵판 회로**입니다. PCB 제작은 진행하지 않으며, 센서는 보유 부품 확인 후 선택적으로 연결합니다.
+
+시작: [HDMI·빵판 실행 안내](software/docs/HDMI_BREADBOARD.md). 기존 REV E PCB/SPI 자료는 과거 설계 기록으로 보존합니다.
 
 > **Engineering prototype, not a fabrication release.** CAD checks have passed for REV E, but physical fit, power, thermal behavior and Pi 5 full-duplex I2S are not verified. Do not manufacture or power modules solely on the basis of a zero-DRC result.
 
@@ -12,17 +14,17 @@ A local-first Raspberry Pi companion prototype with original-source character im
 
 | Area | Location | Status |
 |---|---|---|
-| Editable KiCad schematic / PCB | [hardware/rev-e](hardware/rev-e) | Current REV E prototype |
+| Editable KiCad schematic / PCB | [hardware/rev-e](hardware/rev-e) | Historical REV E prototype (not current build plan) |
 | Shopping list / purchase links | [PURCHASE_BOM.csv](hardware/rev-e/PURCHASE_BOM.csv) · [notes](hardware/rev-e/PURCHASE_BOM_README.md) | Unknown prices, stock and fit are explicitly marked |
 | FreeCAD assembly | [native FCStd](hardware/rev-e/assembly/Companion_REV_E_CaseFree_DRAFT.FCStd) | Editable nominal/reference assembly |
 | Full STEP | [compressed STEP](hardware/rev-e/assembly/exports/Companion_REV_E_STEP_DRAFT.zip) | Extract before opening |
 | Hardware pin contract | [PINMAP.csv](hardware/rev-e/PINMAP.csv) | REV E source mapping |
-| Software | [MVP and quick start](software/README.md) | 64 VM tests pass; actual Pi, audio and local models unvalidated |
+| Software | [MVP and quick start](software/README.md) | HDMI/optional-peripheral VM implementation; see latest verification report; actual Pi/audio/models unvalidated |
 | Sourcing evidence | [docs/sourcing](docs/sourcing) | Dated evidence, not a live inventory promise |
 | Owner-authorized conversation archive | [docs/conversation](docs/conversation) | Historical decisions, not current engineering truth |
 | Superseded prototypes | [archive](archive) | Historical only; do not fabricate |
 
-## Selected architecture
+## Historical REV E architecture (superseded by HDMI + breadboard)
 
 - Raspberry Pi 5, 8 GB; USB-C power and official active cooler.
 - 2.8-inch touch SPI LCD; pixel graphics and local character interaction.

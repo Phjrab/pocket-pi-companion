@@ -1,6 +1,10 @@
 # Pocket Pi Companion software MVP
 
-A local-first Python runtime for Raspberry Pi 5 8GB, REV E HAT and a 320×240 color SPI display. **VM-tested software prototype, not hardware-certified firmware.** No robot interfaces or cloud API calls exist.
+A local-first Python runtime for Raspberry Pi 5 with an external HDMI display and optional breadboard peripherals. The older REV E/SPI backend is retained separately. **VM-tested software prototype, not hardware-certified firmware.** No robot interfaces or cloud API calls exist.
+
+## HDMI + breadboard (current direction)
+
+Start with `python -m pocket_pi.app --mode hdmi --config config/hdmi.json --assets assets/private_characters --fullscreen` in the Pi local desktop. No GPIO/I2C is accessed by default. See [HDMI_BREADBOARD.md](docs/HDMI_BREADBOARD.md) for SSH/session handling, optional sensors, safe activation and unverified device checks. This is not an auto-deployment to the Pi.
 
 ## Quick start (desktop or VM)
 
@@ -41,7 +45,7 @@ Read [VOICE_BACKENDS.md](docs/VOICE_BACKENDS.md). The shipped config has voice d
 
 The app records bounded 16 kHz mono WAV input with arecord, transcribes, generates a response, synthesizes a WAV and plays it using aplay. It applies persisted volume as actual 16-bit PCM gain, not just a UI icon. Amp enable is acknowledged by the main loop before playback and disabled on cancellation/exit. Recording is fixed duration, not VAD or hold-to-talk. Audio input/output device names are configurable. See adapter docs for cancellation limitations.
 
-## Pi hardware bring-up
+## Legacy SPI/REV E hardware bring-up
 
 Read [HARDWARE.md](docs/HARDWARE.md) first. `pip install -e '.[pi]'` installs optional interfaces. Do not start Pi mode on unverified wiring. Only after electrical/pinmap/power checks:
 
@@ -52,6 +56,9 @@ pocket-pi --mode pi --config config/example.json --hardware-confirmed
 `--hardware-confirmed` is an operator acknowledgement, not certification. This release does not modify OS boot configuration, install overlays or enable services. No autostart unit is installed. Use Ctrl+C to stop. ADC, I2S, SPI, sensor timing, thermals, actual frame rate and model latency require real Pi validation.
 
 ## Evidence
+
+Latest HDMI/breadboard VM checks and limits: [2026-11-14 report](docs/verification/HDMI_BREADBOARD_REVIEW_20261114.md). Historical reports below describe their dated snapshots, not current hardware certification.
+
 
 [TEST_REPORT.md](docs/TEST_REPORT.md), [state previews](docs/demo/contact-sheet.png), [settings](docs/demo/settings.png), [animation](docs/demo/animation.gif). Previews are actual rendered runtime output, not photographs of a physical board.
 

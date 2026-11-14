@@ -213,6 +213,7 @@ class App:
         if key=='emotion_demo':
             moods=('happy','surprised','calm','sleepy','curious');self.menu=False
             self.state.react(moods[self.demo_index%5],time.monotonic(),self.settings.values['reaction']/100,priority=3,duration=5);self.demo_index+=1;return
+        if key=='brightness' and getattr(self.hw,'hdmi',False):return
         old=self.settings.values[key]
         if key=='character':new=CHARACTERS[(CHARACTERS.index(old)+1)%3]
         elif key in ('volume','brightness','reaction'):new=(old+10)%110
@@ -262,6 +263,7 @@ class App:
                 k=MENU_KEYS[n];y=40+(n%8)*21
                 if n==self.selected:d.rounded_rectangle((8,y,312,y+20),5,fill='#344e66')
                 value=self.settings.values['favorites'].get(self.state.character,'NONE') if k=='favorite_select' else self.settings.values.get(k,'RUN')
+                if k=='brightness' and getattr(self.hw,'hdmi',False):value='MONITOR CONTROL'
                 d.text((16,y+5),f'{k.upper():12} {value}',font=font(12),fill='white')
             d.text((12,218),'MENU: next / PTT: change / BACK: close',font=font(10),fill='#a1c9de')
         if self.clean_until:
@@ -278,20 +280,38 @@ def load_json(path):return json.loads(Path(path).read_text(encoding='utf-8'))
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--mode',choices=['desktop','demo','pi'],default='desktop')
+    p.add_argument('--mode',choices=['desktop','demo','pi','hdmi'],default='desktop')
     p.add_argument('--config',default=str(ROOT/'config/example.json'))
     p.add_argument('--personas',default=str(ROOT/'config/personas.json'))
     p.add_argument('--settings',default='~/.config/pocket-pi/settings.json')
     p.add_argument('--assets',help='Local-only skin root: CHARACTER/STATE.png')
     p.add_argument('--output',default='demo-output')
+    p.add_argument('--fullscreen',action='store_true',help='Start desktop/HDMI fullscreen; F11 toggles, Escape exits fullscreen')
+    p.add_argument('--window-size',default='640x480',help='Initial desktop/HDMI window WIDTHxHEIGHT')
     p.add_argument('--hardware-confirmed',action='store_true',help='Required after wiring/power checks; does not certify hardware')
     args=p.parse_args(argv);cfg=load_json(args.config);personas=load_json(args.personas)
     if args.mode=='pi' and not args.hardware_confirmed:p.error('Pi mode requires --hardware-confirmed after physical checks')
-    hw=None
+    from .peripherals import validate_peripherals, peripherals_enabled
+    peripheral_cfg=cfg.get('peripherals',{})
+    try:
+        validate_peripherals(peripheral_cfg)
+        size=tuple(int(n) for n in args.window_size.lower().split('x'))
+        if len(size)!=2 or not (320<=size[0]<=7680 and 240<=size[1]<=4320):
+            raise ValueError('window-size must be WIDTHxHEIGHT in 320x240..7680x4320')
+    except (ValueError,TypeError) as exc:p.error(str(exc))
+    enabled=peripherals_enabled(peripheral_cfg)
+    if enabled and args.mode!='hdmi':p.error('peripherals are supported only in --mode hdmi')
+    if enabled and not args.hardware_confirmed:p.error('Enabled peripherals require --hardware-confirmed after physical checks')
+    if args.mode in ('demo','pi') and (args.fullscreen or args.window_size!='640x480'):
+        p.error('Window options require desktop or hdmi mode')
+    hw=None;app=None
     try:
         if args.mode=='pi':
             from .hardware import PiHardware
             hw=PiHardware(cfg.get('hardware',{}))
+        elif args.mode=='hdmi':
+            from .peripherals import BreadboardHardware
+            hw=BreadboardHardware(peripheral_cfg)
         app=App(Settings(args.settings),cfg,personas,Renderer(args.assets),hw)
         if args.mode=='demo':
             output=Path(args.output);output.mkdir(parents=True,exist_ok=True);frames=[]
@@ -319,30 +339,18 @@ def main(argv=None):
                 while True:app.tick();hw.show(app.frame(time.monotonic()-start));time.sleep(.1)
             finally:app.close()
         else:
-            import tkinter as tk
-            from PIL import ImageTk
-            root=tk.Tk();root.title('Pocket Pi Companion • simulator');label=tk.Label(root);label.pack()
-            start=time.monotonic()
-            def update():
-                if app.closed:return
-                app.tick();frame=app.frame(time.monotonic()-start).resize((640,480),Image.Resampling.NEAREST)
-                photo=ImageTk.PhotoImage(frame);label.configure(image=photo);label.image=photo;root.after(50,update)
-            root.bind('<space>',lambda e:app.event('listen'));root.bind('<Tab>',lambda e:app.event('next'))
-            root.bind('<Escape>',lambda e:app.event('cancel'));root.bind('m',lambda e:app.event('menu'))
-            def text_request(event=None):
-                from tkinter.simpledialog import askstring
-                text=askstring('Local animation request (not AI)','예: 청소해줘 / 닦아줘',parent=root)
-                if text is not None:app.event('user_text',text)
-            root.bind('<Return>',text_request)
-            root.bind('f',lambda e:app.event('favorite'));root.bind('c',lambda e:app.event('clean'))
-            root.bind('t',lambda e:app.event('tilt',40));root.bind('d',lambda e:app.event('light',2));root.bind('l',lambda e:app.event('light',100))
-            label.bind('<ButtonPress-1>',lambda e:app.event('pointer_down',(e.x//2,e.y//2)))
-            label.bind('<B1-Motion>',lambda e:app.event('pointer_move',(e.x//2,e.y//2)))
-            label.bind('<ButtonRelease-1>',lambda e:app.event('pointer_up',(e.x//2,e.y//2)))
-            def close():app.close();root.destroy()
-            root.protocol('WM_DELETE_WINDOW',close);update();root.mainloop()
+            from .display import TkDisplay
+            try:
+                display=TkDisplay(app,args.fullscreen,size,
+                    'Pocket Pi Companion • HDMI' if args.mode=='hdmi' else 'Pocket Pi Companion • desktop')
+            except Exception as exc:
+                raise RuntimeError('Cannot open graphical window. Run in the Pi local desktop session; '
+                                   'SSH login alone does not select the physical HDMI display. '
+                                   f'Original error: {exc}') from exc
+            display.run()
     finally:
-        if hw:hw.close()
+        if app and not app.closed:app.close()
+        elif hw:hw.close()
 
 if __name__=='__main__':main()
 
