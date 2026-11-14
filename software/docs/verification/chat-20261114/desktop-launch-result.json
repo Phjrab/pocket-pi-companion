@@ -1,0 +1,19 @@
+{
+  "desktop_entry_validated": true,
+  "gio_launch_exit": 0,
+  "processes": [
+    {
+      "pid": 33193,
+      "kind": "app"
+    },
+    {
+      "pid": 33210,
+      "kind": "server"
+    }
+  ],
+  "duplicate_lock": true,
+  "provider": "openai",
+  "model": "gpt-6.1-terra",
+  "key_registered": true,
+  "api_inference_sent_by_agent": false
+}

@@ -6,6 +6,9 @@ __pycache__/
 .env
 .env.*
 !.env.example
+# Defensive exclusions if private user chat settings are accidentally copied.
+chat-private/
+openai-key.json
 *.kicad_prl
 ~*.lck
 *.FCBak

@@ -14,7 +14,8 @@ LABELS = {'character': '캐릭터 변경', 'volume': '음량', 'brightness': '�
           'reaction': '반응 강도', 'emotion_demo': '표정 미리보기',
           'sleep_seconds': '자동 휴식', 'favorite_select': '즐겨찾기 선택',
           'favorite_play': '즐겨찾기 재생', 'screen_clean': '화면 닦기 · 15초',
-          'clear_memory': '현재 대화 기억 지우기', 'windowed': '창 모드', 'quit_app': '앱 종료'}
+          'clear_memory': '현재 대화 기억 지우기', 'windowed': '창 모드', 'quit_app': '앱 종료',
+          'local_chat': 'AI 대화', 'ai_settings': 'AI 설정 · API 키'}
 
 
 def layout(width, height):
@@ -110,12 +111,17 @@ class TouchUI:
                 self.buttons[character] = self.row(name, lambda c=character: self.choose(c))
             self.row('즐겨찾기 재생', lambda: self.invoke('favorite'))
             voice = bool(self.app.config.get('voice', {}).get('enabled'))
-            self.row('음성 대화 시작' if voice else '음성 데모 · 모의 대화', lambda: self.invoke('listen'))
+            chat = bool(getattr(self.app, 'text_chat_enabled', False))
+            if chat:
+                self.row('OpenAI 대화' if getattr(self.app,'chat_provider','local')=='openai' else '로컬 AI 대화', self.display.open_chat)
+            else:
+                self.row('음성 대화 시작' if voice else '음성 데모 · 모의 대화', lambda: self.invoke('listen'))
             self.row('취소 / 깨우기', lambda: self.invoke('cancel'))
             self.row('설정 열기', lambda: self.invoke('menu'))
             configured = bool(self.app.config.get('peripherals'))
             tk.Label(self.panel, text=('주변장치 상태는 시작 로그에서 확인' if configured else '센서 사용 안 함') +
-                     ('\n로컬 음성 백엔드 설정됨' if voice else '\n데모 모드 · 마이크 / AI 미사용'),
+                     (('\nOpenAI 텍스트 · API 사용료 발생 가능' if getattr(self.app,'chat_provider','local')=='openai' else '\n로컬 텍스트 · 마이크 미사용') if chat else
+                      '\n로컬 음성 백엔드 설정됨' if voice else '\n데모 모드 · 마이크 / AI 미사용'),
                      bg=PANEL, fg=MUTED, font=self.small, justify='left', wraplength=264).pack(anchor='w', pady=12)
 
     def refresh(self, width, height):
@@ -145,7 +151,7 @@ class TouchUI:
         self.scene_size = geometry['scene'][2:]
         if self.app.menu:
             self.settings_page = self.app.selected//6
-        signature = (self.app.menu, self.settings_page)
+        signature = (self.app.menu, self.settings_page, bool(getattr(self.app, 'text_chat_enabled', False)),getattr(self.app,'chat_provider','local'),tuple(self.app.menu_keys))
         if signature != self.signature:
             self.rebuild()
             self.signature = signature
