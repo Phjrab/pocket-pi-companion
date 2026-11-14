@@ -6,6 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 from .state import Mood
+from .motions import names as motion_names, select as select_motion, offset as motion_offset
 
 PALETTES={'usagi':('#f8ce62','#fff3c0'), 'chiikawa':('#efadc6','#fff9ef'), 'speaki':('#b4a0df','#fff0d9')}
 
@@ -33,6 +34,7 @@ class Renderer:
         self.frame_cache=OrderedDict();self.cache_bytes=cache_bytes;self.cached_bytes=0
         self.current_bounds=None;self.animation_bounds={}
     def sprite(self, character, mood, elapsed=0, emotion=None):
+        self.procedural_fallback=False
         if not self.assets:return None
         root=(self.assets/character).resolve()
         if not root.is_relative_to(self.assets):raise ValueError('Asset path escapes root')
@@ -43,7 +45,10 @@ class Renderer:
                 if manifest.stat().st_size>65536:raise ValueError('Manifest too large')
                 self.cache[manifest]=json.loads(manifest.read_text())
             states=self.cache[manifest].get('states',{})
+            # Procedural presets reuse idle pixels; explicit manifest art wins.
             spec=states.get(emotion) if emotion and emotion!='neutral' else None
+            if spec is None and emotion in motion_names(character):
+                spec=states.get('idle');self.procedural_fallback=bool(spec)
             self.expression_fallback=bool(emotion and emotion!='neutral' and not spec)
             spec=spec or states.get(mood.value,states.get('idle'))
             if spec:
@@ -122,10 +127,19 @@ class Renderer:
         if sprite:
             if self.current_bounds:sprite=sprite.crop(self.current_bounds)
             w,h=sprite.size;available_w=area[2]-area[0];available_h=area[3]-area[1]-8
-            scale=min(available_w/w,available_h/h)
+            motion, motion_time=select_motion(state.character,state.mood.value,state.emotion,elapsed)
+            if state.emotion in motion_names(state.character) and not self.procedural_fallback:motion=None
+            # Reserve room for a full preset even at its zero-displacement frame.
+            explicit=state.emotion in motion_names(state.character)
+            mx=motion.x if motion and explicit else 0; my=motion.y if motion and explicit else 0
+            scale=min(max(1,available_w-2*mx)/w,max(1,available_h-2*my)/h)
             sprite=sprite.resize((max(1,round(w*scale)),max(1,round(h*scale))),Image.Resampling.NEAREST if self.pixel else Image.Resampling.LANCZOS)
             bob=round(math.sin(elapsed*3)*3)
             x=(320-sprite.width)//2;y=area[1]+(area[3]-area[1]-sprite.height)//2+bob
+            if motion:
+                dx,dy=motion_offset(motion,motion_time);x+=round(dx);y+=round(dy)
+            x=max(area[0],min(x,area[2]-sprite.width))
+            y=max(area[1],min(y,area[3]-sprite.height))
             im.paste(sprite,(x,y),sprite)
         else:
             d.text((85,108),'캐릭터 파일 누락' if self.missing_asset else '캐릭터 이미지 없음',font=font(15),fill='#d9e8ee')
@@ -143,3 +157,4 @@ class Renderer:
             for n,line in enumerate(lines[:2]):d.text((14,201+n*16),line,font=font(12),fill='#e8edf4')
         if self.pixel:im=im.resize((160,120),Image.Resampling.NEAREST).resize((320,240),Image.Resampling.NEAREST)
         return im
+

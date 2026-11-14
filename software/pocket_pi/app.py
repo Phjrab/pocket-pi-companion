@@ -3,6 +3,7 @@ import argparse, json, queue, tempfile, threading, time, wave, array, sys
 from pathlib import Path
 from PIL import Image, ImageDraw
 from .memory import ConversationMemory
+from .motions import names as motion_names
 from .intents import animation_intent
 from .gestures import Gestures
 from .state import Companion, Mood, CHARACTERS
@@ -199,6 +200,7 @@ class App:
             for name,spec in states.items():
                 frames=spec.get('frames',[])
                 if frames and all((path.parent/f).resolve().is_relative_to(self.renderer.assets) and (path.parent/f).is_file() for f in frames):result.append(name)
+            if 'idle' in result:result.extend(n for n in motion_names(character or self.state.character) if n not in result)
             return sorted(result)
         except (OSError,ValueError,TypeError,AttributeError):return []
     def play_favorite(self,now):
@@ -395,4 +397,5 @@ def main(argv=None):
         elif hw:hw.close()
 
 if __name__=='__main__':main()
+
 
