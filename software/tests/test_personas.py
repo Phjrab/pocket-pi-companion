@@ -33,7 +33,7 @@ class PersonaTests(unittest.TestCase):
             self.assertFalse(p['device_adaptation']['canonical_dialogue'])
             self.assertTrue(p['device_adaptation']['examples_are_authored'])
             self.assertEqual(set(p['emotion_map']), {'tap','doubletap','longpress','pet','tilt','dark'})
-        self.assertEqual(len(set(prompts)), 3)
+        self.assertEqual(len(set(prompts)), len(CHARACTERS))
         self.assertIn('밈', self.personas['speaki']['system_prompt'])
 
     def test_only_selected_prompt_enters_system_message(self):

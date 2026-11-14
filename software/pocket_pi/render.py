@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 from .state import Mood
 from .motions import names as motion_names, select as select_motion, offset as motion_offset
 
-PALETTES={'usagi':('#f8ce62','#fff3c0'), 'chiikawa':('#efadc6','#fff9ef'), 'speaki':('#b4a0df','#fff0d9')}
+PALETTES={'usagi':('#f8ce62','#fff3c0'), 'chiikawa':('#efadc6','#fff9ef'), 'speaki':('#b4a0df','#fff0d9'), 'hachiware':('#96c7ed','#f2f9ff')}
 
 @lru_cache(maxsize=16)
 def font(size):

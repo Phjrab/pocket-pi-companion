@@ -7,8 +7,8 @@ BG = '#101b2c'
 PANEL = '#192a40'
 TEXT = '#edf3fa'
 MUTED = '#acbed4'
-NAMES = {'usagi': '우사기', 'chiikawa': '치이카와', 'speaki': '스피키'}
-ACCENTS = {'usagi': '#f8ce62', 'chiikawa': '#efadc6', 'speaki': '#b4a0df'}
+NAMES = {'usagi': '우사기', 'chiikawa': '치이카와', 'speaki': '스피키', 'hachiware': '하치와레'}
+ACCENTS = {'usagi': '#f8ce62', 'chiikawa': '#efadc6', 'speaki': '#b4a0df', 'hachiware': '#96c7ed'}
 LABELS = {'character': '캐릭터 변경', 'volume': '음량', 'brightness': '모니터 밝기',
           'animation': '애니메이션', 'dialogue': '대화', 'pixel': '픽셀 표현',
           'reaction': '반응 강도', 'emotion_demo': '표정 미리보기',
@@ -175,3 +175,4 @@ class TouchUI:
                 button.configure(bg=accent if key == character else '#2b405b',
                                  fg=BG if key == character else TEXT)
         return True
+

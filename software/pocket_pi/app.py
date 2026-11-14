@@ -157,7 +157,7 @@ class App:
             return
         if name=='next':
             if self.menu:self.selected=(self.selected+1)%len(self.menu_keys)
-            else:self.settings.update(character=CHARACTERS[(CHARACTERS.index(self.state.character)+1)%3]);self.apply_settings()
+            else:self.settings.update(character=CHARACTERS[(CHARACTERS.index(self.state.character)+1)%len(CHARACTERS)]);self.apply_settings()
             return
         if name=='cancel':
             self.menu_pointer=None
@@ -249,7 +249,7 @@ class App:
             self.state.react(moods[self.demo_index%5],time.monotonic(),self.settings.values['reaction']/100,priority=3,duration=5);self.demo_index+=1;return
         if key=='brightness' and getattr(self.hw,'hdmi',False):return
         old=self.settings.values[key]
-        if key=='character':new=CHARACTERS[(CHARACTERS.index(old)+1)%3]
+        if key=='character':new=CHARACTERS[(CHARACTERS.index(old)+1)%len(CHARACTERS)]
         elif key in ('volume','brightness','reaction'):new=(old+10)%110
         else:new=not old
         self.settings.update(**{key:new});self.apply_settings()

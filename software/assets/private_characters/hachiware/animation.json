@@ -1,0 +1,83 @@
+{
+  "provenance": "New Blender renders from user-requested unofficial 3D model, NOT downloaded original anime/sticker animation. Aliases reuse the six rendered clips.",
+  "states": {
+    "idle": {
+      "frames": [
+        "idle.png"
+      ],
+      "frame_ms": 250
+    },
+    "wave": {
+      "frames": [
+        "wave.png"
+      ],
+      "frame_ms": 250
+    },
+    "hop": {
+      "frames": [
+        "hop.png"
+      ],
+      "frame_ms": 250
+    },
+    "listen": {
+      "frames": [
+        "listen.png"
+      ],
+      "frame_ms": 250
+    },
+    "think": {
+      "frames": [
+        "listen.png"
+      ],
+      "frame_ms": 250
+    },
+    "speak": {
+      "frames": [
+        "talk.png"
+      ],
+      "frame_ms": 250
+    },
+    "sleep": {
+      "frames": [
+        "sleep.png"
+      ],
+      "frame_ms": 250
+    },
+    "sleepy": {
+      "frames": [
+        "sleep.png"
+      ],
+      "frame_ms": 250
+    },
+    "dark": {
+      "frames": [
+        "sleep.png"
+      ],
+      "frame_ms": 250
+    },
+    "happy": {
+      "frames": [
+        "wave.png"
+      ],
+      "frame_ms": 250
+    },
+    "touch": {
+      "frames": [
+        "wave.png"
+      ],
+      "frame_ms": 250
+    },
+    "surprised": {
+      "frames": [
+        "hop.png"
+      ],
+      "frame_ms": 250
+    },
+    "tilt": {
+      "frames": [
+        "hop.png"
+      ],
+      "frame_ms": 250
+    }
+  }
+}
