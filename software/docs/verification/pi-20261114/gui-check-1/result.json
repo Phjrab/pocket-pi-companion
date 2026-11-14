@@ -1,0 +1,65 @@
+{
+  "status": "passed",
+  "input": "synthetic Tk events, not physical touch confirmation",
+  "environment": {
+    "DISPLAY": ":0",
+    "WAYLAND_DISPLAY": "wayland-0",
+    "XDG_RUNTIME_DIR": "/run/user/1000",
+    "XAUTHORITY": "/home/pi/.Xauthority"
+  },
+  "python": "3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0]",
+  "steps": [
+    {
+      "name": "1000x600 letterbox",
+      "passed": true,
+      "canvas": [
+        1000,
+        600
+      ],
+      "viewport": {
+        "x": 100,
+        "y": 0,
+        "width": 800,
+        "height": 600
+      }
+    },
+    {
+      "name": "menu opens",
+      "passed": true
+    },
+    {
+      "name": "character menu input",
+      "passed": true,
+      "before": "usagi",
+      "after": "chiikawa"
+    },
+    {
+      "name": "menu closes",
+      "passed": true
+    },
+    {
+      "name": "F11 fullscreen",
+      "passed": true
+    },
+    {
+      "name": "Escape exits fullscreen",
+      "passed": true
+    },
+    {
+      "name": "close cleanup",
+      "passed": true
+    }
+  ],
+  "captures": [
+    {
+      "name": "initial",
+      "status": "captured",
+      "region": "140,131 1000x600"
+    },
+    {
+      "name": "windowed",
+      "status": "captured",
+      "region": "140,131 1000x600"
+    }
+  ]
+}

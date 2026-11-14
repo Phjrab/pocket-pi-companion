@@ -1,8 +1,10 @@
 # Raspberry Pi 5 로컬 LLM 추천 및 검증 계획
 
-확인일: 2026-10-22. 대상: Raspberry Pi 5 8GB, CPU 추론, 공식 Active Cooler, 320×240 애니메이션 UI, 한국어 캐릭터 대화와 향후 로컬 ASR/TTS.
+개정일: 2026-11-14 (기존 조사: 2026-10-22). 대상: Raspberry Pi 5 8GB, CPU 추론, 320×240 애니메이션 UI, 한국어 캐릭터 대화와 향후 로컬 ASR/TTS. 공식 Active Cooler 사용을 계획 조건으로 두되 장착·냉각 성능은 별도 확인한다.
 
-**이 문서는 선정·설정 제안이다. 실제 Pi에서 모델을 실행하거나 속도·메모리·한국어 품질을 측정하지 않았다. 모델 다운로드, 설치, 서비스 시작, 앱 설정 변경도 하지 않았다.** 최신 모델 전체의 순위표가 아니라 이 프로젝트의 짧은 음성 대화를 위한 보수적인 시작점이다.
+이번 개정은 A1이 전달한 실기기 RAM 7.9 GiB / 가용 7.4 GiB, Debian 13 aarch64 환경을 반영한다. 사용자 장치는 터치 HDMI이며 마이크·스피커가 없어 실제 음성 왕복 검증은 보류한다. Qwen 원제작 [1.7B 카드](https://huggingface.co/Qwen/Qwen3-1.7B)·[0.6B 카드](https://huggingface.co/Qwen/Qwen3-0.6B)의 Apache-2.0 표기와 아래 두 배포 파일의 크기를 2026-11-14 재확인했다. 다른 비교 후보의 정보는 기존 조사 범위이며 이번에 재선정하지 않았다.
+
+**이 문서는 후보 제안과 제한된 텍스트 실측 기록이다.** 2026-11-14 A0가 공식 ARM64 서버와 1.7B GGUF를 내려받아 해시를 확인하고 Pi에서 고정 한국어 프롬프트를 두 번 실행했다. API/어댑터 경로는 성공했지만 한국어 품질·지연 분포·음성 왕복 합격을 의미하지 않는다. 서비스는 등록하지 않았고 UI의 `voice.enabled=false`를 유지했다. 다른 후보는 실행하지 않았다. 최신 모델 전체의 순위표가 아니라 이 프로젝트의 짧은 음성 대화를 위한 보수적인 시작점이다.
 
 ## 1. 우선 선택
 
@@ -26,6 +28,8 @@ Qwen3 공식 자료는 한국어를 지원 언어에 포함하고 역할극·지
 | Qwen3.5-2B / 최신 계열 비교 후보 | Unsloth의 `Qwen3.5-2B-Q4_K_M.gguf` | 1.28 GB | Apache-2.0. 주력과 별도로 호환성·품질·지연 검증 |
 
 파일 확인 출처: [ggml-org 1.7B](https://huggingface.co/ggml-org/Qwen3-1.7B-GGUF/tree/main), [Unsloth 0.6B](https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/tree/main), [Qwen 1.5B](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/tree/main), [Unsloth 4B](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/tree/main), [Unsloth 3.5-2B](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/tree/main).
+
+2026-11-14 재확인: ggml-org의 `Qwen3-1.7B-Q4_K_M.gguf`는 **1.28 GB**, Unsloth의 `Qwen3-0.6B-Q4_K_M.gguf`는 **397 MB**로 표시되며 두 배포 저장소도 Apache-2.0을 표기한다. 원제작자 Qwen 모델 카드와 양자화 배포자는 구분한다. 확인된 8GB RAM에서 UI·향후 ASR/TTS 여유를 남기기 위해 기존 주력 1.7B / 대체 0.6B 순서를 유지한다. 1.7B의 제한된 두 요청 실측은 아래에 기록했으며, 0.6B 비교·한국어 품질 점수·지연 분포는 미측정이다.
 
 주의: 확인 시점의 [Qwen 공식 1.7B GGUF](https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/tree/main)와 [공식 0.6B GGUF](https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/tree/main)는 Q8_0 파일을 제공한다. 위의 Q4_K_M을 이 저장소에서 받을 수 있다고 가정하지 않는다. 전체 저장소 크기나 자동 선택된 기본 양자화를 원하는 단일 파일 크기와 혼동하지 않는다.
 
@@ -52,7 +56,7 @@ Qwen3 공식 자료는 한국어를 지원 언어에 포함하고 역할극·지
 - 여유 메모리 목표: 작업 중 `MemAvailable` 1 GiB 이상. 이는 프로젝트의 초기 합격 기준이지 제조사 보장이 아니다.
 - 나머지를 LLM 가중치, KV 캐시, 계산 버퍼, 런타임에 배분한다. 1.28 GB 파일은 약 1.19 GiB이고 **LLM 전체가 1.19 GiB라는 뜻은 아니다**.
 
-처음에는 컨텍스트 2,048, 동시 요청 1개로 시작한다. 실제 필요가 확인되면 4,096과 비교한다. 모델 카드의 32K/256K는 가능한 상한 설명이지 Pi 권장 설정이 아니다. 컨텍스트는 시스템 지시·사용자 입력·대화 이력·출력을 모두 포함한다. 현 앱은 과거 대화를 전송하지 않으므로 긴 컨텍스트만 켜도 기억력이 생기지 않는다.
+처음에는 컨텍스트 2,048, 동시 요청 1개로 시작한다. 실제 필요가 확인되면 4,096과 비교한다. 모델 카드의 32K/256K는 가능한 상한 설명이지 Pi 권장 설정이 아니다. 컨텍스트는 시스템 지시·사용자 입력·대화 이력·출력을 모두 포함한다. 현 앱은 캐릭터별 RAM 기억에서 최대 4개 완결 턴 / 8,192 UTF-8 바이트의 이력을 전송한다. 바이트 제한은 토큰 제한이 아니므로 긴 입력·이력이 2,048 컨텍스트를 넘지 않는지 서버 토크나이저 기준으로 확인한다. 재생 성공·세대/캐릭터 일치 때만 기억하며 취소·실패·데모는 저장하지 않는다. [기억 계약](CONVERSATION_MEMORY.md)
 
 ASR → LLM → TTS 순차 실행을 유지하고 주력·대체 모델 서버를 동시에 상주시켜 메모리를 낭비하지 않는다. 교체는 이전 서버 종료 후 명시적으로 수행한다. 캐릭터 스킨마다 같은 LLM을 중복 로드하지 않는다. swap 사용 증가·OOM·UI 프레임 끊김이 발생하면 출력/컨텍스트/음성 모델부터 줄인다. 더 큰 swap을 성능 해결책으로 간주하지 않는다.
 
@@ -80,7 +84,7 @@ llama-server \
 - `LocalLLM`은 `http://127.0.0.1:8080/v1/chat/completions`에 비스트리밍 요청을 보내고 `choices[0].message.content`를 읽는다. 위 서버의 `--alias local`은 앱 기본 모델 이름과 맞는다.
 - 숫자 loopback만 허용한다. `localhost`나 LAN 주소로 바꾸지 않는다. OpenAI 형태의 JSON을 쓸 뿐 OpenAI API·키를 사용하는 구조가 아니다.
 - 앱이 읽는 LLM 설정은 `voice.llm_endpoint`, `voice.llm_model`이다. 기존 voice 항목을 보존하고 이 키만 맞춘다. ASR/TTS가 없는 상태에서 `voice.enabled=true`만 설정한다고 음성 대화가 완성되지는 않는다.
-- **현재 앱 기본 LLM 제한은 20초 socket inactivity timeout, 160 출력 토큰이다.** `app.py`는 생성 시 timeout/max_tokens를 넘기지 않는다. config에 `llm_timeout`, `llm_max_tokens` 같은 임의 키를 더해도 현재는 반영되지 않는다.
+- **현재 앱 기본 LLM 제한은 요청 경과시간 기준 20초 wall-clock budget, 160 출력 토큰이다.** 헤더·본문 대기를 포함하며, watcher가 약 20ms 간격으로 취소/기한을 확인해 socket shutdown으로 읽기를 중단한다. 연결 수립은 남은 기한 또는 최대 250ms로 제한된다. OS 스케줄링을 포함한 hard real-time 보장은 아니다. `app.py`는 생성 시 timeout/max_tokens를 넘기지 않는다. config에 `llm_timeout`, `llm_max_tokens` 같은 임의 키를 더해도 현재는 반영되지 않는다.
 - 짧은 말풍선·음성에는 64–96 출력 토큰을 시험하고 필요 시 128로 늘리는 것을 권한다. 토큰 수는 한국어 글자 수가 아니며 문장이 중간에 잘리지 않는지도 검사한다. 서버 기본 생성 길이만 설정해 앱 요청의 명시적 `max_tokens=160`이 반드시 제한된다고 가정하지 않는다.
 - 어댑터 자체를 별도 통합 코드에서 사용할 경우 다음처럼 지정할 수 있다. **아래 코드는 현 UI 앱 설정을 바꿔 주지 않으며 실행하지 않았다.** 60초는 초기 시험용 여유이지 사용자 응답 목표가 아니다.
 
@@ -96,7 +100,7 @@ llm = LocalLLM(
 )
 ```
 
-현재 앱은 답 전체가 끝나야 TTS를 시작한다. 서버의 첫 토큰이 빨라도 실제 첫 음성은 늦을 수 있다. HTTP 취소도 즉시 중단을 보장하지 않는다. 스트리밍·문장별 TTS·엄격한 wall-clock deadline·history 관리는 별도 구현 항목이며 이 문서 작성으로 완료된 기능이 아니다.
+현재 앱은 답 전체가 끝나야 TTS를 시작한다. 서버의 첫 토큰이 빨라도 실제 첫 음성은 늦을 수 있다. HTTP 경과시간 기한·취소 watcher와 제한된 캐릭터별 history 관리는 구현돼 있으며 mock/loopback 회귀 검증과 실제 Pi 모델 성능은 구분한다. 클라이언트 연결을 닫아도 독립 모델 서버의 생성·메모리 해제가 즉시 멈춘다는 보장은 없다. 스트리밍·문장별 TTS는 별도 구현 항목이다. [음성 계약과 검증](VOICE_BACKENDS.md)
 
 ## 6. 캐릭터 말투와 화면
 
@@ -110,7 +114,19 @@ llm = LocalLLM(
 
 ### 기록할 환경
 
-Pi 5 8GB, OS/커널 64비트 버전, 실제 CPU 클록, 공식 Active Cooler 동작, 전원·저장장치, ambient 온도, llama.cpp 커밋/빌드 옵션, GGUF 리비전·SHA-256, 양자화 종류, 컨텍스트, 스레드, 프롬프트 토큰 수를 남긴다. 지금은 이에 대한 측정값이 없다.
+Pi 5 8GB, OS/커널 64비트 버전, 실제 CPU 클록, 공식 Active Cooler 동작, 전원·저장장치, ambient 온도, llama.cpp 커밋/빌드 옵션, GGUF 리비전·SHA-256, 양자화 종류, 컨텍스트, 스레드, 프롬프트 토큰 수를 남긴다. 이번에 확인한 환경·서버/모델 설정은 아래에 기록했다. 냉각·온도·클록과 통계 벤치는 별도 확인이 필요하다.
+
+### 2026-11-14 Pi 텍스트 요청 2회
+
+A0가 Debian 13 aarch64 Pi 8GB에서 기존 UI를 동시에 실행하며 측정했다. 원본 [result.json](verification/pi-20261114/llm-text-1/result.json)과 [server.log](verification/pi-20261114/llm-text-1/server.log)를 보존한다.
+
+- 서버: 공식 [b12375 ARM64 CPU 배포](https://github.com/ggml-org/llama.cpp/releases/tag/b12375), 18,963,094 bytes, MIT. archive SHA-256 `122ae6ea1a24d713ca9a3e9094fcc1c766e6547373a7356f97668f24310daf13` 일치, `ldd` 정상, `--version`은 `1.0.0-dev`, build 12375, commit `9d25e0014` 확인.
+- 모델: ggml-org의 [고정 1.7B Q4_K_M 파일](https://huggingface.co/ggml-org/Qwen3-1.7B-GGUF/resolve/daeb8e2d528a760970442092f6bf1e55c3b659eb/Qwen3-1.7B-Q4_K_M.gguf), revision `daeb8e2d528a760970442092f6bf1e55c3b659eb`, 1,282,439,264 bytes. SHA-256 `d2387ca2dbfee2ffabce7120d3770dadca0b293052bc2f0e138fdc940d9bc7b5` 일치. [Qwen 원제작 카드](https://huggingface.co/Qwen/Qwen3-1.7B)와 배포 저장소는 Apache-2.0 표기.
+- 설정: `127.0.0.1:18080`, CPU `-t 3 -tb 3`, ctx 2048, slot 1, `-ngl 0`, `enable_thinking=false`, alias local. 실제 `LocalLLM` 어댑터, 요청 기한 20초, 출력 상한 96토큰, history 없음.
+- readiness **4.629761초**; 비스트리밍 완료 initial **4.705039초**, warm **4.688073초**. 같은 프롬프트를 반복한 2개 표본이므로 p50/p95·TTFT·tok/s나 일반 성능으로 해석하지 않는다. warm은 프롬프트 캐시 영향을 받을 수 있다.
+- 서버 프로세스 peak RSS **2,398,160 KiB**, 종료 직전 RSS **2,376,512 KiB**. UI·OS·향후 ASR/TTS를 합친 전체 RAM 사용량이 아니다. TERM 종료 코드 0, 서비스 등록 없음.
+
+첫 응답은 “안녕! 오늘은 작은 아이디어를 나누는 것처럼 보여야 할까요?”로 요청에 비해 어색했다. 두 번째는 함께 읽는 책·먹는 음식을 제안했다. 두 요청의 API/어댑터 성공과 한국어 품질 합격은 별도다. 마이크·스피커가 없어 녹음·ASR·한국어 TTS·재생·전체 음성 왕복은 여전히 미검증이다.
 
 ### 처리량과 사용자 지연을 분리
 
@@ -133,7 +149,7 @@ llama-bench -m /absolute/path/Qwen3-1.7B-Q4_K_M.gguf \
 
 | 모델/리비전 | t / ctx / 출력 제한 | pp / tg tok/s | TTFT p50/p95 | LLM 완료 p95 | 첫 음성 p95 | peak RAM / 최소 MemAvailable | 한국어 점수 / 문제 |
 |---|---|---|---|---|---|---|---|
-| 미측정 | — | — | — | — | — | — | 실제 Pi에서 작성 |
+| Qwen3-1.7B / daeb8e2 (2요청) | t3, tb3 / 2048 / 96 | 미측정 | 미측정 | 미측정 (개별 4.705039초 / 4.688073초) | 미측정 | 서버 peak RSS 2,398,160 KiB / 최소 가용량 미측정 | 점수 미측정, 첫 응답 어색함 |
 
 최종 선택은 **한국어 품질 + 첫 음성 지연 + UI 안정성**으로 내린다. PC/GPU 벤치, 다른 Pi 보드, 다른 양자화의 tok/s를 이 기기의 측정치로 옮겨 쓰지 않는다.
 

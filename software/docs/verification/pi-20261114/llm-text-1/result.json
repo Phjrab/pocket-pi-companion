@@ -1,0 +1,78 @@
+{
+  "success": true,
+  "text_only": true,
+  "endpoint": "http://127.0.0.1:18080/v1/chat/completions",
+  "request_config": {
+    "model": "local",
+    "timeout_seconds": 20,
+    "max_tokens": 96,
+    "system_prompt": "한국어로 친근하게 한 문장만 답하세요. 생각 과정과 마크다운은 출력하지 마세요.",
+    "prompt": "안녕! 오늘 함께 할 수 있는 소소한 일 하나를 한국어 한 문장으로 제안해 줘.",
+    "history": []
+  },
+  "requests": [
+    {
+      "phase": "initial",
+      "success": true,
+      "reply": "안녕! 오늘은 작은 아이디어를 나누는 것처럼 보여야 할까요?",
+      "elapsed_seconds": 4.705039168999974,
+      "rss_after": {
+        "VmHWM": 2398160,
+        "VmRSS": 2376432
+      }
+    },
+    {
+      "phase": "warm",
+      "success": true,
+      "reply": "안녕! 오늘은 작은 시간을 함께 보내는 것도 좋고, 함께 읽는 책이나 함께 먹는 음식을 추천해줄 수 있어요.",
+      "elapsed_seconds": 4.6880733499997405,
+      "rss_after": {
+        "VmHWM": 2398160,
+        "VmRSS": 2376512
+      }
+    }
+  ],
+  "rss_units": "KiB",
+  "rss_scope": "server process only",
+  "command": [
+    "/home/pi/pocket-pi-validation-20261114/local-ai/llama-b12375/llama-server",
+    "-m",
+    "/home/pi/pocket-pi-validation-20261114/local-ai/Qwen3-1.7B-Q4_K_M.gguf",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "18080",
+    "--alias",
+    "local",
+    "-ngl",
+    "0",
+    "-t",
+    "3",
+    "-tb",
+    "3",
+    "-c",
+    "2048",
+    "-np",
+    "1",
+    "--jinja",
+    "--chat-template-kwargs",
+    "{\"enable_thinking\":false}",
+    "--no-webui"
+  ],
+  "model_bytes": 1282439264,
+  "pid": 32347,
+  "ready_elapsed_seconds": 4.629760909999732,
+  "rss_ready": {
+    "VmHWM": 2398160,
+    "VmRSS": 2369680
+  },
+  "rss_before_stop": {
+    "VmHWM": 2398160,
+    "VmRSS": 2376512
+  },
+  "shutdown": {
+    "signal": "TERM",
+    "returncode": 0
+  },
+  "total_elapsed_seconds": 14.188541768999585
+}

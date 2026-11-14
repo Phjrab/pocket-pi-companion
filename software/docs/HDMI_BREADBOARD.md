@@ -18,10 +18,16 @@ python -m pocket_pi.app --mode hdmi --config config/hdmi.json \
 ```
 
 Python 3.11+, Tk (`python3-tk` on Debian/Pi OS), and Pillow are required.
+Check both `import tkinter` and `from PIL import ImageTk`: a distribution's
+minimal Pillow package can omit the Tk bridge even when Tk itself is installed.
+Install the complete Pillow wheel in the project venv instead of replacing
+system Python packages.
 Korean text needs a suitable font such as `fonts-noto-cjk`. The source checkout
 must include the private character assets; missing originals are reported with
 text, never replaced with invented character artwork. Voice is initially a
 labelled demo, not working microphone/LLM/TTS inference.
+The renderer also checks `~/.local/share/fonts/NotoSansCJK-Regular.ttc`, allowing
+a user-scoped Noto CJK installation when system package installation is unavailable.
 
 `--mode hdmi` never creates the SPI LCD/IRQ/backlight driver. Empty `peripherals`
 imports no GPIO/I2C libraries and does not require `--hardware-confirmed`.
@@ -37,6 +43,23 @@ Legacy `hardware` settings are deliberately not applied in HDMI mode.
 - HDMI monitor brightness must be changed on the monitor. The menu displays
   `MONITOR CONTROL` and does not cycle the old SPI PWM brightness value.
 - Simulated T/D/L keys remain test inputs, not sensor measurements.
+
+### Large touchscreen layout
+
+At 960×720 or larger, the desktop/HDMI frontend uses native Korean text and
+56-pixel touch buttons around the original 4:3 character scene. Character
+selection, favorites, labelled voice demo, cancel/wake and settings are directly
+accessible. The header offers fullscreen switching and app exit. Settings use
+six entries per page, including windowed/exit controls. Smaller windows keep
+the compact layout and its mapped scene input. Native buttons keep their normal
+keyboard actions; global shortcuts do not also fire on a focused button.
+
+On a touch-only Pi, check whether the OS keyboard is occupying the work area
+before judging window sizes. Folding the keyboard can restore the full area;
+do not switch display servers or change monitor modes to work around it.
+
+The artwork stays original; native text/buttons are sharper than scaling the
+old bitmap UI, but cached artwork resolution still limits character detail.
 
 ## 2. SSH workflow for Codex
 
@@ -89,9 +112,20 @@ claim that these pins match the user's breadboard:
 Install `pip install -e '.[breadboard]'` only when using these interfaces, and
 launch with `--mode hdmi --config /path/to/local.json --hardware-confirmed`.
 The flag acknowledges prior electrical checks; it does not prove safe wiring.
-No sensor enabled means no flag is needed. `enabled` must be a JSON boolean.
-Unknown keys, duplicate GPIO, reserved I2C pins and overlapping I2C addresses
-are rejected before any hardware is opened.
+With no peripherals enabled, no flag is needed. `enabled` must be a JSON boolean.
+Unknown keys, duplicate GPIO, reserved GPIO 2/3 and overlapping I2C addresses
+are rejected before any hardware is opened. Supported 7-bit addresses are
+ADXL345 `0x53`/`0x1D` (JSON decimal `83`/`29`) and BH1750 `0x23`/`0x5C`
+(`35`/`92`); other addresses are rejected, including otherwise valid I2C
+addresses. These checks do not identify an unknown module at a supported
+address. ADXL345 also checks its device ID before sending configuration writes;
+BH1750 has no equivalent identity check in this adapter.
+
+The default sensor bus is `1`. The GPIO conflict check reserves BCM 2/3 whenever
+an I2C sensor is selected; it does not discover bus-to-pin mappings, active
+overlays, or pins used by other applications. A different accepted `bus` number
+does not establish that its pins are conflict-free. Verify the actual bus,
+overlay and SDA/SCL wiring before enabling it; the app does not change overlays.
 
 Unavailable or failing **selected** devices produce a terminal warning and are
 disabled for this run. Other devices and the display keep running. No fake
@@ -101,15 +135,52 @@ window opened despite a warning. Amp starts off and is disabled on cancellation
 and exit. HDMI audio/USB audio need no GPIO amp-enable entry. Actual audio driver
 and ALSA device configuration are separate from this flag.
 
-## Remaining device acceptance checklist
+On initialization failure, runtime failure or normal shutdown, a sensor that
+may have entered measurement mode receives a best-effort stop command before
+its bus handle is closed: ADXL345 standby or BH1750 power down. An ADXL345 ID
+mismatch receives no writes. If stopping fails, a `shutdown unconfirmed`
+warning is emitted and cleanup continues for other resources. Closing the host
+bus handle is not a physical power disconnect, and these commands cannot
+guarantee that a disconnected or failed module has stopped measuring.
 
-- [ ] Pi OS/architecture and local graphical session identified
-- [ ] HDMI startup, resize/fullscreen and input visually confirmed
-- [ ] Original assets loaded without missing-asset messages
+Sensor reads and stop commands are synchronous. An exception disables the
+affected component, but a slow or blocked I2C transaction can delay the GUI,
+cancel input and shutdown until the call returns. There is no app-level I2C
+deadline or worker isolation in this version. Mock error-isolation tests do not
+prove responsiveness during a physical bus fault.
+
+### Sensor expansion order
+
+1. Establish sensor-free HDMI/input and the actual audio path first.
+2. Confirm owned parts, module voltage compatibility and wiring. Add buttons
+   only if needed; use an amp-enable entry only for a confirmed enable circuit.
+3. Enable and verify one supported sensor at a time. Check its address, reported
+   tilt/light values, disconnection behavior and restart before combining devices.
+4. Before adding other sensor models, provide their explicit protocol/voltage
+   requirements, initialization and shutdown contract, bus/pin allocation and
+   mocked fault cases. Analog-only sensors need a separately chosen ADC.
+   Investigate bounded I2C execution before relying on GUI cancellation during
+   bus faults. Additional drivers and wiring remain future work.
+
+Protocol references: [ADXL345 data sheet](https://www.analog.com/media/en/technical-documentation/data-sheets/adxl345.pdf)
+and [Linux BH1750 driver](https://github.com/torvalds/linux/blob/master/drivers/iio/light/bh1750.c).
+
+## Device acceptance checklist (2026-11-14)
+
+- [x] Pi OS/architecture and local graphical session identified
+- [x] Live HDMI-session startup, resize/fullscreen and synthetic input checked
+- [x] Original assets visually confirmed in app-region captures
+- [ ] User confirms physical screen and finger input
 - [ ] Actual microphone, speaker and volume tested
-- [ ] ASR/LLM/Korean TTS installed and latency measured
+- [x] Local LLM text-only path measured (two samples, not quality acceptance)
+- [ ] ASR/Korean TTS and complete voice round-trip latency measured
 - [ ] Each selected sensor's wiring and values verified separately
 - [ ] Power, thermals, disconnection/restart and long-running behavior checked
 
-These are unverified until performed on the real Pi. VM tests and mock devices
-are not electrical, timing or hardware compatibility certification.
+Unchecked items remain unverified. VM tests and mock devices are not electrical,
+timing or hardware compatibility certification.
+
+For the dated device-specific results, environment limitations and screenshots,
+see [the Pi integration report](verification/PI_VALIDATION_20261114.md).
+An HDMI video connection alone does not establish a working touch interface;
+check the monitor's input connection and actual touch events separately.
