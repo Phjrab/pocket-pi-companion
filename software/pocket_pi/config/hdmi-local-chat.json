@@ -6,7 +6,7 @@
     "enabled": true,
     "endpoint": "http://127.0.0.1:18080/v1/chat/completions",
     "model": "local",
-    "timeout": 20,
+    "timeout": 90,
     "max_tokens": 96
   }
 }

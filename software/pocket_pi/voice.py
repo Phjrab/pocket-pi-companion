@@ -56,8 +56,8 @@ def validate_text_chat_config(config):
     if (not isinstance(endpoint, str) or not endpoint
             or any(char.isspace() or ord(char) < 32 for char in endpoint)):
         raise ValueError('text_chat.endpoint must be numeric loopback HTTP')
-    if type(timeout) not in (int, float) or not 0 < timeout <= 20:
-        raise ValueError('text_chat.timeout must be a number in (0, 20]')
+    if type(timeout) not in (int, float) or not 0 < timeout <= 90:
+        raise ValueError('text_chat.timeout must be a number in (0, 90]')
     if type(max_tokens) is not int or not 1 <= max_tokens <= 96:
         raise ValueError('text_chat.max_tokens must be an integer in 1..96')
     if config.get('model', 'local') != 'local':
@@ -249,7 +249,7 @@ class WhisperASR:
 class LocalLLM:
     """Direct numeric-loopback HTTP only: no proxies, redirects, DNS, cloud API."""
     def __init__(self, endpoint="http://127.0.0.1:8080/v1/chat/completions",
-                 model="local", timeout=20, max_tokens=160, connection_factory=None,
+                 model="local", timeout=90, max_tokens=160, connection_factory=None,
                  system_prompt="한국어로 짧고 친근하게 답하세요. 두 문장 이내로 답하세요.", history=()):
 
         parsed = urlsplit(endpoint)
