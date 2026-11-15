@@ -4,7 +4,7 @@ const fs = require('fs');
 const source = fs.readFileSync('software/pocket_pi/three_d_web/app.js','utf8');
 const choose = source.slice(source.indexOf('function chooseClip()'), source.indexOf('function postEvent('));
 const run = new Function('assert', `
-let snapshot={animation:true,mood:'idle',emotion:'neutral'}, active=null, staticPose=false;
+let snapshot={animation:true,mood:'idle',emotion:'neutral'}, active=null, currentAction=null, staticPose=false;
 let model={userData:{pocketPiClips:['Idle','Talk'].map(name=>({name}))}};
 let time=7, resets=0;
 let mixer={stopAllAction(){},clipAction(){return {reset(){return this},play(){return this}}},setTime(n){time=n;resets++}};

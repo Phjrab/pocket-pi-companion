@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
-const report = (status, message='') => fetch('./status', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status,message})}).catch(()=>{});
-window.pocketPi3D = {ready:false,character:null,clip:null,fps:0,error:null};
-let renderer, scene, camera, model, mixer, active, token=0, snapshot={}, stopped=false, staticPose=false;
-let pendingEvent=Promise.resolve(), lastFrame=0, lastFps=0, frames=0, lastState=0;
+const report = (status, message='', diagnostics=null) => fetch('./status', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(diagnostics ? {status,diagnostics} : {status,message})}).catch(()=>{});
+window.pocketPi3D = {ready:false,character:null,clip:null,fps:0,frames:0,animationTime:0,animation:false,visible:false,renderSize:[0,0],error:null};
+let renderer, scene, camera, model, mixer, active, currentAction, token=0, snapshot={}, stopped=false, staticPose=false;
+let pendingEvent=Promise.resolve(), lastFrame=0, lastFps=0, frames=0, lastState=0, lastDiagnostic=0;
 function fail(error) {if(stopped)return; stopped=true; window.pocketPi3D.ready=false; window.pocketPi3D.error=String(error); report('error',String(error));}
 function dispose(root, mx) {
   if (!root) return;
@@ -25,7 +25,7 @@ async function load(name) {
     // Dispose the entire previous group with the model on next replacement.
     model.userData.pocketPiGroup=group;
     camera.position.set(0,0,Math.max(size.x,size.y)*2.4);camera.lookAt(0,0,0);
-    model.userData.pocketPiClips=g.animations; active=null; staticPose=false; window.pocketPi3D.character=name;
+    model.userData.pocketPiClips=g.animations; active=null; currentAction=null; staticPose=false; window.pocketPi3D.character=name;
     chooseClip();
     if (!stopped && !window.pocketPi3D.ready) {window.pocketPi3D.ready=true;report('ready');}
   } catch(e){if(generation===token)fail(e);}
@@ -39,7 +39,7 @@ function chooseClip() {
     if(!clip){fail('Missing clip: '+name);return;}
     mixer.stopAllAction();const action=mixer.clipAction(clip).reset();
     if(name==='Wave'||name==='Hop'){action.setLoop(THREE.LoopOnce,1);action.clampWhenFinished=true;}
-    action.play(); active=name;window.pocketPi3D.clip=name;
+    action.play(); currentAction=action;active=name;window.pocketPi3D.clip=name;
   }
   if (!snapshot.animation && !staticPose) {mixer.setTime(0);staticPose=true;}
   else if (snapshot.animation) staticPose=false;
@@ -59,11 +59,18 @@ async function updateState(now) {
 function frame(now){requestAnimationFrame(frame);if(stopped)return;
   updateState(now);const interval=snapshot.mood==='think'?1000/15:1000/30;
   if(now-lastFrame<interval)return;const dt=lastFrame?Math.min((now-lastFrame)/1000,.1):0;lastFrame=now;
-  if(!snapshot.active||snapshot.cleaning)return;
+  if(!snapshot.active||snapshot.cleaning){window.pocketPi3D.visible=false;return;}
   try {const w=innerWidth,h=innerHeight;if(w<1||h<1)return;
     if(renderer.domElement.width!==w||renderer.domElement.height!==h){renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
     if(snapshot.animation)mixer?.update(dt);renderer.render(scene,camera);
     frames++;if(now-lastFps>=1000){window.pocketPi3D.fps=frames*1000/(now-lastFps);frames=0;lastFps=now;}
+    if (model && window.pocketPi3D.ready && !updateState.loading && snapshot.character === window.pocketPi3D.character && currentAction) {
+      const d=window.pocketPi3D;
+      d.frames++;d.animationTime=currentAction.time;d.animation=!!snapshot.animation;
+      d.visible=document.visibilityState==='visible';d.renderSize=[renderer.domElement.width,renderer.domElement.height];
+      if(now-lastDiagnostic>=1000){lastDiagnostic=now;const {character,clip,fps,frames,animationTime,animation,visible,renderSize}=d;
+        report('ready','',{character,clip,fps,frames,animationTime,animation,visible,renderSize});}
+    }
   }catch(e){fail(e);}
 }
 try {
@@ -75,6 +82,7 @@ try {
  renderer.domElement.onpointermove=e=>{if(e.buttons)postEvent('pointer_move',e)};
  renderer.domElement.onpointerup=e=>postEvent('pointer_up',e);
  renderer.domElement.onpointercancel=()=>postEvent('cancel');
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)window.pocketPi3D.visible=false;});
  window.addEventListener('keydown',e=>{if(e.key==='Escape')postEvent('cancel')});
  window.addEventListener('pagehide',()=>{stopped=true;token++;dispose(model,mixer);renderer.dispose();});
  requestAnimationFrame(frame);
