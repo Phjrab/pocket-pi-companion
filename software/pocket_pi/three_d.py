@@ -1,0 +1,248 @@
+"""Optional X11 Chromium child view. All Tk/Xlib work occurs in poll() on Tk's thread."""
+import ctypes
+import ctypes.util
+import http.server
+import json
+import math
+import os
+from pathlib import Path
+import queue
+import secrets
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from urllib.parse import urlsplit
+
+CHARACTERS = ('chiikawa', 'usagi', 'speaki', 'hachiware', 'kurimanju')
+VENDOR = ('three.module.js', 'GLTFLoader.js', 'BufferGeometryUtils.js')
+FIELDS = ('character', 'mood', 'emotion', 'sleeping', 'animation', 'active', 'cleaning')
+
+
+def assets(root):
+    root = Path(root).resolve(strict=True)
+    web = Path(__file__).with_name('three_d_web').resolve()
+    routes = {}
+    def add(url, path, boundary, mime):
+        path = path.resolve(strict=True)
+        if not path.is_relative_to(boundary) or not path.is_file() or path.stat().st_size > 64 * 1024 * 1024:
+            raise ValueError('Invalid asset: ' + url)
+        routes[url] = (mime, path.read_bytes())
+    add('', web / 'index.html', web, 'text/html; charset=utf-8')
+    add('app.js', web / 'app.js', web, 'text/javascript; charset=utf-8')
+    for name in CHARACTERS:
+        add('models/' + name + '.glb', root / (name + '.glb'), root, 'model/gltf-binary')
+    for name in VENDOR:
+        add('vendor/' + name, root / 'viewer' / 'vendor' / name, root, 'text/javascript; charset=utf-8')
+    return routes
+
+
+def handler_for(view, routes, token):
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *args): pass
+        def route(self):
+            if self.headers.get('Host') != '127.0.0.1:' + str(self.server.server_port): return None
+            origin = self.headers.get('Origin')
+            if origin not in (None, 'http://127.0.0.1:' + str(self.server.server_port)): return None
+            path = urlsplit(self.path)
+            prefix = '/' + token + '/'
+            if path.query or path.fragment or not path.path.startswith(prefix): return None
+            return path.path[len(prefix):]
+        def send_data(self, code, content, kind='application/json'):
+            self.send_response(code); self.send_header('Content-Type', kind)
+            self.send_header('Content-Length', str(len(content))); self.send_header('Cache-Control', 'no-store')
+            self.send_header('X-Content-Type-Options', 'nosniff')
+            self.send_header('Content-Security-Policy', "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' blob: data:; base-uri 'none'; frame-ancestors 'none'")
+            self.end_headers(); self.wfile.write(content)
+        def do_GET(self):
+            route = self.route()
+            if route == 'state':
+                with view._lock: data = json.dumps(view._snapshot).encode()
+                return self.send_data(200, data)
+            if route in routes:
+                kind, data = routes[route]; return self.send_data(200, data, kind)
+            self.send_error(404)
+        def do_POST(self):
+            route = self.route()
+            if route not in ('event', 'status') or self.headers.get('Origin') != 'http://127.0.0.1:' + str(self.server.server_port):
+                return self.send_error(403)
+            try:
+                n = int(self.headers.get('Content-Length', '0'))
+                if not 0 < n <= 1024: raise ValueError()
+                data = json.loads(self.rfile.read(n))
+                if not isinstance(data, dict): raise ValueError()
+                if route == 'event':
+                    name = data.get('type')
+                    if name not in ('pointer_down', 'pointer_move', 'pointer_up', 'cancel'): raise ValueError()
+                    if name != 'cancel':
+                        x, y = data.get('x'), data.get('y')
+                        if type(x) not in (int, float) or type(y) not in (int, float) or not math.isfinite(x) or not math.isfinite(y) or not (0 <= x < 320 and 0 <= y < 240): raise ValueError()
+                        event = (name, (int(x), int(y)))
+                    else: event = (name, None)
+                    view._events.put_nowait(event)
+                else:
+                    if data.get('status') not in ('ready', 'error'): raise ValueError()
+                    with view._lock:
+                        if data['status'] == 'ready': view._web_ready = True
+                        else: view.error = '3D viewer: ' + str(data.get('message', 'unknown error'))[:300]
+            except (ValueError, TypeError, json.JSONDecodeError, queue.Full): return self.send_error(400)
+            self.send_data(200, b'{}')
+    return Handler
+
+
+class X11:
+    def __init__(self):
+        lib = ctypes.util.find_library('X11')
+        if not lib: raise RuntimeError('X11 library unavailable')
+        self.x = ctypes.CDLL(lib)
+        specs = {'XOpenDisplay': ([ctypes.c_char_p], ctypes.c_void_p), 'XDefaultRootWindow': ([ctypes.c_void_p], ctypes.c_ulong),
+                 'XQueryTree': ([ctypes.c_void_p, ctypes.c_ulong, ctypes.POINTER(ctypes.c_ulong), ctypes.POINTER(ctypes.c_ulong), ctypes.POINTER(ctypes.POINTER(ctypes.c_ulong)), ctypes.POINTER(ctypes.c_uint)], ctypes.c_int),
+                 'XInternAtom': ([ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int], ctypes.c_ulong),
+                 'XGetWindowProperty': ([ctypes.c_void_p, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_long, ctypes.c_long, ctypes.c_int, ctypes.c_ulong, ctypes.POINTER(ctypes.c_ulong), ctypes.POINTER(ctypes.c_int), ctypes.POINTER(ctypes.c_ulong), ctypes.POINTER(ctypes.c_ulong), ctypes.POINTER(ctypes.POINTER(ctypes.c_ubyte))], ctypes.c_int),
+                 'XFree': ([ctypes.c_void_p], ctypes.c_int), 'XReparentWindow': ([ctypes.c_void_p, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_int, ctypes.c_int], ctypes.c_int),
+                 'XMoveResizeWindow': ([ctypes.c_void_p, ctypes.c_ulong, ctypes.c_int, ctypes.c_int, ctypes.c_uint, ctypes.c_uint], ctypes.c_int),
+                 'XMapWindow': ([ctypes.c_void_p, ctypes.c_ulong], ctypes.c_int), 'XUnmapWindow': ([ctypes.c_void_p, ctypes.c_ulong], ctypes.c_int),
+                 'XFlush': ([ctypes.c_void_p], ctypes.c_int), 'XSync': ([ctypes.c_void_p, ctypes.c_int], ctypes.c_int), 'XSetErrorHandler': ([ctypes.c_void_p], ctypes.c_void_p), 'XCloseDisplay': ([ctypes.c_void_p], ctypes.c_int)}
+        for name, (args, result) in specs.items():
+            fn = getattr(self.x, name); fn.argtypes = args; fn.restype = result
+        self.d = self.x.XOpenDisplay(None)
+        if not self.d: raise RuntimeError('Cannot open X11 display')
+        self.root = self.x.XDefaultRootWindow(self.d); self.atom = self.x.XInternAtom(self.d, b'_NET_WM_PID', 1)
+    def _find(self, pid):
+        if not self.atom: self.atom = self.x.XInternAtom(self.d, b'_NET_WM_PID', 1)
+        if not self.atom: return None
+        def search(window, depth):
+            typ=ctypes.c_ulong(); fmt=ctypes.c_int(); count=ctypes.c_ulong(); left=ctypes.c_ulong(); prop=ctypes.POINTER(ctypes.c_ubyte)()
+            rc=self.x.XGetWindowProperty(self.d,window,self.atom,0,1,0,0,ctypes.byref(typ),ctypes.byref(fmt),ctypes.byref(count),ctypes.byref(left),ctypes.byref(prop))
+            try:
+                if rc == 0 and prop and fmt.value == 32 and count.value and ctypes.cast(prop,ctypes.POINTER(ctypes.c_ulong))[0] == pid: return window
+            finally:
+                if prop: self.x.XFree(prop)
+            if depth == 0: return None
+            root=ctypes.c_ulong(); parent=ctypes.c_ulong(); children=ctypes.POINTER(ctypes.c_ulong)(); n=ctypes.c_uint()
+            if not self.x.XQueryTree(self.d,window,ctypes.byref(root),ctypes.byref(parent),ctypes.byref(children),ctypes.byref(n)): return None
+            try:
+                for i in range(n.value):
+                    found=search(children[i], depth-1)
+                    if found: return found
+            finally:
+                if children: self.x.XFree(children)
+            return None
+        return search(self.root, 4)
+    def _embed(self, window, parent): self.x.XReparentWindow(self.d, window, parent, 0, 0); self.x.XFlush(self.d)
+    def _show(self, window, width, height):
+        self.x.XMoveResizeWindow(self.d, window, 0, 0, max(1,width), max(1,height)); self.x.XMapWindow(self.d, window); self.x.XFlush(self.d)
+    def _hide(self, window): self.x.XUnmapWindow(self.d,window); self.x.XFlush(self.d)
+    def _guard(self, fn, *args):
+        # Xlib's default asynchronous error handler terminates the process on
+        # BadWindow. Temporarily catch errors on this main-thread operation.
+        errors = []
+        callback_type = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p)
+        callback = callback_type(lambda display, event: (errors.append(True), 0)[1])
+        previous = self.x.XSetErrorHandler(ctypes.cast(callback, ctypes.c_void_p))
+        try:
+            result = fn(*args)
+            self.x.XSync(self.d, 0)
+            if errors: raise RuntimeError('X11 window operation failed')
+            return result
+        finally:
+            self.x.XSetErrorHandler(previous)
+    def find(self, pid): return self._guard(self._find, pid)
+    def embed(self, window, parent): return self._guard(self._embed, window, parent)
+    def show(self, window, width, height): return self._guard(self._show, window, width, height)
+    def hide(self, window): return self._guard(self._hide, window)
+    def close(self): self.x.XCloseDisplay(self.d)
+
+
+class ThreeDView:
+    def __init__(self, parent, asset_root, on_event):
+        self.parent, self.asset_root, self.on_event = parent, asset_root, on_event
+        self.ready = False; self.error = None; self._lock = threading.Lock(); self._events = queue.Queue(maxsize=128)
+        self._snapshot = {}; self._web_ready = False; self._cancel = threading.Event(); self._started = False
+        self._server = self._process = self._profile = self._x = self._window = None
+        self._deadline = 0; self._last_find = 0; self._visible = False; self._size = None
+    def start(self):
+        if self._started: return
+        self._started = True; self._deadline = time.monotonic() + 10
+        threading.Thread(target=self._launch, daemon=True).start()
+    def _launch(self):
+        server = process = profile = None
+        try:
+            if not sys.platform.startswith('linux') or not os.environ.get('DISPLAY'): raise RuntimeError('3D requires Linux X11/XWayland display')
+            executable = next((shutil.which(n) for n in ('chromium', 'chromium-browser', 'google-chrome') if shutil.which(n)), None)
+            if not executable: raise RuntimeError('Chromium not found')
+            routes = assets(self.asset_root); token = secrets.token_urlsafe(32)
+            server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler_for(self, routes, token)); server.daemon_threads = True
+            profile = tempfile.TemporaryDirectory(prefix='pocket-pi-3d-')
+            process = subprocess.Popen([executable, '--ozone-platform=x11', '--no-first-run', '--no-default-browser-check', '--password-store=basic', '--disable-background-networking', '--user-data-dir='+profile.name, '--app=http://127.0.0.1:'+str(server.server_port)+'/'+token+'/'], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+            with self._lock:
+                if self._cancel.is_set(): return
+                self._server, self._profile, self._process = server, profile, process
+                server = process = profile = None
+                threading.Thread(target=self._server.serve_forever, daemon=True).start()
+        except Exception as exc:
+            with self._lock:
+                if not self._cancel.is_set(): self.error = str(exc)
+        finally: self._dispose(server, process, profile)
+    @staticmethod
+    def _dispose(server, process, profile):
+        if server: server.server_close()
+        if process:
+            try: os.killpg(process.pid, signal.SIGTERM)
+            except ProcessLookupError: pass
+            try: process.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                try: os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError: pass
+                process.wait()
+        if profile: profile.cleanup()
+    def poll(self, snapshot, width, height):
+        if self._cancel.is_set() or not self._started: return
+        clean = {k: (str(snapshot.get(k, ''))[:32] if k in ('character', 'mood', 'emotion') else bool(snapshot.get(k))) for k in FIELDS}
+        if clean['character'] not in CHARACTERS: clean['character'] = 'chiikawa'
+        if clean['mood'] not in ('idle', 'listen', 'think', 'speak', 'touch', 'tilt', 'dark', 'error'): clean['mood'] = 'idle'
+        if clean['emotion'] not in ('neutral', 'wave', 'hop'): clean['emotion'] = 'neutral'
+        with self._lock: self._snapshot = clean; process = self._process; web_ready = self._web_ready
+        if process and process.poll() is not None: self.error = 'Chromium exited before or during 3D display'
+        if not self.error and not self.ready and time.monotonic() > self._deadline: self.error = '3D startup timed out after 10 seconds'
+        if not self.error and process and not self._window and time.monotonic() - self._last_find > .2:
+            self._last_find = time.monotonic()
+            try:
+                if not self._x: self._x = X11()
+                self._window = self._x.find(process.pid)
+                if self._window: self._x.embed(self._window, self.parent.winfo_id())
+            except Exception as exc: self.error = 'X11 embedding failed: ' + str(exc)
+        if self.error:
+            self.ready = False; self.close(); return
+        self.ready = bool(self._window and web_ready)
+        if self._window:
+            visible = self.ready and bool(clean['active']) and not bool(clean['cleaning']) and width > 0 and height > 0
+            try:
+                if visible and (not self._visible or self._size != (width,height)):
+                    self._x.show(self._window, int(width), int(height)); self._size = (width,height)
+                elif not visible and self._visible: self._x.hide(self._window)
+            except Exception as exc:
+                self.error = 'X11 display failed: ' + str(exc); self.close(); return
+            self._visible = visible
+        for _ in range(32):
+            try: name, value = self._events.get_nowait()
+            except queue.Empty: break
+            if self.ready and self._visible: self.on_event(name, value)
+    def close(self):
+        if self._cancel.is_set(): return
+        self._cancel.set(); self.ready = False
+        if self._x:
+            if self._window:
+                try: self._x.hide(self._window)
+                except Exception: pass
+            self._x.close(); self._x = self._window = None
+        with self._lock:
+            server, process, profile = self._server, self._process, self._profile
+            self._server = self._process = self._profile = None
+        def cleanup():
+            if server: server.shutdown()
+            self._dispose(server, process, profile)
+        threading.Thread(target=cleanup, daemon=True).start()
