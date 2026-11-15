@@ -169,7 +169,7 @@ class App:
                 self.emit('think','Transcribing locally...',gen)
                 asr=WhisperASR(cfg['whisper_executable'],cfg['whisper_model'])
                 text=asr.transcribe(wav,token)
-                if animation_intent(text) and character=='speaki' and 'cleaning' in self.available_motions(character):
+                if animation_intent(text) and character=='speaki' and 'cleaning' in self.available_motions(character, visual_mode='2d'):
                     token.check();self.emit('user_intent',(character,text),gen);return
                 llm=LocalLLM(endpoint=cfg.get('llm_endpoint','http://127.0.0.1:8080/v1/chat/completions'),model=cfg.get('llm_model','local'),system_prompt=self.personas[character]['system_prompt'],history=history)
                 reply=llm.reply(text,token);token.check()
@@ -276,7 +276,7 @@ class App:
         elif name=='light' and self.state.mood==Mood.DARK and previous_mood!=Mood.DARK:self.react('dark',now)
     def handle_text(self,text,now):
         intent=animation_intent(text)
-        if intent=='cleaning' and self.state.character=='speaki' and intent in self.available_motions():
+        if intent=='cleaning' and self.state.character=='speaki' and intent in self.available_motions(visual_mode='2d'):
             if now-self.last_reaction.get(intent,-1e9)<1:return False
             accepted=self.state.react(intent,now,1,priority=3,duration=2.91)
             if accepted:self.last_reaction[intent]=now
@@ -290,7 +290,8 @@ class App:
         accepted=self.state.react(emotion,now,self.settings.values['reaction']/100,priority=2 if gesture in ('doubletap','pet','longpress') else 1,duration=4)
         if accepted:self.last_reaction[gesture]=now
         return accepted
-    def available_motions(self,character=None):
+    def available_motions(self,character=None,visual_mode=None):
+        if (visual_mode or self.settings.values.get('visual_mode'))=='3d':return ['wave','hop']
         if not self.renderer.assets:return []
         path=self.renderer.assets/(character or self.state.character)/'animation.json'
         try:
@@ -304,17 +305,21 @@ class App:
             return sorted(result)
         except (OSError,ValueError,TypeError,AttributeError):return []
     def play_favorite(self,now):
-        motions=self.available_motions();favorite=self.settings.values['favorites'].get(self.state.character)
+        motions=self.available_motions();favorite=self.settings.values[self.favorite_key].get(self.state.character)
         if favorite not in motions:favorite='idle' if 'idle' in motions else (motions[0] if motions else None)
         if favorite:self.state.react(favorite,now,self.settings.values['reaction']/100,priority=3,duration=6)
         else:self.state.message='사용 가능한 모션이 없습니다.'
         self.menu=False
+    @property
+    def favorite_key(self):
+        return 'three_d_favorites' if self.settings.values.get('visual_mode')=='3d' else 'favorites'
     def start_clean(self,now):
         self.cancel();self.menu=False;self.clean_until=now+15;self.gestures.clear()
-        if 'cleaning' in self.available_motions():self.state.react('cleaning',now,1,priority=3,duration=15)
+        if 'cleaning' in self.available_motions(visual_mode='2d'):self.state.react('cleaning',now,1,priority=3,duration=15)
     @property
     def menu_keys(self):
-        return MENU_KEYS+tuple(self.display_actions)
+        first=('visual_mode',) if 'visual_mode' in self.display_actions else ()
+        return first+MENU_KEYS+tuple(k for k in self.display_actions if k!='visual_mode')
     def menu_target(self,pos):
         x,y=pos
         if not (0<=x<320 and 0<=y<240):return None
@@ -336,9 +341,9 @@ class App:
         if key=='favorite_select':
             motions=self.available_motions()
             if motions:
-                favorites=dict(self.settings.values['favorites']);old=favorites.get(self.state.character)
+                favorites=dict(self.settings.values[self.favorite_key]);old=favorites.get(self.state.character)
                 favorites[self.state.character]=motions[(motions.index(old)+1)%len(motions)] if old in motions else motions[0]
-                self.settings.update(favorites=favorites)
+                self.settings.update(**{self.favorite_key:favorites})
             return
         if key=='sleep_seconds':
             values=(0,30,60,120,300);self.settings.update(sleep_seconds=values[(values.index(self.settings.values[key])+1)%len(values)]);return
@@ -409,7 +414,7 @@ class App:
             for n in range((self.selected//8)*8,min(len(self.menu_keys),(self.selected//8+1)*8)):
                 k=self.menu_keys[n];y=40+(n%8)*21
                 if n==self.selected:d.rounded_rectangle((8,y,312,y+20),5,fill='#344e66')
-                value=self.settings.values['favorites'].get(self.state.character,'NONE') if k=='favorite_select' else self.settings.values.get(k,'RUN')
+                value=self.settings.values[self.favorite_key].get(self.state.character,'NONE') if k=='favorite_select' else self.settings.values.get(k,'RUN')
                 if k=='brightness' and getattr(self.hw,'hdmi',False):value='MONITOR CONTROL'
                 label=k.replace('_',' ') if k in self.display_actions else k
                 d.text((16,y+5),f'{label.upper():12} {value}',font=font(12),fill='white')
@@ -440,6 +445,7 @@ def main(argv=None):
     p.add_argument('--personas',default=str(ROOT/'config/personas.json'))
     p.add_argument('--settings',default='~/.config/pocket-pi/settings.json')
     p.add_argument('--assets',help='Local-only skin root: CHARACTER/STATE.png')
+    p.add_argument('--three-d-assets',help='Reviewed private GLB/vendor directory for optional 3D display')
     p.add_argument('--output',default='demo-output')
     p.add_argument('--fullscreen',action='store_true',help='Start desktop/HDMI fullscreen; F11 toggles, Escape exits fullscreen')
     p.add_argument('--window-size',default='640x480',help='Initial desktop/HDMI window WIDTHxHEIGHT')
@@ -499,7 +505,8 @@ def main(argv=None):
             from .display import TkDisplay
             try:
                 display=TkDisplay(app,args.fullscreen,size,
-                    'Pocket Pi Companion • HDMI' if args.mode=='hdmi' else 'Pocket Pi Companion • desktop')
+                    'Pocket Pi Companion • HDMI' if args.mode=='hdmi' else 'Pocket Pi Companion • desktop',
+                    three_d_assets=args.three_d_assets)
             except Exception as exc:
                 raise RuntimeError('Cannot open graphical window. Run in the Pi local desktop session; '
                                    'SSH login alone does not select the physical HDMI display. '

@@ -9,7 +9,7 @@ TEXT = '#edf3fa'
 MUTED = '#acbed4'
 NAMES = {'usagi': '우사기', 'chiikawa': '치이카와', 'speaki': '스피키', 'hachiware': '하치와레', 'kurimanju': '쿠리만쥬'}
 ACCENTS = {'usagi': '#f8ce62', 'chiikawa': '#efadc6', 'speaki': '#b4a0df', 'hachiware': '#96c7ed', 'kurimanju': '#a87557'}
-LABELS = {'character': '캐릭터 변경', 'volume': '음량', 'brightness': '모니터 밝기',
+LABELS = {'visual_mode': '캐릭터 표시', 'character': '캐릭터 변경', 'volume': '음량', 'brightness': '모니터 밝기',
           'animation': '애니메이션', 'dialogue': '대화', 'pixel': '픽셀 표현',
           'reaction': '반응 강도', 'emotion_demo': '표정 미리보기',
           'sleep_seconds': '자동 휴식', 'favorite_select': '즐겨찾기 선택',
@@ -189,13 +189,20 @@ class TouchUI:
             message = f'화면 닦기 · {max(0, int(self.app.clean_until-time.monotonic())+1)}초 남음 · 취소 버튼으로 끝내기'
         elif getattr(self.app.renderer, 'missing_asset', False):
             message = '캐릭터 파일이 누락되었습니다. 원본 자산 경로를 확인해 주세요.'
+        notice = getattr(self.display, 'visual_notice', '')
+        if isinstance(notice, str) and notice:
+            message = notice
         self.configure_changed('caption', self.caption, text=message, wraplength=geometry['caption'][2]-36)
         if self.app.menu:
             for key, button in self.buttons.items():
                 value = self.app.settings.values.get(key, '')
                 if type(value) is bool: value = '켜짐' if value else '꺼짐'
                 if key == 'character': value = NAMES[character]
-                if key == 'favorite_select': value = self.app.settings.values['favorites'].get(character, '없음')
+                if key == 'visual_mode': value = value.upper()
+                if key == 'favorite_select':
+                    value = self.app.settings.values[self.app.favorite_key].get(character, '없음')
+                    if self.app.settings.values.get('visual_mode') == '3d':
+                        value = {'wave':'손 흔들기', 'hop':'점프'}.get(value, value)
                 if key == 'brightness': value = '모니터에서 조절'
                 self.configure_changed('button:'+key, button, text=f'{LABELS[key]}   {value}',
                                  bg='#405b7b' if self.app.menu_keys[self.app.selected]==key else '#2b405b')

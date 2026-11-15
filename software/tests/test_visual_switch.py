@@ -1,0 +1,136 @@
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+from pocket_pi.app import App
+from pocket_pi.display import TkDisplay, three_d_emotion
+from pocket_pi.render import Renderer
+from pocket_pi.settings import Settings, validate
+
+
+class VisualSwitchTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.app = App(Settings(Path(self.tmp.name)/'settings'), {}, {}, Renderer())
+        self.addCleanup(self.app.close)
+        self.display = object.__new__(TkDisplay)
+        self.display.app = self.app
+        self.display.closed = False
+        self.display.three_d = None
+        self.display.three_d_assets = None
+        self.display.visual_notice = ''
+        self.app.display_actions['visual_mode'] = self.display.toggle_visual_mode
+
+    def test_legacy_default_enum_and_persisted_switch(self):
+        self.assertEqual(validate({'character':'kurimanju'})['visual_mode'], '2d')
+        for invalid in ('web', None, 3, True):
+            with self.assertRaises(ValueError): validate({'visual_mode':invalid})
+        self.assertEqual(self.app.menu_keys[0], 'visual_mode')
+        self.app.selected = 0
+        self.app.change()
+        self.assertEqual(Settings(self.app.settings.path).values['visual_mode'], '3d')
+        self.assertEqual(self.app.generation, 0)
+        self.assertFalse(self.display.dragging)
+
+    def test_missing_assets_falls_back_without_cancelling_chat(self):
+        self.app.settings.update(visual_mode='3d')
+        self.assertFalse(self.display.update_three_d((908,580), True))
+        self.assertEqual(Settings(self.app.settings.path).values['visual_mode'], '2d')
+        self.assertIn('3D', self.display.visual_notice)
+        self.assertEqual(self.app.generation, 0)
+
+    def test_runtime_failure_closes_view_and_persists_recovery(self):
+        self.app.settings.update(visual_mode='3d')
+        view = Mock(error='WebGL context lost', ready=False)
+        self.display.three_d = view
+        self.assertFalse(self.display.update_three_d((908,580), True))
+        view.close.assert_called_once()
+        self.assertIsNone(self.display.three_d)
+        self.assertEqual(self.app.settings.values['visual_mode'], '2d')
+
+    def test_visual_state_excludes_dialogue_and_private_data(self):
+        self.app.settings.update(visual_mode='3d')
+        view = Mock(error='', ready=True)
+        self.display.three_d = view
+        self.app.state.message = 'private dialogue'
+        self.assertTrue(self.display.update_three_d((908,580), True))
+        snapshot = view.poll.call_args.args[0]
+        self.assertEqual(set(snapshot), {'character','mood','emotion','sleeping','animation','active','cleaning'})
+        self.assertNotIn('private dialogue', str(snapshot))
+        self.app.clean_until = 1
+        self.assertFalse(self.display.update_three_d((908,580), True))
+        self.assertFalse(view.poll.call_args.args[0]['active'])
+        self.app.clean_until = 0
+        self.app.menu = True
+        self.assertFalse(self.display.update_three_d((640,480), False))
+        self.assertTrue(self.display.update_three_d((908,580), True))
+
+    def test_switch_back_closes_once_and_preserves_conversation(self):
+        self.app.settings.update(visual_mode='3d')
+        view = Mock()
+        self.display.three_d = view
+        self.app.chat_reply = 'retained'
+        self.display.toggle_visual_mode()
+        self.display.stop_three_d()
+        view.close.assert_called_once()
+        self.assertEqual(self.app.chat_reply, 'retained')
+        self.assertEqual(self.app.settings.values['visual_mode'], '2d')
+
+    def test_late_browser_event_ignored_after_switch(self):
+        self.app.event = Mock()
+        self.display.three_d_event('pointer_down', (160,120))
+        self.app.event.assert_not_called()
+        self.app.settings.update(visual_mode='3d')
+        self.display.three_d_event('pointer_down', (160,120))
+        self.app.event.assert_called_once_with('pointer_down', (160,120))
+
+    def test_mode_specific_favorites_keep_original_selection(self):
+        self.app.settings.update(favorites={'usagi':'motion_dance'}, visual_mode='3d')
+        self.app.selected = self.app.menu_keys.index('favorite_select')
+        self.app.change()
+        self.assertEqual(self.app.available_motions(), ['wave','hop'])
+        self.assertEqual(self.app.settings.values['three_d_favorites'], {'usagi':'wave'})
+        self.assertEqual(self.app.settings.values['favorites'], {'usagi':'motion_dance'})
+        self.app.play_favorite(100)
+        self.assertEqual(self.app.state.emotion, 'wave')
+        self.display.toggle_visual_mode()
+        self.assertEqual(self.app.favorite_key, 'favorites')
+        self.assertEqual(Settings(self.app.settings.path).values['favorites']['usagi'], 'motion_dance')
+
+    def test_explicit_visual_alternatives_for_touch_reactions(self):
+        for emotion in ('happy','touched','wave'):
+            self.assertEqual(three_d_emotion(emotion), 'wave')
+        for emotion in ('excited','surprised','motion_hop'):
+            self.assertEqual(three_d_emotion(emotion), 'hop')
+        self.assertEqual(three_d_emotion('unprovided-sensor-action'), 'neutral')
+
+    def test_renderer_cleanup_error_does_not_skip_app_close(self):
+        self.display.three_d = Mock()
+        self.display.three_d.close.side_effect = OSError('cleanup failed')
+        self.display.root = Mock()
+        self.display.after_id = None
+        self.display.close()
+        self.assertTrue(self.app.closed)
+        self.display.root.destroy.assert_called_once()
+        self.assertIn('종료', self.display.visual_notice)
+
+    def test_cleaning_intent_in_3d_uses_2d_asset_then_restores(self):
+        assets = Path(__file__).resolve().parents[1]/'assets/private_characters'
+        self.app.renderer = Renderer(assets)
+        self.app.settings.update(character='speaki',visual_mode='3d')
+        self.app.apply_settings()
+        self.assertTrue(self.app.handle_text('청소해줘',100))
+        view = Mock(error='',ready=True)
+        self.display.three_d = view
+        self.assertFalse(self.display.update_three_d((908,580),True))
+        self.assertTrue(view.poll.call_args.args[0]['cleaning'])
+        self.assertEqual(self.app.settings.values['visual_mode'],'3d')
+        self.app.state.tick(104)
+        self.assertTrue(self.display.update_three_d((908,580),True))
+
+
+if __name__ == '__main__':
+    unittest.main()

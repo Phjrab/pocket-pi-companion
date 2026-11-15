@@ -4,6 +4,15 @@ import time
 from PIL import Image
 
 
+def three_d_emotion(emotion):
+    # These are visual alternatives using supplied clips, not new authored faces.
+    if emotion in ('hop', 'excited', 'surprised', 'motion_hop', 'motion_tiny_hop', 'motion_cheer', 'motion_ready'):
+        return 'hop'
+    if emotion in ('wave', 'happy', 'touched', 'motion_greeting'):
+        return 'wave'
+    return 'neutral'
+
+
 @dataclass(frozen=True)
 class Viewport:
     x: int
@@ -25,7 +34,7 @@ class Viewport:
 
 
 class TkDisplay:
-    def __init__(self, app, fullscreen=False, size=(640, 480), title='Pocket Pi Companion'):
+    def __init__(self, app, fullscreen=False, size=(640, 480), title='Pocket Pi Companion', three_d_assets=None):
         import tkinter as tk
         from PIL import ImageTk
         self.app = app
@@ -39,6 +48,8 @@ class TkDisplay:
             self.canvas = tk.Canvas(self.root, background='black', highlightthickness=0)
             self.canvas.pack(fill='both', expand=True)
             self.image_id = self.canvas.create_image(0, 0, anchor='nw')
+            self.notice_background = self.canvas.create_rectangle(0, 0, 1, 1, fill='#192a40', outline='', state='hidden')
+            self.notice_id = self.canvas.create_text(12, 12, anchor='nw', fill='white', text='', width=300)
             self.viewport = Viewport.fit(*size)
             self.dragging = False
             self.closed = False
@@ -47,6 +58,9 @@ class TkDisplay:
             self.touch_ui = None
             self.chat_dialog = None
             self.ai_settings_dialog = None
+            self.three_d_assets = three_d_assets
+            self.three_d = None
+            self.visual_notice = ''
             self.start = time.monotonic()
             for key, event in (('<space>', 'listen'), ('<Tab>', 'next'), ('m', 'menu'),
                                ('f', 'favorite'), ('c', 'clean')):
@@ -66,6 +80,7 @@ class TkDisplay:
             self.app.display_actions = {'windowed': self.windowed, 'quit_app': self.close}
             self.app.display_actions['ai_settings'] = self.open_ai_settings
             self.app.display_actions['local_chat'] = self.open_chat
+            self.app.display_actions['visual_mode'] = self.toggle_visual_mode
         except BaseException:
             self.root.destroy()
             raise
@@ -147,6 +162,67 @@ class TkDisplay:
         if text is not None and not self.closed:
             self.app.event('user_text', text)
 
+    def toggle_visual_mode(self):
+        mode = self.app.settings.values.get('visual_mode', '2d')
+        self.app.settings.update(visual_mode='2d' if mode == '3d' else '3d')
+        self.visual_notice = ''
+        self.dragging = False
+        self.app.gestures.clear()
+        if self.app.settings.values['visual_mode'] == '2d':
+            self.stop_three_d()
+
+    def stop_three_d(self):
+        view = getattr(self, 'three_d', None)
+        self.three_d = None
+        if view is not None:
+            try:
+                view.close()
+            except Exception as exc:
+                self.visual_notice = '3D 창 종료를 확인하지 못했습니다. ' + str(exc)[:140]
+
+    def three_d_event(self, name, value=None):
+        # Called by the view's poll on the Tk thread, never an HTTP handler.
+        if self.closed or self.app.settings.values.get('visual_mode') != '3d':
+            return
+        if name == 'cancel':
+            self.app.event('cancel')
+        elif name in ('pointer_down', 'pointer_move', 'pointer_up'):
+            if self.app.menu or self.app.clean_until:
+                return
+            self.app.event(name, value)
+
+    def update_three_d(self, size, large):
+        if self.app.settings.values.get('visual_mode', '2d') != '3d':
+            self.stop_three_d()
+            return False
+        try:
+            if self.three_d is None:
+                if not self.three_d_assets:
+                    raise RuntimeError('3D 자산 경로가 설정되지 않았습니다.')
+                from .three_d import ThreeDView
+                self.three_d = ThreeDView(self.canvas, self.three_d_assets, self.three_d_event)
+                self.three_d.start()
+            cleaning = bool(self.app.clean_until or self.app.state.emotion == 'cleaning')
+            active = not (cleaning or (self.app.menu and not large))
+            self.three_d.poll({
+                'character': self.app.state.character,
+                'mood': self.app.state.mood.value,
+                'emotion': three_d_emotion(self.app.state.emotion),
+                'sleeping': self.app.sleeping,
+                'animation': self.app.settings.values['animation'],
+                'active': active,
+                'cleaning': cleaning,
+            }, *size)
+            if self.three_d.error:
+                raise RuntimeError(self.three_d.error)
+            self.visual_notice = '' if self.three_d.ready else '3D 캐릭터를 준비하고 있어요…'
+            return bool(self.three_d.ready and active)
+        except Exception as exc:
+            self.stop_three_d()
+            self.app.settings.update(visual_mode='2d')
+            self.visual_notice = '3D를 시작하지 못해 2D로 돌아왔어요. ' + str(exc)[:140]
+            return False
+
     def update(self):
         if self.closed:
             return
@@ -157,12 +233,20 @@ class TkDisplay:
         size = self.touch_ui.scene_size if large else (self.canvas.winfo_width(), self.canvas.winfo_height())
         viewport = Viewport.fit(*size)
         self.viewport = viewport
-        options = {'scene_only': True} if large else {}
-        frame = self.app.frame(time.monotonic()-self.start, **options).resize(
-            (viewport.width, viewport.height), Image.Resampling.LANCZOS if large else Image.Resampling.NEAREST)
-        self.photo = self.photo_factory(frame, master=self.root)
-        self.canvas.coords(self.image_id, viewport.x, viewport.y)
-        self.canvas.itemconfigure(self.image_id, image=self.photo)
+        if not self.update_three_d(size, large):
+            options = {'scene_only': True} if large else {}
+            frame = self.app.frame(time.monotonic()-self.start, **options).resize(
+                (viewport.width, viewport.height), Image.Resampling.LANCZOS if large else Image.Resampling.NEAREST)
+            self.photo = self.photo_factory(frame, master=self.root)
+            self.canvas.coords(self.image_id, viewport.x, viewport.y)
+            self.canvas.itemconfigure(self.image_id, image=self.photo)
+        if self.visual_notice and not large:
+            self.canvas.coords(self.notice_background, 0, 0, size[0], 70)
+            self.canvas.itemconfigure(self.notice_background, state='normal')
+            self.canvas.itemconfigure(self.notice_id, text=self.visual_notice, width=max(100, size[0]-24))
+        else:
+            self.canvas.itemconfigure(self.notice_background, state='hidden')
+            self.canvas.itemconfigure(self.notice_id, text='')
         self.after_id = self.root.after(50, self.update)
 
     def run(self):
@@ -182,6 +266,7 @@ class TkDisplay:
             return
         self.closed = True
         try:
+            self.stop_three_d()
             if getattr(self, 'chat_dialog', None) is not None:
                 self.chat_dialog.close()
             if getattr(self, 'ai_settings_dialog', None) is not None:
