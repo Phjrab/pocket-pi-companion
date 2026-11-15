@@ -1,3 +1,9 @@
+# 2026-11-15 후속 결정 요약
+
+- [5캐릭터 통합 결정·계보·독립 검토와 검증 한계](five_character_addendum_20261115.md) — 현재 접근 가능한 결정 요약이며 완전한 원문 대화록이 아닙니다.
+
+---
+
 # Latest continuation: v12 (2026-11-14)
 
 The unchanged v11 archive below is followed by **148 additional visible messages** (55 user / 93 assistant), numbered 230–377, from 2026-10-21 23:31:19 through 2026-11-14 15:41:18 KST. This continuation is stored in the existing **private** repository, not published as a public transcript.
