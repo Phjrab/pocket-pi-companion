@@ -1,0 +1,9 @@
+{
+  "deployed_layout_matches": {
+    "kr.yaml": true,
+    "kr_wide.yaml": true,
+    "us.yaml": true,
+    "us_wide.yaml": true
+  },
+  "existing_output_refused": true
+}

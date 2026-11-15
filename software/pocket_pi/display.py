@@ -45,6 +45,8 @@ class TkDisplay:
             self.after_id = None
             self.error = None
             self.touch_ui = None
+            self.chat_dialog = None
+            self.ai_settings_dialog = None
             self.start = time.monotonic()
             for key, event in (('<space>', 'listen'), ('<Tab>', 'next'), ('m', 'menu'),
                                ('f', 'favorite'), ('c', 'clean')):
@@ -53,6 +55,7 @@ class TkDisplay:
             self.root.bind('<F11>', self.toggle_fullscreen)
             self.root.bind('<Control-q>', lambda e: self.close())
             self.root.bind('<Return>', lambda e: self.shortcut(self.text_request, e))
+            self.root.bind('<Shift-Return>', lambda e: self.shortcut(self.animation_request, e))
             for key, event, value in (('t', 'tilt', 40), ('d', 'light', 2), ('l', 'light', 100)):
                 self.root.bind(key, lambda e, name=event, val=value: self.shortcut(lambda: self.app.event(name, val), e))
             self.canvas.bind('<ButtonPress-1>', lambda e: self.pointer('pointer_down', e))
@@ -61,6 +64,8 @@ class TkDisplay:
             self.root.protocol('WM_DELETE_WINDOW', self.close)
             self.root.report_callback_exception = self.callback_error
             self.app.display_actions = {'windowed': self.windowed, 'quit_app': self.close}
+            self.app.display_actions['ai_settings'] = self.open_ai_settings
+            self.app.display_actions['local_chat'] = self.open_chat
         except BaseException:
             self.root.destroy()
             raise
@@ -113,6 +118,30 @@ class TkDisplay:
             self.dragging = False
 
     def text_request(self, event=None):
+        if getattr(self.app, 'text_chat_enabled', False):
+            self.open_chat()
+        else:
+            self.animation_request()
+
+    def open_chat(self):
+        if not getattr(self.app, 'text_chat_enabled', False):
+            self.open_ai_settings()
+            return
+        from .chat_ui import ChatDialog
+        if self.chat_dialog is not None and not self.chat_dialog.closed:
+            self.chat_dialog.window.lift()
+            self.chat_dialog.input.focus_set()
+            return
+        self.chat_dialog = ChatDialog(self)
+
+    def open_ai_settings(self):
+        from .chat_ui import AISettingsDialog
+        if self.ai_settings_dialog is not None and not self.ai_settings_dialog.closed:
+            self.ai_settings_dialog.window.lift()
+            return
+        self.ai_settings_dialog = AISettingsDialog(self)
+
+    def animation_request(self, event=None):
         from tkinter.simpledialog import askstring
         text = askstring('Local animation request (not AI)', '예: 청소해줘 / 닦아줘', parent=self.root)
         if text is not None and not self.closed:
@@ -122,6 +151,8 @@ class TkDisplay:
         if self.closed:
             return
         self.app.tick()
+        if getattr(self.app, 'text_chat_enabled', False):
+            self.app.display_actions['local_chat'] = self.open_chat
         large = self.touch_ui is not None and self.touch_ui.refresh(self.root.winfo_width(), self.root.winfo_height())
         size = self.touch_ui.scene_size if large else (self.canvas.winfo_width(), self.canvas.winfo_height())
         viewport = Viewport.fit(*size)
@@ -151,6 +182,10 @@ class TkDisplay:
             return
         self.closed = True
         try:
+            if getattr(self, 'chat_dialog', None) is not None:
+                self.chat_dialog.close()
+            if getattr(self, 'ai_settings_dialog', None) is not None:
+                self.ai_settings_dialog.close()
             if self.after_id is not None:
                 self.root.after_cancel(self.after_id)
             self.app.close()

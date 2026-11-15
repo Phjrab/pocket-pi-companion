@@ -5,24 +5,29 @@ from PIL import Image, ImageDraw
 from .memory import ConversationMemory
 from .persona_speech import speech_text
 from .motions import names as motion_names
+from .chat_provider import ChatProviderStore, OpenAIResponses, ProviderError, validate_selection, validate_key
 from .intents import animation_intent
 from .gestures import Gestures
 from .state import Companion, Mood, CHARACTERS
 from .settings import Settings
 from .render import Renderer, font
-from .voice import CancelToken, CommandRunner, WhisperASR, LocalLLM, CommandTTS, validate_voice_config
+from .voice import CancelToken, CommandRunner, WhisperASR, LocalLLM, CommandTTS, validate_voice_config, validate_text_chat_config
 
 MENU_KEYS=('character','volume','brightness','animation','dialogue','pixel','reaction','emotion_demo','sleep_seconds','favorite_select','favorite_play','screen_clean','clear_memory')
 MENU_NEXT_RECT=(272,4,316,32)
 ROOT=Path(__file__).resolve().parent
 
 class App:
-    def __init__(self, settings, config, personas, renderer, hardware=None):
+    def __init__(self, settings, config, personas, renderer, hardware=None, chat_store=None):
         self.settings,self.config,self.personas,self.renderer,self.hw=settings,config,personas,renderer,hardware
         self.state=Companion(character=settings.values['character']);self.menu=False;self.selected=0
         self.events=queue.Queue(maxsize=32);self.token=None;self.thread=None;self.generation=0;self.closed=False
         self.memories={character:ConversationMemory() for character in CHARACTERS}
         self.memory_generation=-1
+        self._text_chat_enabled=validate_text_chat_config(config.get('text_chat',{}))
+        self.chat_status='idle';self.chat_prompt='';self.chat_reply='';self.chat_error=''
+        self.chat_store=chat_store if chat_store is not None else ChatProviderStore()
+        self.chat_provider,self.chat_model=self.chat_store.selection()
         self.gestures=Gestures();self.demo_index=0
         self.menu_pointer=None
         self.display_actions={}
@@ -32,6 +37,8 @@ class App:
     def apply_settings(self):
         if self.state.character!=self.settings.values['character']:
             self.cancel();self.clean_until=0;self.sleeping=False;self.gestures.clear()
+        elif not self.settings.values['dialogue'] and self.thread and self.thread.is_alive():
+            self.cancel()
         self.state.character=self.settings.values['character'];self.renderer.pixel=self.settings.values['pixel']
         if self.hw:self.hw.brightness(self.settings.values['brightness'])
     def emit(self,event,value,generation):
@@ -39,10 +46,98 @@ class App:
         except queue.Full:pass
     def cancel(self):
         self.generation+=1
+        self.clear_chat('cancelled')
         self.gestures.clear();self.last_reaction.clear()
         if self.token:self.token.cancel()
         if self.hw:self.hw.speaker(False)
         self.state.event('cancel',time.monotonic())
+    @property
+    def text_chat_enabled(self):
+        return self._text_chat_enabled or self.chat_provider=='openai'
+    @property
+    def api_key_registered(self):
+        try:return bool(self.chat_store.key())
+        except ProviderError:return False
+    def configure_chat(self,provider,model,api_key=None,remove_key=False):
+        """User-initiated settings save only; never validates by calling a server."""
+        if self.closed:return False
+        try:
+            validate_selection(provider,model)
+            if type(remove_key) is not bool or (remove_key and api_key is not None):
+                raise ValueError('키 등록과 삭제는 함께 할 수 없습니다.')
+            if api_key is not None:validate_key(api_key)
+            self.cancel()
+            self.chat_store.save(provider,model,api_key,remove_key)
+            if provider!=self.chat_provider:
+                for memory in self.memories.values():memory.clear()
+            self.chat_provider,self.chat_model=provider,model
+            self.clear_chat()
+            return True
+        except (ValueError,ProviderError):
+            self.chat_error='대화 설정을 저장하지 못했습니다. 입력 값과 비공개 파일 권한을 확인해 주세요.'
+            self.chat_status='error';return False
+    def clear_chat(self,status='idle'):
+        self.chat_status=status;self.chat_prompt='';self.chat_reply='';self.chat_error=''
+    def submit_text(self,text):
+        """Main-thread entry: one shared voice/text worker, no pending queue."""
+        busy=bool(self.thread and self.thread.is_alive())
+        if not busy and not self.closed:self.drain_voice_events(time.monotonic())
+        error=None
+        if self.closed:error='앱이 종료되었습니다.'
+        elif busy:error='이전 요청을 마치는 중입니다. 잠시 기다려 주세요.'
+        elif not self.text_chat_enabled:error='텍스트 대화가 비활성화되어 있습니다.'
+        elif not self.settings.values['dialogue']:error='설정에서 대화를 켜 주세요.'
+        elif self.clean_until:error='화면 청소를 마친 뒤 대화해 주세요.'
+        elif self.sleeping:error='화면을 깨운 뒤 대화해 주세요.'
+        elif not isinstance(text,str) or not text.strip():error='메시지를 입력해 주세요.'
+        elif len(text)>1024:error='메시지는 1,024자 이내로 입력해 주세요.'
+        else:
+            try:
+                if len(text.encode('utf-8'))>4096:error='메시지가 너무 깁니다.'
+            except UnicodeError:error='올바른 한국어 또는 텍스트를 입력해 주세요.'
+        if error:
+            self.chat_error=error
+            if not busy:self.chat_status='error'
+            return False
+        try:
+            if self.chat_provider=='openai':
+                key=self.chat_store.key()
+                if not key:raise ProviderError('OpenAI API 키를 먼저 등록해 주세요.')
+                cfg={'provider':'openai','model':self.chat_model,'api_key':key}
+            else:
+                cfg=dict(self.config.get('text_chat',{}))
+                if not validate_text_chat_config(cfg):raise ValueError('Text chat is disabled')
+                cfg['provider']='local'
+        except (ValueError,TypeError,ProviderError) as exc:
+            self.chat_error=str(exc)[:160];self.chat_status='error';return False
+        # Commit any just-completed event before taking the next immutable history.
+        self.drain_voice_events(time.monotonic())
+        self.generation+=1;gen=self.generation;self.token=CancelToken()
+        self.clear_chat('thinking');self.chat_prompt=text.strip()
+        self.last_input=time.monotonic();self.menu=False
+        self.state.event('think',self.last_input,'OpenAI가 답변 중이에요…' if self.chat_provider=='openai' else '로컬 모델이 생각하고 있어요…')
+        character=self.state.character
+        args=(gen,self.token,character,self.chat_prompt,
+              self.memories[character].snapshot(),
+              self.personas.get(character,{}).get('system_prompt','한국어로 짧고 친근하게 답하세요.'),cfg)
+        self.thread=threading.Thread(target=self.text_chat_turn,args=args,daemon=True)
+        self.thread.start()
+        return True
+    def text_chat_turn(self,gen,token,character,text,history,system_prompt,cfg):
+        """Worker only emits events; UI fields and memory belong to main thread."""
+        try:
+            token.check()
+            if cfg.get('provider')=='openai':
+                llm=OpenAIResponses(api_key=cfg['api_key'],model=cfg['model'],timeout=20,
+                                    max_tokens=512,system_prompt=system_prompt,history=history)
+            else:
+                llm=LocalLLM(endpoint=cfg['endpoint'],model='local',timeout=cfg['timeout'],
+                             max_tokens=cfg['max_tokens'],system_prompt=system_prompt,history=history)
+            reply=llm.reply(text,token);token.check()
+            self.emit('text_completed',(character,text,reply),gen)
+        except Exception as exc:
+            error='OpenAI 요청을 완료하지 못했습니다. 키·연결·사용 한도를 확인해 주세요.' if cfg.get('provider')=='openai' else str(exc)[:160] or '요청이 취소되었습니다.'
+            self.emit('text_error',(character,error),gen)
     def talk(self):
         if self.closed:return
         if not self.settings.values['dialogue']:
@@ -51,6 +146,7 @@ class App:
             self.state.message='Still finishing previous request';return
         self.drain_voice_events(time.monotonic())
         self.generation+=1;gen=self.generation;self.token=CancelToken()
+        self.clear_chat()
         self.state.event('listen',time.monotonic(),'Listening...')
         self.thread=threading.Thread(target=self.voice_turn,args=(gen,self.token,self.state.character,self.memories[self.state.character].snapshot()),daemon=True);self.thread.start()
     def voice_turn(self,gen,token,character,history=()):
@@ -258,7 +354,19 @@ class App:
             try:gen,event,value=self.events.get_nowait()
             except queue.Empty:break
             if gen!=self.generation:continue
-            if event=='completed_turn':
+            if event in ('text_completed','text_error'):
+                character=value[0]
+                if self.closed or character!=self.state.character or self.chat_status!='thinking':continue
+                if event=='text_completed':
+                    if self.memory_generation==gen:continue
+                    _,text,reply=value
+                    self.memory_generation=gen;self.memories[character].remember(text,reply)
+                    self.chat_reply=reply;self.chat_error='';self.chat_status='ready'
+                    self.state.mood=Mood.IDLE;self.state.message=reply
+                else:
+                    self.chat_error=value[1];self.chat_status='error'
+                    self.state.event('error',now,self.chat_error)
+            elif event=='completed_turn':
                 character,text,reply=value
                 if not self.closed and character==self.state.character and self.memory_generation!=gen:
                     self.memory_generation=gen
@@ -340,6 +448,7 @@ def main(argv=None):
     peripheral_cfg=cfg.get('peripherals',{})
     try:
         validate_voice_config(cfg.get('voice',{}),cfg.get('audio',{}))
+        validate_text_chat_config(cfg.get('text_chat',{}))
         validate_peripherals(peripheral_cfg)
         size=tuple(int(n) for n in args.window_size.lower().split('x'))
         if len(size)!=2 or not (320<=size[0]<=7680 and 240<=size[1]<=4320):

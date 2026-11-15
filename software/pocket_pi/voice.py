@@ -45,6 +45,29 @@ def _validate_tts_command(command):
         raise ValueError("TTS command requires {text_file}, {output_wav}, and {voice}")
 
 
+def validate_text_chat_config(config):
+    """Explicit opt-in local text chat; no connection or model acquisition."""
+    if not isinstance(config, dict) or type(config.get('enabled', False)) is not bool:
+        raise ValueError('text_chat.enabled must be a JSON boolean in an object')
+    if not config.get('enabled', False):
+        return False
+    endpoint = config.get('endpoint')
+    timeout, max_tokens = config.get('timeout'), config.get('max_tokens')
+    if (not isinstance(endpoint, str) or not endpoint
+            or any(char.isspace() or ord(char) < 32 for char in endpoint)):
+        raise ValueError('text_chat.endpoint must be numeric loopback HTTP')
+    if type(timeout) not in (int, float) or not 0 < timeout <= 20:
+        raise ValueError('text_chat.timeout must be a number in (0, 20]')
+    if type(max_tokens) is not int or not 1 <= max_tokens <= 96:
+        raise ValueError('text_chat.max_tokens must be an integer in 1..96')
+    if config.get('model', 'local') != 'local':
+        raise ValueError('text_chat.model must be local')
+    llm = LocalLLM(endpoint=endpoint, timeout=timeout, max_tokens=max_tokens)
+    if urlsplit(endpoint).port == 0:
+        raise ValueError('Invalid text_chat endpoint port')
+    return True
+
+
 def validate_voice_config(voice, audio):
     """Validate before capture; return enabled without I/O or changing config.
 

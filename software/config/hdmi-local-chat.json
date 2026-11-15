@@ -1,0 +1,12 @@
+{
+  "peripherals": {},
+  "audio": {"capture_device": "default", "playback_device": "default", "record_seconds": 5},
+  "voice": {"enabled": false},
+  "text_chat": {
+    "enabled": true,
+    "endpoint": "http://127.0.0.1:18080/v1/chat/completions",
+    "model": "local",
+    "timeout": 20,
+    "max_tokens": 96
+  }
+}

@@ -58,6 +58,17 @@ On a touch-only Pi, check whether the OS keyboard is occupying the work area
 before judging window sizes. Folding the keyboard can restore the full area;
 do not switch display servers or change monitor modes to work around it.
 
+### Text conversation and desktop app
+
+For actual text conversation without a microphone, use the
+[local chat / OpenAI / desktop launcher guide](LOCAL_CHAT.md). The opt-in
+`config/hdmi-local-chat.json` keeps audio and peripherals disabled. The launcher
+starts an existing local model and the app together; a desktop shortcut is
+available. AI settings select local inference or OpenAI and manage a private
+API key. The user-selected OpenAI default is `gpt-6.1-terra`; saving a key does
+not send a request. See [the device acceptance report](verification/CHAT_VALIDATION_20261114.md)
+for actual results and remaining hardware limits.
+
 The artwork stays original; native text/buttons are sharper than scaling the
 old bitmap UI, but cached artwork resolution still limits character detail.
 
