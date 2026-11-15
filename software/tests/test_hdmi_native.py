@@ -5,7 +5,8 @@ from unittest.mock import Mock, patch
 
 from pocket_pi.app import App
 from pocket_pi.display import TkDisplay, Viewport
-from pocket_pi.hdmi_ui import TouchUI, layout
+from pocket_pi.hdmi_ui import TouchUI, layout, NAMES
+from pocket_pi.state import CHARACTERS
 from pocket_pi.render import Renderer
 from pocket_pi.settings import Settings
 
@@ -42,7 +43,7 @@ class NativeTouchTests(unittest.TestCase):
         self.display.canvas.pack.assert_called_with(fill='both',expand=True)
         self.assertIsNone(layout(1280,640))
         # Each button's container has a fixed minimum touch height.
-        self.assertTrue(all(c.kwargs['height']>=48 for c in self.Frame.call_args_list if 'height' in c.kwargs))
+        self.assertTrue(all(c.kwargs['height']>=56 for c in self.Frame.call_args_list if 'height' in c.kwargs))
 
     def test_native_controls_labels_and_character_change(self):
         self.ui.refresh(1280,800)
@@ -128,3 +129,26 @@ class NativeTouchTests(unittest.TestCase):
         bindings['<Control-q>'](None)
         self.assertTrue(display.closed)
         self.assertTrue(self.app.closed)
+
+    def test_all_five_bound_buttons_persist_and_restore(self):
+        self.ui.refresh(1280, 800)
+        self.assertEqual(tuple(self.ui.buttons), CHARACTERS)
+        for character in CHARACTERS:
+            command = next(c.kwargs['command'] for c in self.Button.call_args_list
+                           if c.kwargs['text'] == NAMES[character])
+            command()
+            self.assertEqual(self.app.state.character, character)
+            restored = App(Settings(self.app.settings.path), {}, {}, Renderer())
+            try:
+                self.assertEqual(restored.state.character, character)
+            finally:
+                restored.close()
+
+    def test_sleep_wakes_and_cleaning_blocks_selection(self):
+        self.app.sleeping = True
+        self.ui.choose('hachiware')
+        self.assertFalse(self.app.sleeping)
+        self.assertEqual(self.app.state.character, 'hachiware')
+        self.app.clean_until = 99999999999
+        self.ui.choose('kurimanju')
+        self.assertEqual(self.app.state.character, 'hachiware')

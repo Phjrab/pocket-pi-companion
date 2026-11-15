@@ -1,0 +1,177 @@
+...usage: python3 -m unittest [-h] [--mode {desktop,demo,pi,hdmi}]
+                           [--config CONFIG] [--personas PERSONAS]
+                           [--settings SETTINGS] [--assets ASSETS]
+                           [--output OUTPUT] [--fullscreen]
+                           [--window-size WINDOW_SIZE] [--hardware-confirmed]
+python3 -m unittest: error: voice.enabled must be a JSON boolean
+.......................................................................................................................................Loading local model (up to 120 seconds). Voice and sensors are disabled.
+Local model ready. Opening HDMI app.
+...Loading local model (up to 120 seconds). Voice and sensors are disabled.
+Local model ready. Opening HDMI app.
+....Loading local model (up to 120 seconds). Voice and sensors are disabled.
+..Loading local model (up to 120 seconds). Voice and sensors are disabled.
+Local model ready. Opening HDMI app.
+.........................usage: python3 -m unittest [-h] [--mode {desktop,demo,pi,hdmi}]
+                           [--config CONFIG] [--personas PERSONAS]
+                           [--settings SETTINGS] [--assets ASSETS]
+                           [--output OUTPUT] [--fullscreen]
+                           [--window-size WINDOW_SIZE] [--hardware-confirmed]
+python3 -m unittest: error: text_chat.enabled must be a JSON boolean in an object
+.........../Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py:1139: ResourceWarning: subprocess 150 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/traceback.py:269: ResourceWarning: unclosed file <_io.BufferedReader name=6>
+  tb.tb_frame.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+E/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py:1139: ResourceWarning: subprocess 151 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+EE/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py:1139: ResourceWarning: subprocess 153 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/traceback.py:269: ResourceWarning: unclosed file <_io.BufferedReader name=7>
+  tb.tb_frame.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+EE/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py:1139: ResourceWarning: subprocess 155 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/traceback.py:269: ResourceWarning: unclosed file <_io.BufferedReader name=8>
+  tb.tb_frame.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+E/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py:1139: ResourceWarning: subprocess 152 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py:496: ResourceWarning: unclosed file <_io.FileIO name=6 mode='rb' closefd=True>
+  __dict__['method_calls'] = _CallList()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py:1139: ResourceWarning: subprocess 154 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py:496: ResourceWarning: unclosed file <_io.FileIO name=7 mode='rb' closefd=True>
+  __dict__['method_calls'] = _CallList()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..................................
+======================================================================
+ERROR: test_command_cancellation (test_voice.VoiceTests.test_command_cancellation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hajoonpark/.codex/worktrees/a2-five-character-20261115/pocket-pi-companion/software/pocket_pi/voice.py", line 162, in run
+    token.check()
+    ~~~~~~~~~~~^^
+  File "/Users/hajoonpark/.codex/worktrees/a2-five-character-20261115/pocket-pi-companion/software/pocket_pi/voice.py", line 125, in check
+    raise CancelledError()
+concurrent.futures._base.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/hajoonpark/.codex/worktrees/a2-five-character-20261115/pocket-pi-companion/software/tests/test_voice.py", line 53, in test_command_cancellation
+    CommandRunner(kill_grace=.03).run([sys.executable, "-c", "import time; time.sleep(5)"], token)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hajoonpark/.codex/worktrees/a2-five-character-20261115/pocket-pi-companion/software/pocket_pi/voice.py", line 197, in run
+    self._stop(process)
+    ~~~~~~~~~~^^^^^^^^^
+  File "/Users/hajoonpark/.codex/worktrees/a2-five-character-20261115/pocket-pi-companion/software/pocket_pi/voice.py", line 141, in _stop
+    os.killpg(process.pid, sig)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_command_file_limit (test_voice.VoiceTests.test_command_file_limit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hajoonpark/.codex/worktrees/a2-five-character-20261115/pocket-pi-companion/software/pocket_pi/voice.py", line 192, in run
+    raise VoiceError("Backend output file exceeded limit")
+pocket_pi.voice.VoiceError: Backend output file exceeded limit
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/hajoonpark/.codex/worktrees/a2-five-character-20261115/pocket-pi-companion/software/tests/test_voice.py", line 77, in test_command_file_limit
+    CommandRunner().run([sys.executable, "-c", "import pathlib,sys; pathlib.Path(sys.argv[1]).write_bytes(b'x'*200)", str(file)], CancelToken(), watched_files=[(file, 100)])
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hajoonpark/.codex/worktrees/a2-five-character-20261115/pocket-pi-companion/software/pocket_pi/voice.py", line 197, in run
+    self._stop(process)
+    ~~~~~~~~~~^^^^^^^^^
+  File "/Users/hajoonpark/.codex/worktrees/a2-five-character-20261115/pocket-pi-companion/software/pocket_pi/voice.py", line 141, in _stop
+    os.killpg(process.pid, sig)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_command_no_shell (test_voice.VoiceTests.test_command_no_shell)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hajoonpark/.codex/worktrees/a2-five-character-20261115/pocket-pi-companion/software/tests/test_voice.py", line 34, in test_command_no_shell
+    result = CommandRunner().run([sys.executable, "-c", "import sys; print(sys.argv[1])", argument], CancelToken())
+  File "/Users/hajoonpark/.codex/worktrees/a2-five-character-20261115/pocket-pi-companion/software/pocket_pi/voice.py", line 197, in run
+    self._stop(process)
+    ~~~~~~~~~~^^^^^^^^^
+  File "/Users/hajoonpark/.codex/worktrees/a2-five-character-20261115/pocket-pi-companion/software/pocket_pi/voice.py", line 141, in _stop
+    os.killpg(process.pid, sig)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_command_output_bounded (test_voice.VoiceTests.test_command_output_bounded)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hajoonpark/.codex/worktrees/a2-five-character-20261115/pocket-pi-companion/software/pocket_pi/voice.py", line 175, in run
+    raise VoiceError("Local command output exceeded limit")
+pocket_pi.voice.VoiceError: Local command output exceeded limit
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/hajoonpark/.codex/worktrees/a2-five-character-20261115/pocket-pi-companion/software/tests/test_voice.py", line 39, in test_command_output_bounded
+    CommandRunner(max_output_bytes=100).run([sys.executable, "-c", "print('x'*1000)"], CancelToken())
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hajoonpark/.codex/worktrees/a2-five-character-20261115/pocket-pi-companion/software/pocket_pi/voice.py", line 197, in run
+    self._stop(process)
+    ~~~~~~~~~~^^^^^^^^^
+  File "/Users/hajoonpark/.codex/worktrees/a2-five-character-20261115/pocket-pi-companion/software/pocket_pi/voice.py", line 141, in _stop
+    os.killpg(process.pid, sig)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_command_success (test_voice.VoiceTests.test_command_success)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hajoonpark/.codex/worktrees/a2-five-character-20261115/pocket-pi-companion/software/tests/test_voice.py", line 28, in test_command_success
+    self.assertEqual(CommandRunner().run([sys.executable, "-c", "print('ok')"], CancelToken()).strip(), "ok")
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hajoonpark/.codex/worktrees/a2-five-character-20261115/pocket-pi-companion/software/pocket_pi/voice.py", line 197, in run
+    self._stop(process)
+    ~~~~~~~~~~^^^^^^^^^
+  File "/Users/hajoonpark/.codex/worktrees/a2-five-character-20261115/pocket-pi-companion/software/pocket_pi/voice.py", line 141, in _stop
+    os.killpg(process.pid, sig)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_command_timeout (test_voice.VoiceTests.test_command_timeout)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hajoonpark/.codex/worktrees/a2-five-character-20261115/pocket-pi-companion/software/pocket_pi/voice.py", line 164, in run
+    raise VoiceError("Local command timed out")
+pocket_pi.voice.VoiceError: Local command timed out
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/hajoonpark/.codex/worktrees/a2-five-character-20261115/pocket-pi-companion/software/tests/test_voice.py", line 44, in test_command_timeout
+    CommandRunner(kill_grace=.03).run([sys.executable, "-c", "import time; time.sleep(5)"], CancelToken(), timeout=.1)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hajoonpark/.codex/worktrees/a2-five-character-20261115/pocket-pi-companion/software/pocket_pi/voice.py", line 197, in run
+    self._stop(process)
+    ~~~~~~~~~~^^^^^^^^^
+  File "/Users/hajoonpark/.codex/worktrees/a2-five-character-20261115/pocket-pi-companion/software/pocket_pi/voice.py", line 141, in _stop
+    os.killpg(process.pid, sig)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 1] Operation not permitted
+
+----------------------------------------------------------------------
+Ran 223 tests in 4.892s
+
+FAILED (errors=6)

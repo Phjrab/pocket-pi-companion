@@ -107,8 +107,14 @@ class TouchUI:
         else:
             tk.Label(self.panel, text='함께할 캐릭터', bg=PANEL, fg=MUTED,
                      font=self.small).pack(anchor='w')
-            for character, name in NAMES.items():
-                self.buttons[character] = self.row(name, lambda c=character: self.choose(c))
+            characters = tk.Frame(self.panel, bg=PANEL)
+            characters.pack(fill='x')
+            for column in range(2):
+                characters.columnconfigure(column, weight=1, uniform='characters')
+            for index, (character, name) in enumerate(NAMES.items()):
+                holder = self.button(characters, name, lambda c=character: self.choose(c))
+                holder.grid(row=index//2, column=index%2, sticky='ew', padx=2, pady=4)
+                self.buttons[character] = holder.control
             self.row('즐겨찾기 재생', lambda: self.invoke('favorite'))
             voice = bool(self.app.config.get('voice', {}).get('enabled'))
             chat = bool(getattr(self.app, 'text_chat_enabled', False))
