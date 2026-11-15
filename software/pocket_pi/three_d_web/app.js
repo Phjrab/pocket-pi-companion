@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 const report = (status, message='') => fetch('./status', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status,message})}).catch(()=>{});
 window.pocketPi3D = {ready:false,character:null,clip:null,fps:0,error:null};
-let renderer, scene, camera, model, mixer, active, token=0, snapshot={}, stopped=false;
+let renderer, scene, camera, model, mixer, active, token=0, snapshot={}, stopped=false, staticPose=false;
 let pendingEvent=Promise.resolve(), lastFrame=0, lastFps=0, frames=0, lastState=0;
 function fail(error) {if(stopped)return; stopped=true; window.pocketPi3D.ready=false; window.pocketPi3D.error=String(error); report('error',String(error));}
 function dispose(root, mx) {
@@ -25,7 +25,7 @@ async function load(name) {
     // Dispose the entire previous group with the model on next replacement.
     model.userData.pocketPiGroup=group;
     camera.position.set(0,0,Math.max(size.x,size.y)*2.4);camera.lookAt(0,0,0);
-    model.userData.pocketPiClips=g.animations; active=null; window.pocketPi3D.character=name;
+    model.userData.pocketPiClips=g.animations; active=null; staticPose=false; window.pocketPi3D.character=name;
     chooseClip();
     if (!stopped && !window.pocketPi3D.ready) {window.pocketPi3D.ready=true;report('ready');}
   } catch(e){if(generation===token)fail(e);}
@@ -34,12 +34,15 @@ function chooseClip() {
   if(!model)return;
   let name=snapshot.sleeping?'Sleep':snapshot.mood==='listen'?'Listen':snapshot.mood==='speak'?'Talk':snapshot.emotion==='wave'?'Wave':snapshot.emotion==='hop'?'Hop':'Idle';
   if(!snapshot.animation)name='Idle';
-  if(active===name)return;
-  const clip=model.userData.pocketPiClips.find(c=>c.name===name);
-  if(!clip){fail('Missing clip: '+name);return;}
-  mixer.stopAllAction();const action=mixer.clipAction(clip).reset();
-  if(name==='Wave'||name==='Hop'){action.setLoop(THREE.LoopOnce,1);action.clampWhenFinished=true;}
-  action.play(); active=name;window.pocketPi3D.clip=name;
+  if(active!==name) {
+    const clip=model.userData.pocketPiClips.find(c=>c.name===name);
+    if(!clip){fail('Missing clip: '+name);return;}
+    mixer.stopAllAction();const action=mixer.clipAction(clip).reset();
+    if(name==='Wave'||name==='Hop'){action.setLoop(THREE.LoopOnce,1);action.clampWhenFinished=true;}
+    action.play(); active=name;window.pocketPi3D.clip=name;
+  }
+  if (!snapshot.animation && !staticPose) {mixer.setTime(0);staticPose=true;}
+  else if (snapshot.animation) staticPose=false;
 }
 function postEvent(type,e) {
   let payload={type};

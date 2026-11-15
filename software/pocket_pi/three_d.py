@@ -177,9 +177,9 @@ class ThreeDView:
             routes = assets(self.asset_root); token = secrets.token_urlsafe(32)
             server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler_for(self, routes, token)); server.daemon_threads = True
             profile = tempfile.TemporaryDirectory(prefix='pocket-pi-3d-')
-            process = subprocess.Popen([executable, '--ozone-platform=x11', '--no-first-run', '--no-default-browser-check', '--password-store=basic', '--disable-background-networking', '--user-data-dir='+profile.name, '--app=http://127.0.0.1:'+str(server.server_port)+'/'+token+'/'], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
             with self._lock:
                 if self._cancel.is_set(): return
+                process = subprocess.Popen([executable, '--ozone-platform=x11', '--no-first-run', '--no-default-browser-check', '--password-store=basic', '--disable-background-networking', '--user-data-dir='+profile.name, '--app=http://127.0.0.1:'+str(server.server_port)+'/'+token+'/'], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
                 self._server, self._profile, self._process = server, profile, process
                 server = process = profile = None
                 threading.Thread(target=self._server.serve_forever, daemon=True).start()
@@ -188,11 +188,12 @@ class ThreeDView:
                 if not self._cancel.is_set(): self.error = str(exc)
         finally: self._dispose(server, process, profile)
     @staticmethod
-    def _dispose(server, process, profile):
+    def _dispose(server, process, profile, *, signal_process=True):
         if server: server.server_close()
         if process:
-            try: os.killpg(process.pid, signal.SIGTERM)
-            except ProcessLookupError: pass
+            if signal_process:
+                try: os.killpg(process.pid, signal.SIGTERM)
+                except ProcessLookupError: pass
             try: process.wait(timeout=2)
             except subprocess.TimeoutExpired:
                 try: os.killpg(process.pid, signal.SIGKILL)
@@ -234,15 +235,18 @@ class ThreeDView:
     def close(self):
         if self._cancel.is_set(): return
         self._cancel.set(); self.ready = False
+        with self._lock:
+            server, process, profile = self._server, self._process, self._profile
+            self._server = self._process = self._profile = None
+            if process:
+                try: os.killpg(process.pid, signal.SIGTERM)
+                except ProcessLookupError: pass
         if self._x:
             if self._window:
                 try: self._x.hide(self._window)
                 except Exception: pass
             self._x.close(); self._x = self._window = None
-        with self._lock:
-            server, process, profile = self._server, self._process, self._profile
-            self._server = self._process = self._profile = None
         def cleanup():
             if server: server.shutdown()
-            self._dispose(server, process, profile)
+            self._dispose(server, process, profile, signal_process=False)
         threading.Thread(target=cleanup, daemon=True).start()

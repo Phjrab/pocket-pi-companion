@@ -7,7 +7,7 @@ import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import patch, Mock
 
 from pocket_pi.three_d import ThreeDView, assets, handler_for, CHARACTERS, VENDOR
 
@@ -65,6 +65,59 @@ class ThreeDTests(unittest.TestCase):
         view.poll({},100,100)
         self.assertFalse(view.ready);self.assertIn('timed out',view.error)
         self.assertTrue(view._cancel.is_set())
+
+    def test_close_signals_process_before_return(self):
+        view=ThreeDView(None,None,lambda *args:None)
+        view._process=SimpleNamespace(pid=12345, wait=Mock())
+        with patch('pocket_pi.three_d.os.killpg') as kill:
+            view.close()
+            kill.assert_called_once_with(12345, __import__('signal').SIGTERM)
+        self.assertTrue(view._cancel.is_set())
+
+    def test_close_during_process_creation_signals_new_process(self):
+        view=ThreeDView(None,None,lambda *args:None)
+        entered=threading.Event(); resume=threading.Event(); closed=threading.Event()
+        child=SimpleNamespace(pid=12346, wait=Mock())
+        server=SimpleNamespace(server_port=12345, daemon_threads=True,
+                               serve_forever=Mock(), shutdown=Mock(), server_close=Mock())
+        profile=SimpleNamespace(name='/tmp/fake-profile', cleanup=Mock())
+        def popen(*args, **kwargs):
+            entered.set()
+            self.assertTrue(resume.wait(3))
+            return child
+        with patch('pocket_pi.three_d.sys.platform','linux'), \
+             patch.dict('pocket_pi.three_d.os.environ',{'DISPLAY':':test'}), \
+             patch('pocket_pi.three_d.shutil.which',return_value='/fake/chromium'), \
+             patch('pocket_pi.three_d.assets',return_value={}), \
+             patch('pocket_pi.three_d.http.server.ThreadingHTTPServer',return_value=server), \
+             patch('pocket_pi.three_d.tempfile.TemporaryDirectory',return_value=profile), \
+             patch('pocket_pi.three_d.subprocess.Popen',side_effect=popen), \
+             patch('pocket_pi.three_d.os.killpg') as kill:
+            launch=threading.Thread(target=view._launch);launch.start()
+            self.assertTrue(entered.wait(3))
+            closing=threading.Thread(target=lambda:(view.close(),closed.set()));closing.start()
+            self.assertTrue(view._cancel.wait(3));self.assertFalse(closed.is_set())
+            resume.set();launch.join(3);closing.join(3)
+            self.assertTrue(closed.is_set());kill.assert_called_once_with(12346,__import__('signal').SIGTERM)
+
+    def test_close_before_process_creation_prevents_spawn(self):
+        view=ThreeDView(None,None,lambda *args:None)
+        entered=threading.Event();resume=threading.Event()
+        def load_assets(_):
+            entered.set();self.assertTrue(resume.wait(3));return {}
+        server=SimpleNamespace(server_port=12345, daemon_threads=True, server_close=Mock())
+        profile=SimpleNamespace(name='/tmp/fake-profile', cleanup=Mock())
+        with patch('pocket_pi.three_d.sys.platform','linux'), \
+             patch.dict('pocket_pi.three_d.os.environ',{'DISPLAY':':test'}), \
+             patch('pocket_pi.three_d.shutil.which',return_value='/fake/chromium'), \
+             patch('pocket_pi.three_d.assets',side_effect=load_assets), \
+             patch('pocket_pi.three_d.http.server.ThreadingHTTPServer',return_value=server), \
+             patch('pocket_pi.three_d.tempfile.TemporaryDirectory',return_value=profile), \
+             patch('pocket_pi.three_d.subprocess.Popen') as popen:
+            launch=threading.Thread(target=view._launch);launch.start()
+            self.assertTrue(entered.wait(3));view.close();resume.set();launch.join(3)
+            self.assertFalse(launch.is_alive());popen.assert_not_called()
+            server.server_close.assert_called_once();profile.cleanup.assert_called_once()
 
     def test_unsupported_platform_fails_safely(self):
         view=ThreeDView(None,None,lambda *args:None)
