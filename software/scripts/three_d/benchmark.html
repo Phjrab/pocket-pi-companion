@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>독립 3D 로컬 벤치마크</title>
 <style>
-body{margin:0;background:#e1e8eb;color:#263442;font:14px system-ui}header{padding:10px;background:white}button,select{padding:6px;margin:3px}#view{height:calc(100vh - 205px);min-height:180px}canvas{display:block}#status{padding:8px}#results{max-height:80px;overflow:auto;margin:0 10px;font-size:11px}label{white-space:nowrap}input{width:100px}
+html,body{height:100%;margin:0}body{display:grid;grid-template-rows:120px 34px minmax(0,1fr) 80px;overflow:hidden;background:#e1e8eb;color:#263442;font:14px system-ui}header{box-sizing:border-box;overflow:auto;padding:10px;background:white}button,select{padding:6px;margin:3px}#view{min-width:0;min-height:0;overflow:hidden}canvas{display:block}#status{box-sizing:border-box;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:8px}#results{box-sizing:border-box;min-width:0;height:80px;overflow:auto;margin:0 10px;font-size:11px}label{white-space:nowrap}input{width:100px}
 </style><script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script>
 <script type="module" src="/benchmark.js"></script></head><body>
 <header><strong>독립 로컬 3D 벤치마크 · 앱 통합 모드 아님</strong><br>
