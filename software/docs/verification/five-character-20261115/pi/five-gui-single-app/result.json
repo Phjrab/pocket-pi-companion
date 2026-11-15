@@ -1,0 +1,1791 @@
+{
+  "status": "passed",
+  "input": "Tk button invoke; physical touch needs separate user acceptance",
+  "frames": [
+    {
+      "character": "usagi",
+      "seconds": 5.026095249995706,
+      "frames": 71,
+      "fps": 14.019957122945888,
+      "interval_p50_ms": 71.30585800041445,
+      "interval_p95_ms": 76.23173500178382,
+      "note": "Tk delivered update cadence; includes intentional 50ms timer, not GPU capability"
+    },
+    {
+      "character": "chiikawa",
+      "seconds": 5.001687623996986,
+      "frames": 68,
+      "fps": 13.6371905256742,
+      "interval_p50_ms": 71.80734899884555,
+      "interval_p95_ms": 77.11440199636854,
+      "note": "Tk delivered update cadence; includes intentional 50ms timer, not GPU capability"
+    },
+    {
+      "character": "speaki",
+      "seconds": 5.000659244004055,
+      "frames": 68,
+      "fps": 13.50817066148035,
+      "interval_p50_ms": 72.20690500980709,
+      "interval_p95_ms": 79.10203099891078,
+      "note": "Tk delivered update cadence; includes intentional 50ms timer, not GPU capability"
+    },
+    {
+      "character": "hachiware",
+      "seconds": 5.000566621994949,
+      "frames": 66,
+      "fps": 13.17761558807251,
+      "interval_p50_ms": 72.26970199553762,
+      "interval_p95_ms": 77.83682900480926,
+      "note": "Tk delivered update cadence; includes intentional 50ms timer, not GPU capability"
+    },
+    {
+      "character": "kurimanju",
+      "seconds": 5.000241683999775,
+      "frames": 67,
+      "fps": 13.427977549455505,
+      "interval_p50_ms": 72.27460949798115,
+      "interval_p95_ms": 78.00943999609444,
+      "note": "Tk delivered update cadence; includes intentional 50ms timer, not GPU capability"
+    }
+  ],
+  "checks": [
+    {
+      "name": "actual window size",
+      "passed": true,
+      "size": [
+        1280,
+        800
+      ]
+    },
+    {
+      "name": "native UI active",
+      "passed": true
+    },
+    {
+      "name": "chosen usagi",
+      "passed": true
+    },
+    {
+      "name": "restored usagi",
+      "passed": true
+    },
+    {
+      "name": "1280 usagi: 우사기",
+      "passed": true,
+      "box": [
+        18,
+        44,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "1280 usagi: 치이카와",
+      "passed": true,
+      "box": [
+        152,
+        44,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "1280 usagi: 스피키",
+      "passed": true,
+      "box": [
+        18,
+        108,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "1280 usagi: 하치와레",
+      "passed": true,
+      "box": [
+        152,
+        108,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "1280 usagi: 쿠리만쥬",
+      "passed": true,
+      "box": [
+        18,
+        172,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "1280 usagi: 즐겨찾기 재생",
+      "passed": true,
+      "box": [
+        16,
+        236,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 usagi: 로컬 AI 대화",
+      "passed": true,
+      "box": [
+        16,
+        300,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 usagi: 취소 / 깨우기",
+      "passed": true,
+      "box": [
+        16,
+        364,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 usagi: 설정 열기",
+      "passed": true,
+      "box": [
+        16,
+        428,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 usagi label fits usagi",
+      "passed": true
+    },
+    {
+      "name": "1280 usagi label fits chiikawa",
+      "passed": true
+    },
+    {
+      "name": "1280 usagi label fits speaki",
+      "passed": true
+    },
+    {
+      "name": "1280 usagi label fits hachiware",
+      "passed": true
+    },
+    {
+      "name": "1280 usagi label fits kurimanju",
+      "passed": true
+    },
+    {
+      "name": "capture coordinates",
+      "passed": true
+    },
+    {
+      "name": "capture bounds",
+      "passed": true
+    },
+    {
+      "name": "chosen chiikawa",
+      "passed": true
+    },
+    {
+      "name": "restored chiikawa",
+      "passed": true
+    },
+    {
+      "name": "1280 chiikawa: 우사기",
+      "passed": true,
+      "box": [
+        18,
+        44,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "1280 chiikawa: 치이카와",
+      "passed": true,
+      "box": [
+        152,
+        44,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "1280 chiikawa: 스피키",
+      "passed": true,
+      "box": [
+        18,
+        108,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "1280 chiikawa: 하치와레",
+      "passed": true,
+      "box": [
+        152,
+        108,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "1280 chiikawa: 쿠리만쥬",
+      "passed": true,
+      "box": [
+        18,
+        172,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "1280 chiikawa: 즐겨찾기 재생",
+      "passed": true,
+      "box": [
+        16,
+        236,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 chiikawa: 로컬 AI 대화",
+      "passed": true,
+      "box": [
+        16,
+        300,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 chiikawa: 취소 / 깨우기",
+      "passed": true,
+      "box": [
+        16,
+        364,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 chiikawa: 설정 열기",
+      "passed": true,
+      "box": [
+        16,
+        428,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 chiikawa label fits usagi",
+      "passed": true
+    },
+    {
+      "name": "1280 chiikawa label fits chiikawa",
+      "passed": true
+    },
+    {
+      "name": "1280 chiikawa label fits speaki",
+      "passed": true
+    },
+    {
+      "name": "1280 chiikawa label fits hachiware",
+      "passed": true
+    },
+    {
+      "name": "1280 chiikawa label fits kurimanju",
+      "passed": true
+    },
+    {
+      "name": "capture coordinates",
+      "passed": true
+    },
+    {
+      "name": "capture bounds",
+      "passed": true
+    },
+    {
+      "name": "chosen speaki",
+      "passed": true
+    },
+    {
+      "name": "restored speaki",
+      "passed": true
+    },
+    {
+      "name": "1280 speaki: 우사기",
+      "passed": true,
+      "box": [
+        18,
+        44,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "1280 speaki: 치이카와",
+      "passed": true,
+      "box": [
+        152,
+        44,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "1280 speaki: 스피키",
+      "passed": true,
+      "box": [
+        18,
+        108,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "1280 speaki: 하치와레",
+      "passed": true,
+      "box": [
+        152,
+        108,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "1280 speaki: 쿠리만쥬",
+      "passed": true,
+      "box": [
+        18,
+        172,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "1280 speaki: 즐겨찾기 재생",
+      "passed": true,
+      "box": [
+        16,
+        236,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 speaki: 로컬 AI 대화",
+      "passed": true,
+      "box": [
+        16,
+        300,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 speaki: 취소 / 깨우기",
+      "passed": true,
+      "box": [
+        16,
+        364,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 speaki: 설정 열기",
+      "passed": true,
+      "box": [
+        16,
+        428,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 speaki label fits usagi",
+      "passed": true
+    },
+    {
+      "name": "1280 speaki label fits chiikawa",
+      "passed": true
+    },
+    {
+      "name": "1280 speaki label fits speaki",
+      "passed": true
+    },
+    {
+      "name": "1280 speaki label fits hachiware",
+      "passed": true
+    },
+    {
+      "name": "1280 speaki label fits kurimanju",
+      "passed": true
+    },
+    {
+      "name": "capture coordinates",
+      "passed": true
+    },
+    {
+      "name": "capture bounds",
+      "passed": true
+    },
+    {
+      "name": "chosen hachiware",
+      "passed": true
+    },
+    {
+      "name": "restored hachiware",
+      "passed": true
+    },
+    {
+      "name": "1280 hachiware: 우사기",
+      "passed": true,
+      "box": [
+        18,
+        44,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "1280 hachiware: 치이카와",
+      "passed": true,
+      "box": [
+        152,
+        44,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "1280 hachiware: 스피키",
+      "passed": true,
+      "box": [
+        18,
+        108,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "1280 hachiware: 하치와레",
+      "passed": true,
+      "box": [
+        152,
+        108,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "1280 hachiware: 쿠리만쥬",
+      "passed": true,
+      "box": [
+        18,
+        172,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "1280 hachiware: 즐겨찾기 재생",
+      "passed": true,
+      "box": [
+        16,
+        236,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 hachiware: 로컬 AI 대화",
+      "passed": true,
+      "box": [
+        16,
+        300,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 hachiware: 취소 / 깨우기",
+      "passed": true,
+      "box": [
+        16,
+        364,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 hachiware: 설정 열기",
+      "passed": true,
+      "box": [
+        16,
+        428,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 hachiware label fits usagi",
+      "passed": true
+    },
+    {
+      "name": "1280 hachiware label fits chiikawa",
+      "passed": true
+    },
+    {
+      "name": "1280 hachiware label fits speaki",
+      "passed": true
+    },
+    {
+      "name": "1280 hachiware label fits hachiware",
+      "passed": true
+    },
+    {
+      "name": "1280 hachiware label fits kurimanju",
+      "passed": true
+    },
+    {
+      "name": "capture coordinates",
+      "passed": true
+    },
+    {
+      "name": "capture bounds",
+      "passed": true
+    },
+    {
+      "name": "chosen kurimanju",
+      "passed": true
+    },
+    {
+      "name": "restored kurimanju",
+      "passed": true
+    },
+    {
+      "name": "1280 kurimanju: 우사기",
+      "passed": true,
+      "box": [
+        18,
+        44,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "1280 kurimanju: 치이카와",
+      "passed": true,
+      "box": [
+        152,
+        44,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "1280 kurimanju: 스피키",
+      "passed": true,
+      "box": [
+        18,
+        108,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "1280 kurimanju: 하치와레",
+      "passed": true,
+      "box": [
+        152,
+        108,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "1280 kurimanju: 쿠리만쥬",
+      "passed": true,
+      "box": [
+        18,
+        172,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "1280 kurimanju: 즐겨찾기 재생",
+      "passed": true,
+      "box": [
+        16,
+        236,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 kurimanju: 로컬 AI 대화",
+      "passed": true,
+      "box": [
+        16,
+        300,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 kurimanju: 취소 / 깨우기",
+      "passed": true,
+      "box": [
+        16,
+        364,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 kurimanju: 설정 열기",
+      "passed": true,
+      "box": [
+        16,
+        428,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 kurimanju label fits usagi",
+      "passed": true
+    },
+    {
+      "name": "1280 kurimanju label fits chiikawa",
+      "passed": true
+    },
+    {
+      "name": "1280 kurimanju label fits speaki",
+      "passed": true
+    },
+    {
+      "name": "1280 kurimanju label fits hachiware",
+      "passed": true
+    },
+    {
+      "name": "1280 kurimanju label fits kurimanju",
+      "passed": true
+    },
+    {
+      "name": "capture coordinates",
+      "passed": true
+    },
+    {
+      "name": "capture bounds",
+      "passed": true
+    },
+    {
+      "name": "1280 settings 0: 캐릭터 변경   쿠리만쥬",
+      "passed": true,
+      "box": [
+        16,
+        60,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 settings 0: 음량   60",
+      "passed": true,
+      "box": [
+        16,
+        124,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 settings 0: 모니터 밝기   모니터에서 조절",
+      "passed": true,
+      "box": [
+        16,
+        188,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 settings 0: 애니메이션   켜짐",
+      "passed": true,
+      "box": [
+        16,
+        252,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 settings 0: 대화   켜짐",
+      "passed": true,
+      "box": [
+        16,
+        316,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 settings 0: 픽셀 표현   꺼짐",
+      "passed": true,
+      "box": [
+        16,
+        380,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 settings 0: 다음 설정  →",
+      "passed": true,
+      "box": [
+        16,
+        444,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 settings 0: 설정 닫기",
+      "passed": true,
+      "box": [
+        16,
+        508,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 settings 1: 반응 강도   70",
+      "passed": true,
+      "box": [
+        16,
+        60,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 settings 1: 표정 미리보기   ",
+      "passed": true,
+      "box": [
+        16,
+        124,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 settings 1: 자동 휴식   0",
+      "passed": true,
+      "box": [
+        16,
+        188,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 settings 1: 즐겨찾기 선택   없음",
+      "passed": true,
+      "box": [
+        16,
+        252,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 settings 1: 즐겨찾기 재생   ",
+      "passed": true,
+      "box": [
+        16,
+        316,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 settings 1: 화면 닦기 · 15초   ",
+      "passed": true,
+      "box": [
+        16,
+        380,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 settings 1: 다음 설정  →",
+      "passed": true,
+      "box": [
+        16,
+        444,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 settings 1: 설정 닫기",
+      "passed": true,
+      "box": [
+        16,
+        508,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 settings 2: 현재 대화 기억 지우기   ",
+      "passed": true,
+      "box": [
+        16,
+        60,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 settings 2: 창 모드   ",
+      "passed": true,
+      "box": [
+        16,
+        124,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 settings 2: 앱 종료   ",
+      "passed": true,
+      "box": [
+        16,
+        188,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 settings 2: AI 설정 · API 키   ",
+      "passed": true,
+      "box": [
+        16,
+        252,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 settings 2: AI 대화   ",
+      "passed": true,
+      "box": [
+        16,
+        316,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 settings 2: 다음 설정  →",
+      "passed": true,
+      "box": [
+        16,
+        380,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "1280 settings 2: 설정 닫기",
+      "passed": true,
+      "box": [
+        16,
+        444,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "capture coordinates",
+      "passed": true
+    },
+    {
+      "name": "capture bounds",
+      "passed": true
+    },
+    {
+      "name": "actual window size",
+      "passed": true,
+      "size": [
+        960,
+        720
+      ]
+    },
+    {
+      "name": "native UI active",
+      "passed": true
+    },
+    {
+      "name": "chosen usagi",
+      "passed": true
+    },
+    {
+      "name": "restored usagi",
+      "passed": true
+    },
+    {
+      "name": "960 usagi: 우사기",
+      "passed": true,
+      "box": [
+        18,
+        44,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "960 usagi: 치이카와",
+      "passed": true,
+      "box": [
+        152,
+        44,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "960 usagi: 스피키",
+      "passed": true,
+      "box": [
+        18,
+        108,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "960 usagi: 하치와레",
+      "passed": true,
+      "box": [
+        152,
+        108,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "960 usagi: 쿠리만쥬",
+      "passed": true,
+      "box": [
+        18,
+        172,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "960 usagi: 즐겨찾기 재생",
+      "passed": true,
+      "box": [
+        16,
+        236,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 usagi: 로컬 AI 대화",
+      "passed": true,
+      "box": [
+        16,
+        300,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 usagi: 취소 / 깨우기",
+      "passed": true,
+      "box": [
+        16,
+        364,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 usagi: 설정 열기",
+      "passed": true,
+      "box": [
+        16,
+        428,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 usagi label fits usagi",
+      "passed": true
+    },
+    {
+      "name": "960 usagi label fits chiikawa",
+      "passed": true
+    },
+    {
+      "name": "960 usagi label fits speaki",
+      "passed": true
+    },
+    {
+      "name": "960 usagi label fits hachiware",
+      "passed": true
+    },
+    {
+      "name": "960 usagi label fits kurimanju",
+      "passed": true
+    },
+    {
+      "name": "chosen chiikawa",
+      "passed": true
+    },
+    {
+      "name": "restored chiikawa",
+      "passed": true
+    },
+    {
+      "name": "960 chiikawa: 우사기",
+      "passed": true,
+      "box": [
+        18,
+        44,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "960 chiikawa: 치이카와",
+      "passed": true,
+      "box": [
+        152,
+        44,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "960 chiikawa: 스피키",
+      "passed": true,
+      "box": [
+        18,
+        108,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "960 chiikawa: 하치와레",
+      "passed": true,
+      "box": [
+        152,
+        108,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "960 chiikawa: 쿠리만쥬",
+      "passed": true,
+      "box": [
+        18,
+        172,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "960 chiikawa: 즐겨찾기 재생",
+      "passed": true,
+      "box": [
+        16,
+        236,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 chiikawa: 로컬 AI 대화",
+      "passed": true,
+      "box": [
+        16,
+        300,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 chiikawa: 취소 / 깨우기",
+      "passed": true,
+      "box": [
+        16,
+        364,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 chiikawa: 설정 열기",
+      "passed": true,
+      "box": [
+        16,
+        428,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 chiikawa label fits usagi",
+      "passed": true
+    },
+    {
+      "name": "960 chiikawa label fits chiikawa",
+      "passed": true
+    },
+    {
+      "name": "960 chiikawa label fits speaki",
+      "passed": true
+    },
+    {
+      "name": "960 chiikawa label fits hachiware",
+      "passed": true
+    },
+    {
+      "name": "960 chiikawa label fits kurimanju",
+      "passed": true
+    },
+    {
+      "name": "chosen speaki",
+      "passed": true
+    },
+    {
+      "name": "restored speaki",
+      "passed": true
+    },
+    {
+      "name": "960 speaki: 우사기",
+      "passed": true,
+      "box": [
+        18,
+        44,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "960 speaki: 치이카와",
+      "passed": true,
+      "box": [
+        152,
+        44,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "960 speaki: 스피키",
+      "passed": true,
+      "box": [
+        18,
+        108,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "960 speaki: 하치와레",
+      "passed": true,
+      "box": [
+        152,
+        108,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "960 speaki: 쿠리만쥬",
+      "passed": true,
+      "box": [
+        18,
+        172,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "960 speaki: 즐겨찾기 재생",
+      "passed": true,
+      "box": [
+        16,
+        236,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 speaki: 로컬 AI 대화",
+      "passed": true,
+      "box": [
+        16,
+        300,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 speaki: 취소 / 깨우기",
+      "passed": true,
+      "box": [
+        16,
+        364,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 speaki: 설정 열기",
+      "passed": true,
+      "box": [
+        16,
+        428,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 speaki label fits usagi",
+      "passed": true
+    },
+    {
+      "name": "960 speaki label fits chiikawa",
+      "passed": true
+    },
+    {
+      "name": "960 speaki label fits speaki",
+      "passed": true
+    },
+    {
+      "name": "960 speaki label fits hachiware",
+      "passed": true
+    },
+    {
+      "name": "960 speaki label fits kurimanju",
+      "passed": true
+    },
+    {
+      "name": "chosen hachiware",
+      "passed": true
+    },
+    {
+      "name": "restored hachiware",
+      "passed": true
+    },
+    {
+      "name": "960 hachiware: 우사기",
+      "passed": true,
+      "box": [
+        18,
+        44,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "960 hachiware: 치이카와",
+      "passed": true,
+      "box": [
+        152,
+        44,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "960 hachiware: 스피키",
+      "passed": true,
+      "box": [
+        18,
+        108,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "960 hachiware: 하치와레",
+      "passed": true,
+      "box": [
+        152,
+        108,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "960 hachiware: 쿠리만쥬",
+      "passed": true,
+      "box": [
+        18,
+        172,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "960 hachiware: 즐겨찾기 재생",
+      "passed": true,
+      "box": [
+        16,
+        236,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 hachiware: 로컬 AI 대화",
+      "passed": true,
+      "box": [
+        16,
+        300,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 hachiware: 취소 / 깨우기",
+      "passed": true,
+      "box": [
+        16,
+        364,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 hachiware: 설정 열기",
+      "passed": true,
+      "box": [
+        16,
+        428,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 hachiware label fits usagi",
+      "passed": true
+    },
+    {
+      "name": "960 hachiware label fits chiikawa",
+      "passed": true
+    },
+    {
+      "name": "960 hachiware label fits speaki",
+      "passed": true
+    },
+    {
+      "name": "960 hachiware label fits hachiware",
+      "passed": true
+    },
+    {
+      "name": "960 hachiware label fits kurimanju",
+      "passed": true
+    },
+    {
+      "name": "chosen kurimanju",
+      "passed": true
+    },
+    {
+      "name": "restored kurimanju",
+      "passed": true
+    },
+    {
+      "name": "960 kurimanju: 우사기",
+      "passed": true,
+      "box": [
+        18,
+        44,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "960 kurimanju: 치이카와",
+      "passed": true,
+      "box": [
+        152,
+        44,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "960 kurimanju: 스피키",
+      "passed": true,
+      "box": [
+        18,
+        108,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "960 kurimanju: 하치와레",
+      "passed": true,
+      "box": [
+        152,
+        108,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "960 kurimanju: 쿠리만쥬",
+      "passed": true,
+      "box": [
+        18,
+        172,
+        130,
+        56
+      ]
+    },
+    {
+      "name": "960 kurimanju: 즐겨찾기 재생",
+      "passed": true,
+      "box": [
+        16,
+        236,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 kurimanju: 로컬 AI 대화",
+      "passed": true,
+      "box": [
+        16,
+        300,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 kurimanju: 취소 / 깨우기",
+      "passed": true,
+      "box": [
+        16,
+        364,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 kurimanju: 설정 열기",
+      "passed": true,
+      "box": [
+        16,
+        428,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 kurimanju label fits usagi",
+      "passed": true
+    },
+    {
+      "name": "960 kurimanju label fits chiikawa",
+      "passed": true
+    },
+    {
+      "name": "960 kurimanju label fits speaki",
+      "passed": true
+    },
+    {
+      "name": "960 kurimanju label fits hachiware",
+      "passed": true
+    },
+    {
+      "name": "960 kurimanju label fits kurimanju",
+      "passed": true
+    },
+    {
+      "name": "960 settings 0: 캐릭터 변경   쿠리만쥬",
+      "passed": true,
+      "box": [
+        16,
+        60,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 settings 0: 음량   60",
+      "passed": true,
+      "box": [
+        16,
+        124,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 settings 0: 모니터 밝기   모니터에서 조절",
+      "passed": true,
+      "box": [
+        16,
+        188,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 settings 0: 애니메이션   켜짐",
+      "passed": true,
+      "box": [
+        16,
+        252,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 settings 0: 대화   켜짐",
+      "passed": true,
+      "box": [
+        16,
+        316,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 settings 0: 픽셀 표현   꺼짐",
+      "passed": true,
+      "box": [
+        16,
+        380,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 settings 0: 다음 설정  →",
+      "passed": true,
+      "box": [
+        16,
+        444,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 settings 0: 설정 닫기",
+      "passed": true,
+      "box": [
+        16,
+        508,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 settings 1: 반응 강도   70",
+      "passed": true,
+      "box": [
+        16,
+        60,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 settings 1: 표정 미리보기   ",
+      "passed": true,
+      "box": [
+        16,
+        124,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 settings 1: 자동 휴식   0",
+      "passed": true,
+      "box": [
+        16,
+        188,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 settings 1: 즐겨찾기 선택   없음",
+      "passed": true,
+      "box": [
+        16,
+        252,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 settings 1: 즐겨찾기 재생   ",
+      "passed": true,
+      "box": [
+        16,
+        316,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 settings 1: 화면 닦기 · 15초   ",
+      "passed": true,
+      "box": [
+        16,
+        380,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 settings 1: 다음 설정  →",
+      "passed": true,
+      "box": [
+        16,
+        444,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 settings 1: 설정 닫기",
+      "passed": true,
+      "box": [
+        16,
+        508,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 settings 2: 현재 대화 기억 지우기   ",
+      "passed": true,
+      "box": [
+        16,
+        60,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 settings 2: 창 모드   ",
+      "passed": true,
+      "box": [
+        16,
+        124,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 settings 2: 앱 종료   ",
+      "passed": true,
+      "box": [
+        16,
+        188,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 settings 2: AI 설정 · API 키   ",
+      "passed": true,
+      "box": [
+        16,
+        252,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 settings 2: AI 대화   ",
+      "passed": true,
+      "box": [
+        16,
+        316,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 settings 2: 다음 설정  →",
+      "passed": true,
+      "box": [
+        16,
+        380,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "960 settings 2: 설정 닫기",
+      "passed": true,
+      "box": [
+        16,
+        444,
+        268,
+        56
+      ]
+    },
+    {
+      "name": "capture coordinates",
+      "passed": true
+    },
+    {
+      "name": "capture bounds",
+      "passed": true
+    },
+    {
+      "name": "capture coordinates",
+      "passed": true
+    },
+    {
+      "name": "capture bounds",
+      "passed": true
+    }
+  ],
+  "captures": [
+    "usagi.png",
+    "chiikawa.png",
+    "speaki.png",
+    "hachiware.png",
+    "kurimanju.png",
+    "settings-1280.png",
+    "settings-960.png",
+    "native-960x720.png"
+  ]
+}

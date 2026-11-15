@@ -1,0 +1,342 @@
+{
+  "schemaVersion": 1,
+  "label": "Independent viewer; no dialogue API",
+  "status": "complete",
+  "startedAt": "2026-11-15T02:45:04.944Z",
+  "warmupMs": 3000,
+  "measurementMs": 15000,
+  "environment": {
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36",
+    "gpu": {
+      "vendor": "WebKit",
+      "renderer": "WebKit WebGL",
+      "unmaskedVendor": "Google Inc. (Broadcom)",
+      "unmaskedRenderer": "ANGLE (Broadcom, V3D 7.1.7.0, OpenGL ES 3.1)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+    },
+    "viewport": [
+      1280,
+      800
+    ],
+    "renderSize": [
+      1280,
+      566
+    ],
+    "devicePixelRatio": 1,
+    "renderPixelRatio": 1,
+    "visibility": "visible",
+    "antialias": false,
+    "shadows": false,
+    "powerPreference": "low-power"
+  },
+  "manifest": {
+    "schemaVersion": 1,
+    "label": "Independent local benchmark; not an integrated app mode",
+    "assetSha256": {
+      "chiikawa": "c152b9315aafc682dbfab7d3e8cc442fb2ce64ff4d34d81474536dd3a472bd71",
+      "usagi": "79ac8c9a8a1f45527611234c3f306cd9748b2b10f12b36c41feb2e8b5410a7b3",
+      "speaki": "4b8af702f3b4f6f9e655afb1c17319944d2be127cd6800d4c3eb3504304e20d1",
+      "hachiware": "e135331f5a81dcb7e154d7df59ba03fa2df314dd8d2a47b0f9e5e7a7556013d6",
+      "kurimanju": "6db8505b397471981425cd1d1dbde5239c49f671dd47771f1d97b538d6c23692"
+    },
+    "viewerSha256": "47b74bd5ea5ae53f4b35f2b5c72c3a589d87d9429dd3b53179542367f49df5c3",
+    "vendorSha256": {
+      "three.module.js": "ce1fa418de16a19495a9f72495580e3015d7745c296d3ce0485897f902ddedfb",
+      "GLTFLoader.js": "8a7db5a19d1018d79fb9a7a8b8372f317682027321a67d86023002e264ea479d",
+      "BufferGeometryUtils.js": "c25b7930e570e9ec56173cd3b866ec8d2e10016630db3937efb439daf1cedbf6"
+    }
+  },
+  "results": [
+    {
+      "character": "chiikawa",
+      "clip": "Idle",
+      "valid": true,
+      "assetSha256": "c152b9315aafc682dbfab7d3e8cc442fb2ce64ff4d34d81474536dd3a472bd71",
+      "intervals": 931,
+      "elapsedMs": 15001.7,
+      "averageFps": 62.059633241565955,
+      "frameMs": {
+        "p50": 15.700000000000728,
+        "p95": 16.600000000000364,
+        "p99": 31.5
+      },
+      "longFrames": {
+        "over33_333ms": 2,
+        "over50ms": 0
+      },
+      "rendererInfo": {
+        "render": {
+          "frame": 1146,
+          "calls": 4,
+          "triangles": 8100,
+          "points": 0,
+          "lines": 0
+        },
+        "maxCalls": 4,
+        "maxTriangles": 8100,
+        "memory": {
+          "geometries": 4,
+          "textures": 6
+        },
+        "programs": 1
+      },
+      "environment": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36",
+        "gpu": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "unmaskedVendor": "Google Inc. (Broadcom)",
+          "unmaskedRenderer": "ANGLE (Broadcom, V3D 7.1.7.0, OpenGL ES 3.1)",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+        },
+        "viewport": [
+          1280,
+          800
+        ],
+        "renderSize": [
+          1280,
+          566
+        ],
+        "devicePixelRatio": 1,
+        "renderPixelRatio": 1,
+        "visibility": "visible",
+        "antialias": false,
+        "shadows": false,
+        "powerPreference": "low-power"
+      }
+    },
+    {
+      "character": "usagi",
+      "clip": "Idle",
+      "valid": true,
+      "assetSha256": "79ac8c9a8a1f45527611234c3f306cd9748b2b10f12b36c41feb2e8b5410a7b3",
+      "intervals": 925,
+      "elapsedMs": 15001.700000000004,
+      "averageFps": 61.65967856976208,
+      "frameMs": {
+        "p50": 15.700000000000728,
+        "p95": 15.899999999997817,
+        "p99": 31.5
+      },
+      "longFrames": {
+        "over33_333ms": 2,
+        "over50ms": 0
+      },
+      "rendererInfo": {
+        "render": {
+          "frame": 2263,
+          "calls": 4,
+          "triangles": 8812,
+          "points": 0,
+          "lines": 0
+        },
+        "maxCalls": 4,
+        "maxTriangles": 8812,
+        "memory": {
+          "geometries": 4,
+          "textures": 7
+        },
+        "programs": 1
+      },
+      "environment": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36",
+        "gpu": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "unmaskedVendor": "Google Inc. (Broadcom)",
+          "unmaskedRenderer": "ANGLE (Broadcom, V3D 7.1.7.0, OpenGL ES 3.1)",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+        },
+        "viewport": [
+          1280,
+          800
+        ],
+        "renderSize": [
+          1280,
+          566
+        ],
+        "devicePixelRatio": 1,
+        "renderPixelRatio": 1,
+        "visibility": "visible",
+        "antialias": false,
+        "shadows": false,
+        "powerPreference": "low-power"
+      }
+    },
+    {
+      "character": "speaki",
+      "clip": "Idle",
+      "valid": true,
+      "assetSha256": "4b8af702f3b4f6f9e655afb1c17319944d2be127cd6800d4c3eb3504304e20d1",
+      "intervals": 890,
+      "elapsedMs": 15001.600000000006,
+      "averageFps": 59.3270051194539,
+      "frameMs": {
+        "p50": 15.700000000004366,
+        "p95": 31.400000000001455,
+        "p99": 32.400000000001455
+      },
+      "longFrames": {
+        "over33_333ms": 6,
+        "over50ms": 0
+      },
+      "rendererInfo": {
+        "render": {
+          "frame": 3332,
+          "calls": 11,
+          "triangles": 22172,
+          "points": 0,
+          "lines": 0
+        },
+        "maxCalls": 11,
+        "maxTriangles": 22172,
+        "memory": {
+          "geometries": 11,
+          "textures": 15
+        },
+        "programs": 1
+      },
+      "environment": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36",
+        "gpu": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "unmaskedVendor": "Google Inc. (Broadcom)",
+          "unmaskedRenderer": "ANGLE (Broadcom, V3D 7.1.7.0, OpenGL ES 3.1)",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+        },
+        "viewport": [
+          1280,
+          800
+        ],
+        "renderSize": [
+          1280,
+          566
+        ],
+        "devicePixelRatio": 1,
+        "renderPixelRatio": 1,
+        "visibility": "visible",
+        "antialias": false,
+        "shadows": false,
+        "powerPreference": "low-power"
+      }
+    },
+    {
+      "character": "hachiware",
+      "clip": "Idle",
+      "valid": true,
+      "assetSha256": "e135331f5a81dcb7e154d7df59ba03fa2df314dd8d2a47b0f9e5e7a7556013d6",
+      "intervals": 871,
+      "elapsedMs": 15001.499999999993,
+      "averageFps": 58.06086058060863,
+      "frameMs": {
+        "p50": 15.700000000004366,
+        "p95": 31.5,
+        "p99": 47.099999999998545
+      },
+      "longFrames": {
+        "over33_333ms": 9,
+        "over50ms": 0
+      },
+      "rendererInfo": {
+        "render": {
+          "frame": 4394,
+          "calls": 5,
+          "triangles": 10374,
+          "points": 0,
+          "lines": 0
+        },
+        "maxCalls": 5,
+        "maxTriangles": 10374,
+        "memory": {
+          "geometries": 5,
+          "textures": 10
+        },
+        "programs": 1
+      },
+      "environment": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36",
+        "gpu": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "unmaskedVendor": "Google Inc. (Broadcom)",
+          "unmaskedRenderer": "ANGLE (Broadcom, V3D 7.1.7.0, OpenGL ES 3.1)",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+        },
+        "viewport": [
+          1280,
+          800
+        ],
+        "renderSize": [
+          1280,
+          566
+        ],
+        "devicePixelRatio": 1,
+        "renderPixelRatio": 1,
+        "visibility": "visible",
+        "antialias": false,
+        "shadows": false,
+        "powerPreference": "low-power"
+      }
+    },
+    {
+      "character": "kurimanju",
+      "clip": "Idle",
+      "valid": true,
+      "assetSha256": "6db8505b397471981425cd1d1dbde5239c49f671dd47771f1d97b538d6c23692",
+      "intervals": 926,
+      "elapsedMs": 15001.699999999997,
+      "averageFps": 61.72633768172942,
+      "frameMs": {
+        "p50": 15.69999999999709,
+        "p95": 15.80000000000291,
+        "p99": 31.5
+      },
+      "longFrames": {
+        "over33_333ms": 2,
+        "over50ms": 0
+      },
+      "rendererInfo": {
+        "render": {
+          "frame": 5503,
+          "calls": 5,
+          "triangles": 8736,
+          "points": 0,
+          "lines": 0
+        },
+        "maxCalls": 5,
+        "maxTriangles": 8736,
+        "memory": {
+          "geometries": 5,
+          "textures": 11
+        },
+        "programs": 1
+      },
+      "environment": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36",
+        "gpu": {
+          "vendor": "WebKit",
+          "renderer": "WebKit WebGL",
+          "unmaskedVendor": "Google Inc. (Broadcom)",
+          "unmaskedRenderer": "ANGLE (Broadcom, V3D 7.1.7.0, OpenGL ES 3.1)",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+        },
+        "viewport": [
+          1280,
+          800
+        ],
+        "renderSize": [
+          1280,
+          566
+        ],
+        "devicePixelRatio": 1,
+        "renderPixelRatio": 1,
+        "visibility": "visible",
+        "antialias": false,
+        "shadows": false,
+        "powerPreference": "low-power"
+      }
+    }
+  ],
+  "finishedAt": "2026-11-15T02:46:35.384Z"
+}

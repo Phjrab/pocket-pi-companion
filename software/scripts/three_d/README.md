@@ -46,6 +46,16 @@ JSON.stringify(window.benchmarkResults)
 document.getElementById('results').textContent
 ```
 
+The optional Node 22+ `run_cdp_benchmark.mjs NEW_OUTPUT_DIRECTORY` connects only
+to an existing `127.0.0.1:19222` SSH tunnel and the dedicated page at
+`http://127.0.0.1:18082/`. It waits for a new document after reload, requires
+natural visibility/focus and 1280×800 viewport, and saves the completed run,
+page-request list and screenshots outside the timed interval. A controlled
+browser profile without user credentials is required. It does not start or
+close the browser. `check_cdp_models.mjs NEW_OUTPUT_DIRECTORY` subsequently
+captures two fixed samples of each clip and morph 0/1; those images require
+pixel/visual interpretation and are not an additional FPS run.
+
 Wait for `benchmarkReady` before starting. `startBenchmark()` resolves to the result object after completion or invalidation; a concurrent start rejects. The initial readiness flag stays false if model initialization fails. Errors during module/WebGL initialization can also be read from the browser console. The JSON download button provides manual export. Server `/manifest.json` records all five model hashes, vendor hashes and the benchmark JS hash so A0 can tie measurements to exact input bytes; record the Git SHA separately.
 
 ## Local checks performed

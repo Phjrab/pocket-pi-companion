@@ -1,0 +1,12 @@
+{
+  "previous_settings_copied": true,
+  "previous_shortcuts_backed_up": true,
+  "desktop_file_validate": true,
+  "new_venv": "/home/pi/pocket-pi-five-character-20261115/software/.venv",
+  "model_reused": "/home/pi/pocket-pi-validation-20261114/local-ai/Qwen3-1.7B-Q4_K_M.gguf",
+  "input_method": "ibus",
+  "gio_launch_requested": true,
+  "physical_acceptance": "User confirmed all three: new characters animate, settings open/close, Korean/English labels and input work",
+  "active_app_pid_at_check": 38296,
+  "new_owned_model_pid_at_check": 38313
+}
