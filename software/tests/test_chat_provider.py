@@ -159,7 +159,7 @@ class ProviderTests(unittest.TestCase):
             self.assertTrue(app.configure_chat('openai',MODEL,api_key=KEY));cloud.assert_not_called()
             self.assertTrue(app.api_key_registered)
             restarted=self.app();self.assertEqual(restarted.chat_provider,'openai')
-            cloud.return_value.reply.return_value='반가워요'
+            cloud.return_value.reply.return_value='야하! (반가워요)'
             self.assertTrue(app.submit_text('안녕'));app.thread.join(2);app.tick()
             self.assertEqual(app.chat_status,'ready')
             self.assertEqual(cloud.call_args.kwargs['history'],())
