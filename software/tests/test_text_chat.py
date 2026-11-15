@@ -24,6 +24,8 @@ class TextChatTests(unittest.TestCase):
                      {'voice':{'enabled':False},'text_chat':dict(CFG)},
                      {c:{'system_prompt':c} for c in CHARACTERS},Renderer())
         self.addCleanup(self.app.close)
+        # Generic lifecycle replies use a natural-language character.
+        self.app.settings.update(character='chiikawa');self.app.apply_settings()
 
     def finish(self):
         self.app.thread.join(2)

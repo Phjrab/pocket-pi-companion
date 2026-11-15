@@ -134,6 +134,8 @@ class App:
                 llm=LocalLLM(endpoint=cfg['endpoint'],model='local',timeout=cfg['timeout'],
                              max_tokens=cfg['max_tokens'],system_prompt=system_prompt,history=history)
             reply=llm.reply(text,token);token.check()
+            # Text and voice share persona format validation; retain full display meaning.
+            speech_text(character,reply)
             self.emit('text_completed',(character,text,reply),gen)
         except Exception as exc:
             error='OpenAI 요청을 완료하지 못했습니다. 키·연결·사용 한도를 확인해 주세요.' if cfg.get('provider')=='openai' else str(exc)[:160] or '요청이 취소되었습니다.'
@@ -170,7 +172,7 @@ class App:
                 if animation_intent(text) and character=='speaki' and 'cleaning' in self.available_motions(character):
                     token.check();self.emit('user_intent',(character,text),gen);return
                 llm=LocalLLM(endpoint=cfg.get('llm_endpoint','http://127.0.0.1:8080/v1/chat/completions'),model=cfg.get('llm_model','local'),system_prompt=self.personas[character]['system_prompt'],history=history)
-                reply=llm.reply(text,token)
+                reply=llm.reply(text,token);token.check()
                 spoken=speech_text(character,reply)
                 tts=CommandTTS(cfg['tts_command'],cfg['tts_voice']);tts.synthesize(spoken,out,token)
                 token.check();self.emit('speak',reply,gen)
