@@ -128,12 +128,23 @@ def handler_for(view, routes, token):
     return Handler
 
 
+class WindowAttributes(ctypes.Structure):
+    _fields_ = [('x',ctypes.c_int),('y',ctypes.c_int),('width',ctypes.c_int),('height',ctypes.c_int),
+        ('border_width',ctypes.c_int),('depth',ctypes.c_int),('visual',ctypes.c_void_p),('root',ctypes.c_ulong),
+        ('window_class',ctypes.c_int),('bit_gravity',ctypes.c_int),('win_gravity',ctypes.c_int),
+        ('backing_store',ctypes.c_int),('backing_planes',ctypes.c_ulong),('backing_pixel',ctypes.c_ulong),
+        ('save_under',ctypes.c_int),('colormap',ctypes.c_ulong),('map_installed',ctypes.c_int),
+        ('map_state',ctypes.c_int),('all_event_masks',ctypes.c_long),('your_event_mask',ctypes.c_long),
+        ('do_not_propagate_mask',ctypes.c_long),('override_redirect',ctypes.c_int),('screen',ctypes.c_void_p)]
+
+
 class X11:
     def __init__(self):
         lib = ctypes.util.find_library('X11')
         if not lib: raise RuntimeError('X11 library unavailable')
         self.x = ctypes.CDLL(lib)
         specs = {'XOpenDisplay': ([ctypes.c_char_p], ctypes.c_void_p), 'XDefaultRootWindow': ([ctypes.c_void_p], ctypes.c_ulong),
+                 'XGetWindowAttributes': ([ctypes.c_void_p, ctypes.c_ulong, ctypes.POINTER(WindowAttributes)], ctypes.c_int),
                  'XQueryTree': ([ctypes.c_void_p, ctypes.c_ulong, ctypes.POINTER(ctypes.c_ulong), ctypes.POINTER(ctypes.c_ulong), ctypes.POINTER(ctypes.POINTER(ctypes.c_ulong)), ctypes.POINTER(ctypes.c_uint)], ctypes.c_int),
                  'XInternAtom': ([ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int], ctypes.c_ulong),
                  'XGetWindowProperty': ([ctypes.c_void_p, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_long, ctypes.c_long, ctypes.c_int, ctypes.c_ulong, ctypes.POINTER(ctypes.c_ulong), ctypes.POINTER(ctypes.c_int), ctypes.POINTER(ctypes.c_ulong), ctypes.POINTER(ctypes.c_ulong), ctypes.POINTER(ctypes.POINTER(ctypes.c_ubyte))], ctypes.c_int),
@@ -146,28 +157,59 @@ class X11:
         self.d = self.x.XOpenDisplay(None)
         if not self.d: raise RuntimeError('Cannot open X11 display')
         self.root = self.x.XDefaultRootWindow(self.d); self.atom = self.x.XInternAtom(self.d, b'_NET_WM_PID', 1)
-    def _find(self, pid):
-        if not self.atom: self.atom = self.x.XInternAtom(self.d, b'_NET_WM_PID', 1)
-        if not self.atom: return None
-        def search(window, depth):
-            typ=ctypes.c_ulong(); fmt=ctypes.c_int(); count=ctypes.c_ulong(); left=ctypes.c_ulong(); prop=ctypes.POINTER(ctypes.c_ubyte)()
-            rc=self.x.XGetWindowProperty(self.d,window,self.atom,0,1,0,0,ctypes.byref(typ),ctypes.byref(fmt),ctypes.byref(count),ctypes.byref(left),ctypes.byref(prop))
-            try:
-                if rc == 0 and prop and fmt.value == 32 and count.value and ctypes.cast(prop,ctypes.POINTER(ctypes.c_ulong))[0] == pid: return window
-            finally:
-                if prop: self.x.XFree(prop)
-            if depth == 0: return None
-            root=ctypes.c_ulong(); parent=ctypes.c_ulong(); children=ctypes.POINTER(ctypes.c_ulong)(); n=ctypes.c_uint()
-            if not self.x.XQueryTree(self.d,window,ctypes.byref(root),ctypes.byref(parent),ctypes.byref(children),ctypes.byref(n)): return None
-            try:
-                for i in range(n.value):
-                    found=search(children[i], depth-1)
-                    if found: return found
-            finally:
-                if children: self.x.XFree(children)
+    def _property(self, window, name):
+        atom = self.x.XInternAtom(self.d, name, 1)
+        if not atom: return None
+        typ=ctypes.c_ulong(); fmt=ctypes.c_int(); count=ctypes.c_ulong(); left=ctypes.c_ulong(); prop=ctypes.POINTER(ctypes.c_ubyte)()
+        rc=self.x.XGetWindowProperty(self.d,window,atom,0,128,0,0,ctypes.byref(typ),ctypes.byref(fmt),ctypes.byref(count),ctypes.byref(left),ctypes.byref(prop))
+        try:
+            if rc != 0 or not prop or left.value: return None
+            if fmt.value == 32: return list(ctypes.cast(prop,ctypes.POINTER(ctypes.c_ulong))[:count.value])
+            if fmt.value == 8: return ctypes.string_at(prop,count.value)
             return None
-        return search(self.root, 4)
-    def _embed(self, window, parent): self.x.XReparentWindow(self.d, window, parent, 0, 0); self.x.XFlush(self.d)
+        finally:
+            if prop: self.x.XFree(prop)
+    def _tree(self, window):
+        root=ctypes.c_ulong(); parent=ctypes.c_ulong(); children=ctypes.POINTER(ctypes.c_ulong)(); n=ctypes.c_uint()
+        if not self.x.XQueryTree(self.d,window,ctypes.byref(root),ctypes.byref(parent),ctypes.byref(children),ctypes.byref(n)):
+            raise RuntimeError('Cannot query X11 window parent')
+        try: return parent.value, list(children[:n.value])
+        finally:
+            if children: self.x.XFree(children)
+    def _attributes(self, window):
+        result=WindowAttributes()
+        if not self.x.XGetWindowAttributes(self.d,window,ctypes.byref(result)): return None
+        return result
+    def _find(self, pid):
+        normal=self.x.XInternAtom(self.d,b'_NET_WM_WINDOW_TYPE_NORMAL',1)
+        if not normal: return None
+        todo=[(self.root,0)]; seen=set(); candidates=[]
+        while todo and len(seen)<4096:
+            window,depth=todo.pop(0)
+            if window in seen: continue
+            seen.add(window)
+            _,children=self._tree(window)
+            if depth<8: todo.extend((child,depth+1) for child in children)
+            if self._property(window,b'_NET_WM_PID') != [pid]: continue
+            attrs=self._attributes(window)
+            # IsViewable + InputOutput + normal-sized managed Chromium app.
+            # A PID can own an unmapped 1x1 IPC window before its real app exists.
+            if not attrs or attrs.map_state != 2 or attrs.window_class != 1 or attrs.override_redirect or attrs.width<64 or attrs.height<64: continue
+            types=self._property(window,b'_NET_WM_WINDOW_TYPE')
+            klass=self._property(window,b'WM_CLASS')
+            if not isinstance(types,list) or normal not in types: continue
+            if not isinstance(klass,bytes) or not any(part.lower() in (b'chromium',b'chromium-browser',b'google-chrome',b'google-chrome-stable') for part in klass.split(b'\0')): continue
+            candidates.append(window)
+        if todo: raise RuntimeError('X11 window discovery exceeded bounded tree scan')
+        if len(candidates)>1: raise RuntimeError('Multiple visible Chromium app windows; refusing ambiguous embedding')
+        return candidates[0] if candidates else None
+    def _verify_parent(self, window, parent):
+        actual,_=self._tree(window)
+        if actual != parent: raise RuntimeError('Chromium window is not a child of the Tk canvas')
+    def _embed(self, window, parent):
+        self.x.XReparentWindow(self.d,window,parent,0,0)
+        self.x.XSync(self.d,0)
+        self._verify_parent(window,parent)
     def _show(self, window, width, height):
         self.x.XMoveResizeWindow(self.d, window, 0, 0, max(1,width), max(1,height)); self.x.XMapWindow(self.d, window); self.x.XFlush(self.d)
     def _hide(self, window): self.x.XUnmapWindow(self.d,window); self.x.XFlush(self.d)
@@ -187,6 +229,7 @@ class X11:
             self.x.XSetErrorHandler(previous)
     def find(self, pid): return self._guard(self._find, pid)
     def embed(self, window, parent): return self._guard(self._embed, window, parent)
+    def verify_parent(self, window, parent): return self._guard(self._verify_parent, window, parent)
     def show(self, window, width, height): return self._guard(self._show, window, width, height)
     def hide(self, window): return self._guard(self._hide, window)
     def close(self): self.x.XCloseDisplay(self.d)
@@ -259,6 +302,9 @@ class ThreeDView:
                 self._window = self._x.find(process.pid)
                 if self._window: self._x.embed(self._window, self.parent.winfo_id())
             except Exception as exc: self.error = 'X11 embedding failed: ' + str(exc)
+        if not self.error and self._window:
+            try: self._x.verify_parent(self._window,self.parent.winfo_id())
+            except Exception as exc: self.error = 'X11 embedding lost: ' + str(exc)
         if self.error:
             self.ready = False; self.close(); return
         self.ready = bool(self._window and web_ready)
@@ -266,7 +312,9 @@ class ThreeDView:
             visible = self.ready and bool(clean['active']) and not bool(clean['cleaning']) and width > 0 and height > 0
             try:
                 if visible and (not self._visible or self._size != (width,height)):
-                    self._x.show(self._window, int(width), int(height)); self._size = (width,height)
+                    self._x.show(self._window, int(width), int(height))
+                    self._x.verify_parent(self._window,self.parent.winfo_id())
+                    self._size = (width,height)
                 elif not visible and self._visible: self._x.hide(self._window)
             except Exception as exc:
                 self.error = 'X11 display failed: ' + str(exc); self.close(); return
