@@ -46,7 +46,7 @@ function chooseClip() {
 }
 function postEvent(type,e) {
   let payload={type};
-  if(type!=='cancel') {const b=renderer.domElement.getBoundingClientRect();payload.x=Math.max(0,Math.min(319,Math.floor((e.clientX-b.left)*320/b.width)));payload.y=Math.max(0,Math.min(239,Math.floor((e.clientY-b.top)*240/b.height)));}
+  if(type.startsWith('pointer_')) {const b=renderer.domElement.getBoundingClientRect();payload.x=Math.max(0,Math.min(319,Math.floor((e.clientX-b.left)*320/b.width)));payload.y=Math.max(0,Math.min(239,Math.floor((e.clientY-b.top)*240/b.height)));}
   pendingEvent=pendingEvent.then(()=>fetch('./event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})).catch(()=>{});
 }
 async function updateState(now) {
@@ -83,7 +83,12 @@ try {
  renderer.domElement.onpointerup=e=>postEvent('pointer_up',e);
  renderer.domElement.onpointercancel=()=>postEvent('cancel');
  document.addEventListener('visibilitychange',()=>{if(document.hidden)window.pocketPi3D.visible=false;});
- window.addEventListener('keydown',e=>{if(e.key==='Escape')postEvent('cancel')});
+ window.addEventListener('keydown',e=>{
+   const type=e.ctrlKey&&e.key.toLowerCase()==='q'?'quit_app':
+     e.shiftKey&&e.key==='Enter'?'animation_request':
+     ({Escape:'escape',F11:'fullscreen',Enter:'chat',Tab:'next',' ':'listen',m:'menu',f:'favorite',c:'clean',t:'tilt_demo',d:'dark_demo',l:'light_demo'})[e.key];
+   if(type){e.preventDefault();if(!e.repeat)postEvent(type);}
+ });
  window.addEventListener('pagehide',()=>{stopped=true;token++;dispose(model,mixer);renderer.dispose();});
  requestAnimationFrame(frame);
 }catch(e){fail(e);}

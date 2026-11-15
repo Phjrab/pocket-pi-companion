@@ -1,0 +1,924 @@
+{
+  "status": "passed",
+  "checks": [
+    {
+      "name": "legacy starts in 2D",
+      "passed": true
+    },
+    {
+      "name": "3D ready",
+      "passed": true,
+      "notice": ""
+    },
+    {
+      "name": "ready actual canvas child",
+      "passed": true,
+      "window": 10485763,
+      "parent": 4194316,
+      "canvas": 4194316
+    },
+    {
+      "name": "ready actual bounds",
+      "passed": true,
+      "bounds": [
+        0,
+        0,
+        908,
+        580
+      ],
+      "canvas_size": [
+        908,
+        580
+      ]
+    },
+    {
+      "name": "ready actual mapping",
+      "passed": true,
+      "map_state": 2
+    },
+    {
+      "name": "3D ready",
+      "passed": true,
+      "notice": ""
+    },
+    {
+      "name": "ready actual canvas child",
+      "passed": true,
+      "window": 10485763,
+      "parent": 4194316,
+      "canvas": 4194316
+    },
+    {
+      "name": "ready actual bounds",
+      "passed": true,
+      "bounds": [
+        0,
+        0,
+        908,
+        580
+      ],
+      "canvas_size": [
+        908,
+        580
+      ]
+    },
+    {
+      "name": "ready actual mapping",
+      "passed": true,
+      "map_state": 2
+    },
+    {
+      "name": "rendering usagi",
+      "passed": true,
+      "diagnostics": {
+        "character": "usagi",
+        "clip": "Idle",
+        "fps": 23.804800634794688,
+        "frames": 111,
+        "animationTime": 1.7687692538604727,
+        "animation": true,
+        "visible": true,
+        "renderSize": [
+          908,
+          580
+        ]
+      }
+    },
+    {
+      "name": "3D ready",
+      "passed": true,
+      "notice": ""
+    },
+    {
+      "name": "ready actual canvas child",
+      "passed": true,
+      "window": 10485763,
+      "parent": 4194316,
+      "canvas": 4194316
+    },
+    {
+      "name": "ready actual bounds",
+      "passed": true,
+      "bounds": [
+        0,
+        0,
+        908,
+        580
+      ],
+      "canvas_size": [
+        908,
+        580
+      ]
+    },
+    {
+      "name": "ready actual mapping",
+      "passed": true,
+      "map_state": 2
+    },
+    {
+      "name": "rendering chiikawa",
+      "passed": true,
+      "diagnostics": {
+        "character": "chiikawa",
+        "clip": "Idle",
+        "fps": 23.4535326883612,
+        "frames": 206,
+        "animationTime": 0.8173332538604731,
+        "animation": true,
+        "visible": true,
+        "renderSize": [
+          908,
+          580
+        ]
+      }
+    },
+    {
+      "name": "3D ready",
+      "passed": true,
+      "notice": ""
+    },
+    {
+      "name": "ready actual canvas child",
+      "passed": true,
+      "window": 10485763,
+      "parent": 4194316,
+      "canvas": 4194316
+    },
+    {
+      "name": "ready actual bounds",
+      "passed": true,
+      "bounds": [
+        0,
+        0,
+        908,
+        580
+      ],
+      "canvas_size": [
+        908,
+        580
+      ]
+    },
+    {
+      "name": "ready actual mapping",
+      "passed": true,
+      "map_state": 2
+    },
+    {
+      "name": "rendering speaki",
+      "passed": true,
+      "diagnostics": {
+        "character": "speaki",
+        "clip": "Idle",
+        "fps": 22.68692049713945,
+        "frames": 320,
+        "animationTime": 0.9488332538604746,
+        "animation": true,
+        "visible": true,
+        "renderSize": [
+          908,
+          580
+        ]
+      }
+    },
+    {
+      "name": "3D ready",
+      "passed": true,
+      "notice": ""
+    },
+    {
+      "name": "ready actual canvas child",
+      "passed": true,
+      "window": 10485763,
+      "parent": 4194316,
+      "canvas": 4194316
+    },
+    {
+      "name": "ready actual bounds",
+      "passed": true,
+      "bounds": [
+        0,
+        0,
+        908,
+        580
+      ],
+      "canvas_size": [
+        908,
+        580
+      ]
+    },
+    {
+      "name": "ready actual mapping",
+      "passed": true,
+      "map_state": 2
+    },
+    {
+      "name": "rendering hachiware",
+      "passed": true,
+      "diagnostics": {
+        "character": "hachiware",
+        "clip": "Idle",
+        "fps": 22.963258785942525,
+        "frames": 437,
+        "animationTime": 0.9513332538604736,
+        "animation": true,
+        "visible": true,
+        "renderSize": [
+          908,
+          580
+        ]
+      }
+    },
+    {
+      "name": "3D ready",
+      "passed": true,
+      "notice": ""
+    },
+    {
+      "name": "ready actual canvas child",
+      "passed": true,
+      "window": 10485763,
+      "parent": 4194316,
+      "canvas": 4194316
+    },
+    {
+      "name": "ready actual bounds",
+      "passed": true,
+      "bounds": [
+        0,
+        0,
+        908,
+        580
+      ],
+      "canvas_size": [
+        908,
+        580
+      ]
+    },
+    {
+      "name": "ready actual mapping",
+      "passed": true,
+      "map_state": 2
+    },
+    {
+      "name": "rendering kurimanju",
+      "passed": true,
+      "diagnostics": {
+        "character": "kurimanju",
+        "clip": "Idle",
+        "fps": 22.90836653386454,
+        "frames": 553,
+        "animationTime": 0.9758332538604744,
+        "animation": true,
+        "visible": true,
+        "renderSize": [
+          908,
+          580
+        ]
+      }
+    },
+    {
+      "name": "animation off zero pose",
+      "passed": true,
+      "diagnostics": {
+        "character": "kurimanju",
+        "clip": "Idle",
+        "fps": 22.072936660268713,
+        "frames": 622,
+        "animationTime": 0,
+        "animation": false,
+        "visible": true,
+        "renderSize": [
+          908,
+          580
+        ]
+      }
+    },
+    {
+      "name": "animation resumes",
+      "passed": true
+    },
+    {
+      "name": "wave clip",
+      "passed": true,
+      "diagnostics": {
+        "character": "kurimanju",
+        "clip": "Wave",
+        "fps": 22.956382872542136,
+        "frames": 693,
+        "animationTime": 0.8165000000000001,
+        "animation": true,
+        "visible": true,
+        "renderSize": [
+          908,
+          580
+        ]
+      }
+    },
+    {
+      "name": "hop clip",
+      "passed": true,
+      "diagnostics": {
+        "character": "kurimanju",
+        "clip": "Hop",
+        "fps": 23.132530120481928,
+        "frames": 717,
+        "animationTime": 0.8202999999999993,
+        "animation": true,
+        "visible": true,
+        "renderSize": [
+          908,
+          580
+        ]
+      }
+    },
+    {
+      "name": "sleep clip",
+      "passed": true
+    },
+    {
+      "name": "browser pointer wakes app",
+      "passed": true
+    },
+    {
+      "name": "browser F11 controls app",
+      "passed": true
+    },
+    {
+      "name": "browser F11 restores fullscreen",
+      "passed": true
+    },
+    {
+      "name": "browser Escape exits fullscreen",
+      "passed": true
+    },
+    {
+      "name": "window size",
+      "passed": true,
+      "size": [
+        960,
+        720
+      ]
+    },
+    {
+      "name": "3D resize",
+      "passed": true,
+      "diagnostics": {
+        "character": "kurimanju",
+        "clip": "Idle",
+        "fps": 24.352230664328715,
+        "frames": 788,
+        "animationTime": 1.7881000000000058,
+        "animation": true,
+        "visible": true,
+        "renderSize": [
+          588,
+          500
+        ]
+      }
+    },
+    {
+      "name": "resize actual canvas child",
+      "passed": true,
+      "window": 10485763,
+      "parent": 4194316,
+      "canvas": 4194316
+    },
+    {
+      "name": "resize actual bounds",
+      "passed": true,
+      "bounds": [
+        0,
+        0,
+        588,
+        500
+      ],
+      "canvas_size": [
+        588,
+        500
+      ]
+    },
+    {
+      "name": "resize actual mapping",
+      "passed": true,
+      "map_state": 2
+    },
+    {
+      "name": "native menu keeps child",
+      "passed": true
+    },
+    {
+      "name": "menu actual canvas child",
+      "passed": true,
+      "window": 10485763,
+      "parent": 4194316,
+      "canvas": 4194316
+    },
+    {
+      "name": "menu actual bounds",
+      "passed": true,
+      "bounds": [
+        0,
+        0,
+        588,
+        500
+      ],
+      "canvas_size": [
+        588,
+        500
+      ]
+    },
+    {
+      "name": "menu actual mapping",
+      "passed": true,
+      "map_state": 2
+    },
+    {
+      "name": "window size",
+      "passed": true,
+      "size": [
+        800,
+        600
+      ]
+    },
+    {
+      "name": "3D resize",
+      "passed": true,
+      "diagnostics": {
+        "character": "kurimanju",
+        "clip": "Idle",
+        "fps": 22.404052211182417,
+        "frames": 859,
+        "animationTime": 1.8469332538604795,
+        "animation": true,
+        "visible": true,
+        "renderSize": [
+          800,
+          600
+        ]
+      }
+    },
+    {
+      "name": "resize actual canvas child",
+      "passed": true,
+      "window": 10485763,
+      "parent": 4194316,
+      "canvas": 4194316
+    },
+    {
+      "name": "resize actual bounds",
+      "passed": true,
+      "bounds": [
+        0,
+        0,
+        800,
+        600
+      ],
+      "canvas_size": [
+        800,
+        600
+      ]
+    },
+    {
+      "name": "resize actual mapping",
+      "passed": true,
+      "map_state": 2
+    },
+    {
+      "name": "compact menu hides child",
+      "passed": true
+    },
+    {
+      "name": "menu actual canvas child",
+      "passed": true,
+      "window": 10485763,
+      "parent": 4194316,
+      "canvas": 4194316
+    },
+    {
+      "name": "menu actual bounds",
+      "passed": true,
+      "bounds": [
+        0,
+        0,
+        800,
+        600
+      ],
+      "canvas_size": [
+        800,
+        600
+      ]
+    },
+    {
+      "name": "menu actual mapping",
+      "passed": true,
+      "map_state": 0
+    },
+    {
+      "name": "window size",
+      "passed": true,
+      "size": [
+        1280,
+        800
+      ]
+    },
+    {
+      "name": "3D resize",
+      "passed": true,
+      "diagnostics": {
+        "character": "kurimanju",
+        "clip": "Idle",
+        "fps": 22.89857837992561,
+        "frames": 921,
+        "animationTime": 1.5058665077209517,
+        "animation": true,
+        "visible": true,
+        "renderSize": [
+          908,
+          580
+        ]
+      }
+    },
+    {
+      "name": "resize actual canvas child",
+      "passed": true,
+      "window": 10485763,
+      "parent": 4194316,
+      "canvas": 4194316
+    },
+    {
+      "name": "resize actual bounds",
+      "passed": true,
+      "bounds": [
+        0,
+        0,
+        908,
+        580
+      ],
+      "canvas_size": [
+        908,
+        580
+      ]
+    },
+    {
+      "name": "resize actual mapping",
+      "passed": true,
+      "map_state": 2
+    },
+    {
+      "name": "native menu keeps child",
+      "passed": true
+    },
+    {
+      "name": "menu actual canvas child",
+      "passed": true,
+      "window": 10485763,
+      "parent": 4194316,
+      "canvas": 4194316
+    },
+    {
+      "name": "menu actual bounds",
+      "passed": true,
+      "bounds": [
+        0,
+        0,
+        908,
+        580
+      ],
+      "canvas_size": [
+        908,
+        580
+      ]
+    },
+    {
+      "name": "menu actual mapping",
+      "passed": true,
+      "map_state": 2
+    },
+    {
+      "name": "cleaning uses 2D",
+      "passed": true
+    },
+    {
+      "name": "cleaning cancel restores 3D",
+      "passed": true
+    },
+    {
+      "name": "3D ready",
+      "passed": true,
+      "notice": ""
+    },
+    {
+      "name": "ready actual canvas child",
+      "passed": true,
+      "window": 10485763,
+      "parent": 4194316,
+      "canvas": 4194316
+    },
+    {
+      "name": "ready actual bounds",
+      "passed": true,
+      "bounds": [
+        0,
+        0,
+        908,
+        580
+      ],
+      "canvas_size": [
+        908,
+        580
+      ]
+    },
+    {
+      "name": "ready actual mapping",
+      "passed": true,
+      "map_state": 2
+    },
+    {
+      "name": "21-second fixture submitted",
+      "passed": true
+    },
+    {
+      "name": "21-second response survives old deadline",
+      "passed": true,
+      "seconds": 21.022032395005226,
+      "error": ""
+    },
+    {
+      "name": "3D renders through delayed fixture",
+      "passed": true
+    },
+    {
+      "name": "3D ready",
+      "passed": true,
+      "notice": ""
+    },
+    {
+      "name": "ready actual canvas child",
+      "passed": true,
+      "window": 10485763,
+      "parent": 4196404,
+      "canvas": 4196404
+    },
+    {
+      "name": "ready actual bounds",
+      "passed": true,
+      "bounds": [
+        0,
+        0,
+        908,
+        518
+      ],
+      "canvas_size": [
+        908,
+        518
+      ]
+    },
+    {
+      "name": "ready actual mapping",
+      "passed": true,
+      "map_state": 2
+    },
+    {
+      "name": "restart restores mode and character",
+      "passed": true
+    },
+    {
+      "name": "2D switch closes view",
+      "passed": true
+    },
+    {
+      "name": "3D ready",
+      "passed": true,
+      "notice": ""
+    },
+    {
+      "name": "ready actual canvas child",
+      "passed": true,
+      "window": 10485763,
+      "parent": 4196404,
+      "canvas": 4196404
+    },
+    {
+      "name": "ready actual bounds",
+      "passed": true,
+      "bounds": [
+        0,
+        0,
+        908,
+        518
+      ],
+      "canvas_size": [
+        908,
+        518
+      ]
+    },
+    {
+      "name": "ready actual mapping",
+      "passed": true,
+      "map_state": 2
+    },
+    {
+      "name": "2D switch closes view",
+      "passed": true
+    },
+    {
+      "name": "3D ready",
+      "passed": true,
+      "notice": ""
+    },
+    {
+      "name": "ready actual canvas child",
+      "passed": true,
+      "window": 10485763,
+      "parent": 4196404,
+      "canvas": 4196404
+    },
+    {
+      "name": "ready actual bounds",
+      "passed": true,
+      "bounds": [
+        0,
+        0,
+        908,
+        518
+      ],
+      "canvas_size": [
+        908,
+        518
+      ]
+    },
+    {
+      "name": "ready actual mapping",
+      "passed": true,
+      "map_state": 2
+    },
+    {
+      "name": "2D switch closes view",
+      "passed": true
+    },
+    {
+      "name": "3D ready",
+      "passed": true,
+      "notice": ""
+    },
+    {
+      "name": "ready actual canvas child",
+      "passed": true,
+      "window": 10485763,
+      "parent": 4196404,
+      "canvas": 4196404
+    },
+    {
+      "name": "ready actual bounds",
+      "passed": true,
+      "bounds": [
+        0,
+        0,
+        908,
+        518
+      ],
+      "canvas_size": [
+        908,
+        518
+      ]
+    },
+    {
+      "name": "ready actual mapping",
+      "passed": true,
+      "map_state": 2
+    },
+    {
+      "name": "browser crash falls back",
+      "passed": true,
+      "notice": "3D를 시작하지 못해 2D로 돌아왔어요. Chromium exited before or during 3D display"
+    },
+    {
+      "name": "3D ready",
+      "passed": true,
+      "notice": ""
+    },
+    {
+      "name": "ready actual canvas child",
+      "passed": true,
+      "window": 10485763,
+      "parent": 4196404,
+      "canvas": 4196404
+    },
+    {
+      "name": "ready actual bounds",
+      "passed": true,
+      "bounds": [
+        0,
+        0,
+        908,
+        518
+      ],
+      "canvas_size": [
+        908,
+        518
+      ]
+    },
+    {
+      "name": "ready actual mapping",
+      "passed": true,
+      "map_state": 2
+    },
+    {
+      "name": "browser Ctrl+Q closes app",
+      "passed": true
+    }
+  ],
+  "rendering": [
+    {
+      "character": "usagi",
+      "clip": "Idle",
+      "fps": 23.804800634794688,
+      "frames": 111,
+      "animationTime": 1.7687692538604727,
+      "animation": true,
+      "visible": true,
+      "renderSize": [
+        908,
+        580
+      ]
+    },
+    {
+      "character": "chiikawa",
+      "clip": "Idle",
+      "fps": 23.4535326883612,
+      "frames": 206,
+      "animationTime": 0.8173332538604731,
+      "animation": true,
+      "visible": true,
+      "renderSize": [
+        908,
+        580
+      ]
+    },
+    {
+      "character": "speaki",
+      "clip": "Idle",
+      "fps": 22.68692049713945,
+      "frames": 320,
+      "animationTime": 0.9488332538604746,
+      "animation": true,
+      "visible": true,
+      "renderSize": [
+        908,
+        580
+      ]
+    },
+    {
+      "character": "hachiware",
+      "clip": "Idle",
+      "fps": 22.963258785942525,
+      "frames": 437,
+      "animationTime": 0.9513332538604736,
+      "animation": true,
+      "visible": true,
+      "renderSize": [
+        908,
+        580
+      ]
+    },
+    {
+      "character": "kurimanju",
+      "clip": "Idle",
+      "fps": 22.90836653386454,
+      "frames": 553,
+      "animationTime": 0.9758332538604744,
+      "animation": true,
+      "visible": true,
+      "renderSize": [
+        908,
+        580
+      ]
+    }
+  ],
+  "llm": [],
+  "captures": [
+    "initial-3d.png",
+    "usagi.png",
+    "chiikawa.png",
+    "speaki.png",
+    "hachiware.png",
+    "kurimanju.png",
+    "wave.png",
+    "hop.png",
+    "menu-960.png",
+    "menu-800.png",
+    "menu-1280.png",
+    "recovered-3d.png"
+  ],
+  "input": "Tk controls and XTest mouse injection; not user physical touch",
+  "audio": "not tested",
+  "sensors": "disabled",
+  "api": "no external API requests",
+  "deadline_fixture": {
+    "delay_seconds": 21,
+    "elapsed_seconds": 21.022032395005226,
+    "status": "ready",
+    "kind": "synthetic local HTTP, not LLM inference"
+  },
+  "browser_cleanup": true
+}

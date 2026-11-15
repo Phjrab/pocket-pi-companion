@@ -186,6 +186,21 @@ class TkDisplay:
             return
         if name == 'cancel':
             self.app.event('cancel')
+        elif name == 'escape':
+            self.escape()
+        elif name == 'fullscreen':
+            self.toggle_fullscreen()
+        elif name == 'quit_app':
+            self.close()
+        elif name == 'chat':
+            self.text_request()
+        elif name == 'animation_request':
+            self.animation_request()
+        elif name in ('tilt_demo', 'dark_demo', 'light_demo'):
+            event, value = {'tilt_demo':('tilt',40), 'dark_demo':('light',2), 'light_demo':('light',100)}[name]
+            self.app.event(event, value)
+        elif name in ('next', 'menu', 'favorite', 'listen', 'clean'):
+            self.app.event(name)
         elif name in ('pointer_down', 'pointer_move', 'pointer_up'):
             if self.app.menu or self.app.clean_until:
                 return
@@ -213,6 +228,8 @@ class TkDisplay:
                 'active': active,
                 'cleaning': cleaning,
             }, *size)
+            if self.closed:
+                return False
             if self.three_d.error:
                 raise RuntimeError(self.three_d.error)
             self.visual_notice = '' if self.three_d.ready else '3D 캐릭터를 준비하고 있어요…'
@@ -233,7 +250,10 @@ class TkDisplay:
         size = self.touch_ui.scene_size if large else (self.canvas.winfo_width(), self.canvas.winfo_height())
         viewport = Viewport.fit(*size)
         self.viewport = viewport
-        if not self.update_three_d(size, large):
+        three_d_visible = self.update_three_d(size, large)
+        if self.closed:
+            return
+        if not three_d_visible:
             options = {'scene_only': True} if large else {}
             frame = self.app.frame(time.monotonic()-self.start, **options).resize(
                 (viewport.width, viewport.height), Image.Resampling.LANCZOS if large else Image.Resampling.NEAREST)

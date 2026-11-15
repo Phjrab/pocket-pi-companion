@@ -3,7 +3,17 @@
 Latest five-character integration, current Pi acceptance and separate 3D/LLM
 performance results are in the
 [2026-11-15 report](verification/FIVE_CHARACTER_INTEGRATION_20261115.md).
-The default app remains 2D; the independent 3D benchmark is not an app mode.
+The default remains 2D. Optional integrated 3D is now available through the first
+settings page with an explicit `--three-d-assets` directory; see the
+[app integration report](verification/APP_3D_SWITCH_20261115.md). The earlier
+independent benchmark remains a separate measurement tool.
+
+For the integrated Pi app, provide reviewed GLBs and `viewer/vendor` under a private
+directory. Add `--three-d-assets /absolute/private/3d-root` to `pocket_pi.app`,
+`run_local_chat.py`, or `install_desktop_entry.py`. Linux Chromium and a working
+X11/XWayland session are required. Missing assets/runtime produce a visible 2D
+fallback. The supplied local-chat profile now uses a bounded 90-second timeout;
+existing custom profiles are not silently rewritten.
 
 Current target: Raspberry Pi 5, Raspberry Pi OS 64-bit, external HDMI display,
 no custom PCB. Actual OS release, session, RAM, audio and owned sensors must be

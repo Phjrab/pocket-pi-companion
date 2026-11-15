@@ -117,6 +117,21 @@ class VisualSwitchTests(unittest.TestCase):
         self.display.root.destroy.assert_called_once()
         self.assertIn('종료', self.display.visual_notice)
 
+    def test_browser_shortcuts_use_native_app_actions(self):
+        self.app.settings.update(visual_mode='3d')
+        self.display.root=Mock()
+        self.display.root.attributes.return_value=True
+        self.display.three_d_event('fullscreen')
+        self.display.root.attributes.assert_called_with('-fullscreen',False)
+        self.display.three_d_event('escape')
+        self.assertEqual(self.app.chat_status,'cancelled')
+        self.display.text_request=Mock()
+        self.display.three_d_event('chat');self.display.text_request.assert_called_once()
+        self.display.animation_request=Mock()
+        self.display.three_d_event('animation_request');self.display.animation_request.assert_called_once()
+        self.display.close=Mock()
+        self.display.three_d_event('quit_app');self.display.close.assert_called_once()
+
     def test_cleaning_intent_in_3d_uses_2d_asset_then_restores(self):
         assets = Path(__file__).resolve().parents[1]/'assets/private_characters'
         self.app.renderer = Renderer(assets)

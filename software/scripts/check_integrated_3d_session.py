@@ -4,12 +4,14 @@ import argparse
 import ctypes
 import ctypes.util
 import importlib.util
+import http.server
 import json
 import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 
@@ -18,6 +20,7 @@ def main():
     for name in ('assets', 'three-d-assets', 'config', 'output'):
         parser.add_argument('--'+name, type=Path, required=True)
     parser.add_argument('--skip-llm', action='store_true')
+    parser.add_argument('--delayed-response', action='store_true', help='Test a labelled local HTTP fixture delayed 21 seconds; not LLM inference')
     parser.add_argument('--server', type=Path)
     parser.add_argument('--model', type=Path)
     args = parser.parse_args()
@@ -75,6 +78,7 @@ def main():
             def pump(seconds=.3, until=None):
                 end=time.monotonic()+seconds
                 while time.monotonic()<end:
+                    if display.closed:return bool(until and until())
                     display.root.update()
                     if display.error:raise display.error
                     if until and until():return True
@@ -130,6 +134,21 @@ def main():
             y=display.canvas.winfo_rooty()+display.canvas.winfo_height()//2
             xtst.XTestFakeMotionEvent(connection,-1,x,y,0);xtst.XTestFakeButtonEvent(connection,1,1,0);xtst.XTestFakeButtonEvent(connection,1,0,0);xlib.XFlush(connection)
             check('browser pointer wakes app',pump(3,lambda:not app.sleeping))
+            def key(name, control=False):
+                current=display.three_d;xlib=current._x.x;connection=current._x.d
+                xlib.XStringToKeysym.argtypes=[ctypes.c_char_p];xlib.XStringToKeysym.restype=ctypes.c_ulong
+                xlib.XKeysymToKeycode.argtypes=[ctypes.c_void_p,ctypes.c_ulong];xlib.XKeysymToKeycode.restype=ctypes.c_uint
+                xtst.XTestFakeKeyEvent.argtypes=[ctypes.c_void_p,ctypes.c_uint,ctypes.c_int,ctypes.c_ulong]
+                code=xlib.XKeysymToKeycode(connection,xlib.XStringToKeysym(name.encode()))
+                modifier=xlib.XKeysymToKeycode(connection,xlib.XStringToKeysym(b'Control_L'))
+                if control:xtst.XTestFakeKeyEvent(connection,modifier,1,0)
+                xtst.XTestFakeKeyEvent(connection,code,1,0);xtst.XTestFakeKeyEvent(connection,code,0,0)
+                if control:xtst.XTestFakeKeyEvent(connection,modifier,0,0)
+                xlib.XFlush(connection)
+            key('F11');check('browser F11 controls app',pump(3,lambda:not bool(display.root.attributes('-fullscreen'))))
+            key('F11');check('browser F11 restores fullscreen',pump(3,lambda:bool(display.root.attributes('-fullscreen'))))
+            key('Escape');check('browser Escape exits fullscreen',pump(3,lambda:not bool(display.root.attributes('-fullscreen'))))
+            display.root.attributes('-fullscreen',True);pump(.4)
             app.settings.update(sleep_seconds=0)
             for width,height in ((960,720),(800,600),(1280,800)):
                 display.root.attributes('-fullscreen',False);display.root.geometry(f'{width}x{height}+0+0');pump(2)
@@ -143,6 +162,29 @@ def main():
             app.start_clean(time.monotonic());pump(.4)
             check('cleaning uses 2D',not display.three_d._visible and app.clean_until>0)
             app.event('cancel');pump(2);check('cleaning cancel restores 3D',display.three_d._visible)
+            if args.delayed_response:
+                class Delayed(http.server.BaseHTTPRequestHandler):
+                    def log_message(self,*unused):pass
+                    def do_POST(self):
+                        self.rfile.read(int(self.headers['Content-Length']))
+                        time.sleep(21)
+                        body=json.dumps({'choices':[{'message':{'content':'지연 응답 시험이 끝났어요.'}}]}).encode()
+                        self.send_response(200);self.send_header('Content-Type','application/json')
+                        self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
+                server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Delayed)
+                worker=threading.Thread(target=server.serve_forever,daemon=True);worker.start()
+                previous=dict(app.config['text_chat'])
+                try:
+                    display.touch_ui.choose('chiikawa');wait_ready();app.event('cancel')
+                    app.config['text_chat'].update(endpoint=f'http://127.0.0.1:{server.server_port}/v1/chat/completions',timeout=90)
+                    start=time.monotonic();first_frame=diagnostic().get('frames',0)
+                    check('21-second fixture submitted',app.submit_text('지연 응답 시험입니다.'))
+                    completed=pump(30,lambda:app.chat_status!='thinking');elapsed=time.monotonic()-start
+                    check('21-second response survives old deadline',completed and app.chat_status=='ready' and elapsed>=21,seconds=elapsed,error=app.chat_error)
+                    check('3D renders through delayed fixture',diagnostic().get('frames',0)>first_frame)
+                    result['deadline_fixture']={'delay_seconds':21,'elapsed_seconds':elapsed,'status':app.chat_status,'kind':'synthetic local HTTP, not LLM inference'}
+                finally:
+                    app.config['text_chat']=previous;server.shutdown();server.server_close();worker.join(2)
             if not args.skip_llm:
                 for character in CHARACTERS:
                     display.touch_ui.choose(character);wait_ready();pump(.5)
@@ -182,6 +224,11 @@ def main():
             failed_process=display.three_d._process;failed_process.terminate()
             check('browser crash falls back',pump(5,lambda:app.settings.values['visual_mode']=='2d'),notice=display.visual_notice)
             switch();wait_ready();capture('recovered-3d')
+            # Focus the actual embedded browser before testing the app quit shortcut.
+            current=display.three_d;connection=current._x.d
+            xtst.XTestFakeMotionEvent(connection,-1,display.canvas.winfo_rootx()+100,display.canvas.winfo_rooty()+100,0)
+            xtst.XTestFakeButtonEvent(connection,1,1,0);xtst.XTestFakeButtonEvent(connection,1,0,0);current._x.x.XFlush(connection);pump(.2)
+            key('q',control=True);check('browser Ctrl+Q closes app',pump(5,lambda:display.closed))
             result['status']='passed'
     except BaseException as exc:
         result['error']=f'{type(exc).__name__}: {exc}'

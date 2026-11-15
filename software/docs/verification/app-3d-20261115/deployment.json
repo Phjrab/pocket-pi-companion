@@ -1,0 +1,18 @@
+{
+  "app_pids": [
+    47739
+  ],
+  "desktop_entry_validated": true,
+  "selected_visual_mode": "3d",
+  "local_timeout_seconds": 90,
+  "physical_acceptance": "pending user reply; HDMI compositor captures and automated XTest validated",
+  "visual_snapshot": {
+    "character": "speaki",
+    "mood": "idle",
+    "emotion": "neutral",
+    "sleeping": true,
+    "animation": true,
+    "active": true,
+    "cleaning": false
+  }
+}

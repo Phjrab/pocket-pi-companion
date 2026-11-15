@@ -21,6 +21,7 @@ CHARACTERS = ('chiikawa', 'usagi', 'speaki', 'hachiware', 'kurimanju')
 VENDOR = ('three.module.js', 'GLTFLoader.js', 'BufferGeometryUtils.js')
 CLIPS = ('Idle', 'Listen', 'Talk', 'Sleep', 'Wave', 'Hop')
 FIELDS = ('character', 'mood', 'emotion', 'sleeping', 'animation', 'active', 'cleaning')
+KEY_EVENTS = ('escape', 'fullscreen', 'quit_app', 'chat', 'animation_request', 'next', 'menu', 'favorite', 'listen', 'clean', 'tilt_demo', 'dark_demo', 'light_demo')
 
 
 def assets(root):
@@ -104,8 +105,8 @@ def handler_for(view, routes, token):
                 if not isinstance(data, dict): raise ValueError()
                 if route == 'event':
                     name = data.get('type')
-                    if name not in ('pointer_down', 'pointer_move', 'pointer_up', 'cancel'): raise ValueError()
-                    if name != 'cancel':
+                    if name not in ('pointer_down', 'pointer_move', 'pointer_up', 'cancel', *KEY_EVENTS): raise ValueError()
+                    if name.startswith('pointer_'):
                         x, y = data.get('x'), data.get('y')
                         if type(x) not in (int, float) or type(y) not in (int, float) or not math.isfinite(x) or not math.isfinite(y) or not (0 <= x < 320 and 0 <= y < 240): raise ValueError()
                         event = (name, (int(x), int(y)))
