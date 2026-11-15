@@ -57,3 +57,13 @@ python3 -m unittest discover -s software/scripts/three_d -p 'test_serve_benchmar
 node --input-type=module --check < software/scripts/three_d/benchmark.js
 node software/scripts/three_d/test_benchmark_state.cjs
 ```
+
+### Layout regression check
+
+Results/status use fixed grid rows and internal scrolling so growing JSON does not add a page scrollbar or resize the canvas. This changes the canvas dimensions from the earlier viewer; compare runs only when the recorded render sizes match. Actual viewport changes still invalidate an active measurement.
+
+```sh
+python3 software/scripts/three_d/test_benchmark_layout.py '/path/to/chromium'
+```
+
+The check runs an isolated headless browser profile with a generated local HTML fixture and no model/vendor code. On the local Mac, an actual 1280×800 viewport reproduced the old result growth changing canvas width 1280→1265; the fixed layout held 1280×566. Browser window decorations differ by platform, so the test reports the actual viewport and verifies stable canvas/document bounds rather than assuming a particular canvas size. This is layout QA, not a Pi performance measurement.
