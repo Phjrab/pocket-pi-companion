@@ -9,7 +9,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch, Mock
 
-from pocket_pi.three_d import ThreeDView, assets, handler_for, CHARACTERS, VENDOR
+from pocket_pi.three_d import ThreeDView, assets, handler_for, CHARACTERS, VENDOR, X11
 
 
 class ThreeDTests(unittest.TestCase):
@@ -51,6 +51,8 @@ class ThreeDTests(unittest.TestCase):
             class FakeX:
                 def show(self,*a):pass
                 def hide(self,*a):pass
+                def verify_parent(self,*a):pass
+            view.parent=SimpleNamespace(winfo_id=lambda:77)
             view._started=True;view._deadline=time.monotonic()+10;view._window=42;view._web_ready=True;view._x=FakeX()
             view.poll({'character':'usagi','active':True,'message':'secret'},320,240)
             self.assertEqual(events,[(threading.get_ident(),('pointer_down',(200,50)))])
@@ -105,6 +107,50 @@ class ThreeDTests(unittest.TestCase):
             self.assertIsNone(view.diagnostics)
         finally:
             server.shutdown();server.server_close();thread.join()
+
+    def test_x11_selects_normal_app_not_same_pid_ipc(self):
+        x=X11.__new__(X11); x.root=542; x.d=None
+        x.x=SimpleNamespace(XInternAtom=lambda *args:99)
+        x._tree=lambda w:(542, [10485761,8388611] if w==542 else [])
+        props={b'_NET_WM_PID':[39989],b'_NET_WM_WINDOW_TYPE':[99],b'WM_CLASS':b'instance\0Chromium\0'}
+        x._property=lambda w,name: props.get(name) if w!=542 else None
+        attrs={w:SimpleNamespace(map_state=2,window_class=1,override_redirect=0,width=1050,height=738) for w in (10485761,8388611)}
+        x._attributes=lambda w:attrs[w]
+        attrs[10485761].width=attrs[10485761].height=1
+        self.assertEqual(x._find(39989),8388611)
+        attrs[10485761].width=908;attrs[10485761].height=580;attrs[10485761].map_state=0
+        self.assertEqual(x._find(39989),8388611)
+        attrs[10485761].map_state=2
+        x._property=lambda w,name: None if w==542 else (b'Chrome_MessageWindow\0' if w==10485761 and name==b'WM_CLASS' else props.get(name))
+        self.assertEqual(x._find(39989),8388611)
+        x._property=lambda w,name: props.get(name) if w!=542 else None
+        with self.assertRaisesRegex(RuntimeError,'Multiple'): x._find(39989)
+        attrs[8388611].map_state=0;attrs[10485761].map_state=0
+        self.assertIsNone(x._find(39989))
+
+    def test_parent_change_during_map_closes_for_fallback(self):
+        view=ThreeDView(SimpleNamespace(winfo_id=lambda:4194316),None,lambda *args:None)
+        x=Mock(); x.verify_parent.side_effect=[None,RuntimeError('map reparented to root')]
+        view._x=x;view._window=8388611;view._web_ready=True;view._started=True
+        view._deadline=time.monotonic()+10
+        view.poll({'active':True},908,580)
+        self.assertFalse(view.ready);self.assertTrue(view._cancel.is_set())
+        self.assertIn('display failed',view.error);x.show.assert_called_once();x.close.assert_called_once()
+
+    def test_parent_verification_rejects_root(self):
+        x=X11.__new__(X11)
+        x._tree=lambda w:(542,[])
+        with self.assertRaisesRegex(RuntimeError,'not a child'):x._verify_parent(8388611,4194316)
+        x._tree=lambda w:(4194316,[])
+        x._verify_parent(8388611,4194316)
+
+    def test_lost_parent_after_ready_closes_for_fallback(self):
+        view=ThreeDView(SimpleNamespace(winfo_id=lambda:4194316),None,lambda *args:None)
+        x=Mock(); x.verify_parent.side_effect=RuntimeError('parent changed')
+        view._x=x;view._window=8388611;view._web_ready=True;view.ready=True;view._started=True
+        view.poll({'active':True},908,580)
+        self.assertFalse(view.ready);self.assertTrue(view._cancel.is_set())
+        self.assertIn('embedding lost',view.error);x.close.assert_called_once();x.show.assert_not_called()
 
     def test_startup_timeout(self):
         view=ThreeDView(None,None,lambda *args:None)
