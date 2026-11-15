@@ -142,3 +142,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory /private/tmp/a4-volume-
 ## 9. 이 변경의 로컬 검증과 제한
 
 5개 GLB를 신규 검사기로 읽어 위 표와 hash/skin/morph/clip 정보를 재현했다. truncated header, 잘못된 GLB magic, 잘못된 chunk 길이는 비정상 종료로 거부하는지 확인했다. Python 구문 컴파일과 `git diff --check`도 통과했다. CI나 기존 앱/사용자 설정을 실행하지 않는다. 기존 제품 코드는 바꾸지 않았으므로 이번 검사 성공을 제품 통합 테스트 성공으로 해석하지 않는다.
+
+## 10. 후속 독립 벤치마크 구현 (2026-11-15, A7)
+
+`software/scripts/three_d/serve_benchmark.py`, `benchmark.html`, `benchmark.js`를 추가했다. 이는 위 6절 ZIP 원본 viewer와 별개인 로컬 검증 도구이며 앱 통합 단계는 여전히 미구현이다. 실행/설정/CDP 결과 계약은 [도구 README](../scripts/three_d/README.md)에 기록했다. 5종 Idle 각 3초 warm-up+15초 수집, 6클립 선택, 3모프 수동 QA와 표본 무효화/리소스 해제를 구현했다. 이 설정은 빠른 독립 viewer 측정용이며 위 8절의 장시간/LLM 동시 검증을 대체하지 않는다. 로컬 HTTP 경계 테스트와 구문 검사를 수행했고, 실제 브라우저 실행과 Pi 실측은 A0가 수행해야 한다. 새 도구는 ZIP 자산/vendor를 Git에 복사하지 않으며 명시한 staging 파일만 loopback으로 제공한다.
