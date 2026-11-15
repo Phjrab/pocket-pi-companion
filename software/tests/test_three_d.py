@@ -59,6 +59,53 @@ class ThreeDTests(unittest.TestCase):
         finally:
             server.shutdown();server.server_close();thread.join()
 
+    def test_diagnostics_validation_and_copy(self):
+        view=ThreeDView(None,None,lambda *args:None)
+        view._snapshot={'character':'usagi','active':True,'cleaning':False}
+        server=http.server.ThreadingHTTPServer(('127.0.0.1',0),handler_for(view,{},'test-token'))
+        thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+        origin=f'http://127.0.0.1:{server.server_port}'
+        valid={'character':'usagi','clip':'Idle','fps':29.5,'frames':200,
+               'animationTime':1.25,'animation':True,'visible':True,'renderSize':[800,600]}
+        def send(data):
+            conn=http.client.HTTPConnection('127.0.0.1',server.server_port,timeout=3)
+            try:
+                conn.request('POST','/test-token/status',json.dumps(data),{'Origin':origin})
+                response=conn.getresponse();response.read();return response.status
+            finally:conn.close()
+        try:
+            self.assertIsNone(view.diagnostics)
+            self.assertEqual(send({'status':'ready','diagnostics':valid}),200)
+            copy=view.diagnostics;self.assertEqual(copy,valid)
+            copy['fps']=0;copy['renderSize'][0]=1
+            self.assertEqual(view.diagnostics,valid)
+            view._diagnostics_at -= 4
+            self.assertIsNone(view.diagnostics)
+            self.assertEqual(send({'status':'ready','diagnostics':valid}),200)
+            for key,bad in [('character','unknown'),('clip','unknown'),('fps',float('nan')),
+                            ('fps',float('inf')),('fps',121),('frames',-1),('frames',True),
+                            ('animationTime',-1),('animation',1),('visible','yes'),
+                            ('renderSize',[1,0]),('renderSize',[1,2,3]),('renderSize',[True,2])]:
+                item=dict(valid);item[key]=bad
+                self.assertEqual(send({'status':'ready','diagnostics':item}),400,(key,bad))
+                self.assertEqual(view.diagnostics,valid)
+            self.assertEqual(send({'status':'ready','diagnostics':{**valid,'url':'secret'}}),400)
+            self.assertEqual(send({'status':'ready','diagnostics':{k:v for k,v in valid.items() if k!='fps'}}),400)
+            self.assertEqual(send({'status':'error','diagnostics':valid}),400)
+            wrong={**valid,'character':'chiikawa'}
+            self.assertEqual(send({'status':'ready','diagnostics':wrong}),200)
+            self.assertEqual(view.diagnostics,valid)
+            view._started=True;view._deadline=time.monotonic()+10
+            view.poll({'character':'usagi','active':False},320,240)
+            self.assertIsNone(view.diagnostics)
+            self.assertEqual(send({'status':'ready','diagnostics':valid}),200)
+            self.assertIsNone(view.diagnostics)
+            view._cancel.set()
+            self.assertEqual(send({'status':'ready','diagnostics':valid}),410)
+            self.assertIsNone(view.diagnostics)
+        finally:
+            server.shutdown();server.server_close();thread.join()
+
     def test_startup_timeout(self):
         view=ThreeDView(None,None,lambda *args:None)
         view._started=True;view._deadline=time.monotonic()-1

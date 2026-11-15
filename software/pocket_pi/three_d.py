@@ -19,6 +19,7 @@ from urllib.parse import urlsplit
 
 CHARACTERS = ('chiikawa', 'usagi', 'speaki', 'hachiware', 'kurimanju')
 VENDOR = ('three.module.js', 'GLTFLoader.js', 'BufferGeometryUtils.js')
+CLIPS = ('Idle', 'Listen', 'Talk', 'Sleep', 'Wave', 'Hop')
 FIELDS = ('character', 'mood', 'emotion', 'sleeping', 'animation', 'active', 'cleaning')
 
 
@@ -38,6 +39,33 @@ def assets(root):
     for name in VENDOR:
         add('vendor/' + name, root / 'viewer' / 'vendor' / name, root, 'text/javascript; charset=utf-8')
     return routes
+
+
+def validate_diagnostics(value):
+    """Accept only the fixed, non-sensitive metrics schema; return a new copy."""
+    keys = {'character', 'clip', 'fps', 'frames', 'animationTime', 'animation', 'visible', 'renderSize'}
+    if not isinstance(value, dict) or value.keys() != keys:
+        raise ValueError('invalid diagnostic fields')
+    if value['character'] not in CHARACTERS or value['clip'] not in CLIPS:
+        raise ValueError('invalid diagnostic enum')
+    def number(name, maximum):
+        v = value[name]
+        if type(v) not in (int, float) or not 0 <= v <= maximum or not math.isfinite(v):
+            raise ValueError('invalid diagnostic number')
+        return v
+    fps = number('fps', 120)
+    animation_time = number('animationTime', 86400000)
+    frames = value['frames']
+    if type(frames) is not int or not 0 <= frames <= 9007199254740991:
+        raise ValueError('invalid frame count')
+    if type(value['animation']) is not bool or type(value['visible']) is not bool:
+        raise ValueError('invalid diagnostic flag')
+    size = value['renderSize']
+    if not isinstance(size, list) or len(size) != 2 or any(type(n) is not int or not 1 <= n <= 16384 for n in size):
+        raise ValueError('invalid render dimensions')
+    return {'character': value['character'], 'clip': value['clip'], 'fps': fps,
+            'frames': frames, 'animationTime': animation_time, 'animation': value['animation'],
+            'visible': value['visible'], 'renderSize': list(size)}
 
 
 def handler_for(view, routes, token):
@@ -85,8 +113,15 @@ def handler_for(view, routes, token):
                     view._events.put_nowait(event)
                 else:
                     if data.get('status') not in ('ready', 'error'): raise ValueError()
+                    diagnostic = validate_diagnostics(data['diagnostics']) if 'diagnostics' in data else None
+                    if diagnostic is not None and data['status'] != 'ready': raise ValueError()
                     with view._lock:
-                        if data['status'] == 'ready': view._web_ready = True
+                        if view._cancel.is_set(): return self.send_error(410)
+                        if data['status'] == 'ready':
+                            view._web_ready = True
+                            if diagnostic is not None and view._snapshot.get('active') and not view._snapshot.get('cleaning') and diagnostic['character'] == view._snapshot.get('character'):
+                                view._diagnostics = diagnostic
+                                view._diagnostics_at = time.monotonic()
                         else: view.error = '3D viewer: ' + str(data.get('message', 'unknown error'))[:300]
             except (ValueError, TypeError, json.JSONDecodeError, queue.Full): return self.send_error(400)
             self.send_data(200, b'{}')
@@ -161,9 +196,15 @@ class ThreeDView:
     def __init__(self, parent, asset_root, on_event):
         self.parent, self.asset_root, self.on_event = parent, asset_root, on_event
         self.ready = False; self.error = None; self._lock = threading.Lock(); self._events = queue.Queue(maxsize=128)
-        self._snapshot = {}; self._web_ready = False; self._cancel = threading.Event(); self._started = False
+        self._snapshot = {}; self._diagnostics = None; self._diagnostics_at = 0; self._web_ready = False; self._cancel = threading.Event(); self._started = False
         self._server = self._process = self._profile = self._x = self._window = None
         self._deadline = 0; self._last_find = 0; self._visible = False; self._size = None
+    @property
+    def diagnostics(self):
+        """A recent metrics copy, or None if unavailable/stale for over 3 seconds."""
+        with self._lock:
+            if self._diagnostics is None or time.monotonic() - self._diagnostics_at > 3: return None
+            return {**self._diagnostics, 'renderSize': list(self._diagnostics['renderSize'])}
     def start(self):
         if self._started: return
         self._started = True; self._deadline = time.monotonic() + 10
@@ -206,7 +247,9 @@ class ThreeDView:
         if clean['character'] not in CHARACTERS: clean['character'] = 'chiikawa'
         if clean['mood'] not in ('idle', 'listen', 'think', 'speak', 'touch', 'tilt', 'dark', 'error'): clean['mood'] = 'idle'
         if clean['emotion'] not in ('neutral', 'wave', 'hop'): clean['emotion'] = 'neutral'
-        with self._lock: self._snapshot = clean; process = self._process; web_ready = self._web_ready
+        with self._lock:
+            if (clean['character'] != self._snapshot.get('character') or not clean['active'] or clean['cleaning']): self._diagnostics = None
+            self._snapshot = clean; process = self._process; web_ready = self._web_ready
         if process and process.poll() is not None: self.error = 'Chromium exited before or during 3D display'
         if not self.error and not self.ready and time.monotonic() > self._deadline: self.error = '3D startup timed out after 10 seconds'
         if not self.error and process and not self._window and time.monotonic() - self._last_find > .2:
@@ -236,6 +279,7 @@ class ThreeDView:
         if self._cancel.is_set(): return
         self._cancel.set(); self.ready = False
         with self._lock:
+            self._diagnostics = None
             server, process, profile = self._server, self._process, self._profile
             self._server = self._process = self._profile = None
             if process:
