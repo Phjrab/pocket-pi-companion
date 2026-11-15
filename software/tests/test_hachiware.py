@@ -32,7 +32,7 @@ class HachiwareTests(unittest.TestCase):
                 self.assertEqual(a.state.character,'hachiware')
                 self.assertIn('hachiware',a.memories)
                 a.selected=MENU_KEYS.index('character');a.change()
-                self.assertEqual(a.state.character,'usagi')
+                self.assertEqual(a.state.character,CHARACTERS[(CHARACTERS.index('hachiware')+1)%len(CHARACTERS)])
             finally:a.close()
 
     def test_full_text_voice(self):

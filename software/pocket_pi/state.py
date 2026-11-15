@@ -4,7 +4,7 @@ from enum import Enum
 class Mood(str, Enum):
     IDLE='idle'; LISTEN='listen'; THINK='think'; SPEAK='speak'; TOUCH='touch'; TILT='tilt'; DARK='dark'; ERROR='error'
 
-CHARACTERS = ('usagi', 'chiikawa', 'speaki', 'hachiware')
+CHARACTERS = ('usagi', 'chiikawa', 'speaki', 'hachiware', 'kurimanju')
 
 @dataclass
 class Companion:

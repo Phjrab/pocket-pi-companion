@@ -1,0 +1,33 @@
+{
+  "retrieved": "2026-11-14",
+  "sources": [
+    {
+      "name": "wave",
+      "page": "https://tenor.com/view/kurimanju-chiikawa-kuri-manju-wave-hello-gif-7302102234806696463",
+      "media": "https://media1.tenor.com/m/ZVZHS1s9Og8AAAAC/kurimanju-chiikawa.gif",
+      "file": "web_wave.png",
+      "source_sha256": "c8ea83e37b07d948031b3cc5be5debd6f9b7fa0cb3a7905db9c74ee5cde79991",
+      "sha256": "3ba13064ef764d29392e7dd93e73a747e8f8b6338386cd07ebabd157f9003e78",
+      "frames": 46,
+      "duration_ms": 2330,
+      "license": "Underlying art rights unverified; user-approved private personal project. No public/commercial redistribution rights asserted.",
+      "transformation": "Aspect-preserving resize to <=172x146 and RGBA APNG conversion. Original backgrounds/credits retained; no invented frames. Identical decoded frames may be coalesced while retaining durations.",
+      "source_frames": 70,
+      "output_duration_ms": 2330.0
+    },
+    {
+      "name": "happy",
+      "page": "https://tenor.com/view/kurimanju-happy-chiikawa-kurimanju-kurimanju-kurimanju-smile-gif-8750623333879293113",
+      "media": "https://media1.tenor.com/m/eXB1jzMepLkAAAAC/kurimanju-happy-chiikawa-kurimanju.gif",
+      "file": "web_happy.png",
+      "source_sha256": "7a612aa775d59dc2877e2eee2d9860ec92a0d7058e811f7d62c86222ed71ac93",
+      "sha256": "0dad1c1e33fcb4d4279c748bea7fd044e7e188b6a1a09506cdc4b843be4c3e37",
+      "frames": 23,
+      "duration_ms": 2300,
+      "license": "Underlying art rights unverified; user-approved private personal project. No public/commercial redistribution rights asserted.",
+      "transformation": "Aspect-preserving resize to <=172x146 and RGBA APNG conversion. Original backgrounds/credits retained; no invented frames. Identical decoded frames may be coalesced while retaining durations.",
+      "source_frames": 23,
+      "output_duration_ms": 2300.0
+    }
+  ]
+}
