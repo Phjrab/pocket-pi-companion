@@ -38,6 +38,10 @@ class VoiceTests(unittest.TestCase):
         with self.assertRaises(VoiceError):
             CommandRunner(max_output_bytes=100).run([sys.executable, "-c", "print('x'*1000)"], CancelToken())
 
+    def test_local_default_timeout_and_output_limit(self):
+        llm = LocalLLM()
+        self.assertEqual((llm.timeout, llm.max_tokens), (90, 160))
+
     def test_command_timeout(self):
         start = time.monotonic()
         with self.assertRaises(VoiceError):

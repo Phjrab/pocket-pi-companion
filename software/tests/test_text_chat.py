@@ -152,6 +152,9 @@ class TextChatTests(unittest.TestCase):
         root=Path(__file__).resolve().parents[1]
         config=json.loads((root/'config/hdmi-local-chat.json').read_text())
         self.assertTrue(validate_text_chat_config(config['text_chat']))
+        self.assertEqual(config['text_chat']['timeout'],90)
+        self.assertEqual(config['text_chat']['max_tokens'],96)
+        self.assertTrue(validate_text_chat_config(dict(config['text_chat'],timeout=20)))
         self.assertFalse(config['voice']['enabled']);self.assertEqual(config['peripherals'],{})
         self.assertEqual(config,json.loads((root/'pocket_pi/config/hdmi-local-chat.json').read_text()))
 
@@ -165,7 +168,7 @@ class TextChatTests(unittest.TestCase):
     def test_validation_no_io_and_limits(self):
         invalid=[{'enabled':'false'},{'enabled':1},None,[],{'enabled':True}]
         for key,values in {'endpoint':['http://example.com/v1/chat/completions','http://localhost:18080/v1/chat/completions','http://127.0.0.1:0/v1/chat/completions',None],
-                           'timeout':[True,0,21,'20',float('nan')],
+                           'timeout':[True,0,91,'20',float('nan')],
                            'max_tokens':[True,0,97,'96'],'model':['remote','']}.items():
             invalid.extend(dict(CFG,**{key:value}) for value in values)
         for cfg in invalid:

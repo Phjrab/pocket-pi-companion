@@ -83,7 +83,7 @@ class HTTPVoiceLifecycleTests(unittest.TestCase):
                 start = time.monotonic()
                 try:
                     with self.assertRaises(CancelledError):
-                        LocalLLM(endpoint, timeout=5, connection_factory=factory).reply('안녕', token)
+                        LocalLLM(endpoint, timeout=90, connection_factory=factory).reply('안녕', token)
                     self.assertLess(time.monotonic() - start, 1)
                 finally:
                     token.cancel(); timer.join(2)
