@@ -5,6 +5,7 @@ from PIL import Image
 from pocket_pi.app import App
 from pocket_pi.render import Renderer
 from pocket_pi.settings import Settings
+from pocket_pi.state import CHARACTERS
 ROOT=Path(__file__).resolve().parents[1]/'assets/private_characters'
 @unittest.skipUnless((ROOT/'speaki/cleaning.png').exists(),'Private cleaning pack not installed')
 class CleaningAsset(unittest.TestCase):
@@ -19,12 +20,13 @@ class CleaningAsset(unittest.TestCase):
             self.assertEqual(dur,credits['durations_ms']);self.assertEqual(sum(dur),2910)
         r=Renderer(ROOT);r.load_frame(p,.5);self.assertLessEqual(r.cached_bytes,32*1024*1024)
     def test_mapping_cancel_timeout_and_character_change(self):
-        for c in ('usagi','chiikawa'):
+        for c in CHARACTERS:
+            if c == 'speaki':continue
             self.assertNotIn('cleaning',json.loads((ROOT/c/'animation.json').read_text())['states'])
         with tempfile.TemporaryDirectory() as d,patch('pocket_pi.app.time.monotonic',return_value=100) as clock:
             st=Settings(Path(d)/'settings');st.update(character='speaki',favorites={'speaki':'cleaning'})
-            a=App(st,{}, {},Renderer(ROOT));a.event('favorite');self.assertEqual(a.state.emotion,'cleaning')
-            a.event('next');self.assertEqual(a.state.character,'usagi');self.assertEqual(a.state.emotion,'neutral')
+            a=App(st,{}, {},Renderer(ROOT));self.addCleanup(a.close);a.event('favorite');self.assertEqual(a.state.emotion,'cleaning')
+            a.event('next');self.assertEqual(a.state.character,CHARACTERS[(CHARACTERS.index('speaki')+1)%len(CHARACTERS)]);self.assertEqual(a.state.emotion,'neutral')
             st.update(character='speaki');a.apply_settings();a.event('clean');self.assertEqual(a.state.emotion,'cleaning')
             a.event('cancel');self.assertEqual(a.state.emotion,'neutral');self.assertEqual(a.clean_until,0)
             a.event('clean');clock.return_value=116;a.tick();self.assertEqual(a.clean_until,0);self.assertEqual(a.state.emotion,'neutral')
