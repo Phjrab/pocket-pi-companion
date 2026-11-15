@@ -50,6 +50,8 @@ class TouchUI:
         self.signature = None
         self.settings_page = 0
         self.active = False
+        self.geometry = None
+        self.values = {}
 
     def button(self, parent, text, command):
         # Pixel minimum is enforced by each container, independent of font DPI.
@@ -91,7 +93,18 @@ class TouchUI:
         self.app.selected = self.settings_page*6
         self.signature = None
 
+    def configure_changed(self, key, widget, **options):
+        previous = self.values.setdefault(key, {})
+        changes = {name: value for name, value in options.items()
+                   if name not in previous or previous[name] != value}
+        if changes:
+            widget.configure(**changes)
+            previous.update(changes)
+
     def rebuild(self):
+        # Button widgets are destroyed below, so their cached options no longer apply.
+        self.values = {key: value for key, value in self.values.items()
+                       if not key.startswith('button:')}
         for widget in self.panel.winfo_children():
             widget.destroy()
         self.buttons = {}
@@ -145,15 +158,19 @@ class TouchUI:
                 self.display.canvas.place_forget()
                 self.display.canvas.configure(background='black')
                 self.display.canvas.pack(fill='both', expand=True)
+            if not active:
+                for widget in (self.header, self.panel, self.caption):
+                    widget.place_forget()
             self.active = active
+            self.geometry = None
         if not active:
-            for widget in (self.header, self.panel, self.caption):
-                widget.place_forget()
             return False
-        for name, widget in (('header', self.header), ('panel', self.panel),
-                             ('caption', self.caption), ('scene', self.display.canvas)):
-            x, y, w, h = geometry[name]
-            widget.place(x=x, y=y, width=w, height=h)
+        if geometry != self.geometry:
+            for name, widget in (('header', self.header), ('panel', self.panel),
+                                 ('caption', self.caption), ('scene', self.display.canvas)):
+                x, y, w, h = geometry[name]
+                widget.place(x=x, y=y, width=w, height=h)
+            self.geometry = geometry
         self.scene_size = geometry['scene'][2:]
         if self.app.menu:
             self.settings_page = self.app.selected//6
@@ -166,13 +183,13 @@ class TouchUI:
         moods = {'idle': '편안히 쉬는 중', 'listen': '듣는 중', 'think': '생각 중',
                  'speak': '이야기 중', 'touch': '반가워요', 'tilt': '기울임 반응', 'dark': '어두운 곳', 'error': '확인 필요'}
         status = '휴식 중 · 눌러서 깨우기' if self.app.sleeping else moods[self.app.state.mood.value]
-        self.title.configure(text=f'{NAMES[character]}  /  {status}', fg=accent)
+        self.configure_changed('title', self.title, text=f'{NAMES[character]}  /  {status}', fg=accent)
         message = self.app.state.message if self.app.state.mood.value in ('listen', 'think', 'speak', 'error') else '톡톡 누르거나 부드럽게 쓸어 주세요.'
         if self.app.clean_until:
             message = f'화면 닦기 · {max(0, int(self.app.clean_until-time.monotonic())+1)}초 남음 · 취소 버튼으로 끝내기'
         elif getattr(self.app.renderer, 'missing_asset', False):
             message = '캐릭터 파일이 누락되었습니다. 원본 자산 경로를 확인해 주세요.'
-        self.caption.configure(text=message, wraplength=geometry['caption'][2]-36)
+        self.configure_changed('caption', self.caption, text=message, wraplength=geometry['caption'][2]-36)
         if self.app.menu:
             for key, button in self.buttons.items():
                 value = self.app.settings.values.get(key, '')
@@ -180,11 +197,11 @@ class TouchUI:
                 if key == 'character': value = NAMES[character]
                 if key == 'favorite_select': value = self.app.settings.values['favorites'].get(character, '없음')
                 if key == 'brightness': value = '모니터에서 조절'
-                button.configure(text=f'{LABELS[key]}   {value}',
+                self.configure_changed('button:'+key, button, text=f'{LABELS[key]}   {value}',
                                  bg='#405b7b' if self.app.menu_keys[self.app.selected]==key else '#2b405b')
         else:
             for key, button in self.buttons.items():
-                button.configure(bg=accent if key == character else '#2b405b',
+                self.configure_changed('button:'+key, button, bg=accent if key == character else '#2b405b',
                                  fg=BG if key == character else TEXT)
         return True
 

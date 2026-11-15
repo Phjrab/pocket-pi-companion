@@ -152,3 +152,74 @@ class NativeTouchTests(unittest.TestCase):
         self.app.clean_until = 99999999999
         self.ui.choose('kurimanju')
         self.assertEqual(self.app.state.character, 'hachiware')
+
+    def test_unchanged_refresh_skips_tk_updates_and_resize_repositions(self):
+        self.ui.refresh(1280, 800)
+        widgets = [self.ui.header, self.ui.panel, self.ui.caption, self.display.canvas]
+        for widget in widgets:
+            widget.place.reset_mock()
+        self.ui.title.configure.reset_mock()
+        self.ui.caption.configure.reset_mock()
+        for button in self.ui.buttons.values():
+            button.configure.reset_mock()
+        self.ui.refresh(1280, 800)
+        for widget in widgets:
+            widget.place.assert_not_called()
+        self.ui.title.configure.assert_not_called()
+        self.ui.caption.configure.assert_not_called()
+        for button in self.ui.buttons.values():
+            button.configure.assert_not_called()
+        self.ui.refresh(960, 720)
+        for widget in widgets:
+            widget.place.assert_called_once()
+        self.ui.caption.configure.assert_called_once_with(wraplength=552)
+        self.ui.refresh(800, 600)
+        for widget in widgets[:3]:
+            widget.place_forget.reset_mock()
+        self.ui.refresh(800, 600)
+        for widget in widgets[:3]:
+            widget.place_forget.assert_not_called()
+        for widget in widgets:
+            widget.place.reset_mock()
+        self.ui.refresh(960, 720)
+        for widget in widgets:
+            widget.place.assert_called_once()
+
+    def test_changed_values_and_rebuilt_buttons_are_applied(self):
+        from pocket_pi.state import Mood
+        self.ui.refresh(1280, 800)
+        old = self.ui.buttons
+        self.ui.choose('hachiware')
+        self.ui.refresh(1280, 800)
+        self.assertIn('하치와레', self.ui.title.configure.call_args.kwargs['text'])
+        self.assertEqual(old['hachiware'].configure.call_args.kwargs['bg'], '#96c7ed')
+        self.assertEqual(old['usagi'].configure.call_args.kwargs['bg'], '#2b405b')
+        self.app.state.mood = Mood.SPEAK
+        self.app.state.message = '안녕하세요'
+        self.ui.refresh(1280, 800)
+        self.assertEqual(self.ui.caption.configure.call_args.kwargs['text'], '안녕하세요')
+        with patch('pocket_pi.hdmi_ui.time.monotonic', return_value=100) as clock:
+            self.app.clean_until = 115
+            self.ui.refresh(1280, 800)
+            self.assertIn('16초', self.ui.caption.configure.call_args.kwargs['text'])
+            self.ui.caption.configure.reset_mock()
+            self.ui.refresh(1280, 800)
+            self.ui.caption.configure.assert_not_called()
+            clock.return_value = 101
+            self.ui.refresh(1280, 800)
+            self.assertIn('15초', self.ui.caption.configure.call_args.kwargs['text'])
+        self.app.clean_until = 0
+        self.app.menu = True
+        self.ui.refresh(1280, 800)
+        volume = self.ui.buttons['volume']
+        self.assertIn('60', volume.configure.call_args.kwargs['text'])
+        self.app.settings.update(volume=70)
+        self.ui.refresh(1280, 800)
+        self.assertIn('70', volume.configure.call_args.kwargs['text'])
+        self.ui.next_page()
+        self.ui.refresh(1280, 800)
+        self.assertIn('reaction', self.ui.buttons)
+        self.app.menu = False
+        self.ui.refresh(1280, 800)
+        self.assertIsNot(self.ui.buttons['hachiware'], old['hachiware'])
+        self.assertEqual(self.ui.buttons['hachiware'].configure.call_args.kwargs['bg'], '#96c7ed')
