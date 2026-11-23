@@ -31,6 +31,8 @@ class VisualSwitchTests(unittest.TestCase):
         self.assertEqual(self.app.menu_keys[0], 'visual_mode')
         self.app.selected = 0
         self.app.change()
+        self.assertEqual(Settings(self.app.settings.path).values['visual_mode'], 'ascii')
+        self.app.change()
         self.assertEqual(Settings(self.app.settings.path).values['visual_mode'], '3d')
         self.assertEqual(self.app.generation, 0)
         self.assertFalse(self.display.dragging)

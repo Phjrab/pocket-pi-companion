@@ -18,3 +18,6 @@ hardware/**/cache/
 archive/Companion_REV_C_CaseFree_CAD_DRAFT.zip
 archive/Companion_REV_D_CaseFree_CAD_DRAFT.zip
 hardware/rev-e/assembly/reference/raspberry-pi-5-official-step.zip
+
+# Private locally prepared art; never stage this or other derived art.
+.ascii-cache/

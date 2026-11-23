@@ -164,11 +164,11 @@ class TkDisplay:
 
     def toggle_visual_mode(self):
         mode = self.app.settings.values.get('visual_mode', '2d')
-        self.app.settings.update(visual_mode='2d' if mode == '3d' else '3d')
+        self.app.settings.update(visual_mode={'2d':'ascii', 'ascii':'3d', '3d':'2d'}[mode])
         self.visual_notice = ''
         self.dragging = False
         self.app.gestures.clear()
-        if self.app.settings.values['visual_mode'] == '2d':
+        if self.app.settings.values['visual_mode'] != '3d':
             self.stop_three_d()
 
     def stop_three_d(self):
@@ -255,6 +255,8 @@ class TkDisplay:
             return
         if not three_d_visible:
             options = {'scene_only': True} if large else {}
+            if self.app.settings.values.get('visual_mode') == 'ascii':
+                options['output_size'] = (viewport.width, viewport.height)
             frame = self.app.frame(time.monotonic()-self.start, **options).resize(
                 (viewport.width, viewport.height), Image.Resampling.LANCZOS if large else Image.Resampling.NEAREST)
             self.photo = self.photo_factory(frame, master=self.root)

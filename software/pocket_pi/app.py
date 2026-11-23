@@ -402,9 +402,11 @@ class App:
         if timeout and not self.sleeping and not self.clean_until and not self.menu and self.state.mood not in (Mood.LISTEN,Mood.THINK,Mood.SPEAK,Mood.ERROR) and now-self.last_input>=timeout:
             self.sleeping=True;self.gestures.clear();self.state.react('sleepy',now,.4,priority=4,duration=10**9)
         self.state.tick(now)
-    def frame(self,elapsed,scene_only=False):
+    def frame(self,elapsed,scene_only=False,output_size=None):
         animation_time=max(0,time.monotonic()-self.state.emotion_start) if self.state.emotion!='neutral' else elapsed
         draw_options={'scene_only':True} if scene_only else {}
+        if self.settings.values['visual_mode']=='ascii' and not (self.menu and not scene_only) and not (self.clean_until or self.state.emotion=='cleaning'):
+            draw_options.update(ascii_mode=True, output_size=output_size)
         im=self.renderer.draw(self.state,animation_time if self.settings.values['animation'] else 0,bottom_reserved=40 if self.clean_until and not scene_only else 0,**draw_options)
         if self.menu and not scene_only:
             d=ImageDraw.Draw(im);d.rectangle((0,0,319,239),fill='#152235')
@@ -446,6 +448,9 @@ def main(argv=None):
     p.add_argument('--settings',default='~/.config/pocket-pi/settings.json')
     p.add_argument('--assets',help='Local-only skin root: CHARACTER/STATE.png')
     p.add_argument('--three-d-assets',help='Reviewed private GLB/vendor directory for optional 3D display')
+    from .ascii_cache import DEFAULT_CACHE
+    p.add_argument('--ascii-cache',default=DEFAULT_CACHE,
+                   help=f'Private asset cache created by ascii_prepare (default: {DEFAULT_CACHE})')
     p.add_argument('--output',default='demo-output')
     p.add_argument('--fullscreen',action='store_true',help='Start desktop/HDMI fullscreen; F11 toggles, Escape exits fullscreen')
     p.add_argument('--window-size',default='640x480',help='Initial desktop/HDMI window WIDTHxHEIGHT')
@@ -475,7 +480,7 @@ def main(argv=None):
         elif args.mode=='hdmi':
             from .peripherals import BreadboardHardware
             hw=BreadboardHardware(peripheral_cfg)
-        app=App(Settings(args.settings),cfg,personas,Renderer(args.assets),hw)
+        app=App(Settings(args.settings),cfg,personas,Renderer(args.assets, ascii_cache=args.ascii_cache),hw)
         if args.mode=='demo':
             output=Path(args.output);output.mkdir(parents=True,exist_ok=True);frames=[]
             for character in CHARACTERS:

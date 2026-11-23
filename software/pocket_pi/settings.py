@@ -9,7 +9,7 @@ def validate(data):
     for k,v in data.items():
         if k not in out:raise ValueError('Unknown setting:'+k)
         if k=='character' and v not in CHARACTERS:raise ValueError('Unknown character')
-        if k=='visual_mode' and v not in ('2d','3d'):raise ValueError('Unknown visual mode')
+        if k=='visual_mode' and v not in ('2d','ascii','3d'):raise ValueError('Unknown visual mode')
         if k in ('volume','brightness','reaction') and (type(v) is not int or not 0<=v<=100):raise ValueError('Level must be0..100 integer')
         if k in ('animation','dialogue','pixel') and type(v) is not bool:raise ValueError('Toggle must be boolean')
         if k=='sleep_seconds' and (type(v) is not int or v not in (0,30,60,120,300)):raise ValueError('Invalid sleep interval')

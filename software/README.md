@@ -68,3 +68,41 @@ Transparent animation update:12APNG cutouts now replace GIFs in runtime emotion 
 ### Short conversation memory
 
 Successful local voice turns now retain up to four turns / 8 KiB of UTF-8 content per character in RAM only. SETTINGS → CLEAR_MEMORY clears the current character and cancels its pending dialogue. See [CONVERSATION_MEMORY.md](docs/CONVERSATION_MEMORY.md) for privacy, byte limits, and VM tests. Actual model recall and Pi performance remain unverified.
+
+### Automatic ASCII display (desktop / HDMI)
+
+The optional ASCII mode converts your local 2D sources to colored 90×54 ASCII using
+glyph shapes, not hand-drawn replacements. It reads each registered character's
+existing local manifest (or conventional mood filenames), respects composited
+GIF/APNG frames and their per-frame duration, and reuses aliases. For split
+still-frame sequences it uses the manifest interval. Run preparation in a
+workspace with an authorized copy of the existing art, not in a Pi display loop.
+Use the same original media you already have permission to use; no download,
+art redistribution, or affected asset replacement is attempted by this feature.
+
+From this directory, in the preparation environment where NumPy and
+DejaVuSansMono are already available:
+
+```sh
+python -m pocket_pi.ascii_prepare --assets /path/to/local/authorized/art \
+  --output ~/.cache/pocket-pi/.ascii-cache \
+  --font /usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf
+```
+
+Preparation reports each character's available and unavailable states and
+returns nonzero if any character could not be compiled for idle. Keep the
+result private and out of source control (the default example names the
+directory `.ascii-cache`). A rerun writes an independent generation and
+publishes its index atomically; old generations are not automatically removed.
+The preparation command and app use `~/.cache/pocket-pi/.ascii-cache` by default, so
+the standard launcher needs no extra argument. If you choose another output
+location, pass its path to the app via `--ascii-cache`. Restart the app after
+regenerating the cache, and use a pre-ASCII settings backup or choose 2D
+before reverting to an older app. The display menu cycles **2D → ASCII → 3D → 2D**.
+The default stays 2D. Nothing converts at playback; the app decodes only
+requested cached frames with a bounded image cache. Missing or broken cache
+entries fall back to 2D with a clear label (not simulated ASCII). Existing
+2D/3D art and favorite preferences are not replaced; screen cleaning keeps
+its original 2D overlay. The clip timeline retains source delays, but the
+existing 50 ms desktop refresh can skip shorter source frames. No NumPy is
+needed on the playback machine.
