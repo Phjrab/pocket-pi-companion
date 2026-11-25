@@ -68,9 +68,12 @@ def backend(args, personas):
                    '--host', HOST, '--port', str(PORT), '--alias', 'local',
                    '-ngl', '0', '-t', '3', '-tb', '3', '-c', '2048', '-np', '1', '--jinja',
                    '--chat-template-kwargs', '{"enable_thinking":false}', '--no-webui']
+        environment = {name: os.environ[name] for name in (
+            'PATH', 'LANG', 'LC_ALL', 'LC_CTYPE', 'LD_LIBRARY_PATH', 'DYLD_LIBRARY_PATH',
+        ) if name in os.environ}
+        environment.update(HF_HUB_OFFLINE='1', HF_HUB_DISABLE_TELEMETRY='1')
         process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                   stderr=subprocess.DEVNULL, shell=False,
-                                   env=dict(os.environ, HF_HUB_OFFLINE='1', HF_HUB_DISABLE_TELEMETRY='1'))
+                                   stderr=subprocess.DEVNULL, shell=False, env=environment)
         try:
             ready(process)
             yield ENDPOINT, process
