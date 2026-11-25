@@ -1,0 +1,548 @@
+#!/usr/bin/env python3
+"""Run synthetic dialogue cycles against the real Tk UI with temporary state."""
+import argparse
+from contextlib import contextmanager
+import http.server
+import json
+import math
+import os
+from pathlib import Path
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+
+from run_local_chat import ENDPOINT, HOST, PORT, ready, require_free_port, stop
+
+SOFTWARE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SOFTWARE))
+from pocket_pi.app import App
+from pocket_pi.chat_provider import ChatProviderStore
+from pocket_pi.display import TkDisplay
+from pocket_pi.hdmi_ui import TouchUI
+from pocket_pi.render import Renderer
+from pocket_pi.settings import Settings
+from pocket_pi.state import CHARACTERS
+
+MODES = ('2d', 'ascii', '3d')
+PROFILES = {'smoke': None, '30m': 1800, '2h': 7200}
+QUESTIONS = (
+    '오늘 같이 할 수 있는 작은 일 하나를 한국어 한 문장으로 말해 줘.',
+    '가벼운 놀이 하나를 말해 줘.',
+    '조금 지친 친구에게 한국어 한 문장으로 응원해 줘.',
+)
+
+
+def load(path):
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+def write_row(output, row):
+    output.write(json.dumps(row, ensure_ascii=False) + '\n')
+    output.flush()
+
+
+@contextmanager
+def backend(args, personas):
+    if not args.mock:
+        require_free_port()
+        command = [str(args.server.resolve()), '-m', str(args.model.resolve()),
+                   '--host', HOST, '--port', str(PORT), '--alias', 'local',
+                   '-ngl', '0', '-t', '3', '-tb', '3', '-c', '2048', '-np', '1', '--jinja',
+                   '--chat-template-kwargs', '{"enable_thinking":false}', '--no-webui']
+        process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                   stderr=subprocess.DEVNULL, shell=False,
+                                   env=dict(os.environ, HF_HUB_OFFLINE='1', HF_HUB_DISABLE_TELEMETRY='1'))
+        try:
+            ready(process)
+            yield ENDPOINT, process
+        finally:
+            stop(process)
+        return
+
+    stopping = threading.Event()
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *_):
+            pass
+
+        def do_POST(self):
+            if self.path != '/v1/chat/completions':
+                self.send_error(404)
+                return
+            length = int(self.headers.get('Content-Length', 0))
+            if not 0 < length <= 65536:
+                self.send_error(400)
+                return
+            request = json.loads(self.rfile.read(length))
+            usagi = request['messages'][0]['content'] == personas['usagi']['system_prompt']
+            reply = '야하! (가볍게 기지개를 켜 보자!)' if usagi else '가볍게 기지개를 켜 봐요!'
+            if stopping.wait(.5):
+                return
+            body = json.dumps({'choices': [{'finish_reason': 'stop', 'message': {'content': reply}}]}).encode()
+            try:
+                self.send_response(200)
+                self.send_header('Content-Length', str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            except (BrokenPipeError, ConnectionResetError):
+                pass  # The cancellation exercise deliberately closes the client.
+
+    with http.server.ThreadingHTTPServer((HOST, 0), Handler) as server:
+        thread = threading.Thread(target=server.serve_forever, kwargs={'poll_interval': .05})
+        thread.start()
+        try:
+            yield f'http://{HOST}:{server.server_port}/v1/chat/completions', None
+        finally:
+            stopping.set()
+            server.shutdown()
+            thread.join()
+
+
+def proc_snapshot(proc=Path('/proc')):
+    """Linux CPU counters, start times and resident pages, grouped by parent PID."""
+    procs = {}
+    try:
+        cpu = (proc / 'stat').read_text().splitlines()[0].split()
+        counters = list(map(int, cpu[1:9]))
+        if cpu[0] != 'cpu' or len(counters) != 8:
+            return None, {}
+        for path in proc.iterdir():
+            if not path.name.isdecimal():
+                continue
+            try:
+                fields = (path / 'stat').read_text().rsplit(')', 1)[1].split()
+                procs[int(path.name)] = (int(fields[1]), int(fields[19]),
+                                         int(fields[11]) + int(fields[12]), int(fields[21]))
+            except (OSError, ValueError, IndexError):
+                continue  # A process can exit during the scan.
+        return (sum(counters), counters[3] + counters[4]), procs
+    except (OSError, ValueError, IndexError):
+        return None, {}
+
+
+def process_usage(current, previous, pid, seconds, *, children=False):
+    if pid not in current:
+        return None
+    pids = {pid}
+    if children:
+        while True:
+            new = {p for p, record in current.items() if record[0] in pids} - pids
+            if not new:
+                break
+            pids.update(new)
+    unchanged = {p for p in pids if p in previous and previous[p][1] == current[p][1]}
+    cpu = None
+    if seconds > 0 and pid in unchanged:
+        ticks = sum(current[p][2] - previous[p][2] for p in unchanged)
+        cpu = 100 * ticks / os.sysconf('SC_CLK_TCK') / seconds
+    return {'cpu_percent': cpu, 'rss_kib': sum(current[p][3] for p in pids) * os.sysconf('SC_PAGE_SIZE') // 1024,
+            'processes': len(pids), 'cpu_processes_compared': len(unchanged)}
+
+
+def temperature_celsius():
+    try:
+        return int(Path('/sys/class/thermal/thermal_zone0/temp').read_text()) / 1000
+    except (OSError, ValueError):
+        return None
+
+
+def throttle_flags(command):
+    if not command:
+        return None
+    try:
+        result = subprocess.run([command, 'get_throttled'], timeout=1, check=True,
+                                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                stderr=subprocess.DEVNULL, text=True)
+        label, flags = result.stdout.strip().split('=', 1)
+        return hex(int(flags, 16)) if label == 'throttled' else None
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+
+
+def sample_resources(trial, model, period, output, done):
+    previous_phase, previous_cpu, previous_procs, previous_at = None, None, {}, time.monotonic()
+    vcgencmd = shutil.which('vcgencmd')
+    with output.open('x', encoding='utf-8') as stream:
+        while not done.is_set():
+            at = time.monotonic()
+            phase, browser_pid = trial.resource_context
+            cpu, procs = proc_snapshot()
+            elapsed = at - previous_at
+            host_cpu = None
+            if cpu is not None and previous_cpu is not None and cpu[0] > previous_cpu[0]:
+                host_cpu = 100 * (1 - (cpu[1] - previous_cpu[1]) / (cpu[0] - previous_cpu[0]))
+            write_row(stream, {
+                'at_s': at - trial.start, 'window_s': elapsed if previous_phase is not None else None,
+                'phase': phase, 'same_phase_as_previous': phase == previous_phase,
+                'host_cpu_percent': host_cpu,
+                'app': process_usage(procs, previous_procs, os.getpid(), elapsed),
+                'llm': process_usage(procs, previous_procs, model.pid if model else None, elapsed),
+                'chromium_tree': process_usage(procs, previous_procs, browser_pid, elapsed, children=True),
+                'thermal_zone0_celsius': temperature_celsius(), 'throttled': throttle_flags(vcgencmd),
+            })
+            previous_phase, previous_cpu, previous_procs, previous_at = phase, cpu, procs, at
+            done.wait(max(0, period - (time.monotonic() - at)))
+
+
+def interval_stats(values):
+    if not values:
+        return None
+    ordered = sorted(values)
+    return {'count': len(ordered), 'p50_ms': ordered[math.ceil(len(ordered) * .50) - 1],
+            'p95_ms': ordered[math.ceil(len(ordered) * .95) - 1], 'max_ms': ordered[-1]}
+
+
+class Frames:
+    def __init__(self, started):
+        self.started = started
+        self.tk_previous = self.web_previous = None
+        self.tk_intervals = []
+        self.web_windows = []
+
+    def tk_frame(self, at):
+        if self.tk_previous is not None:
+            self.tk_intervals.append(1000 * (at - self.tk_previous))
+        self.tk_previous = at
+
+    def browser(self, view, at):
+        diag = view.diagnostics if view is not None and view.ready else None
+        if not diag or not diag.get('visible'):
+            self.web_previous = None
+            return
+        count = diag['frames']
+        stamp = getattr(view, '_diagnostics_at', None) or at
+        if stamp < self.started:
+            return
+        if self.web_previous is not None:
+            prior_stamp, prior_count = self.web_previous
+            if count == prior_count:
+                return
+            if count > prior_count and stamp > prior_stamp:
+                self.web_windows.append({'frames': count - prior_count, 'window_ms': 1000 * (stamp - prior_stamp)})
+        self.web_previous = stamp, count
+
+    def report(self):
+        frames = sum(row['frames'] for row in self.web_windows)
+        average = sum(row['window_ms'] for row in self.web_windows) / frames if frames else None
+        return {'tk_image_install_interval': interval_stats(self.tk_intervals),
+                'web_report_windows': self.web_windows, 'web_mean_ms_per_render': average,
+                'web_individual_render_intervals': None}
+
+
+class ProfileEnded(Exception):
+    pass
+
+
+class Trial:
+    def __init__(self, args, private, config, personas, output):
+        self.args, self.config, self.personas, self.output = args, config, personas, output
+        self.settings_path = private / 'settings.json'
+        Settings(self.settings_path).update(sleep_seconds=0)
+        self.store = ChatProviderStore(private / 'provider')
+        self.start = time.monotonic()
+        duration = PROFILES[args.profile]
+        self.deadline = self.start + duration if duration else float('inf')
+        self.resource_context = ({'id': 0, 'mode': None, 'name': 'startup'}, None)
+        self.phase_id = 0
+        self.frames = None
+        self.view = None
+        self.browsers = []
+        self.cycles = 0
+
+    def log(self, event, **details):
+        write_row(self.output, {'at_s': time.monotonic() - self.start, 'event': event, **details})
+
+    def open(self):
+        app = App(Settings(self.settings_path), self.config, self.personas,
+                  Renderer(self.args.assets, ascii_cache=self.args.ascii_cache),
+                  chat_store=self.store)
+        try:
+            self.view = TkDisplay(app, size=(1280, 800), title='Pocket Pi synthetic dialogue soak',
+                                  three_d_assets=self.args.three_d_assets)
+        except BaseException:
+            app.close()
+            raise
+        view = self.view
+        configure = view.canvas.itemconfigure
+
+        def image_configure(tag, *args, **kwargs):
+            result = configure(tag, *args, **kwargs)
+            if self.frames is not None and tag == view.image_id and 'image' in kwargs:
+                self.frames.tk_frame(time.monotonic())
+            return result
+
+        view.canvas.itemconfigure = image_configure
+        view.root.update_idletasks()
+        view.touch_ui = TouchUI(view)
+        view.update()
+
+    @property
+    def app(self):
+        return self.view.app
+
+    def observe(self):
+        view = self.view
+        browser = view.three_d
+        process = getattr(browser, '_process', None)
+        if process is not None and process not in self.browsers:
+            self.browsers.append(process)
+        phase, pid = self.resource_context
+        if (process.pid if process else None) != pid:
+            self.resource_context = (phase, process.pid if process else None)
+        if self.frames is not None:
+            if self.app.settings.values.get('visual_mode') != phase['mode']:
+                raise RuntimeError(view.visual_notice or 'Visual mode changed during a measured phase')
+            if phase['mode'] == '3d':
+                self.frames.browser(browser, time.monotonic())
+
+    def pump(self, seconds, until=None):
+        """Pump real Tk callbacks with a bounded observer cadence."""
+        until_time = time.monotonic() + seconds
+        while True:
+            if time.monotonic() >= self.deadline:
+                raise ProfileEnded
+            if self.view.error:
+                raise self.view.error
+            if self.view.closed:
+                raise RuntimeError('Tk window closed during the trial')
+            self.view.root.update()
+            self.observe()
+            if until and until():
+                return True
+            remaining = until_time - time.monotonic()
+            if remaining <= 0:
+                return until is None
+            time.sleep(min(.01, remaining))
+
+    @contextmanager
+    def phase(self, name, mode):
+        self.phase_id += 1
+        phase = {'id': self.phase_id, 'name': name, 'mode': mode}
+        self.resource_context = (phase, self.resource_context[1])
+        started = time.monotonic()
+        self.frames = Frames(started)
+        try:
+            yield
+        finally:
+            self.log('phase', phase=phase, elapsed_s=time.monotonic() - started, **self.frames.report())
+            self.frames = None
+            self.resource_context = ({'id': self.phase_id, 'name': 'transition', 'mode': mode},
+                                     self.resource_context[1])
+
+    def switch(self, mode, character):
+        self.app.event('cancel')
+        self.view.touch_ui.choose(character)
+        for _ in MODES:
+            if self.app.settings.values.get('visual_mode') == mode:
+                break
+            self.view.toggle_visual_mode()
+        if mode == '3d':
+            def visible():
+                browser = self.view.three_d
+                diag = browser.diagnostics if browser is not None and browser.ready else None
+                if self.app.settings.values.get('visual_mode') != mode:
+                    raise RuntimeError(self.view.visual_notice or '3D fell back to another mode')
+                return bool(diag and diag.get('character') == character and diag.get('visible'))
+            if not self.pump(15, visible):
+                raise RuntimeError('No visible browser render diagnostics for selected character')
+        else:
+            self.pump(.2)
+        if self.app.settings.values.get('visual_mode') != mode or self.app.state.character != character:
+            raise RuntimeError('Product mode or character differs from the requested selection')
+        if mode == 'ascii':
+            cache = self.app.renderer.ascii_cache
+            if cache is None or not cache.has_idle(character):
+                raise RuntimeError('ASCII idle asset is unavailable for ' + character)
+        self.log('selected', mode=mode, character=character)
+
+    def send(self, dialog, prompt, *, cancel=False):
+        app = self.app
+        pre_history = app.memories[app.state.character].snapshot()
+        pre_notice = dialog.notice.cget('text')
+        previous_output = dialog.output.get('1.0', 'end-1c')
+        generation = app.generation
+        started = time.monotonic()
+        dialog.input.delete('1.0', 'end')
+        dialog.input.insert('1.0', prompt)
+        dialog.send_button.invoke()
+        if app.generation == generation:
+            raise RuntimeError('Native send control did not submit: ' + app.chat_error)
+        row = {'mode': app.settings.values['visual_mode'], 'character': app.state.character,
+               'prompt': prompt, 'cancel_requested': cancel, 'first_feedback_s': None,
+               'reply_s': None, 'reply_widget_s': None, 'completion_s': None, 'first_token_s': None}
+        cancel_at = None
+        expected_cancel = False
+
+        def observe_request():
+            nonlocal cancel_at, expected_cancel
+            now = time.monotonic()
+            status = app.chat_status
+            output = dialog.output.get('1.0', 'end-1c')
+            if row['first_feedback_s'] is None and status == 'thinking' and (
+                    dialog.notice.cget('text') != pre_notice or output != previous_output):
+                row['first_feedback_s'] = now - started
+            if cancel and cancel_at is None and now - started >= .15:
+                cancel_at = now
+                expected_cancel = status == 'thinking'
+                if expected_cancel:
+                    dialog.cancel()
+                    row['cancel_command_s'] = now - started
+                else:
+                    row['cancel_unavailable'] = 'request had already finished'
+            if expected_cancel and 'cancel_feedback_s' not in row and output != previous_output and '취소' in output:
+                row['cancel_feedback_s'] = now - cancel_at
+            if status == 'ready' and row['reply_s'] is None:
+                row['reply_s'] = now - started
+                row['reply'] = app.chat_reply
+            if status == 'ready' and row['reply_widget_s'] is None and output != previous_output and (
+                    prompt in output and app.chat_reply and app.chat_reply in output):
+                row['reply_widget_s'] = now - started
+            if status != 'thinking' and not app.thread.is_alive():
+                if row['completion_s'] is None:
+                    row['completion_s'] = now - started
+                if expected_cancel:
+                    row['cancel_worker_and_terminal_s'] = started + row['completion_s'] - cancel_at
+                    return 'cancel_feedback_s' in row
+                return status != 'ready' or row['reply_widget_s'] is not None
+            return False
+
+        try:
+            completed = self.pump(self.config['text_chat']['timeout'] + 3, observe_request)
+            row['status'] = app.chat_status
+            if app.chat_error:
+                row['error'] = app.chat_error
+            if expected_cancel:
+                row['memory_preserved'] = app.memories[app.state.character].snapshot() == pre_history
+                row['passed'] = completed and row['status'] == 'cancelled' and row['memory_preserved'] and not app.chat_reply
+            else:
+                row['passed'] = completed and not cancel and row['status'] == 'ready' and bool(app.chat_reply)
+            row['passed'] = row['passed'] and row['first_feedback_s'] is not None
+            return row['passed']
+        except ProfileEnded:
+            row['status'] = 'profile_deadline'
+            raise
+        finally:
+            self.log('request', **row)
+
+    def exercise(self, mode, character):
+        self.switch(mode, character)
+        self.view.open_chat()
+        dialog = self.view.chat_dialog
+        with self.phase('idle', mode):
+            self.pump(3 if self.args.profile == 'smoke' else 12)
+        for index, prompt in enumerate(QUESTIONS):
+            with self.phase(('llm', 'llm_cancel', 'llm_retry')[index], mode):
+                if not self.send(dialog, prompt, cancel=index == 1):
+                    self.failed_requests += 1
+            if self.app.thread.is_alive():
+                raise RuntimeError('Dialogue worker outlived its request deadline')
+        dialog.close()
+
+    def restart(self):
+        saved = (self.app.settings.values['visual_mode'], self.app.state.character)
+        self.view.close()
+        self.open()
+        restored = (self.app.settings.values['visual_mode'], self.app.state.character)
+        empty = all(not memory.snapshot() for memory in self.app.memories.values())
+        self.log('restart', saved=saved, restored=restored, memories_empty=empty)
+        if restored != saved or not empty:
+            raise RuntimeError('Restart failed to preserve temporary preferences or clear memory')
+        self.switch(*restored)
+
+    def run(self):
+        self.failed_requests = 0
+        self.open()
+        try:
+            while True:
+                for index, mode in enumerate(self.args.modes):
+                    character = CHARACTERS[(self.cycles * len(self.args.modes) + index) % len(CHARACTERS)]
+                    self.exercise(mode, character)
+                self.restart()
+                self.cycles += 1
+                self.log('cycle_completed', count=self.cycles)
+                if self.args.profile == 'smoke':
+                    break
+        except ProfileEnded:
+            self.log('profile_deadline_reached')
+        return self.cycles > 0 and self.failed_requests == 0
+
+    def close(self):
+        if self.view is not None:
+            self.view.close()
+        for process in self.browsers:
+            process.wait(timeout=5)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--profile', choices=PROFILES, required=True)
+    parser.add_argument('--output', type=Path, required=True, help='New output directory')
+    parser.add_argument('--modes', choices=MODES, nargs='+', default=MODES)
+    parser.add_argument('--mock', action='store_true', help='Use a local synthetic HTTP fixture for the short smoke')
+    for flag in ('assets', 'ascii-cache', 'three-d-assets', 'server', 'model'):
+        parser.add_argument('--' + flag, type=Path)
+    args = parser.parse_args(argv)
+    if args.mock and (args.profile != 'smoke' or args.server or args.model):
+        parser.error('--mock requires smoke and no model or server arguments')
+    if not args.mock and not (args.server and args.server.is_file() and os.access(args.server, os.X_OK)
+                              and args.model and args.model.is_file() and args.model.stat().st_size):
+        parser.error('Provide an existing executable --server and nonempty --model')
+    for mode, path in [('2d', args.assets), ('ascii', args.ascii_cache), ('3d', args.three_d_assets)]:
+        if mode in args.modes and not (mode == '2d' and args.mock and path is None):
+            if path is None or not path.is_dir() or (mode == 'ascii' and not (path / 'index.json').is_file()):
+                parser.error(f'{mode} requires an existing asset path')
+    args.output.mkdir(mode=0o700, parents=True, exist_ok=False)
+    personas = load(SOFTWARE / 'pocket_pi/config/personas.json')
+    config = load(SOFTWARE / 'pocket_pi/config/hdmi-local-chat.json')
+    config['peripherals'] = {}
+    config['voice'] = {'enabled': False}
+    result = {'status': 'failed', 'profile': args.profile, 'duration_target_s': PROFILES[args.profile],
+              'modes': args.modes, 'backend': 'loopback_mock' if args.mock else 'owned_local_model',
+              'platform': sys.platform, 'cycles': 0, 'elapsed_s': None,
+              'errors': [], 'request_limits': {key: config['text_chat'][key] for key in ('model', 'timeout', 'max_tokens')}}
+    prior_term = signal.signal(signal.SIGTERM, signal.default_int_handler)
+    try:
+        with backend(args, personas) as (endpoint, model), \
+                tempfile.TemporaryDirectory(prefix='pocket-soak-') as temporary, \
+                (args.output / 'events.jsonl').open('x', encoding='utf-8') as events:
+            config['text_chat'] = {**config['text_chat'], 'endpoint': endpoint}
+            trial = Trial(args, Path(temporary), config, personas, events)
+            done = threading.Event()
+            sampler_errors = []
+
+            def sample():
+                try:
+                    sample_resources(trial, model, 2, args.output / 'resources.jsonl', done)
+                except Exception as exc:
+                    sampler_errors.append(str(exc))
+
+            sampler = threading.Thread(target=sample, name='soak-resources')
+            sampler.start()
+            try:
+                if trial.run():
+                    result['status'] = 'passed'
+            finally:
+                result['elapsed_s'] = time.monotonic() - trial.start
+                result['cycles'] = trial.cycles
+                result['failed_requests'] = trial.failed_requests
+                done.set()
+                sampler.join()
+                result['errors'].extend(sampler_errors)
+                trial.close()
+    except (Exception, KeyboardInterrupt) as exc:
+        result['errors'].append(f'{type(exc).__name__}: {exc}')
+    finally:
+        signal.signal(signal.SIGTERM, prior_term)
+        if result['errors']:
+            result['status'] = 'failed'
+        (args.output / 'summary.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
+    print(json.dumps(result, ensure_ascii=False))
+    return int(result['status'] != 'passed')
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
