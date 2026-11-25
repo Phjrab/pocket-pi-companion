@@ -2,6 +2,8 @@ import ctypes
 import os
 import sys
 import unittest
+import weakref
+from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from pocket_pi.three_d import ThreeDView, X11, XErrorEvent
@@ -39,12 +41,36 @@ class DiscoveryTests(unittest.TestCase):
         # synchronous Xlib read has already reported failure to Python.
         def sync(*_):
             handler = self.lib.XSetErrorHandler.call_args.args[0]
-            callback = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_void_p,
-                                        ctypes.POINTER(XErrorEvent))(handler.value)
             for display, window, request, code in events:
                 event = XErrorEvent(resourceid=window, request_code=request, error_code=code)
-                callback(display, ctypes.byref(event))
+                handler(display, ctypes.byref(event))
         self.lib.XSync.side_effect = sync
+
+    def test_operation_releases_callback_after_restoring_handler(self):
+        # Exercise the real ctypes c_void_p conversion without a Mock retaining
+        # its argument. The original cast leaves the callback in a reference cycle.
+        callback_type = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_void_p,
+                                         ctypes.POINTER(XErrorEvent))
+        setters = []
+        callbacks = []
+
+        @ctypes.CFUNCTYPE(ctypes.c_void_p, ctypes.c_void_p)
+        def set_handler(pointer):
+            setters.append(pointer)
+            return self.previous
+
+        def track_callback(function):
+            callback = callback_type(function)
+            callbacks.append(weakref.ref(callback))
+            return callback
+
+        self.x.x = SimpleNamespace(XSetErrorHandler=set_handler, XSync=lambda *_: None)
+        with patch('pocket_pi.three_d.ctypes.CFUNCTYPE', return_value=track_callback):
+            self.assertEqual(self.x._guard(lambda: 42), 42)
+        installed, restored = setters
+        self.assertTrue(installed)
+        self.assertEqual(restored, self.previous)
+        self.assertIsNone(callbacks[0]())
 
     def test_poll_retries_then_embeds_only_its_own_window(self):
         self.report_on_sync((self.x.d, self.stale, X11.QueryTree, X11.BadWindow))
