@@ -76,7 +76,7 @@ def visual_snapshot(snapshot):
 def validate_diagnostics(value):
     """Accept only the fixed, non-sensitive metrics schema; return a new copy."""
     keys = {'character', 'clip', 'fps', 'frames', 'animationTime', 'animation', 'visible', 'renderSize'}
-    if not isinstance(value, dict) or value.keys() != keys:
+    if not isinstance(value, dict) or value.keys() - {'frameTiming'} != keys:
         raise ValueError('invalid diagnostic fields')
     if value['character'] not in CHARACTERS or value['clip'] not in CLIPS:
         raise ValueError('invalid diagnostic enum')
@@ -95,9 +95,23 @@ def validate_diagnostics(value):
     size = value['renderSize']
     if not isinstance(size, list) or len(size) != 2 or any(type(n) is not int or not 1 <= n <= 16384 for n in size):
         raise ValueError('invalid render dimensions')
-    return {'character': value['character'], 'clip': value['clip'], 'fps': fps,
-            'frames': frames, 'animationTime': animation_time, 'animation': value['animation'],
-            'visible': value['visible'], 'renderSize': list(size)}
+    result = {'character': value['character'], 'clip': value['clip'], 'fps': fps,
+              'frames': frames, 'animationTime': animation_time, 'animation': value['animation'],
+              'visible': value['visible'], 'renderSize': list(size)}
+    if 'frameTiming' in value:
+        timing = value['frameTiming']
+        if timing is not None:
+            if not isinstance(timing, dict) or timing.keys() != {'count', 'p50Ms', 'p95Ms', 'maxMs'}:
+                raise ValueError('invalid frame timing fields')
+            count = timing['count']
+            intervals = [timing[name] for name in ('p50Ms', 'p95Ms', 'maxMs')]
+            if (type(count) is not int or not 1 <= count <= 120
+                    or any(type(v) not in (int, float) or not 0 <= v <= 86400000 for v in intervals)
+                    or intervals != sorted(intervals)):
+                raise ValueError('invalid frame timing values')
+            timing = dict(timing)
+        result['frameTiming'] = timing
+    return result
 
 
 def handler_for(view, routes, token):
@@ -279,7 +293,10 @@ class ThreeDView:
         """A recent metrics copy, or None if unavailable/stale for over 3 seconds."""
         with self._lock:
             if self._diagnostics is None or time.monotonic() - self._diagnostics_at > 3: return None
-            return {**self._diagnostics, 'renderSize': list(self._diagnostics['renderSize'])}
+            result = {**self._diagnostics, 'renderSize': list(self._diagnostics['renderSize'])}
+            if result.get('frameTiming') is not None:
+                result['frameTiming'] = dict(result['frameTiming'])
+            return result
     def start(self):
         if self._started: return
         self._started = True; self._deadline = time.monotonic() + 10
