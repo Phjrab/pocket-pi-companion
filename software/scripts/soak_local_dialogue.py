@@ -15,6 +15,7 @@ import sys
 import tempfile
 import threading
 import time
+from weakref import WeakMethod, ref
 
 from run_local_chat import ENDPOINT, HOST, PORT, ready, require_free_port, stop
 
@@ -268,6 +269,53 @@ def terminal_visible(app, dialog, output):
     return False
 
 
+def observe_canvas_images(canvas, image_id, trial):
+    """Measure actual image installs without creating a Tk ownership cycle."""
+    configure = WeakMethod(canvas.itemconfigure)
+    owner = ref(trial)
+
+    def image_configure(tag, *args, **kwargs):
+        result = configure()(tag, *args, **kwargs)
+        current = owner()
+        if current is not None and current.frames is not None and tag == image_id and 'image' in kwargs:
+            current.frames.tk_frame(time.monotonic())
+        return result
+
+    canvas.itemconfigure = image_configure
+
+
+def restart_probe(settings_path):
+    """Build a fresh App and Tk root to inspect persisted state, without starting inference or browsers."""
+    app = App(Settings(settings_path), {'voice': {'enabled': False}},
+              load(SOFTWARE / 'pocket_pi/config/personas.json'), Renderer(),
+              chat_store=ChatProviderStore(settings_path.parent / 'provider'))
+    display = None
+    try:
+        display = TkDisplay(app, title='Pocket Pi synthetic restart verification')
+        display.root.update_idletasks()
+        print(json.dumps({'pid': os.getpid(), 'mode': app.settings.values['visual_mode'],
+                          'character': app.state.character,
+                          'memories_empty': all(not memory.snapshot() for memory in app.memories.values())}))
+    finally:
+        if display is not None:
+            display.close()
+        else:
+            app.close()
+    return 0
+
+
+def verify_restart(settings_path, mode, character, prior_memory):
+    result = subprocess.run([sys.executable, str(Path(__file__).resolve()), '--_restart-probe', str(settings_path)],
+                            stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=20)
+    if result.returncode:
+        raise RuntimeError('Fresh app restart verification failed: ' + result.stderr.strip()[-1200:])
+    restored = json.loads(result.stdout)
+    restored['prior_memory_present'] = prior_memory
+    restored['passed'] = (restored['pid'] != os.getpid() and restored['mode'] == mode
+                          and restored['character'] == character and restored['memories_empty'] and prior_memory)
+    return restored
+
+
 class ProfileEnded(Exception):
     pass
 
@@ -306,15 +354,7 @@ class Trial:
             app.close()
             raise
         view = self.view
-        configure = view.canvas.itemconfigure
-
-        def image_configure(tag, *args, **kwargs):
-            result = configure(tag, *args, **kwargs)
-            if self.frames is not None and tag == view.image_id and 'image' in kwargs:
-                self.frames.tk_frame(time.monotonic())
-            return result
-
-        view.canvas.itemconfigure = image_configure
+        observe_canvas_images(view.canvas, view.image_id, self)
         view.root.update_idletasks()
         view.touch_ui = TouchUI(view)
         view.update()
@@ -512,17 +552,6 @@ class Trial:
                 raise RuntimeError('Dialogue worker outlived its request deadline')
         dialog.close()
 
-    def restart(self):
-        saved = (self.app.settings.values['visual_mode'], self.app.state.character)
-        self.view.close()
-        self.open()
-        restored = (self.app.settings.values['visual_mode'], self.app.state.character)
-        empty = all(not memory.snapshot() for memory in self.app.memories.values())
-        self.log('restart', saved=saved, restored=restored, memories_empty=empty)
-        if restored != saved or not empty:
-            raise RuntimeError('Restart failed to preserve temporary preferences or clear memory')
-        self.switch(*restored)
-
     def run(self):
         self.failed_requests = 0
         self.open()
@@ -531,7 +560,6 @@ class Trial:
                 for index, mode in enumerate(self.args.modes):
                     character = self.characters[(self.cycles + index) % len(self.characters)]
                     self.exercise(mode, character)
-                self.restart()
                 self.cycles += 1
                 self.log('cycle_completed', count=self.cycles)
                 if self.args.profile == 'smoke':
@@ -541,19 +569,27 @@ class Trial:
         return self.cycles > 0 and self.failed_requests == 0
 
     def close(self):
-        if self.view is not None:
-            self.view.close()
-        for process in self.browsers:
-            process.wait(timeout=5)
+        view, self.view = self.view, None
+        try:
+            if view is not None:
+                view.close()
+        finally:
+            for process in self.browsers:
+                process.wait(timeout=5)
 
 
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if len(argv) == 2 and argv[0] == '--_restart-probe':
+        return restart_probe(Path(argv[1]))
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--profile', choices=PROFILES, required=True)
     parser.add_argument('--output', type=Path, required=True, help='New output directory')
     parser.add_argument('--source-commit', help='40-digit SHA when SOURCE_COMMIT is absent')
     parser.add_argument('--modes', choices=MODES, nargs='+', default=MODES)
     parser.add_argument('--mock', action='store_true', help='Use a local synthetic HTTP fixture for the short smoke')
+    parser.add_argument('--verify-restart', action='store_true',
+                        help='Verify preferences and volatile memory in a fresh process after the measured run')
     for flag in ('assets', 'ascii-cache', 'three-d-assets', 'original-ascii-assets', 'server', 'model'):
         parser.add_argument('--' + flag, type=Path)
     args = parser.parse_args(argv)
@@ -598,9 +634,15 @@ def main(argv=None):
 
             sampler = threading.Thread(target=sample, name='soak-resources')
             sampler.start()
+            restart_args = None
             try:
                 if trial.run():
                     result['status'] = 'passed'
+                    if args.verify_restart:
+                        app = trial.app
+                        restart_args = (trial.settings_path, app.settings.values['visual_mode'],
+                                        app.state.character, any(memory.snapshot() for memory in app.memories.values()))
+                        del app
             finally:
                 result['elapsed_s'] = time.monotonic() - trial.start
                 result['cycles'] = trial.cycles
@@ -611,6 +653,10 @@ def main(argv=None):
                 sampler.join()
                 result['errors'].extend(sampler_errors)
                 trial.close()
+            if restart_args is not None:
+                result['restart_verification'] = verify_restart(*restart_args)
+                if not result['restart_verification']['passed']:
+                    raise RuntimeError('Restart failed to verify persisted preferences and volatile memory')
     except (Exception, KeyboardInterrupt) as exc:
         result['errors'].append(f'{type(exc).__name__}: {exc}')
     finally:
