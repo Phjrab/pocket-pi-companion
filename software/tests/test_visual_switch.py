@@ -173,22 +173,27 @@ class VisualSwitchTests(unittest.TestCase):
         self.display.close=Mock()
         self.display.three_d_event('quit_app');self.display.close.assert_called_once()
 
-    def test_screen_clean_hides_3d_and_resumes_same_character_on_expiry(self):
+    def test_screen_clean_hides_3d_and_resumes_same_character_on_cancel_or_expiry(self):
         self.app.settings.update(character='hachiware', visual_mode='3d')
         self.app.apply_settings()
         view = Mock(error=None, ready=True)
         self.display.three_d = view
-        with patch('pocket_pi.app.time.monotonic', return_value=100) as clock:
-            self.app.event('clean')
-            self.assertEqual(self.app.clean_until, 115)
-            self.assertEqual(self.app.state.emotion, 'neutral')
-            self.assertFalse(self.display.update_three_d((908, 580), True))
-            self.assertTrue(view.poll.call_args.args[0]['cleaning'])
-            self.assertEqual(self.app.settings.values['visual_mode'], '3d')
-            clock.return_value = 115
-            self.app.tick()
-            self.assertTrue(self.display.update_three_d((908, 580), True))
-            self.assertEqual(view.poll.call_args.args[0]['character'], 'hachiware')
+        for end in ('cancel', 'expiry'):
+            with self.subTest(end=end), patch('pocket_pi.app.time.monotonic', return_value=100) as clock:
+                self.app.event('clean')
+                self.assertEqual(self.app.clean_until, 115)
+                self.assertEqual(self.app.state.emotion, 'neutral')
+                self.assertFalse(self.display.update_three_d((908, 580), True))
+                self.assertTrue(view.poll.call_args.args[0]['cleaning'])
+                self.assertEqual(self.app.settings.values['visual_mode'], '3d')
+                if end == 'cancel':
+                    self.app.event('cancel')
+                else:
+                    clock.return_value = 115
+                    self.app.tick()
+                self.assertTrue(self.display.update_three_d((908, 580), True))
+                self.assertFalse(view.poll.call_args.args[0]['cleaning'])
+                self.assertEqual(view.poll.call_args.args[0]['character'], 'hachiware')
 
 
 if __name__ == '__main__':
