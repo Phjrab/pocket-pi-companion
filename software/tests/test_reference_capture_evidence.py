@@ -124,6 +124,43 @@ class CaptureFocusTests(unittest.TestCase):
     def observe(self):
         return evidence.window_focus(self.x11, self.window, self.canvas, 300, harness.APP_TITLE)
 
+    def test_tk_reports_inner_xid_and_wm_owns_the_outer_client(self):
+        outer = 7823
+        self.window.tk.call = lambda *_: hex(100)
+        self.parents.update({100: outer, outer: 50})
+        self.names = {outer: harness.APP_TITLE.encode(), 900: harness.APP_TITLE.encode()}
+        self.x11._tree = lambda xid: (self.parents[xid], [w for w, p in self.parents.items() if p == xid])
+        managed = [900, outer]
+        normal_property = self.x11._property
+        self.x11._property = lambda xid, key: (managed if xid == 50 and key == b'_NET_CLIENT_LIST'
+                                               else normal_property(xid, key))
+        self.focused, self.active = outer, [outer]
+        result = self.observe()
+        self.assertEqual(result['reason'], 'tk_focus')
+        self.assertEqual(result['title_window'], outer)
+        self.assertTrue(result['sole_client_child'])
+        self.focused = 301
+        self.assertEqual(self.observe()['reason'], 'chromium_focus')
+        self.active = [900]
+        self.assertEqual(self.observe()['reason'], 'inactive_x11_toplevel')
+        self.active, self.focused = [outer], 900
+        self.assertEqual(self.observe()['reason'], 'foreign_x11_focus')
+        self.focused = outer
+        managed.remove(outer)
+        self.assertEqual(self.observe()['reason'], 'title_mismatch')
+        managed.append(outer)
+        prop = self.x11._property
+        with patch.object(self.x11, '_property', lambda xid, key: [0] if key == b'_NET_WM_PID' else prop(xid, key)):
+            self.assertEqual(self.observe()['reason'], 'foreign_managed_wrapper')
+        self.parents[777] = outer
+        self.assertEqual(self.observe()['reason'], 'ambiguous_managed_wrapper')
+        del self.parents[777]
+        self.names[outer] = b'private unrelated window'
+        self.names[100] = harness.APP_TITLE.encode()
+        result = self.observe()
+        self.assertEqual(result['reason'], 'title_mismatch')
+        self.assertNotIn('private', json.dumps(result))
+
     def test_requires_owned_title_visible_embedding_and_real_focus(self):
         snapshot = self.observe()
         self.assertEqual(snapshot['reason'], 'chromium_focus')
