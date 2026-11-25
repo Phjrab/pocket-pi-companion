@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from concurrent.futures import Future, CancelledError
 from dataclasses import dataclass
+import errno
 import http.client
 import ipaddress
 import json
@@ -14,6 +15,7 @@ import signal
 import socket
 import string
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -141,9 +143,35 @@ class CommandRunner:
                 os.killpg(process.pid, sig)
             except ProcessLookupError:
                 break
+            except PermissionError as exc:
+                if (sys.platform != 'darwin' or exc.errno != errno.EPERM
+                        or not self._darwin_group_has_only_exited_leader(process.pid)):
+                    raise
+                break
             if sig == signal.SIGTERM:
                 time.sleep(self.kill_grace)
         process.wait(timeout=self.kill_grace + 1)
+
+    @staticmethod
+    def _darwin_group_has_only_exited_leader(pid):
+        # Darwin may return EPERM when the only group member is a zombie.
+        # Confirm our child's exit without reaping it, then ask the kernel for
+        # group membership in one call. Two slots let any additional member
+        # fail the check, even if the list is truncated. The private session
+        # cannot gain group members once its only member has exited.
+        import ctypes
+
+        try:
+            status = os.waitid(os.P_PID, pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+            if status is None or status.si_pid != pid:
+                return False
+            list_members = ctypes.CDLL('/usr/lib/libproc.dylib').proc_listpgrppids
+            list_members.argtypes = (ctypes.c_int, ctypes.c_void_p, ctypes.c_int)
+            list_members.restype = ctypes.c_int
+            members = (ctypes.c_int * 2)()
+            return list_members(pid, members, ctypes.sizeof(members)) == 1 and members[0] == pid
+        except (AttributeError, OSError):
+            return False
 
     def run(self, argv, token, timeout=60, watched_files=(), *, on_started=None):
         """Run an owned subprocess and optionally notify after a successful spawn.
