@@ -9,7 +9,7 @@ import tempfile
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-from .ascii_cache import ART_SIZE, DEFAULT_CACHE, MAX_FRAMES, MAX_INDEX_BYTES, SCHEMA
+from .ascii_cache import ART_SIZE, DEFAULT_CACHE, MAX_FRAMES, MAX_INDEX_BYTES, SCHEMA, VOLUME_INDEX
 from .state import CHARACTERS, Mood
 
 COLS, ROWS = 90, 54
@@ -194,22 +194,64 @@ def build(source, output, font_path):
                 compiled[state] = key
             except (OSError, ValueError, TypeError, KeyError, Image.DecompressionBombError) as exc:
                 result['unavailable'][character][state] = str(exc)
+    _publish(result, output / 'index.json')
+    return result
+
+
+def _publish(result, index):
     payload = json.dumps(result, ensure_ascii=False, indent=2).encode()
     if len(payload) > MAX_INDEX_BYTES:
         raise ValueError('ASCII cache index exceeds 2 MiB')
-    with tempfile.NamedTemporaryFile(prefix='.index-', dir=output, delete=False) as fp:
+    with tempfile.NamedTemporaryFile(prefix='.index-', dir=index.parent, delete=False) as fp:
         fp.write(payload)
-    os.replace(fp.name, output / 'index.json')
+    os.replace(fp.name, index)
+
+
+def build_volume(model, output, font_path):
+    from .ascii_volume import ChiikawaScene, FPS, GRID, STATES, VolumeGlyphs
+
+    model, output = model.expanduser().resolve(), output.expanduser().resolve()
+    if model.is_relative_to(output):
+        raise ValueError('Keep the source GLB outside the cache directory')
+    scene, glyphs = ChiikawaScene(model), VolumeGlyphs(font_path)
+    output.mkdir(parents=True, exist_ok=True)
+    generation = Path(tempfile.mkdtemp(prefix='chiikawa-volume-', dir=output))
+    result = {
+        'schema': SCHEMA, 'grid': list(GRID), 'fps': FPS,
+        'source_sha256': scene.source_sha256,
+        'font_sha256': hashlib.sha256(Path(font_path).read_bytes()).hexdigest(),
+        'states': {'chiikawa': STATES}, 'clips': {},
+    }
+    written = {}
+    for action in dict.fromkeys(STATES.values()):
+        names = []
+        for step in range(3 * FPS):
+            art = glyphs.convert(scene.render(action, step / FPS))
+            signature = hashlib.sha256(art.tobytes()).hexdigest()
+            if signature not in written:
+                png = generation / (signature + '.png')
+                art.save(png, compress_level=3)
+                written[signature] = png.relative_to(output).as_posix()
+            names.append(written[signature])
+        result['clips'][action] = {'frames': names, 'duration_ms': [1000 / FPS] * len(names)}
+    _publish(result, output / VOLUME_INDEX)
     return result
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--assets', required=True, type=Path, help='Authorized local source root')
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument('--assets', type=Path, help='Authorized local 2D source root')
+    source.add_argument('--chiikawa-glb', type=Path, help='Authorized Chiikawa Volume v3 GLB')
     parser.add_argument('--output', default=DEFAULT_CACHE, type=Path,
                         help=f'Private ASCII cache, separate from the assets (default: {DEFAULT_CACHE})')
     parser.add_argument('--font', required=True, type=Path, help='Locally installed monospaced TTF')
     args = parser.parse_args(argv)
+    if args.chiikawa_glb:
+        result = build_volume(args.chiikawa_glb, args.output, args.font)
+        print(json.dumps({'index': str(args.output.expanduser() / VOLUME_INDEX),
+                          'clips': list(result['clips']), 'fps': result['fps']}, indent=2))
+        return 0
     result = build(args.assets, args.output, args.font)
     print(json.dumps({'characters': {name: {'states_converted': sum(bool(v) for v in states.values()),
                                           'idle_available': bool(states.get('idle')),
