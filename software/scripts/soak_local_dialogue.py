@@ -7,6 +7,7 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import shutil
 import signal
 import subprocess
@@ -38,6 +39,20 @@ QUESTIONS = (
 
 def load(path):
     return json.loads(path.read_text(encoding='utf-8'))
+
+
+def source_revision(path, explicit=None):
+    try:
+        archived = path.read_text(encoding='ascii').strip().lower()
+    except FileNotFoundError:
+        archived = None
+    explicit = explicit.lower() if explicit is not None else None
+    for value in (archived, explicit):
+        if value is not None and not re.fullmatch(r'[0-9a-f]{40}', value):
+            raise ValueError('Source commit must be a 40-digit Git SHA')
+    if archived and explicit and archived != explicit:
+        raise ValueError('--source-commit differs from SOURCE_COMMIT')
+    return explicit or archived
 
 
 def write_row(output, row):
@@ -481,6 +496,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--profile', choices=PROFILES, required=True)
     parser.add_argument('--output', type=Path, required=True, help='New output directory')
+    parser.add_argument('--source-commit', help='40-digit SHA when SOURCE_COMMIT is absent')
     parser.add_argument('--modes', choices=MODES, nargs='+', default=MODES)
     parser.add_argument('--mock', action='store_true', help='Use a local synthetic HTTP fixture for the short smoke')
     for flag in ('assets', 'ascii-cache', 'three-d-assets', 'server', 'model'):
@@ -495,6 +511,10 @@ def main(argv=None):
         if mode in args.modes and not (mode == '2d' and args.mock and path is None):
             if path is None or not path.is_dir() or (mode == 'ascii' and not (path / 'index.json').is_file()):
                 parser.error(f'{mode} requires an existing asset path')
+    try:
+        commit = source_revision(SOFTWARE.parent / 'SOURCE_COMMIT', args.source_commit)
+    except (ValueError, OSError) as exc:
+        parser.error(str(exc))
     args.output.mkdir(mode=0o700, parents=True, exist_ok=False)
     personas = load(SOFTWARE / 'pocket_pi/config/personas.json')
     config = load(SOFTWARE / 'pocket_pi/config/hdmi-local-chat.json')
@@ -502,7 +522,7 @@ def main(argv=None):
     config['voice'] = {'enabled': False}
     result = {'status': 'failed', 'profile': args.profile, 'duration_target_s': PROFILES[args.profile],
               'modes': args.modes, 'backend': 'loopback_mock' if args.mock else 'owned_local_model',
-              'platform': sys.platform, 'cycles': 0, 'elapsed_s': None,
+              'platform': sys.platform, 'source_commit': commit, 'cycles': 0, 'elapsed_s': None,
               'errors': [], 'request_limits': {key: config['text_chat'][key] for key in ('model', 'timeout', 'max_tokens')}}
     prior_term = signal.signal(signal.SIGTERM, signal.default_int_handler)
     try:
