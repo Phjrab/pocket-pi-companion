@@ -24,6 +24,13 @@ class VisualSwitchTests(unittest.TestCase):
         self.display.visual_notice = ''
         self.app.display_actions['visual_mode'] = self.display.toggle_visual_mode
 
+    def test_ascii_favorites_follow_loaded_cache_and_do_not_offer_2d_cleaning(self):
+        self.app.settings.update(visual_mode='ascii')
+        self.app.renderer.supported_ascii_motions = Mock(return_value=['blink', 'cleaning', 'turn'])
+        self.assertEqual(self.app.available_motions('chiikawa'), ['blink', 'turn'])
+        self.app.renderer.supported_ascii_motions.assert_called_once_with('chiikawa')
+        self.assertEqual(self.app.available_motions('chiikawa', visual_mode='2d'), [])
+
     def test_legacy_default_enum_and_persisted_switch(self):
         self.assertEqual(validate({'character':'kurimanju'})['visual_mode'], '2d')
         for invalid in ('web', None, 3, True):

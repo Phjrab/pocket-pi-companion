@@ -293,7 +293,13 @@ class App:
         if accepted:self.last_reaction[gesture]=now
         return accepted
     def available_motions(self,character=None,visual_mode=None):
-        if (visual_mode or self.settings.values.get('visual_mode'))=='3d':return ['wave','hop']
+        mode = visual_mode or self.settings.values['visual_mode']
+        if mode == '3d':
+            return ['wave', 'hop']
+        if mode == 'ascii':
+            # Cleaning explicitly uses the legacy 2D overlay.
+            return [motion for motion in self.renderer.supported_ascii_motions(character or self.state.character)
+                    if motion != 'cleaning']
         if not self.renderer.assets:return []
         path=self.renderer.assets/(character or self.state.character)/'animation.json'
         try:
