@@ -2,30 +2,100 @@
 
 A local-first Python runtime for Raspberry Pi 5 with an external HDMI display and optional breadboard peripherals. The older REV E/SPI backend is retained separately. Text chat defaults to a local provider. The optional OpenAI provider requires explicit selection and a separately stored API key. The HDMI profile starts with voice and peripherals disabled.
 
-## HDMI + breadboard (current direction)
+## HDMI quick start
 
-Start with `python -m pocket_pi.app --mode hdmi --config config/hdmi.json --assets assets/private_characters --fullscreen` in the Pi local desktop. No GPIO/I2C is accessed by default. See [HDMI_BREADBOARD.md](docs/HDMI_BREADBOARD.md) for SSH/session handling, optional sensors, safe activation and unverified device checks. This is not an auto-deployment to the Pi.
-
-### Launch the character stage
-
-From the `software/` directory, a prepared cache can be selected explicitly. Use the reviewed Volume v3 model and viewer directory already on the private device.
+Run the app from `software/` in the Pi's local graphical desktop session.
+The product roster is **치이카와 (Chiikawa), 하치와레 (Hachiware), 우사기
+(Usagi)**. An HDMI launch with the basic profile starts in the saved
+display mode, or in 2D on a fresh settings file.
 
 ```sh
-python -m pocket_pi.app --mode hdmi --config config/hdmi-local-chat.json \
-  --assets assets/private_characters --ascii-cache "$ASCII_CACHE" \
+python -m pocket_pi.app --mode hdmi --config config/hdmi.json \
+  --assets assets/private_characters --window-size 1280x800 --fullscreen
+```
+
+Open **캐릭터** to select a character and **설정 → 캐릭터 표시** to switch modes.
+
+| Display | Source and requirements | What the stage shows |
+|---|---|---|
+| **2D** | Supported character folders under `--assets` | Local image and animation manifests. This mode works without Chromium. |
+| **ASCII** | Verified creator archive installed with `--original-ascii-assets`, Linux Chromium, and an X11/XWayland desktop session | Original JavaScript renderer in the expanded stage. Idle plays the creator's loop. Conversation status stays in the app UI, and animation off holds the finished pose. The original loop interface does not offer arbitrary favorite playback. |
+| **3D** | Private `--three-d-assets` directory plus Chromium/X11 or XWayland | Local GLBs for Chiikawa, Hachiware and Usagi, with the clips available in each model. [3D clips and timing](docs/THREE_D_ANIMATION.md) |
+
+The expanded stage handles the 1280×800, 960×720 and 800×600 layouts. Compact
+windows use the regular renderer. If a configured original ASCII bundle
+fails to load, the app shows a notice and uses the regular display path.
+That path uses a compatible local ASCII cache when available and can fall
+back to 2D. An unavailable 3D view also falls back to 2D with a notice.
+The **대화**, **반응**, **캐릭터** and **설정** controls stay in Tk. Use
+**취소** to stop an active conversation. [Touch layout](docs/HDMI_TOUCH_UI_20261125.md)
+
+### Offline original ASCII installation
+
+Copy the reviewed `ascii-meokjakgwi-code.zip` to the device. Set
+`ORIGINAL_ZIP` to the local file and `ORIGINAL_ASCII` to a new private
+directory, then run the installer from `software/`.
+[miya__dev's release page](https://miya-prompts.pages.dev/ascii-chiikawa)
+
+```sh
+python -m pocket_pi.original_ascii --root "$ORIGINAL_ASCII" --zip "$ORIGINAL_ZIP"
+python -m pocket_pi.original_ascii --root "$ORIGINAL_ASCII" --verify
+```
+
+The installer checks the pinned archive and page hashes, preserves the ZIP,
+`README.txt`, `drawing.js` artwork data and renderer source, and records file
+hashes in `manifest.json`. It installs all three characters by default. An
+existing install is left intact. To move from the earlier Chiikawa-only
+install, use a new directory and point the launcher at it after verification.
+
+The app executes the installed creator source on loopback and needs no
+internet connection for playback. Keep the original notice and the credit
+to **miya__dev** with the archive. The notice describes unofficial fan-made
+work for noncommercial use, with character rights held by the original
+creators. Keep the archive, extracted art and captures in private storage.
+[Host and rendering details](docs/ORIGINAL_ASCII_HOST.md) ·
+[Source verification](docs/verification/ORIGINAL_ASCII_THREE_20261125.md)
+
+### Launch with original ASCII, optional 3D and local text chat
+
+Use the same verified directory for `ORIGINAL_ASCII`. If using 3D, set
+`ASSETS_3D` to a private directory with the following files.
+
+```text
+chiikawa.glb
+hachiware.glb
+usagi.glb
+viewer/vendor/three.module.js
+viewer/vendor/GLTFLoader.js
+viewer/vendor/BufferGeometryUtils.js
+```
+
+Use the basic HDMI profile to open the stage without a model server.
+
+```sh
+python -m pocket_pi.app --mode hdmi --config config/hdmi.json \
+  --assets assets/private_characters --original-ascii-assets "$ORIGINAL_ASCII" \
   --three-d-assets "$ASSETS_3D" --window-size 1280x800 --fullscreen
 ```
 
-This command connects to a local model server when one is running. To start and stop an owned llama.cpp server together with the app, use the desktop shortcut or the following launcher. The four path variables are absolute paths to your prepared cache, GLB/viewer directory, llama-server binary, and GGUF respectively.
+If a compatible loopback model server is already running, use
+`config/hdmi-local-chat.json` in the command above. To start and stop a local
+llama.cpp server with the app, point `LLAMA_SERVER` at the local executable
+and `GGUF` at the installed model.
 
 ```sh
 python scripts/run_local_chat.py --server "$LLAMA_SERVER" --model "$GGUF" \
   --config config/hdmi-local-chat.json --assets assets/private_characters \
-  --settings ~/.config/pocket-pi/settings.json --ascii-cache "$ASCII_CACHE" \
-  --three-d-assets "$ASSETS_3D" --window-size 1280x800 --fullscreen
+  --settings ~/.config/pocket-pi/settings.json \
+  --original-ascii-assets "$ORIGINAL_ASCII" --three-d-assets "$ASSETS_3D" \
+  --window-size 1280x800 --fullscreen
 ```
 
-Use 대화, 반응, 캐릭터 and 설정 at the foot of the stage. Display mode, fullscreen, diagnostics and exit are available in settings. Tap 취소 to stop an active conversation. The touch target layout adapts to 1280×800, 960×720 and 800×600. Character memories are separate and live in RAM. Favorites are stored per character and visual mode. See the [touch layout](docs/HDMI_TOUCH_UI_20261125.md) and [device verification](docs/verification/STAGE_ACCEPTANCE_20261125.md).
+Omit `--three-d-assets` if you only plan to use 2D and ASCII. The cached
+ASCII fallback uses its standard directory unless you supply
+`--ascii-cache /path/to/private-cache`. The local chat profile has voice
+and peripheral access disabled. [Text chat and launcher details](docs/LOCAL_CHAT.md) ·
+[HDMI and optional hardware](docs/HDMI_BREADBOARD.md)
 
 ## Quick start (desktop or VM)
 
@@ -44,11 +114,20 @@ Desktop requires Tk (`python3-tk` on Debian). Install `fonts-noto-cjk` for Korea
 
 Keys: Space starts a five-second dialogue capture (or explicitly labelled simulation), Tab switches character, M opens settings/advances row, Space changes selected value, Escape cancels/closes. T simulates tilt; D/L simulate dark/light. Click the top bar for settings. Settings include character, volume, brightness, animation, dialogue, pixel mode, reaction intensity and an emotion demo. See [INTERACTIONS.md](docs/INTERACTIONS.md) for tap/doubletap/hold/pet gestures. Mouse/touch selects and changes a row. On hardware MENU advances, PTT changes, BACK closes; brightness and volume cycle 0..100 in ten-point steps.
 
-Settings are validated and atomically replaced at `~/.config/pocket-pi/settings.json`. Malformed files fail visibly instead of silently resetting preferences. Use `--settings` for another path. No chat history or audio recordings are persisted by this application. Temporary WAVs are removed after each turn. Only one turn runs at a time; cancel invalidates old result messages. Cancellation invalidates late replies and interrupts the owned local HTTP call. Shutdown waits up to three seconds for the worker. An incomplete model response is rejected before display, memory or speech.
+Settings are validated at `~/.config/pocket-pi/settings.json` and saved
+atomically when you update them. If an older file selects one of the retired
+characters, the app loads Chiikawa and ignores only the retired characters'
+favorites. Favorites for the three supported characters and unrelated settings
+stay intact. Reading the file leaves it in place. Use `--settings` for another
+path. Malformed files report an error. No chat history or audio recordings are persisted by this application. Temporary WAVs are removed after each turn. Only one turn runs at a time; cancel invalidates old result messages. Cancellation invalidates late replies and interrupts the owned local HTTP call. Shutdown waits up to three seconds for the worker. An incomplete model response is rejected before display, memory or speech.
 
 ## Characters and animation
 
-The five 2D characters use source images or existing animation clips. Hachiware and Kurimanju retain background artwork in their web clips. Their sleep labels reuse other clips. **The earlier code-drawn substitute characters have been removed at the user's request.** Missing assets show a text-only missing-asset screen, never a substitute likeness. Runtime preserves original aspect ratio and applies whole-image bobbing/scale changes. Expressions come only from provided original frames. No invented eyes/mouth are drawn over the original, and no phoneme lip-sync is claimed.
+The three 2D characters use source images or existing animation clips.
+Hachiware's web clips can retain their source background. Missing art
+gets a text notice. The renderer preserves the source aspect ratio and can
+apply whole-image motion. The original ASCII stage and the 3D stage use
+their own sources and supported motions.
 
 `config/personas.json` is an editable example. Use `--personas config/personas.json` after editing; installed defaults are packaged in `pocket_pi/config/`. Tone, reaction text and system prompts are project interpretations, not canon. Source images do not establish personality facts.
 
@@ -78,7 +157,14 @@ pocket-pi --mode pi --config config/example.json --hardware-confirmed
 
 ## Evidence
 
-The [November 25 acceptance report](docs/verification/STAGE_ACCEPTANCE_20261125.md) identifies each tested commit, environment, model and measurement. The [November 14 VM report](docs/verification/HDMI_BREADBOARD_REVIEW_20261114.md) covers its earlier snapshot. CI runs by manual dispatch. Acceptance uses local and Pi results.
+The [three-character original ASCII report](docs/verification/ORIGINAL_ASCII_THREE_20261125.md)
+records the source identity and local browser comparisons. The
+[November 25 stage report](docs/verification/STAGE_ACCEPTANCE_20261125.md)
+records device results by tested commit, including the earlier Chiikawa
+app check. The [November 15 five-character report](docs/verification/FIVE_CHARACTER_INTEGRATION_20261115.md),
+the [previous GLB-to-ASCII comparison](docs/verification/CHIIKAWA_ASCII_20261125.md),
+and the [November 14 VM report](docs/verification/HDMI_BREADBOARD_REVIEW_20261114.md)
+describe historical versions. CI runs by manual dispatch.
 
 
 [TEST_REPORT.md](docs/TEST_REPORT.md), [state previews](docs/demo/contact-sheet.png), [settings](docs/demo/settings.png), [animation](docs/demo/animation.gif). Previews are actual rendered runtime output, not photographs of a physical board.
@@ -90,19 +176,12 @@ Transparent animation update:12APNG cutouts now replace GIFs in runtime emotion 
 
 Successful local voice turns now retain up to four turns / 8 KiB of UTF-8 content per character in RAM only. SETTINGS → CLEAR_MEMORY clears the current character and cancels its pending dialogue. See [CONVERSATION_MEMORY.md](docs/CONVERSATION_MEMORY.md) for privacy, byte limits, and VM tests. See the dated device report for measured recall and latency by model.
 
-### Automatic ASCII display (desktop / HDMI)
+### Prepare an optional ASCII fallback cache
 
-The optional ASCII mode converts your local 2D sources to colored 90×54 ASCII using
-glyph shapes, not hand-drawn replacements. It reads each registered character's
-existing local manifest (or conventional mood filenames), respects composited
-GIF/APNG frames and their per-frame duration, and reuses aliases. For split
-still-frame sequences it uses the manifest interval. Run preparation in a
-workspace with an authorized copy of the existing art, not in a Pi display loop.
-Use the same original media you already have permission to use; no download,
-art redistribution, or affected asset replacement is attempted by this feature.
-
-From this directory, in the preparation environment where NumPy and
-DejaVuSansMono are already available:
+For the fallback path, compile the supported local 2D images and their
+manifest timings into ASCII frames. Prepare the cache where NumPy and a
+suitable DejaVu Sans Mono font are installed, then point the app at the
+resulting directory.
 
 ```sh
 python -m pocket_pi.ascii_prepare --assets /path/to/local/authorized/art \
@@ -115,19 +194,7 @@ returns nonzero if any character could not be compiled for idle. Keep the
 result private and out of source control (the default example names the
 directory `.ascii-cache`). A rerun writes an independent generation and
 publishes its index atomically; old generations are not automatically removed.
-The preparation command and app use `~/.cache/pocket-pi/.ascii-cache` by default, so
-the standard launcher needs no extra argument. If you choose another output
-location, pass its path to the app via `--ascii-cache`. Restart the app after
-regenerating the cache, and use a pre-ASCII settings backup or choose 2D
-before reverting to an older app. The display menu cycles **2D → ASCII → 3D → 2D**.
-The default stays 2D. Nothing converts at playback; the app decodes only
-requested cached frames with a bounded image cache. Missing or broken cache
-entries fall back to 2D with a clear label (not simulated ASCII). Existing
-2D/3D art and favorite preferences are not replaced; screen cleaning keeps
-its original 2D overlay. The clip timeline retains source delays, but the
-existing 50 ms desktop refresh can skip shorter source frames. No NumPy is
-needed on the playback machine.
-
-### Volumetric ASCII for Chiikawa
-
-Prepare the additional cache from the authorized Chiikawa GLB and use the *same* font for live/baked comparisons. The companion plays the prepared frames with Pillow. The other four characters continue using the 90×54 conversion. [Preparation and measurements](docs/verification/CHIIKAWA_ASCII_20261125.md) · [Action and fallback table](docs/verification/ACTION_ASSET_INTEGRATED_REVIEW_20261125.md)
+The preparation command and app use `~/.cache/pocket-pi/.ascii-cache` by
+default. Use `--ascii-cache` to choose another directory and restart after
+regeneration. The fallback reads cached frames and retains the source delays.
+No NumPy is needed for playback.

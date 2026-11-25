@@ -2,7 +2,10 @@
 
 Run from `software/` in the Pi's existing local graphical session. The launcher
 uses an existing executable, local GGUF model, original artwork, and the app's
-normal settings file. It does not download a model or register a service.
+normal settings file. Supply the verified
+[offline original ASCII directory](../README.md#offline-original-ascii-installation)
+and the optional private 3D directory for those display modes. Use the
+corresponding flags in the launcher or desktop installer.
 
 ```sh
 .venv/bin/python scripts/run_local_chat.py \
@@ -11,6 +14,7 @@ normal settings file. It does not download a model or register a service.
   --config config/hdmi-local-chat.json \
   --assets assets/private_characters \
   --settings ~/.config/pocket-pi/settings.json \
+  --original-ascii-assets "$ORIGINAL_ASCII" --three-d-assets "$ASSETS_3D" \
   --fullscreen
 ```
 
@@ -30,7 +34,7 @@ asset directory, plus this configuration contract:
     "enabled": true,
     "endpoint": "http://127.0.0.1:18080/v1/chat/completions",
     "model": "local",
-    "timeout": 20,
+    "timeout": 90,
     "max_tokens": 96
   }
 }
@@ -129,7 +133,8 @@ model, configuration and asset paths must already exist:
   --model /path/to/Qwen3-1.7B-Q4_K_M.gguf \
   --config config/hdmi-local-chat.json \
   --assets assets/private_characters \
-  --settings ~/.config/pocket-pi/settings.json
+  --settings ~/.config/pocket-pi/settings.json \
+  --original-ascii-assets "$ORIGINAL_ASCII" --three-d-assets "$ASSETS_3D"
 ```
 
 The installer writes `pocket-pi-local-chat.desktop` in the user's applications
