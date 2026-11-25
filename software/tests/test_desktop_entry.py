@@ -62,6 +62,18 @@ class DesktopEntryTests(unittest.TestCase):
                 args.input_method = None
                 ET.fromstring((home / '.local/share/icons/pocket-pi-local-chat.svg').read_text())
                 installer.install(args)
+                originals = {p: p.read_bytes() for p in targets}
+                args.side_by_side = True
+                args.settings = home / 'candidate-settings.json'
+                candidate = installer.install(args)
+                self.assertIn(desktop / 'pocket-pi-local-chat-candidate.desktop', candidate)
+                self.assertTrue(set(candidate).isdisjoint(targets))
+                for p in candidate:
+                    self.assertIn('Name=Pocket Pi (후보)\n', p.read_text())
+                    self.assertIn(installer.exec_arg(args.settings), p.read_text())
+                self.assertTrue((home / '.local/share/icons/pocket-pi-local-chat-candidate.svg').is_file())
+                self.assertEqual(originals, {p: p.read_bytes() for p in targets})
+                args.side_by_side = False
                 targets[0].write_text('unrelated')
                 with self.assertRaises(ValueError):
                     installer.install(args)
