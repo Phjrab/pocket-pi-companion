@@ -123,13 +123,15 @@ def handler_for(view, routes, token):
             if origin not in (None, 'http://127.0.0.1:' + str(self.server.server_port)): return None
             path = urlsplit(self.path)
             prefix = '/' + token + '/'
-            if path.query or path.fragment or not path.path.startswith(prefix): return None
-            return path.path[len(prefix):]
+            if path.scheme or path.netloc or path.fragment or not path.path.startswith(prefix): return None
+            route = path.path[len(prefix):]
+            return view._resolve_route(self.command, route, path.query)
         def send_data(self, code, content, kind='application/json'):
             self.send_response(code); self.send_header('Content-Type', kind)
             self.send_header('Content-Length', str(len(content))); self.send_header('Cache-Control', 'no-store')
             self.send_header('X-Content-Type-Options', 'nosniff')
-            self.send_header('Content-Security-Policy', "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' blob: data:; base-uri 'none'; frame-ancestors 'none'")
+            self.send_header('Referrer-Policy', 'no-referrer')
+            self.send_header('Content-Security-Policy', view._csp(self.route()))
             self.end_headers(); self.wfile.write(content)
         def do_GET(self):
             route = self.route()
@@ -156,19 +158,20 @@ def handler_for(view, routes, token):
                         if type(x) not in (int, float) or type(y) not in (int, float) or not math.isfinite(x) or not math.isfinite(y) or not (0 <= x < 320 and 0 <= y < 240): raise ValueError()
                         event = (name, (int(x), int(y)))
                     else: event = (name, None)
-                    view._events.put_nowait(event)
+                    if not view._queue_event(event, data): return self.send_error(409)
                 else:
                     if data.get('status') not in ('ready', 'error'): raise ValueError()
-                    diagnostic = validate_diagnostics(data['diagnostics']) if 'diagnostics' in data else None
+                    diagnostic = view._validate_diagnostics(data['diagnostics']) if 'diagnostics' in data else None
                     if diagnostic is not None and data['status'] != 'ready': raise ValueError()
                     with view._lock:
                         if view._cancel.is_set(): return self.send_error(410)
+                        if not view._status_current(data): return self.send_error(409)
                         if data['status'] == 'ready':
                             view._web_ready = True
-                            if diagnostic is not None and view._snapshot.get('active') and not view._snapshot.get('cleaning') and diagnostic['character'] == view._snapshot.get('character'):
+                            if diagnostic is not None and view._snapshot.get('active') and not view._snapshot.get('cleaning') and view._diagnostic_matches(diagnostic):
                                 view._diagnostics = diagnostic
                                 view._diagnostics_at = time.monotonic()
-                        else: view.error = '3D viewer: ' + str(data.get('message', 'unknown error'))[:300]
+                        else: view.error = view.view_label + ': ' + str(data.get('message', 'unknown error'))[:300]
             except (ValueError, TypeError, json.JSONDecodeError, queue.Full): return self.send_error(400)
             self.send_data(200, b'{}')
     return Handler
@@ -281,13 +284,52 @@ class X11:
     def close(self): self.x.XCloseDisplay(self.d)
 
 
-class ThreeDView:
+class EmbeddedBrowserView:
+    view_label = 'Browser view'
+    content_security_policy = ("default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; "
+                               "connect-src 'self'; img-src 'self' blob: data:; base-uri 'none'; frame-ancestors 'none'")
+    hide_until_ready = False
+    entry_route = ''
+
+    def _resolve_route(self, method, route, query):
+        return route if not query else None
+
+    def _csp(self, route):
+        return self.content_security_policy
+
+    def _queue_event(self, event, data):
+        if self._cancel.is_set():
+            return False
+        self._events.put_nowait(event)
+        return True
+
+    def _status_current(self, data):
+        return True
+
+    def _after_hide(self):
+        pass
+
+    def _diagnostic_matches(self, diagnostic):
+        return diagnostic['character'] == self._snapshot.get('character')
+
+    def _set_snapshot(self, clean):
+        if (clean['character'] != self._snapshot.get('character') or not clean['active'] or clean['cleaning']):
+            self._diagnostics = None
+        self._snapshot = clean
+
     def __init__(self, parent, asset_root, on_event):
         self.parent, self.asset_root, self.on_event = parent, asset_root, on_event
         self.ready = False; self.error = None; self._lock = threading.Lock(); self._events = queue.Queue(maxsize=128)
         self._snapshot = {}; self._diagnostics = None; self._diagnostics_at = 0; self._web_ready = False; self._cancel = threading.Event(); self._started = False
         self._server = self._process = self._profile = self._x = self._window = None
         self._deadline = 0; self._last_find = 0; self._visible = False; self._size = None
+        self._launch_done = threading.Event()
+        self._cleanup_done = threading.Event()
+
+    @property
+    def shutdown_complete(self):
+        return self._cleanup_done.is_set() and (not self._started or self._launch_done.is_set())
+
     @property
     def diagnostics(self):
         """A recent metrics copy, or None if unavailable/stale for over 3 seconds."""
@@ -298,28 +340,30 @@ class ThreeDView:
                 result['frameTiming'] = dict(result['frameTiming'])
             return result
     def start(self):
-        if self._started: return
+        if self._started or self._cancel.is_set(): return
         self._started = True; self._deadline = time.monotonic() + 10
         threading.Thread(target=self._launch, daemon=True).start()
     def _launch(self):
         server = process = profile = None
         try:
-            if not sys.platform.startswith('linux') or not os.environ.get('DISPLAY'): raise RuntimeError('3D requires Linux X11/XWayland display')
+            if not sys.platform.startswith('linux') or not os.environ.get('DISPLAY'): raise RuntimeError(self.view_label + ' requires Linux X11/XWayland display')
             executable = next((shutil.which(n) for n in ('chromium', 'chromium-browser', 'google-chrome') if shutil.which(n)), None)
             if not executable: raise RuntimeError('Chromium not found')
-            routes = assets(self.asset_root); token = secrets.token_urlsafe(32)
+            routes = self._load_routes(); token = secrets.token_urlsafe(32)
             server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler_for(self, routes, token)); server.daemon_threads = True
-            profile = tempfile.TemporaryDirectory(prefix='pocket-pi-3d-')
+            profile = tempfile.TemporaryDirectory(prefix='pocket-pi-browser-')
             with self._lock:
                 if self._cancel.is_set(): return
-                process = subprocess.Popen([executable, '--ozone-platform=x11', '--no-first-run', '--no-default-browser-check', '--password-store=basic', '--disable-background-networking', '--user-data-dir='+profile.name, '--app=http://127.0.0.1:'+str(server.server_port)+'/'+token+'/'], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+                process = subprocess.Popen([executable, '--ozone-platform=x11', '--no-first-run', '--no-default-browser-check', '--password-store=basic', '--disable-background-networking', '--user-data-dir='+profile.name, '--app=http://127.0.0.1:'+str(server.server_port)+'/'+token+'/'+self.entry_route], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
                 self._server, self._profile, self._process = server, profile, process
                 server = process = profile = None
                 threading.Thread(target=self._server.serve_forever, daemon=True).start()
         except Exception as exc:
             with self._lock:
                 if not self._cancel.is_set(): self.error = str(exc)
-        finally: self._dispose(server, process, profile)
+        finally:
+            self._dispose(server, process, profile)
+            self._launch_done.set()
     @staticmethod
     def _dispose(server, process, profile, *, signal_process=True):
         if server: server.server_close()
@@ -335,18 +379,21 @@ class ThreeDView:
         if profile: profile.cleanup()
     def poll(self, snapshot, width, height):
         if self._cancel.is_set() or not self._started: return
-        clean = visual_snapshot(snapshot)
+        clean = self._visual_snapshot(snapshot)
         with self._lock:
-            if (clean['character'] != self._snapshot.get('character') or not clean['active'] or clean['cleaning']): self._diagnostics = None
-            self._snapshot = clean; process = self._process; web_ready = self._web_ready
-        if process and process.poll() is not None: self.error = 'Chromium exited before or during 3D display'
-        if not self.error and not self.ready and time.monotonic() > self._deadline: self.error = '3D startup timed out after 10 seconds'
+            self._set_snapshot(clean)
+            process = self._process; web_ready = self._web_ready
+        if process and process.poll() is not None: self.error = self.view_label + ' Chromium exited'
+        if not self.error and not self.ready and time.monotonic() > self._deadline: self.error = self.view_label + ' startup timed out after 10 seconds'
         if not self.error and process and not self._window and time.monotonic() - self._last_find > .2:
             self._last_find = time.monotonic()
             try:
                 if not self._x: self._x = X11()
                 self._window = self._x.find(process.pid)
-                if self._window: self._x.embed(self._window, self.parent.winfo_id())
+                if self._window:
+                    self._x.embed(self._window, self.parent.winfo_id())
+                    if self.hide_until_ready:
+                        self._x.hide(self._window)
             except Exception as exc: self.error = 'X11 embedding failed: ' + str(exc)
         if not self.error and self._window:
             try: self._x.verify_parent(self._window,self.parent.winfo_id())
@@ -361,7 +408,9 @@ class ThreeDView:
                     self._x.show(self._window, int(width), int(height))
                     self._x.verify_parent(self._window,self.parent.winfo_id())
                     self._size = (width,height)
-                elif not visible and self._visible: self._x.hide(self._window)
+                elif not visible and self._visible:
+                    self._x.hide(self._window)
+                    self._after_hide()
             except Exception as exc:
                 self.error = 'X11 display failed: ' + str(exc); self.close(); return
             self._visible = visible
@@ -381,10 +430,23 @@ class ThreeDView:
                 except ProcessLookupError: pass
         if self._x:
             if self._window:
-                try: self._x.hide(self._window)
-                except Exception: pass
+                try:
+                    self._x.hide(self._window)
+                    if self._visible: self._after_hide()
+                except Exception:
+                    pass
             self._x.close(); self._x = self._window = None
         def cleanup():
             if server: server.shutdown()
             self._dispose(server, process, profile, signal_process=False)
+            self._cleanup_done.set()
         threading.Thread(target=cleanup, daemon=True).start()
+
+
+class ThreeDView(EmbeddedBrowserView):
+    view_label = '3D viewer'
+    _visual_snapshot = staticmethod(visual_snapshot)
+    _validate_diagnostics = staticmethod(validate_diagnostics)
+
+    def _load_routes(self):
+        return assets(self.asset_root)
