@@ -28,13 +28,13 @@ class PersonaTests(unittest.TestCase):
             p = self.personas[character]
             prompts.append(p['system_prompt'])
             self.assertLessEqual(len(p['system_prompt'].encode('utf-8')), 4096)
-            self.assertIn('기기용', p['system_prompt'])
-            self.assertIn('센서', p['system_prompt'])
+            self.assertIn('fictional Korean-speaking companion', p['system_prompt'])
+            self.assertIn('no trusted device data', p['system_prompt'])
             self.assertFalse(p['device_adaptation']['canonical_dialogue'])
             self.assertTrue(p['device_adaptation']['examples_are_authored'])
             self.assertEqual(set(p['emotion_map']), {'tap','doubletap','longpress','pet','tilt','dark'})
         self.assertEqual(len(set(prompts)), len(CHARACTERS))
-        self.assertIn('밈', self.personas['speaki']['system_prompt'])
+        self.assertIn('스핔이 meme', self.personas['speaki']['system_prompt'])
 
     def test_only_selected_prompt_enters_system_message(self):
         for character in CHARACTERS:
