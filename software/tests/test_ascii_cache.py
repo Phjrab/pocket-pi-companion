@@ -9,6 +9,7 @@ from PIL import Image, ImageDraw
 from pocket_pi.app import App
 from pocket_pi.ascii_cache import AsciiCache, ART_SIZE
 from pocket_pi.ascii_prepare import build
+from pocket_pi.chat_provider import ChatProviderStore
 from pocket_pi.display import TkDisplay
 from pocket_pi.render import Renderer
 from pocket_pi.settings import Settings
@@ -20,6 +21,48 @@ FONT = next((p for p in (Path('/usr/share/fonts/truetype/dejavu/DejaVuSansMono.t
 
 
 class CacheTests(unittest.TestCase):
+    def test_damaged_index_and_png_use_same_frame_as_missing_cache(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            index = root / 'index.json'
+            frame = root / 'idle.png'
+            definition = {
+                'schema': 1, 'states': {c: {'idle': 'pose'} for c in CHARACTERS},
+                'clips': {'pose': {'frames': ['idle.png'], 'duration_ms': [100]}},
+            }
+            settings = Settings(root / 'settings.json')
+            assets = root / 'assets'
+            for position, character in enumerate(CHARACTERS):
+                folder = assets / character
+                folder.mkdir(parents=True)
+                Image.new('RGB', (48, 64), (30 + 40 * position, 60, 80)).save(folder / 'idle.png')
+
+            def rendered_frames():
+                app = App(settings, {}, {}, Renderer(assets, ascii_cache=root),
+                          chat_store=ChatProviderStore(root / 'provider'))
+                try:
+                    rendered = {}
+                    for character in CHARACTERS:
+                        settings.update(character=character, visual_mode='ascii', animation=False)
+                        app.state.character = character
+                        rendered[character] = app.frame(0, scene_only=True).tobytes()
+                        self.assertEqual(Settings(settings.path).values['visual_mode'], 'ascii')
+                    return rendered
+                finally:
+                    app.close()
+
+            missing = rendered_frames()
+            self.assertEqual(len(set(missing.values())), len(CHARACTERS))
+            index.write_text('{"schema":')
+            self.assertEqual(rendered_frames(), missing)
+            index.write_text(json.dumps(definition))
+            frame.write_bytes(b'\x89PNG\r\n\x1a\ntruncated')
+            self.assertEqual(rendered_frames(), missing)
+            Image.new('RGB', (ART_SIZE, ART_SIZE), 'gold').save(frame)
+            restored = rendered_frames()
+            for character in CHARACTERS:
+                self.assertNotEqual(restored[character], missing[character])
+
     def test_invalid_paths_and_intervals_fall_back(self):
         with tempfile.TemporaryDirectory() as work:
             root = Path(work) / 'cache'
