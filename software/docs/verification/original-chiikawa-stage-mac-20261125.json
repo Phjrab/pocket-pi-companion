@@ -1,0 +1,466 @@
+{
+  "zip_sha256": "fa2c7ace7fdfc8a1847dfca605a9ff921c4ad04bf343961c49619750394d1809",
+  "source_html_sha256": "3b915a52de44358b72386b40adc281f95c15f9841336f4732df788338491a357",
+  "frames": [
+    {
+      "label": "initial",
+      "frame": 0,
+      "mismatch": 0,
+      "unoccludedMismatch": 0,
+      "metrics": {
+        "character": "chiikawa",
+        "ready": true,
+        "error": null,
+        "sourceFps": 30,
+        "totalFrames": 420,
+        "frame": 0,
+        "frames": 2,
+        "skippedFrames": 0,
+        "firstFrameMs": 312.39999997615814,
+        "sourceMs": 28.799999952316284,
+        "copyMs": 0,
+        "intervalMs": 280.5,
+        "playing": false,
+        "displayDecorations": "disabled",
+        "canvasSize": [
+          1080,
+          1152
+        ]
+      },
+      "originalMs": 33.80000001192093,
+      "originalBindings": {
+        "paintHud": true,
+        "paintPanel": true
+      },
+      "actual": {
+        "file": "initial-actual.png",
+        "sha256": "dc0dfab4278a6c0d83ee43ccc057e86361d8e0151237176d0003ff288e124f2a"
+      },
+      "expected": {
+        "file": "initial-expected.png",
+        "sha256": "dc0dfab4278a6c0d83ee43ccc057e86361d8e0151237176d0003ff288e124f2a"
+      }
+    },
+    {
+      "label": "forming",
+      "frame": 30,
+      "mismatch": 0,
+      "unoccludedMismatch": 0,
+      "metrics": {
+        "character": "chiikawa",
+        "ready": true,
+        "error": null,
+        "sourceFps": 30,
+        "totalFrames": 420,
+        "frame": 30,
+        "frames": 3,
+        "skippedFrames": 0,
+        "firstFrameMs": 312.39999997615814,
+        "sourceMs": 32.80000001192093,
+        "copyMs": 0.09999996423721313,
+        "intervalMs": 158.30000001192093,
+        "playing": false,
+        "displayDecorations": "disabled",
+        "canvasSize": [
+          1080,
+          1152
+        ]
+      },
+      "originalMs": 34.5,
+      "originalBindings": {
+        "paintHud": true,
+        "paintPanel": true
+      },
+      "actual": {
+        "file": "forming-actual.png",
+        "sha256": "a005f2ce7a7e25eda0be20d533698d46c17b3080cf0d78eac22ab9111510d1fe"
+      },
+      "expected": {
+        "file": "forming-expected.png",
+        "sha256": "a005f2ce7a7e25eda0be20d533698d46c17b3080cf0d78eac22ab9111510d1fe"
+      }
+    },
+    {
+      "label": "front",
+      "frame": 72,
+      "mismatch": 0,
+      "unoccludedMismatch": 0,
+      "metrics": {
+        "character": "chiikawa",
+        "ready": true,
+        "error": null,
+        "sourceFps": 30,
+        "totalFrames": 420,
+        "frame": 72,
+        "frames": 4,
+        "skippedFrames": 0,
+        "firstFrameMs": 312.39999997615814,
+        "sourceMs": 35.89999997615814,
+        "copyMs": 0.30000001192092896,
+        "intervalMs": 310,
+        "playing": false,
+        "displayDecorations": "disabled",
+        "canvasSize": [
+          1080,
+          1152
+        ]
+      },
+      "originalMs": 39.5,
+      "originalBindings": {
+        "paintHud": true,
+        "paintPanel": true
+      },
+      "actual": {
+        "file": "front-actual.png",
+        "sha256": "37d8d8fff824118c8559e49285a64f0958ce8a8b84b2605c62e97272c220483d"
+      },
+      "expected": {
+        "file": "front-expected.png",
+        "sha256": "37d8d8fff824118c8559e49285a64f0958ce8a8b84b2605c62e97272c220483d"
+      }
+    },
+    {
+      "label": "blink",
+      "frame": 93,
+      "mismatch": 0,
+      "unoccludedMismatch": 0,
+      "metrics": {
+        "character": "chiikawa",
+        "ready": true,
+        "error": null,
+        "sourceFps": 30,
+        "totalFrames": 420,
+        "frame": 93,
+        "frames": 5,
+        "skippedFrames": 0,
+        "firstFrameMs": 312.39999997615814,
+        "sourceMs": 34.200000047683716,
+        "copyMs": 0.3999999761581421,
+        "intervalMs": 511.80000001192093,
+        "playing": false,
+        "displayDecorations": "disabled",
+        "canvasSize": [
+          1080,
+          1152
+        ]
+      },
+      "originalMs": 35.30000001192093,
+      "originalBindings": {
+        "paintHud": true,
+        "paintPanel": true
+      },
+      "actual": {
+        "file": "blink-actual.png",
+        "sha256": "c1e50e9ce455fea1dd56a36b31eeb38fa2d3fcc4647e519fcde33e3223aba3f6"
+      },
+      "expected": {
+        "file": "blink-expected.png",
+        "sha256": "c1e50e9ce455fea1dd56a36b31eeb38fa2d3fcc4647e519fcde33e3223aba3f6"
+      }
+    },
+    {
+      "label": "side",
+      "frame": 160,
+      "mismatch": 0,
+      "unoccludedMismatch": 0,
+      "metrics": {
+        "character": "chiikawa",
+        "ready": true,
+        "error": null,
+        "sourceFps": 30,
+        "totalFrames": 420,
+        "frame": 160,
+        "frames": 6,
+        "skippedFrames": 0,
+        "firstFrameMs": 312.39999997615814,
+        "sourceMs": 32.59999996423721,
+        "copyMs": 0.800000011920929,
+        "intervalMs": 519.6999999880791,
+        "playing": false,
+        "displayDecorations": "disabled",
+        "canvasSize": [
+          1080,
+          1152
+        ]
+      },
+      "originalMs": 36,
+      "originalBindings": {
+        "paintHud": true,
+        "paintPanel": true
+      },
+      "actual": {
+        "file": "side-actual.png",
+        "sha256": "bcf9755df45f9255e04cd5cf4c7d2ab29e434cac2d7c2b182fee228170ea5efa"
+      },
+      "expected": {
+        "file": "side-expected.png",
+        "sha256": "bcf9755df45f9255e04cd5cf4c7d2ab29e434cac2d7c2b182fee228170ea5efa"
+      }
+    },
+    {
+      "label": "back",
+      "frame": 174,
+      "mismatch": 0,
+      "unoccludedMismatch": 0,
+      "metrics": {
+        "character": "chiikawa",
+        "ready": true,
+        "error": null,
+        "sourceFps": 30,
+        "totalFrames": 420,
+        "frame": 174,
+        "frames": 7,
+        "skippedFrames": 0,
+        "firstFrameMs": 312.39999997615814,
+        "sourceMs": 32.60000002384186,
+        "copyMs": 0.5,
+        "intervalMs": 481.10000002384186,
+        "playing": false,
+        "displayDecorations": "disabled",
+        "canvasSize": [
+          1080,
+          1152
+        ]
+      },
+      "originalMs": 32.39999997615814,
+      "originalBindings": {
+        "paintHud": true,
+        "paintPanel": true
+      },
+      "actual": {
+        "file": "back-actual.png",
+        "sha256": "eef47f39952d5b6a60ccf86668be713627ca304dc60c4f8a059a1c07cf93c639"
+      },
+      "expected": {
+        "file": "back-expected.png",
+        "sha256": "eef47f39952d5b6a60ccf86668be713627ca304dc60c4f8a059a1c07cf93c639"
+      }
+    },
+    {
+      "label": "hop",
+      "frame": 235,
+      "mismatch": 0,
+      "unoccludedMismatch": 0,
+      "metrics": {
+        "character": "chiikawa",
+        "ready": true,
+        "error": null,
+        "sourceFps": 30,
+        "totalFrames": 420,
+        "frame": 235,
+        "frames": 8,
+        "skippedFrames": 0,
+        "firstFrameMs": 312.39999997615814,
+        "sourceMs": 31.19999998807907,
+        "copyMs": 0.40000003576278687,
+        "intervalMs": 513.3000000119209,
+        "playing": false,
+        "displayDecorations": "disabled",
+        "canvasSize": [
+          1080,
+          1152
+        ]
+      },
+      "originalMs": 34.39999997615814,
+      "originalBindings": {
+        "paintHud": true,
+        "paintPanel": true
+      },
+      "actual": {
+        "file": "hop-actual.png",
+        "sha256": "3869b591f7e1ba02c05263fb2c0886a11e672be1b49be919f0b2fb422131370f"
+      },
+      "expected": {
+        "file": "hop-expected.png",
+        "sha256": "3869b591f7e1ba02c05263fb2c0886a11e672be1b49be919f0b2fb422131370f"
+      }
+    },
+    {
+      "label": "landing",
+      "frame": 245,
+      "mismatch": 0,
+      "unoccludedMismatch": 0,
+      "metrics": {
+        "character": "chiikawa",
+        "ready": true,
+        "error": null,
+        "sourceFps": 30,
+        "totalFrames": 420,
+        "frame": 245,
+        "frames": 9,
+        "skippedFrames": 0,
+        "firstFrameMs": 312.39999997615814,
+        "sourceMs": 27,
+        "copyMs": 0.2999999523162842,
+        "intervalMs": 546.2999999523163,
+        "playing": false,
+        "displayDecorations": "disabled",
+        "canvasSize": [
+          1080,
+          1152
+        ]
+      },
+      "originalMs": 28.30000001192093,
+      "originalBindings": {
+        "paintHud": true,
+        "paintPanel": true
+      },
+      "actual": {
+        "file": "landing-actual.png",
+        "sha256": "7c3fb7e39af62b6a960511b30d926796bb586621076ff8360d021808e10c4713"
+      },
+      "expected": {
+        "file": "landing-expected.png",
+        "sha256": "7c3fb7e39af62b6a960511b30d926796bb586621076ff8360d021808e10c4713"
+      }
+    },
+    {
+      "label": "arms",
+      "frame": 351,
+      "mismatch": 0,
+      "unoccludedMismatch": 0,
+      "metrics": {
+        "character": "chiikawa",
+        "ready": true,
+        "error": null,
+        "sourceFps": 30,
+        "totalFrames": 420,
+        "frame": 351,
+        "frames": 10,
+        "skippedFrames": 0,
+        "firstFrameMs": 312.39999997615814,
+        "sourceMs": 30,
+        "copyMs": 0.5,
+        "intervalMs": 564.2000000476837,
+        "playing": false,
+        "displayDecorations": "disabled",
+        "canvasSize": [
+          1080,
+          1152
+        ]
+      },
+      "originalMs": 81.19999998807907,
+      "originalBindings": {
+        "paintHud": true,
+        "paintPanel": true
+      },
+      "actual": {
+        "file": "arms-actual.png",
+        "sha256": "e09194eb3b0c6c70cac4ecf8c4c4679f33a41eccb1799ecc3cb84fccab9fbdfb"
+      },
+      "expected": {
+        "file": "arms-expected.png",
+        "sha256": "e09194eb3b0c6c70cac4ecf8c4c4679f33a41eccb1799ecc3cb84fccab9fbdfb"
+      }
+    },
+    {
+      "label": "expression",
+      "frame": 380,
+      "mismatch": 0,
+      "unoccludedMismatch": 0,
+      "metrics": {
+        "character": "chiikawa",
+        "ready": true,
+        "error": null,
+        "sourceFps": 30,
+        "totalFrames": 420,
+        "frame": 380,
+        "frames": 11,
+        "skippedFrames": 0,
+        "firstFrameMs": 312.39999997615814,
+        "sourceMs": 25,
+        "copyMs": 0.30000001192092896,
+        "intervalMs": 647.8999999761581,
+        "playing": false,
+        "displayDecorations": "disabled",
+        "canvasSize": [
+          1080,
+          1152
+        ]
+      },
+      "originalMs": 27.900000035762787,
+      "originalBindings": {
+        "paintHud": true,
+        "paintPanel": true
+      },
+      "actual": {
+        "file": "expression-actual.png",
+        "sha256": "8ce489a2264cadbfd5fc20eb622ad76f54d0a7a6df54c7b3f52312e6430469b1"
+      },
+      "expected": {
+        "file": "expression-expected.png",
+        "sha256": "8ce489a2264cadbfd5fc20eb622ad76f54d0a7a6df54c7b3f52312e6430469b1"
+      }
+    }
+  ],
+  "startup": {
+    "character": "chiikawa",
+    "ready": true,
+    "error": null,
+    "sourceFps": 30,
+    "totalFrames": 420,
+    "frame": 0,
+    "frames": 1,
+    "skippedFrames": 0,
+    "firstFrameMs": 312.39999997615814,
+    "sourceMs": 30.69999998807907,
+    "copyMs": 0.09999996423721313,
+    "intervalMs": null,
+    "playing": false,
+    "displayDecorations": "disabled",
+    "canvasSize": [
+      1080,
+      1152
+    ]
+  },
+  "browser": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "dpr": 1,
+    "viewport": [
+      960,
+      633
+    ],
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 960,
+      "height": 633,
+      "top": 0,
+      "right": 960,
+      "bottom": 633,
+      "left": 0
+    },
+    "fonts": "loaded",
+    "fit": "contain"
+  },
+  "playback": {
+    "elapsedMs": 2500.900000035763,
+    "frames": 74,
+    "fps": 29.589347834356353,
+    "skipped": 0,
+    "last": {
+      "character": "chiikawa",
+      "ready": true,
+      "error": null,
+      "sourceFps": 30,
+      "totalFrames": 420,
+      "frame": 74,
+      "frames": 86,
+      "skippedFrames": 0,
+      "firstFrameMs": 312.39999997615814,
+      "sourceMs": 23.799999952316284,
+      "copyMs": 0.10000002384185791,
+      "intervalMs": 33.89999997615814,
+      "playing": false,
+      "displayDecorations": "disabled",
+      "canvasSize": [
+        1080,
+        1152
+      ]
+    }
+  },
+  "unmodified_source_median_ms": 34.44999998807907,
+  "adapter_render_median_ms": 31.899999976158142,
+  "adapter_copy_median_ms": 0.3499999940395355,
+  "passed": true
+}
