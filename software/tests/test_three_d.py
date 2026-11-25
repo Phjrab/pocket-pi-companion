@@ -53,8 +53,13 @@ class ThreeDTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);self.make_root(root);(root/'secret').write_text('secret')
             routes=assets(root)
-            self.assertEqual(len(routes),10)
+            self.assertEqual(CHARACTERS, ('chiikawa', 'hachiware', 'usagi'))
+            self.assertEqual(len(routes),8)
             self.assertNotIn('secret',routes)
+            for retired in ('speaki', 'kurimanju'):
+                (root / f'{retired}.glb').write_bytes(b'retired model')
+                self.assertNotIn(f'models/{retired}.glb', assets(root))
+                self.assertEqual(visual_snapshot({'character': retired})['character'], 'chiikawa')
             (root/'usagi.glb').unlink();(root/'usagi.glb').symlink_to(Path(__file__).resolve())
             with self.assertRaises(ValueError): assets(root)
 

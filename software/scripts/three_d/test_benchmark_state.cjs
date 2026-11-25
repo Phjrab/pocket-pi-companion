@@ -23,7 +23,7 @@ const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
  let now=0;
  async function pump(n){for(let i=0;i<n;i++){await Promise.resolve();await Promise.resolve();raf.shift()(now+=100);}}
  const run=window.startBenchmark();await pump(1000);await run;
- assert.equal(window.benchmarkResults.status,'complete');assert.equal(window.benchmarkResults.results.length,5);
+ assert.equal(window.benchmarkResults.status,'complete');assert.deepEqual(window.benchmarkResults.results.map(r=>r.character),['chiikawa','hachiware','usagi']);
  for(const r of window.benchmarkResults.results){assert.equal(r.intervals,150);assert.equal(r.averageFps,10);assert.equal(r.frameMs.p95,100);assert.equal(r.elapsedMs,15000);}
  for(const reason of ['hidden','resize','clip','morph']) {
   document.hidden=false;
@@ -34,5 +34,5 @@ const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
   if(reason==='morph')morphs[0].oninput();
   await pending;assert.equal(window.benchmarkResults.status,'invalid',reason);
  }
- console.log('PASS mocked rAF state checks: 5-model batch, first interval exclusion, statistics, hidden/resize/clip/morph invalidation. No GPU performance measured.');
+ console.log('PASS mocked rAF state checks: 3-model batch, first interval exclusion, statistics, hidden/resize/clip/morph invalidation. No GPU performance measured.');
 })().catch(e=>{console.error(e);process.exit(1)});

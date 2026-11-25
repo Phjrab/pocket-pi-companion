@@ -23,7 +23,7 @@ class ServerTests(unittest.TestCase):
 
     def test_exact_routes_and_snapshot(self):
         payloads = make_payloads(self.root)
-        self.assertEqual(len(payloads), 11)
+        self.assertEqual(len(payloads), 9)
         self.assertNotIn('/secret.key', payloads)
         (self.root / 'chiikawa.glb').write_bytes(b'changed after startup')
         self.assertEqual(payloads['/models/chiikawa.glb'][1], b'private fixture')
@@ -47,9 +47,9 @@ class ServerTests(unittest.TestCase):
                     return response.status, response.read()
                 finally:
                     conn.close()
-            for path in ('/', '/benchmark.js', '/manifest.json', '/models/speaki.glb', '/vendor/GLTFLoader.js'):
+            for path in ('/', '/benchmark.js', '/manifest.json', '/models/hachiware.glb', '/vendor/GLTFLoader.js'):
                 self.assertEqual(request(path)[0], 200, path)
-            for path in ('/secret.key', '/../secret.key', '/%2e%2e/secret.key', '/viewer/', '/models/speaki.glb?x=1'):
+            for path in ('/secret.key', '/../secret.key', '/%2e%2e/secret.key', '/viewer/', '/models/hachiware.glb?x=1', '/models/speaki.glb', '/models/kurimanju.glb'):
                 self.assertEqual(request(path)[0], 404, path)
             self.assertEqual(request('/', {'Host': 'evil.example'})[0], 403)
             self.assertEqual(request('/', {'Origin': 'https://evil.example'})[0], 403)

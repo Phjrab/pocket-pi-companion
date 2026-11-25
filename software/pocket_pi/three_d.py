@@ -17,7 +17,7 @@ import threading
 import time
 from urllib.parse import urlsplit
 
-CHARACTERS = ('chiikawa', 'usagi', 'speaki', 'hachiware', 'kurimanju')
+CHARACTERS = ('chiikawa', 'hachiware', 'usagi')
 VENDOR = ('three.module.js', 'GLTFLoader.js', 'BufferGeometryUtils.js')
 CLIPS = ('Idle', 'Listen', 'Talk', 'Sleep', 'Wave', 'Hop')
 ACTION_CLIPS = {'wave': 'Wave', 'hop': 'Hop'}
