@@ -27,3 +27,9 @@ Pi는 Raspberry Pi 5 Model B Rev 1.0, aarch64, Debian 13 trixie, Python 3.13.5, 
 제작자 @miya__dev의 77,203바이트 ZIP SHA-256은 `fa2c7ace7fdfc8a1847dfca605a9ff921c4ad04bf343961c49619750394d1809`이다. 치이카와·하치와레·우사기의 `index.html`이 당일 공개 사이트의 각 HTML과 바이트 단위로 일치했다. 원본 README는 비공식 팬 제작·비상업 목적과 원작자의 캐릭터 권리를 명시한다. 일반 재배포 허가는 확인되지 않았다. 보존본과 ZIP은 개인 기기에 두었다. [제작자 배포 페이지](https://miya-prompts.pages.dev/ascii-chiikawa) · [공식 ZIP](https://miya-prompts.pages.dev/ascii/ascii-meokjakgwi-code.zip)
 
 Pi의 실제 로컬 Chromium 156.0.8078.79에서 원본 치이카와 HTML을 수정 없이 열었다. 라이브 루프가 진행됐고, 원본 캔버스는 1080×1920, 문자 격자는 154×93이었다. 원본의 전체 루프는 420개 export 프레임이며 실제 성능 측정은 별도로 기록한다. 동일 브라우저의 `frame(i)`로 생성·정면·깜박임·옆면·뒷면·점프·착지·팔·루프 경계 10개 시점의 원본 RGBA 해시를 기록했다. [Pi 화면](stage-20261125/original-pi-standalone.png) · [메타데이터](stage-20261125/original-pi-standalone.json) · [이전 GLB와 비교](stage-20261125/original-vs-glb.png)
+
+## 치이카와 원본 ASCII 앱 내 재생
+
+2026-11-25 22:10 KST, 후보 `4042689e9298aafa3fc8cbe5f12c4e568837ba79`를 Pi의 기존 HDMI 그래픽 세션에서 검사했다. 실제 앱 설정으로 치이카와 ASCII를 선택한 뒤 1.42초 만에 첫 프레임이 보였다. Chromium 창의 실제 부모가 Tk 무대였고, 애니메이션이 진행됐다. 대화창을 열면 무대가 숨고 닫으면 다시 나타났다. 자동 검사 8개가 통과했다. 이 버전의 손가락 조작, 로컬 LLM 동시 장시간 운용은 이 검사에서 측정하지 않았다. [1280×800 화면](stage-20261125/chiikawa-pi-app-4042689.png) · [기기 판정과 측정값](stage-20261125/chiikawa-pi-app-4042689.json)
+
+같은 소스의 `software/tests`를 임시 사용자 홈으로 격리하고 제작자 ZIP, 치이카와 GLB, DejaVu Sans Mono 경로를 지정해 실행했다. Mac과 Pi에서 각각 304개 통과, 실패·오류·건너뜀 0개였다. [Mac 로그](stage-20261125/local-4042689-tests.log) · [Pi 로그](stage-20261125/pi-4042689-tests.log)
