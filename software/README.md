@@ -19,15 +19,24 @@ Open **캐릭터** to select a character and **설정 → 캐릭터 표시** to 
 | Display | Source and requirements | What the stage shows |
 |---|---|---|
 | **2D** | Supported character folders under `--assets` | Local image and animation manifests. This mode works without Chromium. |
-| **ASCII** | Verified creator archive installed with `--original-ascii-assets`, Linux Chromium, and an X11/XWayland desktop session | Original JavaScript renderer in the expanded stage. Idle plays the creator's loop. Conversation status stays in the app UI, and animation off holds the finished pose. The original loop interface does not offer arbitrary favorite playback. |
+| **ASCII** | Verified creator archive installed with `--original-ascii-assets`, Linux Chromium, and an X11/XWayland desktop session | Original JavaScript renderer in the Tk stage. Idle plays the creator's loop. Favorites select `blink`, `hop` or `turn`. Conversation status stays in the app UI, and animation off holds the finished pose. |
 | **3D** | Private `--three-d-assets` directory plus Chromium/X11 or XWayland | Local GLBs for Chiikawa, Hachiware and Usagi, with the clips available in each model. [3D clips and timing](docs/THREE_D_ANIMATION.md) |
 
-The expanded stage handles the 1280×800, 960×720 and 800×600 layouts. Compact
-windows use the regular renderer. If a configured original ASCII bundle
-fails to load, the app shows a notice and uses the regular display path.
-That path uses a compatible local ASCII cache when available and can fall
-back to 2D. An unavailable 3D view also falls back to 2D with a notice.
-The **대화**, **반응**, **캐릭터** and **설정** controls stay in Tk. Use
+The expanded stage handles the 1280×800, 960×720 and 800×600 layouts.
+Smaller windows can also show original ASCII, with a **설정** button above
+the compact stage. The original stage pauses and hides while a native
+menu, chat, settings dialog or screen wipe is active. While preparing or
+pausing, the app keeps the stage clear and shows a status notice. If the
+original bundle is missing, invalid or fails to start, the app explains the
+failure and uses the regular display for that character. The regular display
+uses a compatible ASCII cache when available and otherwise shows 2D. An
+unavailable 3D view falls back to 2D with a notice.
+
+Use **반응 → 즐겨찾기 선택** to choose an original ASCII motion and
+**즐겨찾기 재생** to play it once. The lowercase `f` shortcut plays the
+saved favorite from the stage. When no supported favorite is saved, the
+app chooses `blink`. From the stage, `Shift+Enter` opens the native quick
+actions dialog. It accepts **즐겨찾기**, **화면 닦기** or **설정**. Use
 **취소** to stop an active conversation. [Touch layout](docs/HDMI_TOUCH_UI_20261125.md)
 
 [Current character, mode and motion matrix](docs/CHARACTER_MOTION_SUPPORT.md)

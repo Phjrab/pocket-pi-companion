@@ -27,8 +27,9 @@ work. Keep the archive and the unchanged notice together in private storage.
 
 Pass the verified directory itself as
 `--original-ascii-assets "$ORIGINAL_ASCII"` to the app or the local chat
-launcher. Select one of the three characters and **ASCII** in the expanded
-desktop/HDMI stage. This needs Linux Chromium and X11/XWayland.
+launcher. Select one of the three characters and **ASCII** in the desktop
+or HDMI stage. Original ASCII works in the expanded stage and in smaller
+windows. It needs Linux Chromium and X11/XWayland.
 [App launch examples](../README.md#launch-with-original-ascii-optional-3d-and-local-text-chat)
 
 ## Local serving
@@ -58,9 +59,10 @@ The snapshot contains the fixed character for that view (`chiikawa`, `hachiware`
 `mood`, `sleeping`, `animation`, `active` and `cleaning` flags.
 For a named action, pass `action` and a numeric `action_id` that changes for
 each accepted action. The wire accepts `blink`, `touch`, `wave`, `hop`,
-and `turn`. The runtime has named source segments for `blink`, `hop` and
-`turn`. The current product UI offers the original loop in ASCII mode.
-Clear both fields on cancellation or expiry.
+and `turn`. The Tk app exposes `blink`, `hop` and `turn` as its
+original ASCII favorite choices for all three characters. These play the
+named segments of the original export. Clear both fields on cancellation
+or expiry.
 The host presents mood as idle/touch/listen/think/talk/sleep/error.
 Readiness, input, errors and diagnostics carry a generation unique to the
 view. Hidden or re-presented windows get a new input epoch.
@@ -73,6 +75,28 @@ the same event names and 320×240 pointer coordinates as the GLB view.
 On character change, close the previous reference host and construct a new
 one with the new character after `shutdown_complete`. A host holds exactly one
 reviewed source page for its lifetime.
+
+## Menus, compact windows and fallback
+
+**반응 → 즐겨찾기 선택** cycles the three available segments and
+**즐겨찾기 재생** starts the saved segment. The default is `blink` when
+no supported favorite is saved. The stage's lowercase `f` shortcut
+plays the favorite. `Shift+Enter` opens Tk's quick actions input, which
+accepts **즐겨찾기**, **화면 닦기** and **설정**. Named favorites use
+the ASCII setting for the current character and keep the original renderer.
+
+The compact layout keeps the original browser stage and shows a native
+**설정** button above it. While a native menu, chat or settings dialog,
+or screen wipe is active, the view is paused and unmapped. During that
+pause and during startup the app clears the former character image, so
+an older cached image does not appear as the original finishes loading.
+
+If the original asset path is missing, verification fails, the first
+frame times out or the browser window fails, the app shows the reason and
+falls back to the regular renderer for that character. A compatible ASCII
+cache can provide the fallback, otherwise the app shows 2D. Changing the
+character or leaving ASCII clears the failure state and allows another
+attempt. Selecting a small window does not trigger this failure path.
 
 ## Render adapter
 
