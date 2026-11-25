@@ -44,7 +44,8 @@ class ReferenceDisplayTests(unittest.TestCase):
         self.assertTrue(self.update())
         self.assertTrue(self.display.reference_presenting)
         self.assertEqual(self.app.original_ascii_character, 'chiikawa')
-        self.constructor.assert_called_once_with(self.display.canvas, 'original', self.display.reference_event)
+        self.constructor.assert_called_once()
+        self.assertEqual(self.constructor.call_args.args[:2], (self.display.canvas, 'original'))
         self.reference.start.assert_called_once()
         snapshot, width, height = self.reference.poll.call_args.args
         self.assertEqual(snapshot, {'character': 'chiikawa', 'presentation': 'companion', 'mood': 'idle',
@@ -110,6 +111,66 @@ class ReferenceDisplayTests(unittest.TestCase):
             self.select('ascii', 'usagi')
             self.display.root.after_idle.call_args.args[0]()
             request.assert_not_called()
+
+    def test_deferred_reference_chat_event_is_discarded_after_aba_switch(self):
+        self.assertTrue(self.update())
+        with patch.object(self.display, 'text_request') as request:
+            self.display.reference_event('chat')
+            self.select('ascii', 'usagi')
+            self.select('ascii')
+            self.display.root.after_idle.call_args.args[0]()
+            request.assert_not_called()
+
+    def test_replaced_host_callback_does_not_reach_current_character(self):
+        self.assertTrue(self.update())
+        obsolete = self.constructor.call_args.args[2]
+        self.select('ascii', 'usagi')
+        self.assertFalse(self.update())
+        self.reference.shutdown_complete = True
+        replacement = Mock(ready=True, error=None)
+        self.constructor.return_value = replacement
+        self.select('ascii')
+        self.assertTrue(self.update())
+        with patch.object(self.app, 'event') as event:
+            obsolete('pointer_down', (100, 90))
+            event.assert_not_called()
+            self.constructor.call_args.args[2]('pointer_down', (100, 90))
+            event.assert_called_once_with('pointer_down', (100, 90))
+
+    def test_browser_pauses_before_native_dialog_construction(self):
+        def verify_paused(*args, **kwargs):
+            self.assertFalse(self.reference.poll.call_args.args[0]['active'])
+            self.assertFalse(self.display.reference_presenting)
+            return Mock(closed=False)
+
+        self.app._text_chat_enabled = True
+        self.assertTrue(self.update())
+        with patch('pocket_pi.chat_ui.ChatDialog', side_effect=verify_paused):
+            self.display.open_chat()
+        self.assertFalse(self.update())
+        self.display.chat_dialog.closed = True
+        self.assertTrue(self.update())
+        with patch('pocket_pi.chat_ui.AISettingsDialog', side_effect=verify_paused):
+            self.display.open_ai_settings()
+        self.display.ai_settings_dialog.closed = True
+        self.assertTrue(self.update())
+        def verify_simple_dialog(*args, **kwargs):
+            verify_paused(*args, **kwargs)
+
+        with patch('tkinter.simpledialog.askstring', side_effect=verify_simple_dialog):
+            self.display.animation_request()
+
+    def test_mapped_auxiliary_window_and_menu_synchronously_pause_view(self):
+        self.assertTrue(self.update())
+        modal = Mock()
+        modal.winfo_toplevel.return_value = modal
+        self.display.toplevel_mapped(SimpleNamespace(widget=modal))
+        self.assertFalse(self.reference.poll.call_args.args[0]['active'])
+        self.assertFalse(self.update())
+        self.display.toplevel_unmapped(SimpleNamespace(widget=modal))
+        self.assertTrue(self.update())
+        self.display.dispatch_app_event('menu')
+        self.assertFalse(self.reference.poll.call_args.args[0]['active'])
 
     def test_character_change_releases_reference_before_returning(self):
         self.assertTrue(self.update())

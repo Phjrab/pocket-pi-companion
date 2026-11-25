@@ -162,6 +162,17 @@ class NativeTouchTests(unittest.TestCase):
         display.shortcut(lambda:self.app.event('listen'))
         self.assertEqual(self.app.settings.values['volume'],70)
 
+    def test_text_event_widget_protects_input_when_focus_has_already_changed(self):
+        display = object.__new__(TkDisplay)
+        display.root = Mock()
+        display.root.focus_get.return_value.winfo_class.return_value = 'Canvas'
+        shortcut = Mock()
+        for widget_class in ('Entry', 'Text'):
+            event = Mock()
+            event.widget.winfo_class.return_value = widget_class
+            self.assertIsNone(display.shortcut(shortcut, event))
+        shortcut.assert_not_called()
+
     def test_bound_shortcuts_respect_native_focus_and_keep_safety_keys(self):
         root=Mock()
         root.focus_get.return_value.winfo_class.return_value='Button'
