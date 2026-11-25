@@ -1,0 +1,80 @@
+{
+  "scope": "Unchanged original canvas output on two different machines; not an app integration pass",
+  "source_sha256": "3b915a52de44358b72386b40adc281f95c15f9841336f4732df788338491a357",
+  "mac_browser": "Chrome/158.0.8127.88",
+  "pi_browser": "Chrome/156.0.8078.79",
+  "mac_css_font": "\"Cascadia Mono\", Consolas, monospace",
+  "pi_css_font": "\"Cascadia Mono\", Consolas, monospace",
+  "source_canvas": [
+    1080,
+    1920
+  ],
+  "roi_xyxy": [
+    0,
+    102,
+    1080,
+    1232
+  ],
+  "rows": [
+    {
+      "frame": 35,
+      "pose": "build",
+      "pct_pixels_rgb_different": 26.329,
+      "mean_abs_channel_delta_0_255": 7.145
+    },
+    {
+      "frame": 72,
+      "pose": "front",
+      "pct_pixels_rgb_different": 42.096,
+      "mean_abs_channel_delta_0_255": 13.605
+    },
+    {
+      "frame": 93,
+      "pose": "blink",
+      "pct_pixels_rgb_different": 42.072,
+      "mean_abs_channel_delta_0_255": 13.94
+    },
+    {
+      "frame": 160,
+      "pose": "side",
+      "pct_pixels_rgb_different": 34.693,
+      "mean_abs_channel_delta_0_255": 11.397
+    },
+    {
+      "frame": 174,
+      "pose": "back",
+      "pct_pixels_rgb_different": 42.453,
+      "mean_abs_channel_delta_0_255": 14.991
+    },
+    {
+      "frame": 235,
+      "pose": "hop",
+      "pct_pixels_rgb_different": 44.238,
+      "mean_abs_channel_delta_0_255": 14.426
+    },
+    {
+      "frame": 247,
+      "pose": "landing",
+      "pct_pixels_rgb_different": 43.508,
+      "mean_abs_channel_delta_0_255": 14.052
+    },
+    {
+      "frame": 381,
+      "pose": "arms",
+      "pct_pixels_rgb_different": 51.396,
+      "mean_abs_channel_delta_0_255": 16.865
+    },
+    {
+      "frame": 419,
+      "pose": "loop-end",
+      "pct_pixels_rgb_different": 50.403,
+      "mean_abs_channel_delta_0_255": 16.508
+    },
+    {
+      "frame": 0,
+      "pose": "loop-start",
+      "pct_pixels_rgb_different": 2.924,
+      "mean_abs_channel_delta_0_255": 0.124
+    }
+  ]
+}
