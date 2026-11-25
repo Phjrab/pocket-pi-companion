@@ -37,7 +37,7 @@ class DocumentCounter:
           const d=this.stage.diagnostics(), b=this.bridge;
           return {ready:d.ready && b.ready, character:d.character, draws:d.frames, frame:d.frame,
                   bridge_draws:b.frames, mood:b.mood, animation:b.animation,
-                  presentation:b.presentation, document_hidden:document.hidden};
+                  presentation:b.presentation, bridge_visible:b.visible, document_hidden:document.hidden};
         }''')
         value = response['result'].get('value')
         if value is None:
@@ -64,6 +64,7 @@ def measure(session, view, counter):
         child = session.child(view)
         if not child or child['parent'] != canvas:
             raise Mismatch('renderer detached from original canvas')
+        map_observed = time.monotonic() - started
         row = counter.sample()
         if row['character'] != selected or row['presentation'] != 'companion':
             raise Mismatch('selected character or presentation changed')
@@ -72,7 +73,8 @@ def measure(session, view, counter):
         last_draws = row['draws']
         ui = session.display.touch_ui
         dialog = session.display.chat_dialog
-        return dict(row, t_s=round(time.monotonic()-started, 4), map_state=child['map_state'],
+        return dict(row, t_s=round(time.monotonic()-started, 4), map_observed_s=round(map_observed, 4),
+                    map_state=child['map_state'],
                     action_selected=view._snapshot.get('action') is not None,
                     presenting=session.display.reference_presenting, active=view._snapshot.get('active'),
                     menu=bool(session.app.menu and ui.current_sheet() == 'settings' and ui.drawer.winfo_viewable()),
@@ -91,25 +93,62 @@ def measure(session, view, counter):
                     and row['animation'] is (not rest) and row['mood'] == 'idle' and (not rest or row['frame'] == 72))
 
         deadline = time.monotonic() + 6
+        settling = []
+        first_unmapped = None
+        quiet_since = None
+        quiet_samples = 0
         while time.monotonic() < deadline:
-            session.pump(.10)
             row = read()
             entry['last_transition_sample'] = row
-            if matches(row):
+            if overlay and row['map_state'] == 0 and first_unmapped is None:
+                first_unmapped = row['map_observed_s']
+                entry.update(first_unmapped_s=first_unmapped, settling_samples=settling,
+                             last_draw_change_interval_s_after_unmap=None)
+            if first_unmapped is not None:
+                previous = settling[-1] if settling else None
+                settling.append(row)
+                if row['map_state'] != 0:
+                    raise Mismatch(name + ' remapped during settling')
+                elapsed = row['t_s'] - first_unmapped
+                entry['settling_draws_delta'] = row['draws'] - settling[0]['draws']
+                changed = previous and any(row[k] != previous[k] for k in ('draws', 'bridge_draws', 'frame'))
+                if changed:
+                    entry['last_draw_change_interval_s_after_unmap'] = [
+                        round(previous['map_observed_s']-first_unmapped, 4), round(elapsed, 4)]
+                # The bridge clears visible on inputEpoch changes. This browser-side
+                # signal supplements the X11 unmap. It is not an active-state ACK.
+                if matches(row) and row['bridge_visible'] is False:
+                    entry.setdefault('first_bridge_hidden_s_after_unmap', round(elapsed, 4))
+                    if quiet_since is None or changed:
+                        quiet_since = row['t_s']
+                        quiet_samples = 0
+                    quiet_samples += 1
+                    if elapsed <= 1.2 and quiet_samples >= 3 and row['t_s'] - quiet_since >= .25:
+                        entry['settled_s_after_unmap'] = round(elapsed, 4)
+                        break
+                else:
+                    quiet_since = None
+                if elapsed >= 1.2:
+                    raise Mismatch(name + ' did not settle within 1.2s of observed unmap')
+            elif not overlay and matches(row) and row['bridge_visible'] is True:
                 break
+            session.pump(.08)
         else:
             raise Mismatch(name + ' did not reach requested UI and renderer state')
-        # Allow an already dispatched state poll to finish before measuring the plateau.
-        session.pump(.35)
+        if not overlay:
+            session.pump(.35)
+            row = read()
         samples = entry['samples']
         while True:
-            row = read()
             samples.append(row)
-            if not matches(row):
+            if not matches(row) or row['bridge_visible'] is not (overlay is None):
                 raise Mismatch(name + ' lost requested UI or renderer state')
+            if overlay and any(row[k] != samples[0][k] for k in ('draws', 'bridge_draws', 'frame')):
+                raise Mismatch(name + ' drew again after settling')
             if row['t_s'] - samples[0]['t_s'] >= 1.5:
                 break
             session.pump(.12)
+            row = read()
         elapsed = row['t_s'] - samples[0]['t_s']
         entry['elapsed_s'] = round(elapsed, 4)
         if elapsed > 2 or len(samples) < 5:
@@ -145,6 +184,8 @@ def main():
     args.no_capture = False  # Enables the harness-owned loopback CDP endpoint.
     args.output.mkdir(parents=True, exist_ok=False, mode=0o700)
     result = {'status': 'unverified', 'phase': 'setup', 'character': args.character,
+              'protocol': 'hidden-counter-v2', 'hidden_settle_limit_s': 1.2,
+              'hidden_quiet_s': .25, 'measurement_s': 1.5,
               'harness_sha256': digest(Path(__file__).read_bytes()), 'phases': [], 'checks': [], 'frames': []}
     try:
         if sys.platform != 'linux' or not os.environ.get('DISPLAY'):
