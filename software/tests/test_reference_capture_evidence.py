@@ -1,10 +1,12 @@
 """The proof must reject blank, stale-cache and wrong-foreground captures."""
+import ctypes
 import importlib.util
+import json
 from pathlib import Path
 import subprocess
 import sys
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import unittest
 
 from PIL import Image, ImageDraw
@@ -13,6 +15,130 @@ SCRIPT = Path(__file__).resolve().parents[1] / 'scripts/reference_capture_eviden
 spec = importlib.util.spec_from_file_location('reference_capture_evidence', SCRIPT)
 evidence = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(evidence)
+
+
+with patch.object(sys, 'path', [str(SCRIPT.parent), *sys.path]):
+    import check_reference_app_session as harness
+
+
+class CaptureFocusTests(unittest.TestCase):
+    def setUp(self):
+        self.title = harness.APP_TITLE
+        self.window = SimpleNamespace(winfo_id=lambda: 100, title=lambda: self.title, _w='.',
+                                      tk=SimpleNamespace(call=lambda *_: '0x65'))
+        self.canvas = SimpleNamespace(winfo_id=lambda: 200)
+        self.parents = {100: 101, 101: 50, 200: 100, 300: 200, 301: 300, 900: 50}
+        self.names = {101: harness.APP_TITLE.encode(), 900: b'private foreign title'}
+        self.focused, self.active, self.map_state = 301, [101], 2
+
+        def input_focus(_, focus, revert):
+            ctypes.cast(focus, ctypes.POINTER(ctypes.c_ulong))[0] = self.focused
+            ctypes.cast(revert, ctypes.POINTER(ctypes.c_int))[0] = 2
+
+        def window_property(xid, key):
+            if key == b'_NET_ACTIVE_WINDOW':
+                return self.active
+            return self.names.get(xid) if key == b'WM_NAME' else None
+
+        self.x11 = SimpleNamespace(root=50, d=9, x=SimpleNamespace(XGetInputFocus=input_focus),
+                                   _guard=lambda run: run(), _tree=lambda xid: (self.parents[xid], []),
+                                   _attributes=lambda _: SimpleNamespace(map_state=self.map_state),
+                                   _property=window_property)
+
+    def observe(self):
+        return evidence.window_focus(self.x11, self.window, self.canvas, 300, harness.APP_TITLE)
+
+    def test_requires_owned_title_visible_embedding_and_real_focus(self):
+        snapshot = self.observe()
+        self.assertEqual(snapshot['reason'], 'chromium_focus')
+        self.assertEqual(snapshot['title'], harness.APP_TITLE)
+        self.assertEqual(snapshot['title_window'], 101)
+        self.assertEqual(snapshot['focus_ancestry'], [301, 300, 200, 100, 101])
+        self.assertEqual(snapshot['chromium_parent'], 200)
+        for xid in (100, 101):
+            self.focused = xid
+            self.assertEqual(self.observe()['reason'], 'tk_focus')
+        for xid in (0, 1, 50):
+            self.focused = xid
+            self.assertEqual(self.observe()['reason'], 'no_x11_focus')
+        self.focused = 900
+        self.assertEqual(self.observe()['reason'], 'foreign_x11_focus')
+        self.focused = 100
+        self.active = [900]
+        self.assertEqual(self.observe()['reason'], 'inactive_x11_toplevel')
+        self.active = None
+        self.assertEqual(self.observe()['reason'], 'tk_focus')
+
+    def test_foreign_title_stale_xid_and_reparented_child_fail_closed(self):
+        self.map_state = 0
+        self.assertEqual(self.observe()['reason'], 'embedding_changed')
+        self.map_state = 2
+        self.parents[300] = 900
+        self.assertEqual(self.observe()['reason'], 'embedding_changed')
+        self.parents[300] = 200
+        self.names[101] = b'private window name'
+        snapshot = self.observe()
+        self.assertEqual(snapshot['reason'], 'title_mismatch')
+        self.assertNotIn('private', json.dumps(snapshot))
+        self.names[101] = harness.APP_TITLE.encode()
+        del self.parents[301]
+        self.assertEqual(self.observe()['reason'], 'x11_probe_failed')
+
+    def test_acquires_only_when_needed_and_requires_two_stable_grim_observations(self):
+        session = Mock()
+        probes = {}
+        capture = evidence.ReferenceCapture(session, self.window, self.observe, probes)
+        capture.acquire_focus()
+        session.focus_window.assert_not_called()
+        self.focused = 1
+
+        def activate(window):
+            self.focused = 100
+            self.assertTrue(session.has_focus(window))
+
+        capture.phase = 'initial'
+        session.focus_window.side_effect = activate
+        capture.acquire_focus()
+        session.focus_window.assert_called_once_with(self.window)
+        self.assertEqual(probes['initial']['reason'], 'no_x11_focus')
+        self.assertEqual(probes['after_activation']['reason'], 'tk_focus')
+
+        def frame(focus_after):
+            self.assertTrue(session.has_focus(self.window))
+            self.focused = focus_after
+            if not session.has_focus(self.window):
+                raise RuntimeError('Capture window lost Tk focus')
+            return 'compositor frame'
+
+        session.read_frame.side_effect = lambda: frame(100)
+        self.assertEqual(capture.read_frame(), 'compositor frame')
+        session.read_frame.side_effect = lambda: frame(301)
+        with self.assertRaisesRegex(RuntimeError, 'focus or identity changed during grim'):
+            capture.read_frame()
+        session.read_frame.side_effect = lambda: frame(900)
+        with self.assertRaisesRegex(RuntimeError, 'lost Tk focus'):
+            capture.read_frame()
+        self.assertEqual(probes['after_grim']['reason'], 'foreign_x11_focus')
+        session.read_frame.side_effect = None
+        with self.assertRaisesRegex(RuntimeError, 'was not checked around grim'):
+            capture.read_frame()
+
+    def test_coverage_keeps_unproved_requested_artifacts_pending(self):
+        focus = self.observe()
+        still = {'pixel_comparison': {'matches': True}, 'focus': {'before_grim': focus, 'after_grim': focus},
+                 'browser': {'sourceFrame': 72, 'sourceDraws': 8, 'animation': False}}
+        unstable = {**still, 'focus': {'before_grim': focus}}
+        captures = [{'file': 'original-chiikawa.png', **still}, {'file': 'fullscreen.png', **unstable},
+                    {'file': 'static-original.png', 'static_frames': [still, unstable]},
+                    {'file': 'product-reference.webp', 'matched_frames': [still, still]}]
+        originals, coverage = evidence.reference_capture_coverage(captures, ('chiikawa',), video=True)
+        self.assertEqual(originals['status'], 'verified')
+        self.assertEqual(coverage['missing'], ['fullscreen.png', 'product-reference.webp', 'static-original.png'])
+        captures[1].update(still)
+        captures[2]['static_frames'] = [still, still]
+        captures[3]['matched_frames'] = [still, {**still, 'browser': {'sourceFrame': 73}}]
+        _, coverage = evidence.reference_capture_coverage(captures, ('chiikawa',), video=True)
+        self.assertEqual(coverage['status'], 'verified')
 
 
 class CompositionEvidenceTests(unittest.TestCase):

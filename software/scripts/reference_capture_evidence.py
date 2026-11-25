@@ -1,6 +1,7 @@
 """Read-only capture evidence for an owned Chromium tab inside the app window."""
 import base64
 from contextlib import closing, contextmanager
+import ctypes
 import hashlib
 from html.parser import HTMLParser
 import io
@@ -14,6 +15,144 @@ from PIL import Image, ImageChops
 
 class EvidenceError(RuntimeError):
     """A bounded audit reason safe to put into the result JSON."""
+
+
+def window_focus(x11, window, canvas, child, title):
+    """Read the owned Tk/Chromium relationship and live X11 keyboard focus."""
+    state = {'reason': 'x11_probe_failed'}
+    try:
+        client = window.winfo_id()
+        frame = int(str(window.tk.call('wm', 'frame', window._w)), 0)
+        canvas_id = canvas.winfo_id()
+        state.update(client=client, frame=frame, canvas=canvas_id, chromium=child)
+        tk_title_matches = window.title() == title
+
+        def ancestry(xid):
+            parents = []
+            while xid > 1 and xid != x11.root and xid not in parents and len(parents) < 20:
+                parents.append(xid)
+                xid, _ = x11._tree(xid)
+            return parents
+
+        def inspect():
+            get_focus = x11.x.XGetInputFocus
+            get_focus.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_ulong), ctypes.POINTER(ctypes.c_int)]
+            get_focus.restype = ctypes.c_int
+            focused, revert = ctypes.c_ulong(), ctypes.c_int()
+            get_focus(x11.d, ctypes.byref(focused), ctypes.byref(revert))
+            active = x11._property(x11.root, b'_NET_ACTIVE_WINDOW')
+            state.update(input_focus=focused.value, revert_to=revert.value,
+                         active_window=active[0] if isinstance(active, list) and len(active) == 1 else None)
+            parent, _ = x11._tree(child)
+            state['chromium_parent'] = parent
+            if (frame not in ancestry(client) or client not in ancestry(canvas_id)
+                    or parent != canvas_id or x11._attributes(child).map_state != 2):
+                return 'embedding_changed'
+            expected = title.encode()
+            for xid in dict.fromkeys((frame, client)):
+                if any(x11._property(xid, key) == expected for key in (b'_NET_WM_NAME', b'WM_NAME')):
+                    state['title_window'] = xid
+                    break
+            if not tk_title_matches or 'title_window' not in state:
+                return 'title_mismatch'
+            state['title'] = title
+            if focused.value in (0, 1, x11.root):
+                return 'no_x11_focus'
+            trail = ancestry(focused.value)
+            state['focus_ancestry'] = trail
+            if active is not None and state['active_window'] not in (client, frame, child):
+                return 'inactive_x11_toplevel'
+            if child in trail:
+                return 'chromium_focus'
+            if client in trail or focused.value == frame:
+                return 'tk_focus'
+            return 'foreign_x11_focus'
+
+        state['reason'] = x11._guard(inspect)
+    except Exception:
+        # A window can disappear between the reads. Report observations without arbitrary titles or errors.
+        pass
+    return state
+
+
+class ReferenceCapture:
+    """Use the real app focus checks before and after the compositor frame."""
+
+    OWNED = ('tk_focus', 'chromium_focus')
+    ACTIVATABLE = ('no_x11_focus', 'foreign_x11_focus', 'inactive_x11_toplevel')
+
+    def __init__(self, session, root, observe, observations):
+        self.session, self.root, self.observe = session, root, observe
+        self.observations = observations
+        self.phase = 'initial'
+        session.has_focus = self.has_focus
+
+    def has_focus(self, window):
+        if window is not self.root:
+            return False
+        snapshot = self.observe()
+        self.observations[self.phase] = snapshot
+        if self.phase == 'before_grim':
+            self.phase = 'after_grim'
+        return snapshot['reason'] in self.OWNED
+
+    def acquire_focus(self):
+        if self.has_focus(self.root):
+            return
+        if self.observations['initial']['reason'] not in self.ACTIVATABLE:
+            raise EvidenceError('Cannot verify title and embedding before acquiring capture focus')
+        self.phase = 'after_activation'
+        self.session.focus_window(self.root)
+
+    def read_frame(self):
+        if 'initial' not in self.observations:
+            self.acquire_focus()
+        for phase in ('before_grim', 'after_grim'):
+            self.observations.pop(phase, None)
+        self.phase = 'before_grim'
+        frame = self.session.read_frame()
+        before = self.observations.get('before_grim')
+        after = self.observations.get('after_grim')
+        if before is None or after is None or before['reason'] not in self.OWNED:
+            raise RuntimeError('Capture window focus was not checked around grim')
+        if before != after:
+            raise RuntimeError('Capture window focus or identity changed during grim')
+        return frame
+
+
+def reference_capture_coverage(captures, characters, *, video):
+    def matched(frame):
+        focus = frame.get('focus', {})
+        before = focus.get('before_grim', {})
+        return (frame.get('pixel_comparison', {}).get('matches') is True
+                and before.get('reason') in ReferenceCapture.OWNED and before == focus.get('after_grim'))
+
+    originals = {f'original-{character}.png' for character in characters}
+    expected = originals | {'fullscreen.png', 'static-original.png'}
+    if video:
+        expected.add('product-reference.webp')
+    verified = set()
+    for capture in captures:
+        name = capture['file']
+        if name == 'product-reference.webp':
+            frames = capture.get('matched_frames', [])
+            if all(matched(frame) for frame in frames) and len({f['browser']['sourceFrame'] for f in frames}) >= 2:
+                verified.add(name)
+        elif name == 'static-original.png':
+            frames = capture.get('static_frames', [])
+            if len(frames) == 2 and all(matched(frame) for frame in frames):
+                first, second = (frame['browser'] for frame in frames)
+                if (first['animation'] is second['animation'] is False
+                        and (first['sourceFrame'], first['sourceDraws']) == (second['sourceFrame'], second['sourceDraws'])):
+                    verified.add(name)
+        elif name in expected and matched(capture):
+            verified.add(name)
+
+    def summarize(required):
+        return {'status': 'verified' if required <= verified else 'unverified',
+                'verified': sorted(required & verified), 'missing': sorted(required - verified)}
+
+    return summarize(originals), summarize(expected)
 
 
 def original_script_hashes(html):

@@ -41,8 +41,12 @@ from unittest.mock import patch
 from urllib.parse import urlsplit
 from urllib.parse import urljoin
 
-from reference_capture_evidence import EvidenceError, attach, compare_pixels, original_script_hashes
+from reference_capture_evidence import (
+    EvidenceError, ReferenceCapture, attach, compare_pixels,
+    original_script_hashes, reference_capture_coverage, window_focus,
+)
 
+APP_TITLE = 'Pocket Pi Reference Acceptance'
 REFERENCES = ('chiikawa', 'hachiware', 'usagi')
 LEGACY_REMOVED = ('speaki', 'kurimanju')  # Migration fixtures only.
 # Frame ranges from the reviewed original runtime. These are export-frame
@@ -190,6 +194,8 @@ def capture_error_kind(error):
         ('unmapped capture window', 'window_unmapped'),
         ('acquire Tk focus', 'focus_not_acquired'),
         ('lost Tk focus', 'focus_lost'),
+        ('focus or identity changed during grim', 'focus_changed'),
+        ('focus was not checked around grim', 'focus_not_observed'),
         ('moved or resized during grim', 'window_moved'),
         ('Unexpected grim image', 'unexpected_image'),
         ('one unscaled, unrotated output', 'unsupported_output_layout'),
@@ -267,6 +273,7 @@ class Acceptance:
         self.views = {}
         self.x_observations = []
         self.capture_screen = None
+        self.capture_focus = {}
         self.resource_trial = SimpleNamespace(start=time.monotonic(), resource_context=('functional', None))
 
     def record(self, name, outcome, **details):
@@ -330,7 +337,7 @@ class Acceptance:
             settings.update(character=self.args.characters[0], visual_mode='2d', sleep_seconds=0, animation=True)
         renderer = self.Renderer(self.args.assets, ascii_cache=self.args.ascii_cache)
         app = self.App(settings, self.config, self.personas, renderer, chat_store=self.store)
-        display = self.Display(app, size=self.args.size, title='Pocket Pi Reference Acceptance',
+        display = self.Display(app, size=self.args.size, title=APP_TITLE,
                                three_d_assets=self.args.three_d_assets,
                                original_ascii_assets=self.args.original_ascii_assets)
         self.display = display
@@ -551,33 +558,13 @@ class Acceptance:
         with patch.object(three_d, 'subprocess', proxy):
             yield
 
-    def owns_focus(self, view):
-        x = view._x
-        fn = x.x.XGetInputFocus
-        fn.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_ulong), ctypes.POINTER(ctypes.c_int)]
-        fn.restype = ctypes.c_int
-        focused, revert = ctypes.c_ulong(), ctypes.c_int()
-        x._guard(fn, x.d, ctypes.byref(focused), ctypes.byref(revert))
-        root_id = self.root.winfo_id()
-        focus_id = focused.value
-        for _ in range(20):
-            if focus_id in (root_id, view._window):
-                return True
-            if focus_id <= 1 or focus_id == x.root:
-                break
-            focus_id, _ = x._guard(x._tree, focus_id)
-        # Some X11 window managers focus Tk's toplevel wrapper directly.
-        frame_id = int(str(self.root.tk.call('wm', 'frame', self.root._w)), 0)
-        return focused.value > 1 and focused.value == frame_id
-
     def reference_capture_session(self, view):
         if self.capture_screen is None:
             self.capture_screen = self.capture_support.output_size()
         session = self.capture_support.CaptureSession(self.display, self.args, {'steps': []},
                                                       self.capture_screen, self.Image)
-        # Do not raise or force focus onto Tk while the browser is embedded.
-        session.has_focus = lambda window: window is self.root and self.owns_focus(view)
-        return session
+        return ReferenceCapture(session, self.root, lambda: window_focus(
+            view._x, self.root, self.display.canvas, view._window, APP_TITLE), self.capture_focus)
 
     def fresh_reference_draw(self, view):
         character = self.app.state.character
@@ -625,10 +612,11 @@ class Acceptance:
         child_image = image.crop((x, y, x+width, y+height))
         metrics = compare_pixels(browser_image, child_image)
         return image, {'region': region, 'canvas': expected_bounds, 'x11': before, 'browser': prior,
-                       'pixel_comparison': metrics}
+                       'pixel_comparison': metrics, 'focus': dict(session.observations)}
 
     @contextmanager
     def reference_evidence(self, view, *, fresh):
+        self.capture_focus = {}
         address = self.owned_address(view)
         character = self.app.state.character
         member = f'{character}/index.html'
@@ -686,14 +674,14 @@ class Acceptance:
                     self.result['captures'].append({'file': path.name, 'subject': 'verified app root', **evidence, **details})
                 return (image, details) if matched else (None, None)
         except Exception as error:
-            self.note_capture_failure(f'capture {label}', error, self.root)
+            self.note_capture_failure(f'capture {label}', error, self.root, focus=self.capture_focus)
             return None, None
         finally:
             if froze:
                 settings.update(animation=previous_animation)
                 self.pump(.3)
 
-    def note_capture_failure(self, label, error, window):
+    def note_capture_failure(self, label, error, window, *, focus=None):
         details = {'capture_error': str(error) if isinstance(error, EvidenceError) else capture_error_kind(error),
                    'output_size': self.capture_screen}
         try:
@@ -701,6 +689,8 @@ class Acceptance:
                            window_viewable=bool(window.winfo_viewable()))
         except Exception:
             pass  # The window might have been destroyed during capture.
+        if focus:
+            details['focus'] = dict(focus)
         self.pending(label, 'Verified app-only capture unavailable', **details)
 
     def restore_windowed_size(self, before):
@@ -742,6 +732,7 @@ class Acceptance:
         view = self.display.original_ascii
         try:
             frames, sampled_at, source_frames = [], [], []
+            matched_frames = []
             with self.reference_evidence(view, fresh=True) as (session, browser, evidence):
                 for i in range(12):
                     if i in (2, 7):
@@ -756,6 +747,7 @@ class Acceptance:
                         frames.append(image)
                         sampled_at.append(time.monotonic())
                         source_frames.append(details['browser']['sourceFrame'])
+                        matched_frames.append(details)
                     self.pump(.14)
             if len(set(source_frames)) < 2:
                 self.pending('verified original app video', 'Fewer than two distinct matched compositor frames')
@@ -764,9 +756,10 @@ class Acceptance:
             path = self.args.output / 'product-reference.webp'
             frames[0].save(path, save_all=True, append_images=frames[1:], duration=intervals, loop=0)
             self.result['captures'].append({'file': path.name, 'subject': 'verified app root', 'interval_ms': intervals,
-                                            'matched_source_frames': source_frames, **evidence})
+                                            'matched_source_frames': source_frames, 'matched_frames': matched_frames,
+                                            **evidence})
         except Exception as error:
-            self.note_capture_failure('app video', error, self.root)
+            self.note_capture_failure('app video', error, self.root, focus=self.capture_focus)
 
     def static_capture(self, view):
         if self.args.no_capture:
@@ -774,21 +767,24 @@ class Acceptance:
             return
         try:
             snapshots = []
+            static_frames = []
             with self.reference_evidence(view, fresh=False) as (session, browser, evidence):
                 for _ in range(2):
                     image, details = self.proved_frame(view, session, browser)
                     if not details['pixel_comparison']['matches'] or details['browser']['animation'] is not False:
                         break
                     snapshots.append((details['browser']['sourceFrame'], details['browser']['sourceDraws']))
+                    static_frames.append(details)
                     self.pump(.55)
             stable = len(snapshots) == 2 and snapshots[0] == snapshots[1]
             self.check('animation off keeps verified original pixels without new draws', stable, **details)
             if stable:
                 path = self.args.output / 'static-original.png'
                 image.save(path)
-                self.result['captures'].append({'file': path.name, 'subject': 'verified app root', **evidence, **details})
+                self.result['captures'].append({'file': path.name, 'subject': 'verified app root',
+                                                'static_frames': static_frames, **evidence, **details})
         except Exception as error:
-            self.note_capture_failure('static original frame capture', error, self.root)
+            self.note_capture_failure('static original frame capture', error, self.root, focus=self.capture_focus)
 
     def owned_address(self, view):
         # Use only the URL of this run's Chromium. Do not record its token.
@@ -1371,14 +1367,10 @@ def main(argv=None):
         # Paths or a tokenized Chromium URL in a nested exception are private.
         result['error'] = str(exc)[:180] if isinstance(exc, AssertionError) else type(exc).__name__
     finally:
-        accepted = {row['file'] for row in result['captures']
-                    if row.get('pixel_comparison', {}).get('matches') is True}
-        expected = {f'original-{char}.png' for char in args.characters}
-        result['original_composition'] = {
-            'status': 'verified' if expected <= accepted else 'unverified',
-            'verified': sorted(expected & accepted), 'missing': sorted(expected - accepted),
-        }
-        if result['status'] == 'passed' and not args.no_capture and expected - accepted:
+        originals, coverage = reference_capture_coverage(result['captures'], args.characters, video=args.video)
+        result['original_composition'] = originals
+        result['reference_capture_coverage'] = coverage
+        if result['status'] == 'passed' and not args.no_capture and coverage['missing']:
             result['status'] = 'incomplete'
         if session and session.original_favorites:
             expected_motions = {(c, a) for c in args.characters for a in ORIGINAL_MOTION_RANGES}
