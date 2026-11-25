@@ -1,0 +1,28 @@
+{
+  "status": "failed",
+  "profile": "smoke",
+  "duration_target_s": null,
+  "modes": [
+    "2d",
+    "ascii",
+    "3d"
+  ],
+  "backend": "owned_local_model",
+  "platform": "linux",
+  "source_commit": "3d04abe7d26379b4950c0d5f46993cdb784e747b",
+  "cycles": 1,
+  "elapsed_s": 58.70914796500074,
+  "errors": [],
+  "request_limits": {
+    "model": "local",
+    "timeout": 90,
+    "max_tokens": 96
+  },
+  "characters": [
+    "chiikawa",
+    "hachiware",
+    "usagi"
+  ],
+  "duration_reached": null,
+  "failed_requests": 1
+}
