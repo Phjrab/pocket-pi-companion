@@ -1,5 +1,7 @@
 # Original Chiikawa ASCII · 2026-11-25
 
+This document records the initial Chiikawa gate. [Three-character release and validation](ORIGINAL_ASCII_THREE_20261125.md).
+
 The optional local ASCII stage runs the original creator ZIP from miya__dev. The reviewed ZIP SHA-256 is `fa2c7ace7fdfc8a1847dfca605a9ff921c4ad04bf343961c49619750394d1809`. Its Chiikawa index SHA-256 is `3b915a52de44358b72386b40adc281f95c15f9841336f4732df788338491a357`, identical to the downloaded public HTML. That HTML already contains the creator's drawing and character code. The private installation preserves the ZIP, README, index, drawing and character JS, template, and build script byte for byte.
 
 Sources are the [creator archive](https://miya-prompts.pages.dev/ascii/ascii-meokjakgwi-code.zip), [creator download page](https://miya-prompts.pages.dev/ascii-chiikawa), and [Chiikawa web execution](https://miya-prompts.pages.dev/ascii/chiikawa.html). The archive README describes the work in Korean as unofficial fan production for noncommercial purposes and says the character rights belong to the original creator. The unmodified conditions remain in `README.txt` next to the asset. Redistribution and commercial permissions are unverified. Keep the ZIP, source files and captured images in the private asset and evidence directories. The app host can show attribution separately from the character canvas. The adapter title and accessibility label identify miya__dev.
