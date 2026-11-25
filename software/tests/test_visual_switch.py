@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from pocket_pi.app import App
 from pocket_pi.display import TkDisplay
@@ -24,7 +24,7 @@ class VisualSwitchTests(unittest.TestCase):
         self.display.visual_notice = ''
         self.app.display_actions['visual_mode'] = self.display.toggle_visual_mode
 
-    def test_ascii_favorites_follow_loaded_cache_and_do_not_offer_2d_cleaning(self):
+    def test_ascii_favorites_follow_loaded_cache_and_exclude_retired_animation(self):
         self.app.settings.update(visual_mode='ascii')
         self.app.renderer.supported_ascii_motions = Mock(return_value=['blink', 'cleaning', 'turn'])
         self.assertEqual(self.app.available_motions('chiikawa'), ['blink', 'turn'])
@@ -34,7 +34,7 @@ class VisualSwitchTests(unittest.TestCase):
         self.assertEqual(self.app.available_motions('chiikawa'), [])
 
     def test_legacy_default_enum_and_persisted_switch(self):
-        self.assertEqual(validate({'character':'kurimanju'})['visual_mode'], '2d')
+        self.assertEqual(validate({'character':'hachiware'})['visual_mode'], '2d')
         for invalid in ('web', None, 3, True):
             with self.assertRaises(ValueError): validate({'visual_mode':invalid})
         self.assertEqual(self.app.menu_keys[0], 'visual_mode')
@@ -173,19 +173,22 @@ class VisualSwitchTests(unittest.TestCase):
         self.display.close=Mock()
         self.display.three_d_event('quit_app');self.display.close.assert_called_once()
 
-    def test_cleaning_intent_in_3d_uses_2d_asset_then_restores(self):
-        assets = Path(__file__).resolve().parents[1]/'assets/private_characters'
-        self.app.renderer = Renderer(assets)
-        self.app.settings.update(character='speaki',visual_mode='3d')
+    def test_screen_clean_hides_3d_and_resumes_same_character_on_expiry(self):
+        self.app.settings.update(character='hachiware', visual_mode='3d')
         self.app.apply_settings()
-        self.assertTrue(self.app.handle_text('청소해줘',100))
-        view = Mock(error='',ready=True)
+        view = Mock(error=None, ready=True)
         self.display.three_d = view
-        self.assertFalse(self.display.update_three_d((908,580),True))
-        self.assertTrue(view.poll.call_args.args[0]['cleaning'])
-        self.assertEqual(self.app.settings.values['visual_mode'],'3d')
-        self.app.state.tick(104)
-        self.assertTrue(self.display.update_three_d((908,580),True))
+        with patch('pocket_pi.app.time.monotonic', return_value=100) as clock:
+            self.app.event('clean')
+            self.assertEqual(self.app.clean_until, 115)
+            self.assertEqual(self.app.state.emotion, 'neutral')
+            self.assertFalse(self.display.update_three_d((908, 580), True))
+            self.assertTrue(view.poll.call_args.args[0]['cleaning'])
+            self.assertEqual(self.app.settings.values['visual_mode'], '3d')
+            clock.return_value = 115
+            self.app.tick()
+            self.assertTrue(self.display.update_three_d((908, 580), True))
+            self.assertEqual(view.poll.call_args.args[0]['character'], 'hachiware')
 
 
 if __name__ == '__main__':
