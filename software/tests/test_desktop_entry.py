@@ -58,7 +58,8 @@ class DesktopEntryTests(unittest.TestCase):
                 prefix = 'Exec=' + ' '.join(map(installer.exec_arg, ['/usr/bin/env', 'XMODIFIERS=@im=ibus', alias])) + ' '
                 self.assertTrue(ibus_exec.startswith(prefix))
                 self.assertNotIn('GTK_IM_MODULE', ibus_exec)
-                self.assertEqual(ibus_exec[len(prefix):], default_exec[len('Exec=' + installer.exec_arg(alias) + ' '):])
+                opt_in = ' ' + ' '.join(map(installer.exec_arg, ['--input-method', 'ibus']))
+                self.assertEqual(ibus_exec[len(prefix):], default_exec[len('Exec=' + installer.exec_arg(alias) + ' '):] + opt_in)
                 args.input_method = None
                 ET.fromstring((home / '.local/share/icons/pocket-pi-local-chat.svg').read_text())
                 installer.install(args)
