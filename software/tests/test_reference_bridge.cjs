@@ -28,7 +28,7 @@ async function settle() { await new Promise(resolve=>setImmediate(resolve)); }
 (async () => {
   const {createReferenceBridge} = await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
   const received = [];
-  const bridge = createReferenceBridge(canvas, {onState:s=>received.push(s)});
+  const bridge = createReferenceBridge(canvas, {character:'chiikawa',onState:s=>received.push(s)});
   try {
     assert.equal(bridge.start(),bridge.start());
     await bridge.start();

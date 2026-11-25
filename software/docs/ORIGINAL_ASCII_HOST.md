@@ -8,20 +8,20 @@ with separate asset validation, snapshots, input epochs and diagnostics.
 ## Staging
 
 A5 installs the reviewed private ZIP and its exact original files.
-`pocket_pi.original_ascii.reference_routes(root)` verifies the staged bytes
+`pocket_pi.original_ascii.reference_routes(root, character=character)` verifies the staged bytes
 and defines the local renderer routes. The browser starts at
 `reference-stage/index.html`. The host attaches a local runtime script to
 A5's wrapper and provides `pocket-pi-bridge.js` next to it.
 The unchanged creator page is loaded in a same-origin iframe from
-`../reference/chiikawa/index.html?export`. This exact GET export query is
-allowed for the reviewed creator page only. The export page has its own content
+`../reference/<character>/index.html?export`. This exact GET export query is
+allowed for the current character's reviewed creator page only. The export page has its own content
 policy and no network endpoints. The renderer and bridge must use relative URLs.
 The HTTP server listens on 127.0.0.1, uses a private session token, and validates
 Host and POST Origin.
 
 ## Tk caller
 
-Construct `ReferenceView(canvas, asset_root, on_event)`, call `start()` once,
+Construct `ReferenceView(canvas, asset_root, on_event, character=character)` and call `start()` once,
 then call `poll(snapshot, width, height)` on each Tk update. Call `close()`
 before leaving original ASCII, changing the active host, or destroying Tk.
 Keep a single browser host object for the selected mode. Wait for
@@ -29,7 +29,7 @@ Keep a single browser host object for the selected mode. Wait for
 A2 owns native
 menu, chat, keyboard, selection and fallback logic.
 
-The snapshot contains `character='chiikawa'`,
+The snapshot contains the fixed character for that view (`chiikawa`, `hachiware` or `usagi`),
 `presentation='companion'` or `'demo'`, and the existing
 `mood`, `sleeping`, `animation`, `active` and `cleaning` flags.
 For a named action, pass `action` and a numeric `action_id` that changes for
@@ -44,15 +44,15 @@ Use `active=False` while showing a native overlay or during cleaning.
 The host unmaps the browser until the native overlay closes. It only delivers
 current-epoch pointer and keyboard events on Tk's thread. The callback uses
 the same event names and 320×240 pointer coordinates as the GLB view.
-For Hachiware and Usagi, continue the existing visual path until their adapter
-bundles and host manifest policy are enabled. Kurimanju and Speaki continue on
-their current visual path.
+On character change, close the previous reference host and construct a new
+one with the new character after `shutdown_complete`. A host holds exactly one
+reviewed source page for its lifetime.
 
 ## Render adapter
 
 ```js
 import {createReferenceBridge} from './pocket-pi-bridge.js';
-const bridge = createReferenceBridge(canvas, {onState: next => applyState(next)});
+const bridge = createReferenceBridge(canvas, {character, onState: next => applyState(next)});
 await bridge.start();
 // After the original renderer draws a displayed frame:
 bridge.rendered({animationTime: seconds});
