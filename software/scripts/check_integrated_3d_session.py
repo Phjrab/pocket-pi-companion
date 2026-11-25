@@ -168,7 +168,7 @@ def main():
                     def do_POST(self):
                         self.rfile.read(int(self.headers['Content-Length']))
                         time.sleep(21)
-                        body=json.dumps({'choices':[{'message':{'content':'지연 응답 시험이 끝났어요.'}}]}).encode()
+                        body=json.dumps({'choices':[{'message':{'content':'지연 응답 시험이 끝났어요.'},'finish_reason':'stop'}]}).encode()
                         self.send_response(200);self.send_header('Content-Type','application/json')
                         self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
                 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Delayed)

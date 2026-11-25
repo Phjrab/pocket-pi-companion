@@ -1,3 +1,4 @@
+import time
 import builtins
 import contextlib
 import io
@@ -91,6 +92,16 @@ class ViewportTests(unittest.TestCase):
         d.root.after_cancel.assert_called_once_with('timer')
 
 
+def sensor_samples(hw, tick, count):
+    deadline = time.monotonic() + 1
+    events = []
+    while len(events) < count and time.monotonic() < deadline:
+        events.extend(hw.poll(tick))
+        if len(events) < count:
+            time.sleep(.002)
+    return events
+
+
 class PeripheralTests(unittest.TestCase):
     def test_empty_imports_no_hardware(self):
         real_import = builtins.__import__
@@ -140,6 +151,7 @@ class PeripheralTests(unittest.TestCase):
         hw.sensor_ready = 0
         with self.assertLogs('pocket_pi.peripherals'):
             self.assertEqual(hw.poll(1), [])
+            hw._readers['adxl345'].join(timeout=1)
         self.assertEqual(hw.poll(2), [])
         self.assertEqual(bus.read_i2c_block_data.call_count, 1)
         hw.close()
@@ -170,7 +182,7 @@ class PeripheralTests(unittest.TestCase):
                 'amp': {'enabled': True, 'pin': 22}, 'adxl345': {'enabled': True}, 'bh1750': {'enabled': True}})
             gpio.DigitalOutputDevice.assert_called_once_with(22, initial_value=False, pin_factory=factory)
             hw.sensor_ready = 0
-            self.assertEqual(hw.poll(1), [('tilt', 45.0), ('light', 100.0)])
+            self.assertCountEqual(sensor_samples(hw, 1, 2), [('tilt', 45.0), ('light', 100.0)])
             self.assertEqual(hw.poll(1.1), [])
             buttons[0].is_pressed = True
             self.assertEqual(hw.poll(1.2), [('listen', None)])

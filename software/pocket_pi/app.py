@@ -149,7 +149,7 @@ class App:
         self.drain_voice_events(time.monotonic())
         self.generation+=1;gen=self.generation;self.token=CancelToken()
         self.clear_chat()
-        self.state.event('listen',time.monotonic(),'Listening...')
+        self.state.event('think', time.monotonic(), '음성 연결 확인 중' if self.config.get('voice', {}).get('enabled') else '대화 데모 · 마이크 미사용')
         self.thread=threading.Thread(target=self.voice_turn,args=(gen,self.token,self.state.character,self.memories[self.state.character].snapshot()),daemon=True);self.thread.start()
     def voice_turn(self,gen,token,character,history=()):
         try:
@@ -158,14 +158,15 @@ class App:
             enabled=validate_voice_config(cfg,acfg)
             if not enabled:
                 # Explicit deterministic simulation, not AI/model/audio success.
-                for stage,message in [('listen','DEMO: listening (no microphone)'),('think','DEMO: thinking (no LLM)'),('speak','Hello! This is a local UI demo.')]:
+                for stage,message in [('think','대화 데모 · 마이크 미사용'),('think','대화 데모 · 예시 응답 준비 중')]:
                     token.check();self.emit(stage,message,gen)
                     for _ in range(12):token.check();time.sleep(.05)
                 self.emit('idle','Demo finished. Configure local models for speech.',gen);return
             with tempfile.TemporaryDirectory(prefix='pocket-dialogue-') as d:
                 wav=Path(d)/'input.wav';out=Path(d)/'reply.wav';runner=CommandRunner()
                 seconds=acfg.get('record_seconds',5)
-                runner.run(['arecord','-q','-D',acfg.get('capture_device','default'),'-t','wav','-f','S16_LE','-r','16000','-c','1','-d',str(seconds),str(wav)],token,timeout=seconds+5,watched_files=[(wav,1_000_000)])
+                runner.run(['arecord','-q','-D',acfg.get('capture_device','default'),'-t','wav','-f','S16_LE','-r','16000','-c','1','-d',str(seconds),str(wav)],token,timeout=seconds+5,watched_files=[(wav,1_000_000)],
+                           on_started=lambda: self.emit('listen', '듣는 중', gen))
                 self.emit('think','Transcribing locally...',gen)
                 asr=WhisperASR(cfg['whisper_executable'],cfg['whisper_model'])
                 text=asr.transcribe(wav,token)
@@ -175,7 +176,7 @@ class App:
                 reply=llm.reply(text,token);token.check()
                 spoken=speech_text(character,reply)
                 tts=CommandTTS(cfg['tts_command'],cfg['tts_voice']);tts.synthesize(spoken,out,token)
-                token.check();self.emit('speak',reply,gen)
+                token.check()
                 # Software PCM gain applies the persisted volume without guessing ALSA mixer names.
                 scaled=Path(d)/'scaled.wav'
                 with wave.open(str(out),'rb') as r:
@@ -196,7 +197,8 @@ class App:
                     token.check()
                     if time.monotonic()>deadline:raise TimeoutError('Playback enable acknowledgement timed out')
                 token.check()
-                runner.run(['aplay','-q','-D',acfg.get('playback_device','default'),str(scaled)],token,timeout=90)
+                runner.run(['aplay','-q','-D',acfg.get('playback_device','default'),str(scaled)],
+                           token, timeout=90, on_started=(lambda: self.emit('speak', reply, gen)) if gain > 0 else None)
                 token.check();self.emit('completed_turn',(character,text,reply),gen)
                 self.emit('idle',reply,gen)
         except Exception as e:
@@ -407,6 +409,8 @@ class App:
         draw_options={'scene_only':True} if scene_only else {}
         if self.settings.values['visual_mode']=='ascii' and not (self.menu and not scene_only) and not (self.clean_until or self.state.emotion=='cleaning'):
             draw_options.update(ascii_mode=True, output_size=output_size)
+        if scene_only and output_size:
+            draw_options['output_size'] = output_size
         im=self.renderer.draw(self.state,animation_time if self.settings.values['animation'] else 0,bottom_reserved=40 if self.clean_until and not scene_only else 0,**draw_options)
         if self.menu and not scene_only:
             d=ImageDraw.Draw(im);d.rectangle((0,0,319,239),fill='#152235')

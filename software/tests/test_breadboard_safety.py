@@ -1,4 +1,6 @@
 """Optional hardware regression tests; all GPIO/I2C access is mocked."""
+import time
+import threading
 import builtins
 import sys
 import types
@@ -101,6 +103,43 @@ class BreadboardSafetyTests(unittest.TestCase):
             self.assertEqual(bus.mock_calls[-2:], [stop, call.close()])
             bus.close.assert_called_once()
 
+    def wait_sample(self, hardware):
+        deadline = time.monotonic() + 1
+        while time.monotonic() < deadline:
+            sample = hardware.poll(time.monotonic())
+            if sample:
+                return sample
+            time.sleep(.002)
+        self.fail('No sample within one second')
+
+    def test_stalled_sensor_does_not_block_cancel_other_sensor_or_close(self):
+        entered, release, closed = threading.Event(), threading.Event(), threading.Event()
+        accel, light = Mock(), Mock()
+        accel.read_byte_data.return_value = 0xE5
+        def delayed(*args):
+            entered.set()
+            release.wait(2)
+            return [0] * 6
+        accel.read_i2c_block_data.side_effect = delayed
+        accel.close.side_effect = closed.set
+        with patch.dict(sys.modules, {'smbus2': self.buses(accel, light)}):
+            hardware = BreadboardHardware({'adxl345': {'enabled': True}, 'bh1750': {'enabled': True}})
+            hardware.sensor_ready = 0
+            try:
+                self.assertIn(('light',100.0), self.wait_sample(hardware))
+                self.assertTrue(entered.wait(1))
+                hardware.devices['buttons'] = {'back': Mock(is_pressed=True)}
+                self.assertIn(('cancel', None), hardware.poll(time.monotonic()))
+                hardware.close()
+                self.assertFalse(closed.is_set())
+                self.assertEqual(hardware.poll(time.monotonic()), [])
+            finally:
+                release.set()
+                hardware.close()
+            self.assertTrue(closed.wait(1))
+            accel.close.assert_called_once()
+            light.close.assert_called_once()
+
     def test_runtime_fault_stops_only_failed_sensor_without_fake_values(self):
         accel, light = Mock(), Mock()
         accel.read_byte_data.return_value = 0xE5
@@ -110,8 +149,8 @@ class BreadboardSafetyTests(unittest.TestCase):
                                           'bh1750': {'enabled': True}})
             hardware.sensor_ready = 0
             with self.assertLogs('pocket_pi.peripherals'):
-                self.assertEqual(hardware.poll(1), [('light', 100.0)])
-            self.assertEqual(hardware.poll(2), [('light', 100.0)])
+                self.assertEqual(self.wait_sample(hardware), [('light', 100.0)])
+            self.assertEqual(self.wait_sample(hardware), [('light', 100.0)])
             accel.read_i2c_block_data.assert_called_once()
             light.close.assert_not_called()
             hardware.close()

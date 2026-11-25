@@ -8,6 +8,7 @@ import logging
 import math
 import struct
 import time
+import threading
 
 LOG = logging.getLogger(__name__)
 BUTTON_EVENTS = {'ptt': 'listen', 'back': 'cancel', 'menu': 'menu'}
@@ -81,7 +82,10 @@ class BreadboardHardware:
         self.status = {}
         self.previous = {}
         self.sensor_shutdown = {}
-        self.last_sensor = float('-inf')
+        self._stop = threading.Event()
+        self._readers = {}
+        self._samples = {}
+        self._sample_lock = threading.Lock()
         self.closed = False
         for name, spec in config.items():
             if not spec.get('enabled', False):
@@ -150,12 +154,7 @@ class BreadboardHardware:
                 device.off()
             except Exception:
                 pass
-        self._stop_sensor(name)
-        for resource in reversed(self.resources.pop(name, [])):
-            try:
-                resource.close()
-            except Exception:
-                pass
+        self._release(name)
 
     def poll(self, now):
         if self.closed:
@@ -170,26 +169,54 @@ class BreadboardHardware:
                     self.previous[key] = pressed
             except Exception as exc:
                 self._disable('buttons', exc)
-        if now < self.sensor_ready or now - self.last_sensor < .25:
-            return events
-        self.last_sensor = now
-        for name in ('adxl345', 'bh1750'):
-            if name not in self.devices:
-                continue
-            try:
-                bus, address = self.devices[name]
+        if now >= self.sensor_ready:
+            for name in SENSOR_ADDRESSES:
+                if name in self.devices and name not in self._readers:
+                    reader = threading.Thread(target=self._sample_sensor, args=(name,),
+                                              name=f'pocket-pi-{name}', daemon=True)
+                    self._readers[name] = reader
+                    reader.start()
+        with self._sample_lock:
+            for name in SENSOR_ADDRESSES:
+                if name in self._samples:
+                    events.append(self._samples.pop(name))
+        return events
+
+    def _sample_sensor(self, name):
+        # The reader owns this sensor's fd until its last ioctl returns.
+        bus, address = self.devices[name]
+        try:
+            while not self._stop.is_set():
                 if name == 'adxl345':
-                    x, y, z = struct.unpack('<hhh', bytes(bus.read_i2c_block_data(address, 0x32, 6)))
-                    events.append(('tilt', math.degrees(math.atan2(x, math.sqrt(y*y + z*z)))))
+                    raw = bytes(bus.read_i2c_block_data(address, 0x32, 6))
+                    x, y, z = struct.unpack('<hhh', raw)
+                    sample = ('tilt', math.degrees(math.atan2(x, math.hypot(y, z))))
                 else:
                     from smbus2 import i2c_msg
                     msg = i2c_msg.read(address, 2)
                     bus.i2c_rdwr(msg)
-                    data = list(msg)
-                    events.append(('light', ((data[0] << 8) | data[1]) / 1.2))
+                    high, low = msg
+                    sample = ('light', ((high << 8) | low) / 1.2)
+                with self._sample_lock:
+                    if not self._stop.is_set():
+                        self._samples[name] = sample
+                if self._stop.wait(.25):
+                    break
+        except Exception as exc:
+            with self._sample_lock:
+                self._samples.pop(name, None)
+            self._disable(name, exc)
+        finally:
+            self._release(name)
+
+    def _release(self, name):
+        self._stop_sensor(name)
+        self.devices.pop(name, None)
+        for resource in reversed(self.resources.pop(name, [])):
+            try:
+                resource.close()
             except Exception as exc:
-                self._disable(name, exc)
-        return events
+                LOG.warning('Peripheral %s close failed: %s', name, exc)
 
     def brightness(self, value):
         # HDMI panel backlight is not a GPIO PWM output. No monitor control implied.
@@ -208,13 +235,11 @@ class BreadboardHardware:
             return
         self.speaker(False)
         self.closed = True
-        for name in tuple(self.sensor_shutdown):
-            self._stop_sensor(name)
-        for resources in self.resources.values():
-            for resource in reversed(resources):
-                try:
-                    resource.close()
-                except Exception:
-                    pass
-        self.resources.clear()
-        self.devices.clear()
+        self._stop.set()
+        for name in self.config:
+            if name not in self._readers:
+                self._release(name)
+        for reader in self._readers.values():
+            reader.join(timeout=.05)
+            if reader.is_alive():
+                LOG.warning('%s shutdown pending until I2C returns', reader.name)
