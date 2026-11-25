@@ -6,6 +6,7 @@ import http.client
 import json
 import os
 from pathlib import Path
+import secrets
 import shlex
 import signal
 import socket
@@ -217,19 +218,42 @@ def ibus_start_command():
     return None
 
 
+def restore_hangul(invoke, address):
+    # Pin both reads and the write to this launch's bus. A concurrently started
+    # daemon can win normal session discovery, but cannot receive this command.
+    engine = ('/usr/bin/ibus', 'engine')
+    environment = dict(os.environ, IBUS_ADDRESS=address, LC_ALL='C')
+
+    def no_engine():
+        result = invoke(engine, capture=True, env=environment)
+        return (result.returncode == 1 and not result.stdout.strip()
+                and b'No engine is set.' in result.stderr.splitlines())
+
+    if not no_engine():
+        return
+    settings = ('/usr/bin/gsettings', 'get', 'org.freedesktop.ibus.general')
+    preload = invoke((*settings, 'preload-engines'), capture=True)
+    if preload.returncode != 0 or preload.stdout.strip() != b"['hangul']":
+        return
+    order = invoke((*settings, 'engines-order'), capture=True)
+    if order.returncode == 0 and order.stdout.strip() in (b'@as []', b'[]', b"['hangul']") and no_engine():
+        invoke((*engine, 'hangul'), env=environment)
+
+
 def recover_ibus(progress=None):
     """Give the existing user autostart entry one chance to restore IBus."""
     if not sys.platform.startswith('linux') or not os.environ.get('DISPLAY'):
         return
     deadline = time.monotonic() + IBUS_STARTUP_TIMEOUT
 
-    def invoke(argv, *, capture=False):
+    def invoke(argv, *, capture=False, env=None):
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             raise TimeoutError()
         return subprocess.run(argv, stdin=subprocess.DEVNULL,
                               stdout=subprocess.PIPE if capture else subprocess.DEVNULL,
-                              stderr=subprocess.DEVNULL, timeout=min(1, remaining))
+                              stderr=subprocess.PIPE if capture else subprocess.DEVNULL,
+                              env=env, timeout=min(1, remaining))
 
     try:
         # Listing engines checks the bus even if no global engine is selected.
@@ -237,7 +261,15 @@ def recover_ibus(progress=None):
         if invoke(IBUS_PROBE).returncode != 1:
             return
         command = ibus_start_command()
-        if command is None or invoke(command).returncode != 0:
+        if command is None:
+            return
+        # IBus publishes this socket by its usual session discovery mechanism.
+        # Respect a session that already specifies its own fixed bus address.
+        address = None
+        if not os.environ.get('IBUS_ADDRESS'):
+            address = 'unix:abstract=pocket-pi-ibus-' + secrets.token_hex(16)
+            command = (*command, '--address=' + address)
+        if invoke(command).returncode != 0:
             return
         xim_probe = ('/usr/bin/xprop', '-root', 'XIM_SERVERS')
         check_xim = os.access(xim_probe[0], os.X_OK)
@@ -250,11 +282,15 @@ def recover_ibus(progress=None):
             if status == 0:
                 # The IBus bus can answer before the separate XIM server registers.
                 if not check_xim:
-                    return
+                    break
                 xim = invoke(xim_probe, capture=True)
                 if xim.returncode == 0 and b'@server=ibus' in xim.stdout.replace(b',', b' ').split():
-                    return
+                    break
             time.sleep(min(.15, max(0, deadline - time.monotonic())))
+        else:
+            return
+        if address:
+            restore_hangul(invoke, address)
     except (OSError, subprocess.TimeoutExpired):
         # Input recovery is optional. Keep the normal app startup on failure.
         return
