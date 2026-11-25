@@ -309,7 +309,7 @@ class App:
     def play_favorite(self,now):
         motions=self.available_motions();favorite=self.settings.values[self.favorite_key].get(self.state.character)
         if favorite not in motions:favorite='idle' if 'idle' in motions else (motions[0] if motions else None)
-        if favorite:self.state.react(favorite,now,self.settings.values['reaction']/100,priority=3,duration=6)
+        if favorite:self.state.react(favorite,now,self.settings.values['reaction']/100,priority=3,duration=6,selected=True)
         else:self.state.message='사용 가능한 모션이 없습니다.'
         self.menu=False
     @property

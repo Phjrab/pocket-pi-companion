@@ -29,6 +29,10 @@ class LauncherTests(unittest.TestCase):
         self.args = argparse.Namespace(server=server, model=model, config=config, assets=root,
                                        settings=root / 'settings.json', fullscreen=True, window_size='1280x800')
 
+    def test_release_specific_cache(self):
+        self.args.ascii_cache = self.args.assets / 'release cache'
+        self.lifecycle()
+
     def lifecycle(self, ready_error=None, app_error=None):
         process = Mock()
         process.poll.return_value = None
@@ -39,7 +43,10 @@ class LauncherTests(unittest.TestCase):
                     launcher.run(self.args, app)
             else:
                 self.assertEqual(launcher.run(self.args, app), 0)
-                self.assertIn('--fullscreen', app.call_args.args[0])
+                argv=app.call_args.args[0]
+                self.assertIn('--fullscreen', argv)
+                if getattr(self.args, 'ascii_cache', None):
+                    self.assertEqual(argv[argv.index('--ascii-cache')+1], str(self.args.ascii_cache))
             stop.assert_called_once_with(process)
             self.assertIs(spawn.call_args.kwargs['stdout'], subprocess.DEVNULL)
             self.assertIs(spawn.call_args.kwargs['stderr'], subprocess.DEVNULL)

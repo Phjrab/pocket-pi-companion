@@ -102,14 +102,22 @@ def main():
                 embedding('ready')
                 process=display.three_d._process
                 if process not in owned_processes:owned_processes.append(process)
-            def switch():
+            def switch(target_mode):
+                # Exercise each intermediate mode through the product control.
+                for _ in range(3):
+                    if app.settings.values['visual_mode'] == target_mode:
+                        return
+                    press_mode()
+                check('switch to '+target_mode, app.settings.values['visual_mode'] == target_mode)
+
+            def press_mode():
                 app.menu=True;app.selected=app.menu_keys.index('visual_mode')
                 display.touch_ui.refresh(display.root.winfo_width(),display.root.winfo_height())
                 display.touch_ui.buttons['visual_mode'].invoke();pump(.1)
                 app.event('cancel')
 
             pump(1);check('legacy starts in 2D',app.settings.values['visual_mode']=='2d')
-            switch();wait_ready();capture('initial-3d')
+            switch('3d');wait_ready();capture('initial-3d')
             for character in CHARACTERS:
                 display.touch_ui.choose(character);wait_ready();pump(2)
                 before=diagnostic();pump(2);after=diagnostic()
@@ -155,8 +163,8 @@ def main():
                 check('window size',display.root.winfo_width()==width and display.root.winfo_height()==height,size=[width,height])
                 check('3D resize',pump(3,ready),diagnostics=diagnostic());embedding('resize')
                 app.event('menu');pump(.4)
-                check('compact menu hides child' if width==800 else 'native menu keeps child',display.three_d._visible==(width!=800))
-                embedding('menu',visible=width!=800)
+                check('settings sheet hides embedded browser', not display.three_d._visible)
+                embedding('menu', visible=False)
                 capture(f'menu-{width}');app.event('cancel');pump(.4)
             display.root.attributes('-fullscreen',True);pump(1)
             app.start_clean(time.monotonic());pump(.4)
@@ -219,11 +227,11 @@ def main():
             saved_character=app.state.character;display.close();display=create();app=display.app;wait_ready()
             check('restart restores mode and character',app.settings.values['visual_mode']=='3d' and app.state.character==saved_character)
             for index in range(3):
-                switch();pump(.3);check('2D switch closes view',display.three_d is None)
-                switch();wait_ready()
+                switch('2d');pump(.3);check('2D switch closes view',display.three_d is None)
+                switch('3d');wait_ready()
             failed_process=display.three_d._process;failed_process.terminate()
             check('browser crash falls back',pump(5,lambda:app.settings.values['visual_mode']=='2d'),notice=display.visual_notice)
-            switch();wait_ready();capture('recovered-3d')
+            switch('3d');wait_ready();capture('recovered-3d')
             # Focus the actual embedded browser before testing the app quit shortcut.
             current=display.three_d;connection=current._x.d
             xtst.XTestFakeMotionEvent(connection,-1,display.canvas.winfo_rootx()+100,display.canvas.winfo_rooty()+100,0)

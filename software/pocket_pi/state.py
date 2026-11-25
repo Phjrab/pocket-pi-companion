@@ -20,15 +20,18 @@ class Companion:
     emotion_start: float = 0.0
     peak: float = 0.0
     priority: int = 0
-    def react(self,emotion,now,strength=1,priority=1,duration=3):
+    selected_motion: str | None = None
+    def react(self,emotion,now,strength=1,priority=1,duration=3,*,selected=False):
         if self.mood in (Mood.LISTEN,Mood.THINK,Mood.SPEAK,Mood.ERROR):return False
         if emotion==self.emotion and now<self.emotion_until and priority<=self.priority:return False
         if priority<self.priority and now<self.emotion_until:return False
         self.emotion=emotion;self.peak=max(0,min(1,strength));self.intensity=self.peak
+        self.selected_motion = emotion if selected else None
         self.emotion_start=now;self.emotion_until=now+duration;self.priority=priority
         return True
     def event(self, name, now, value=None):
         if name in ('cancel','listen','think','speak','error'):
+            self.selected_motion=None
             self.emotion='neutral';self.intensity=0;self.emotion_until=0;self.priority=0
         if name == 'next':
             self.character = CHARACTERS[(CHARACTERS.index(self.character)+1)%len(CHARACTERS)]
@@ -49,6 +52,7 @@ class Companion:
         if self.emotion_until:
             self.intensity=self.peak*max(0,(self.emotion_until-now)/(self.emotion_until-self.emotion_start))
             if now>=self.emotion_until:
+                self.selected_motion=None
                 self.emotion='neutral';self.emotion_until=0;self.priority=0
                 if self.mood in (Mood.TOUCH,Mood.TILT):self.mood=Mood.IDLE;self.expires=0
         if self.expires and now >= self.expires:

@@ -192,6 +192,8 @@ def run(args, app_main):
                 '--settings', str(args.settings.expanduser()), '--window-size', args.window_size]
         if args.fullscreen:
             argv.append('--fullscreen')
+        if getattr(args, 'ascii_cache', None):
+            argv.extend(('--ascii-cache', str(args.ascii_cache.expanduser().absolute())))
         if getattr(args, 'three_d_assets', None):
             argv.extend(('--three-d-assets', str(args.three_d_assets)))
         return app_main(argv)
@@ -210,6 +212,7 @@ def main(argv=None):
         parser.add_argument('--' + name, required=True, type=Path)
     parser.add_argument('--desktop-notify', action='store_true', help='Show a loading window for desktop shortcut startup')
     parser.add_argument('--fullscreen', action='store_true')
+    parser.add_argument('--ascii-cache', type=Path, help='Optional prepared ASCII cache for this deployment')
     parser.add_argument('--three-d-assets', type=Path, help='Optional reviewed private 3D GLB/vendor root')
     parser.add_argument('--window-size', default='1280x800')
     args = parser.parse_args(argv)
