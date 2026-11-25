@@ -61,11 +61,14 @@ class TkDisplay:
             self.reference_presenting = False
             self.reference_failed = False
             self.retiring_browser = None
+            self.browser_state = None
+            self.browser_generation = 0
+            self.mapped_toplevels = set()
             self.visual_notice = ''
             self.start = time.monotonic()
             for key, event in (('<space>', 'listen'), ('<Tab>', 'next'), ('m', 'menu'),
                                ('f', 'favorite'), ('c', 'clean')):
-                self.root.bind(key, lambda e, name=event: self.shortcut(lambda: self.app.event(name), e))
+                self.root.bind(key, lambda e, name=event: self.shortcut(lambda: self.dispatch_app_event(name), e))
             self.root.bind('<Escape>', self.escape)
             self.root.bind('<F11>', self.toggle_fullscreen)
             self.root.bind('<Control-q>', lambda e: self.close())
@@ -77,6 +80,9 @@ class TkDisplay:
             self.canvas.bind('<B1-Motion>', lambda e: self.pointer('pointer_move', e))
             self.canvas.bind('<ButtonRelease-1>', lambda e: self.pointer('pointer_up', e))
             self.root.protocol('WM_DELETE_WINDOW', self.close)
+            self.root.bind_all('<Map>', self.toplevel_mapped, add='+')
+            self.root.bind_all('<Unmap>', self.toplevel_unmapped, add='+')
+            self.root.bind_all('<Destroy>', self.toplevel_unmapped, add='+')
             self.root.report_callback_exception = self.callback_error
             self.app.display_actions = {'windowed': self.windowed, 'quit_app': self.close}
             self.app.display_actions['ai_settings'] = self.open_ai_settings
@@ -93,13 +99,13 @@ class TkDisplay:
     def shortcut(self, callback, event=None):
         # Toplevel bindings run after the focused widget's class binding.
         # Leave native activation, typing and focus traversal to that widget.
-        focus = self.root.focus_get()
-        widget = focus if focus is not None else getattr(event, 'widget', None)
-        if widget is not None and widget.winfo_class() in (
+        interactive = (
                 'Button', 'TButton', 'Entry', 'TEntry', 'Text', 'Spinbox',
                 'TSpinbox', 'TCombobox', 'Scale', 'TScale', 'Listbox',
-                'Checkbutton', 'TCheckbutton', 'Radiobutton', 'TRadiobutton'):
-            return None
+                'Checkbutton', 'TCheckbutton', 'Radiobutton', 'TRadiobutton')
+        for widget in (getattr(event, 'widget', None), self.root.focus_get()):
+            if hasattr(widget, 'winfo_class') and widget.winfo_class() in interactive:
+                return None
         callback()
         return 'break'
 
@@ -123,6 +129,14 @@ class TkDisplay:
     def native_sheet_open(self):
         ui = getattr(self, 'touch_ui', None)
         return ui is not None and ui.active and ui.current_sheet() is not None
+
+    def dispatch_app_event(self, name, value=None):
+        if value is None:
+            self.app.event(name)
+        else:
+            self.app.event(name, value)
+        if self.app.menu or self.app.clean_until:
+            self.pause_browser_display()
 
     def pointer(self, name, event):
         if self.native_sheet_open():
@@ -151,6 +165,7 @@ class TkDisplay:
             self.open_ai_settings()
             return
         from .chat_ui import ChatDialog
+        self.pause_browser_display()
         if self.chat_dialog is not None and not self.chat_dialog.closed:
             self.chat_dialog.window.lift()
             self.chat_dialog.input.focus_set()
@@ -159,6 +174,7 @@ class TkDisplay:
 
     def open_ai_settings(self):
         from .chat_ui import AISettingsDialog
+        self.pause_browser_display()
         if self.ai_settings_dialog is not None and not self.ai_settings_dialog.closed:
             self.ai_settings_dialog.window.lift()
             return
@@ -168,6 +184,7 @@ class TkDisplay:
         from tkinter.simpledialog import askstring
         self.animation_dialog_open = True
         try:
+            self.pause_browser_display()
             text = askstring('Local animation request (not AI)', '예: 청소해줘 / 닦아줘', parent=self.root)
         finally:
             self.animation_dialog_open = False
@@ -177,6 +194,7 @@ class TkDisplay:
     def toggle_visual_mode(self):
         mode = self.app.settings.values.get('visual_mode', '2d')
         self.app.settings.update(visual_mode={'2d':'ascii', 'ascii':'3d', '3d':'2d'}[mode])
+        self.browser_generation = getattr(self, 'browser_generation', 0) + 1
         self.visual_notice = ''
         self.dragging = False
         self.app.gestures.clear()
@@ -197,6 +215,9 @@ class TkDisplay:
         view = getattr(self, attribute, None)
         if view is not None:
             setattr(self, attribute, None)
+            state = getattr(self, 'browser_state', None)
+            if state is not None and state[0] is view:
+                self.browser_state = None
             self.retiring_browser = view
             try:
                 view.close()
@@ -214,13 +235,62 @@ class TkDisplay:
         return True
 
     def browser_occluded(self):
-        if self.app.menu or self.native_sheet_open() or getattr(self, 'animation_dialog_open', False):
+        if (self.app.menu or self.native_sheet_open() or getattr(self, 'animation_dialog_open', False)
+                or getattr(self, 'mapped_toplevels', None)):
             return True
         for name in ('chat_dialog', 'ai_settings_dialog'):
             dialog = getattr(self, name, None)
             if dialog is not None and not dialog.closed:
                 return True
         return False
+
+    def toplevel_mapped(self, event):
+        widget = event.widget
+        if (not self.closed and widget is not self.root and hasattr(widget, 'winfo_toplevel')
+                and widget.winfo_toplevel() is widget):
+            self.mapped_toplevels.add(widget)
+            self.pause_browser_display()
+
+    def toplevel_unmapped(self, event):
+        self.mapped_toplevels.discard(event.widget)
+
+    def poll_browser(self, view, snapshot, size):
+        self.browser_state = (view, snapshot, size)
+        view.poll(snapshot, *size)
+
+    def pause_browser_display(self):
+        state = getattr(self, 'browser_state', None)
+        if state is None or not state[1]['active']:
+            return
+        self.set_reference_presenting(False)
+        self.app.gestures.clear()
+        self.app.ignore_pointer = False
+        self.dragging = False
+        view, snapshot, size = state
+        try:
+            self.poll_browser(view, {**snapshot, 'active': False}, size)
+        except Exception:
+            if view is getattr(self, 'original_ascii', None):
+                self.stop_reference()
+                self.reference_failed = True
+                self.visual_notice = REFERENCE_FALLBACK
+            elif view is getattr(self, 'three_d', None):
+                self.stop_three_d()
+                self.app.settings.update(visual_mode='2d')
+                self.visual_notice = '3D 창을 숨기지 못해 2D로 돌아왔어요.'
+
+    def create_browser(self, attribute, factory, assets, handler):
+        # An old host can deliver a queued callback while its cleanup runs.
+        # Bind each callback to the instance that owns the current surface.
+        view = None
+
+        def dispatch(*event):
+            if view is not None and getattr(self, attribute, None) is view:
+                handler(*event)
+
+        view = factory(self.canvas, assets, dispatch)
+        setattr(self, attribute, view)
+        view.start()
 
     def reference_target(self):
         return (bool(getattr(self, 'original_ascii_assets', None))
@@ -267,18 +337,20 @@ class TkDisplay:
             event, value = {'tilt_demo':('tilt',40), 'dark_demo':('light',2), 'light_demo':('light',100)}[name]
             self.app.event(event, value)
         elif name in ('next', 'menu', 'favorite', 'listen', 'clean'):
-            self.app.event(name)
+            self.dispatch_app_event(name)
         elif name in ('pointer_down', 'pointer_move', 'pointer_up'):
             self.app.event(name, value)
 
     def defer_browser_request(self, callback):
         mode = self.app.settings.values.get('visual_mode')
         character = self.app.state.character
+        generation = (getattr(self, 'browser_generation', 0), self.app.generation)
 
         def request():
             if (not self.closed and not self.browser_occluded() and not self.app.clean_until
                     and mode == self.app.settings.values.get('visual_mode')
-                    and character == self.app.state.character):
+                    and character == self.app.state.character
+                    and generation == (getattr(self, 'browser_generation', 0), self.app.generation)):
                 callback()
 
         # Let the current poll finish before a native dialog starts a Tk loop.
@@ -291,19 +363,18 @@ class TkDisplay:
         self.stop_reference()
         try:
             if self.three_d is None:
-                if not self.browser_slot_available():
+                if not self.browser_slot_available() or self.browser_occluded():
                     return False
                 if not self.three_d_assets:
                     raise RuntimeError('3D 자산 경로가 설정되지 않았습니다.')
                 from .three_d import ThreeDView
-                self.three_d = ThreeDView(self.canvas, self.three_d_assets, self.three_d_event)
-                self.three_d.start()
+                self.create_browser('three_d', ThreeDView, self.three_d_assets, self.three_d_event)
             cleaning = bool(self.app.clean_until or self.app.state.emotion == 'cleaning')
             # The embedded X11 view is hidden while Tk overlays a control sheet.
             active = not (cleaning or self.browser_occluded())
             selected = getattr(self.app.state, 'selected_motion', None)
             action = selected if selected in ('wave', 'hop') else None
-            self.three_d.poll({
+            self.poll_browser(self.three_d, {
                 'character': self.app.state.character,
                 'mood': self.app.state.mood.value,
                 'action': action,
@@ -312,13 +383,13 @@ class TkDisplay:
                 'animation': self.app.settings.values['animation'],
                 'active': active,
                 'cleaning': cleaning,
-            }, *size)
+            }, size)
             if self.closed:
                 return False
             if self.three_d.error:
                 raise RuntimeError(self.three_d.error)
             self.visual_notice = '' if self.three_d.ready else '3D 캐릭터를 준비하고 있어요…'
-            return bool(self.three_d.ready and active)
+            return bool(self.three_d.ready and active and not self.browser_occluded() and not self.app.clean_until)
         except Exception as exc:
             self.stop_three_d()
             self.app.settings.update(visual_mode='2d')
@@ -343,9 +414,8 @@ class TkDisplay:
                 if not active or not self.browser_slot_available():
                     return False
                 from .reference_view import ReferenceView
-                self.original_ascii = ReferenceView(self.canvas, self.original_ascii_assets, self.reference_event)
-                self.original_ascii.start()
-            self.original_ascii.poll({
+                self.create_browser('original_ascii', ReferenceView, self.original_ascii_assets, self.reference_event)
+            self.poll_browser(self.original_ascii, {
                 'character': 'chiikawa',
                 'presentation': 'companion',
                 'mood': self.app.state.mood.value,
@@ -353,7 +423,7 @@ class TkDisplay:
                 'animation': self.app.settings.values['animation'],
                 'active': active,
                 'cleaning': cleaning,
-            }, *size)
+            }, size)
             if self.closed:
                 return False
             if not self.reference_target():
@@ -361,7 +431,8 @@ class TkDisplay:
                 return False
             if self.original_ascii.error:
                 raise RuntimeError(self.original_ascii.error)
-            self.set_reference_presenting(bool(active and self.original_ascii.ready and not self.browser_occluded()))
+            self.set_reference_presenting(bool(active and self.original_ascii.ready and not self.browser_occluded()
+                                               and not self.app.clean_until))
             return self.reference_presenting
         except Exception:
             self.stop_reference()
@@ -373,6 +444,8 @@ class TkDisplay:
         if self.closed:
             return
         self.app.tick()
+        if self.browser_occluded() or self.app.clean_until:
+            self.pause_browser_display()
         if getattr(self.app, 'text_chat_enabled', False):
             self.app.display_actions['local_chat'] = self.open_chat
         large = self.touch_ui is not None and self.touch_ui.refresh(self.root.winfo_width(), self.root.winfo_height())

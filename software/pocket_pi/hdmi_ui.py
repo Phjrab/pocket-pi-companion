@@ -120,6 +120,7 @@ class TouchUI:
         if not self.app.clean_until:
             self.dismiss()
             self.sheet = sheet
+            self.display.pause_browser_display()
 
     def open_settings(self):
         if self.app.clean_until:
@@ -128,6 +129,7 @@ class TouchUI:
         if self.app.sleeping:
             self.invoke('cancel')
         self.invoke('menu')
+        self.display.pause_browser_display()
 
     def conversation(self):
         if self.app.clean_until:
