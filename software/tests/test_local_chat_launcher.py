@@ -1,8 +1,9 @@
-"""Mock lifecycle checks: no model, GUI, subprocess or network is started."""
+"""Launcher lifecycle and loopback port checks."""
 import argparse
 import importlib.util
 import json
 from pathlib import Path
+import socket
 import subprocess
 import tempfile
 import unittest
@@ -127,6 +128,26 @@ class LauncherTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 launcher.run(self.args, Mock())
             spawn.assert_not_called()
+
+
+class LoopbackPortTests(unittest.TestCase):
+    def test_rejects_live_listener_then_accepts_immediate_restart(self):
+        with socket.socket() as listener:
+            listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            listener.bind((launcher.HOST, 0))
+            address = listener.getsockname()
+            listener.listen(1)
+            with patch.object(launcher, 'PORT', address[1]), self.assertRaises(RuntimeError):
+                launcher.require_free_port()
+            # Close the server end of an established connection first so the
+            # kernel can retain the connection tuple in TIME_WAIT.
+            with socket.create_connection(address, timeout=2) as client:
+                accepted, _ = listener.accept()
+                with accepted:
+                    accepted.shutdown(socket.SHUT_WR)
+                self.assertEqual(client.recv(1), b'')
+        with patch.object(launcher, 'PORT', address[1]):
+            launcher.require_free_port()
 
 
 if __name__ == '__main__':

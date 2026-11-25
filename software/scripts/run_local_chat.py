@@ -121,10 +121,15 @@ def validate(args):
 def require_free_port():
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+            # Match llama-server's Linux/macOS rebind after a clean shutdown.
+            # listen() also checks for a live listener on this address.
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             probe.bind((HOST, PORT))
+            probe.listen(1)
     except OSError as exc:
-        print('Port 18080 is unavailable: close its owner before retrying; existing servers are never reused or killed.', file=sys.stderr)
-        raise RuntimeError('Local port 18080 is unavailable; stop its owner yourself. No existing server will be reused or killed.') from exc
+        message = f'Local port {PORT} is unavailable. Close the program using it before retrying.'
+        print(message, file=sys.stderr)
+        raise RuntimeError(message) from exc
 
 
 def ready(process, timeout=120, progress=None):
