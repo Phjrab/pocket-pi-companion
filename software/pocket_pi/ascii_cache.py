@@ -9,6 +9,7 @@ from pathlib import Path
 from PIL import Image
 
 from .motions import names as motion_names
+from .state import CHARACTERS
 
 DEFAULT_CACHE = "~/.cache/pocket-pi/.ascii-cache"
 ART_SIZE = 540
@@ -39,7 +40,13 @@ class AsciiCache:
             states = index['states']
             if index.get('schema') != SCHEMA or not isinstance(states, dict):
                 return clips, {}
+            states = {character: states[character] for character in CHARACTERS
+                      if isinstance(states.get(character), dict)}
+            referenced = {key for actions in states.values() for key in actions.values()
+                          if isinstance(key, str)}
             for key, clip in index['clips'].items():
+                if key not in referenced:
+                    continue
                 names, delays = clip['frames'], clip['duration_ms']
                 if not isinstance(names, list) or not isinstance(delays, list):
                     continue
@@ -96,6 +103,8 @@ class AsciiCache:
 
     def sample(self, character, mood, emotion, elapsed):
         """Return the frame, whether it needs procedural motion, and whether it is volumetric."""
+        if character not in CHARACTERS:
+            return None, False, False
         sources = tuple(self._sources(character))
         procedural = emotion in motion_names(character)
         for key in dict.fromkeys((emotion, mood, 'idle')):

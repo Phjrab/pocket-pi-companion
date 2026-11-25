@@ -28,14 +28,33 @@ class CacheTests(unittest.TestCase):
             Image.new('RGB', (ART_SIZE, ART_SIZE), 'white').save(outside)
             (root / 'index.json').write_text(json.dumps({
                 'schema': 1,
-                'states': {'usagi': {'idle': 'outside'}, 'speaki': {'idle': 'bad-time'}},
+                'states': {'usagi': {'idle': 'outside'}, 'hachiware': {'idle': 'bad-time'}},
                 'clips': {'outside': {'frames': ['../outside.png'], 'duration_ms': [100]},
                           'bad-time': {'frames': ['bad.png'], 'duration_ms': [0]}},
             }))
             cache = AsciiCache(root)
             self.assertFalse(cache.has_idle('usagi'))
             self.assertIsNone(cache.frame('usagi', 'idle', 'neutral', 0))
-            self.assertIsNone(cache.frame('speaki', 'idle', 'neutral', 0))
+            self.assertIsNone(cache.frame('hachiware', 'idle', 'neutral', 0))
+
+    def test_unsupported_character_assets_are_never_selected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            retired = 'superseded'
+            path = root / retired
+            path.mkdir()
+            Image.new('RGB', (ART_SIZE, ART_SIZE), 'white').save(path / 'idle.png')
+            (root / 'index.json').write_text(json.dumps({
+                'schema': 1, 'states': {retired: {'idle': 'old'}},
+                'clips': {'old': {'frames': [f'{retired}/idle.png'], 'duration_ms': [100]}},
+            }))
+            cache = AsciiCache(root)
+            self.assertNotIn(retired, cache.states)
+            self.assertNotIn('old', cache.clips)
+            self.assertFalse(cache.has_idle(retired))
+            self.assertEqual(cache.supported_motions(retired), [])
+            self.assertIsNone(cache.frame(retired, 'idle', 'neutral', 0))
+            self.assertIsNone(Renderer(root).sprite(retired, Mood.IDLE))
 
     def test_renderer_marks_missing_cache_and_does_not_enable_ascii_by_default(self):
         with tempfile.TemporaryDirectory() as work:
@@ -56,7 +75,7 @@ class CacheTests(unittest.TestCase):
 
 @unittest.skipUnless(FONT.exists(), 'Offline preview fixture needs a local monospace font')
 class OfflineCompilerTests(unittest.TestCase):
-    def test_all_five_timing_aliases_and_app_frames(self):
+    def test_product_character_timing_aliases_and_app_frames(self):
         try:
             import numpy  # noqa: F401
         except ImportError:
@@ -83,7 +102,7 @@ class OfflineCompilerTests(unittest.TestCase):
                     'dark': {'frames': ['not-hydrated.png']},
                 }}))
             result = build(source, dest, FONT)
-            self.assertEqual(len(result['clips']), 10)
+            self.assertEqual(len(result['clips']), 2 * len(CHARACTERS))
             self.assertEqual(set(result['states']), set(CHARACTERS))
             cache = AsciiCache(dest, limit=ART_SIZE * ART_SIZE * 3 * 2)
             settings = Settings(Path(work) / 'settings')
