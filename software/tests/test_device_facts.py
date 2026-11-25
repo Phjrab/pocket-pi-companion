@@ -3,7 +3,7 @@ import unittest
 
 from pocket_pi.device_facts import device_fact_reply
 from pocket_pi.persona_speech import speech_text
-from pocket_pi.state import CHARACTERS
+CHARACTERS = ('chiikawa', 'hachiware', 'usagi')
 
 
 class DeviceFactTests(unittest.TestCase):

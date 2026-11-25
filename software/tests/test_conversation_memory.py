@@ -9,7 +9,6 @@ from pocket_pi.app import App, MENU_KEYS
 from pocket_pi.memory import ConversationMemory
 from pocket_pi.render import Renderer
 from pocket_pi.settings import Settings
-from pocket_pi.state import CHARACTERS
 from pocket_pi.voice import CancelToken, LocalLLM
 from test_voice import make_wav
 
@@ -58,7 +57,8 @@ class AppMemoryTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
         settings=Settings(Path(self.temp.name)/'settings.json')
-        self.app=App(settings,{'voice':{'enabled':True,'whisper_executable':'stub','whisper_model':'stub','tts_command':['stub','{text_file}','{output_wav}','{voice}'],'tts_voice':'stub'}},{c:{'system_prompt':c} for c in CHARACTERS},Renderer())
+        settings.values['character']='usagi'
+        self.app=App(settings,{'voice':{'enabled':True,'whisper_executable':'stub','whisper_model':'stub','tts_command':['stub','{text_file}','{output_wav}','{voice}'],'tts_voice':'stub'}},{c:{'system_prompt':c} for c in ('chiikawa','hachiware','usagi')},Renderer())
 
     def test_generation_duplicates_character_isolation_and_clear(self):
         app=self.app;character=app.state.character

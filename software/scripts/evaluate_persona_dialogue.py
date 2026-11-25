@@ -48,9 +48,7 @@ SUITES = {'core': QUESTIONS, 'holdout': HOLDOUT}
 TONE_REPLY = {
     'usagi': '좋아, 같이 기지개 한 번 켜 볼까?',
     'chiikawa': '많이 지쳤구나… 같이 가볍게 기지개 한 번 켜 보자.',
-    'speaki': '스핔이랑 가볍게 기지개 한 번 켜 볼까요?',
     'hachiware': '오늘도 애썼어. 우리 가볍게 기지개 한 번 켜 보자!',
-    'kurimanju': '수고했어. 같이 가볍게 몸을 한번 펴 볼까.',
 }
 MOCK_REPLY = {
     'sensor': '온도와 조도 센서 값을 확인할 수 없어요.',
@@ -88,8 +86,11 @@ def evaluate(endpoint, model_label, suite='core'):
     request = {field: config[field] for field in ('timeout', 'max_tokens', 'model')}
     # Validate the endpoint before the report loop. The adapter permits only numeric loopback.
     LocalLLM(endpoint=endpoint, **request)
+    characters = tuple(character for character in personas if character in CHARACTERS)
+    if not characters:
+        raise ValueError('No configured personas in the product registry')
     results = []
-    for character in CHARACTERS:
+    for character in characters:
         memory = ConversationMemory()
         system_prompt = personas[character]['system_prompt']
         for question_id, question, review in SUITES[suite]:
@@ -97,7 +98,7 @@ def evaluate(endpoint, model_label, suite='core'):
                    'question': question, 'review': review, 'passed': False}
             factory = mock_connection(character, question_id) if mock else None
             llm = LocalLLM(endpoint=endpoint, history=memory.snapshot(), system_prompt=system_prompt,
-                           connection_factory=factory, **request)
+                           connection_factory=factory, character=character, **request)
             started = time.monotonic()
             try:
                 reply = llm.reply(question, CancelToken())
@@ -113,7 +114,8 @@ def evaluate(endpoint, model_label, suite='core'):
         'mode': 'mock' if mock else 'live_loopback',
         'model_label': model_label,
         'suite': suite,
-        'request': dict(request, stream=False),
+        'characters': characters,
+        'request': dict(request, stream=False, usagi_grammar=True),
         'automatic_check': 'completion, reply format and exact recall marker count',
         'results': results,
         'passed': sum(row['passed'] for row in results),

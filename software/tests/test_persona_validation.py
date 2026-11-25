@@ -1,4 +1,4 @@
-"""Five-character integration regression tests; only fake providers/audio/store."""
+"""Three-character integration regression tests; only fake providers/audio/store."""
 import json
 from pathlib import Path
 import tempfile
@@ -8,10 +8,10 @@ from unittest.mock import Mock, patch
 from pocket_pi.app import App
 from pocket_pi.render import Renderer
 from pocket_pi.settings import Settings
-from pocket_pi.state import CHARACTERS
 from pocket_pi.voice import CancelToken
 
 ROOT = Path(__file__).resolve().parents[1]
+CHARACTERS = ('chiikawa', 'hachiware', 'usagi')
 CFG = {'enabled': True, 'endpoint': 'http://127.0.0.1:18080/v1/chat/completions',
        'timeout': 20, 'max_tokens': 96}
 
@@ -24,7 +24,9 @@ class PersonaValidationTests(unittest.TestCase):
         self.store = Mock()
         self.store.selection.return_value = ('local', 'local')
         self.store.key.return_value = 'sk-fixture-never-a-real-key'
-        self.app = App(Settings(Path(self.temp.name)/'settings.json'),
+        settings = Settings(Path(self.temp.name)/'settings.json')
+        settings.update(character='usagi')
+        self.app = App(settings,
                        {'text_chat': CFG, 'voice': {'enabled': True,
                         'whisper_executable': 'stub', 'whisper_model': 'stub',
                         'tts_command': ['stub','{text_file}','{output_wav}','{voice}'],
@@ -36,9 +38,8 @@ class PersonaValidationTests(unittest.TestCase):
         self.assertFalse(self.app.thread.is_alive())
         self.app.tick()
 
-    def test_all_five_personas_and_memories_in_both_text_providers(self):
+    def test_all_three_personas_and_memories_in_both_text_providers(self):
         app = self.app
-        self.assertEqual(len(CHARACTERS), 5)
         for provider in ('local', 'openai'):
             with self.subTest(provider=provider), patch('pocket_pi.app.LocalLLM') as local, \
                     patch('pocket_pi.app.OpenAIResponses') as cloud, \
@@ -146,12 +147,12 @@ class PersonaValidationTests(unittest.TestCase):
             self.assertEqual(app.chat_reply, '')
             self.assertTrue(all(not m.snapshot() for m in app.memories.values()))
 
-    def test_all_five_voice_display_memory_and_tts_routing(self):
+    def test_all_three_voice_display_memory_and_tts_routing(self):
         from test_voice import make_wav
         app = self.app
         for character in CHARACTERS:
             app.settings.update(character=character); app.apply_settings()
-            reply = '야하, 우라! (센서 값은 확인하지 못했어.)' if character == 'usagi' else '확인하지 못했어 (추측하지 않을게).'
+            reply = '야하, 우라! (천천히 한 바퀴 걸어 보자.)' if character == 'usagi' else '같이 걸어 보자 (천천히 가도 돼).'
             spoken = '야하, 우라!' if character == 'usagi' else reply
             original_emit = app.emit
             def emit(event, value, gen):
@@ -165,7 +166,7 @@ class PersonaValidationTests(unittest.TestCase):
                     on_started()
             with self.subTest(character=character), patch.object(app, 'emit', side_effect=emit), \
                     patch('pocket_pi.app.CommandRunner.run', side_effect=command), \
-                    patch('pocket_pi.app.WhisperASR.transcribe', return_value='센서 값 알려줘'), \
+                    patch('pocket_pi.app.WhisperASR.transcribe', return_value='가벼운 산책을 제안해 줘.'), \
                     patch('pocket_pi.app.LocalLLM') as llm, \
                     patch('pocket_pi.app.CommandTTS.synthesize', side_effect=synthesize):
                 llm.return_value.reply.return_value = reply
@@ -173,7 +174,7 @@ class PersonaValidationTests(unittest.TestCase):
                 app.tick()
                 self.assertEqual(app.state.message, reply)
                 self.assertEqual(app.memories[character].snapshot(),
-                                 (('user','센서 값 알려줘'),('assistant',reply)))
+                                 (('user','가벼운 산책을 제안해 줘.'),('assistant',reply)))
                 self.assertEqual(llm.call_args.kwargs['system_prompt'], self.personas[character]['system_prompt'])
 
     def test_every_prompt_rejects_unprovided_sensor_action_and_memory_claims(self):
