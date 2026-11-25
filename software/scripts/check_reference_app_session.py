@@ -739,7 +739,9 @@ class Acceptance:
                         self.app.event('touch', 'Acceptance video')
                     try:
                         image, details = self.proved_frame(view, session, browser)
-                    except EvidenceError:
+                    except EvidenceError as error:
+                        if str(error) != 'Original frame changed during comparison':
+                            raise
                         self.pump(.14)
                         continue
                     if details['pixel_comparison']['matches']:

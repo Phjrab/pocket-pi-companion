@@ -6,6 +6,7 @@ import hashlib
 from html.parser import HTMLParser
 import io
 import json
+import os
 from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import ProxyHandler, build_opener
@@ -45,12 +46,39 @@ def window_focus(x11, window, canvas, child, title):
                          active_window=active[0] if isinstance(active, list) and len(active) == 1 else None)
             parent, _ = x11._tree(child)
             state['chromium_parent'] = parent
-            if (frame not in ancestry(client) or client not in ancestry(canvas_id)
+            client_path = ancestry(client)
+            state['client_ancestry'] = client_path
+            if (frame not in client_path or client not in ancestry(canvas_id)
                     or parent != canvas_id or x11._attributes(child).map_state != 2):
                 return 'embedding_changed'
+            # On XWayland, both Tk identifiers can name the inner client. The
+            # WM registers and titles its immediate outer wrapper instead.
+            title_candidates = (frame, client)
+            owners = {client, frame}
+            managed = x11._property(x11.root, b'_NET_CLIENT_LIST')
+            if isinstance(managed, list) and client in managed:
+                title_candidates = (client,)
+                owners = {client}
+            elif isinstance(managed, list) and len(client_path) > 1:
+                outer = client_path[1]
+                if outer in managed:
+                    _, children = x11._tree(outer)
+                    state['managed_parent'] = outer
+                    state['sole_client_child'] = children == [client]
+                    wm_pid = x11._property(outer, b'_NET_WM_PID')
+                    if wm_pid is not None and wm_pid != [os.getpid()]:
+                        return 'foreign_managed_wrapper'
+                    if (client not in children or (outer != frame and not state['sole_client_child'])
+                            or x11._attributes(outer).map_state != 2):
+                        return 'ambiguous_managed_wrapper'
+                    title_candidates = (outer,)
+                    owners = {client, outer}
             expected = title.encode()
-            for xid in dict.fromkeys((frame, client)):
-                if any(x11._property(xid, key) == expected for key in (b'_NET_WM_NAME', b'WM_NAME')):
+            for xid in dict.fromkeys(title_candidates):
+                name = x11._property(xid, b'_NET_WM_NAME')
+                if name is None:
+                    name = x11._property(xid, b'WM_NAME')
+                if name == expected:
                     state['title_window'] = xid
                     break
             if not tk_title_matches or 'title_window' not in state:
@@ -60,11 +88,11 @@ def window_focus(x11, window, canvas, child, title):
                 return 'no_x11_focus'
             trail = ancestry(focused.value)
             state['focus_ancestry'] = trail
-            if active is not None and state['active_window'] not in (client, frame, child):
+            if active is not None and state['active_window'] not in owners | {child}:
                 return 'inactive_x11_toplevel'
             if child in trail:
                 return 'chromium_focus'
-            if client in trail or focused.value == frame:
+            if client in trail or focused.value in owners:
                 return 'tk_focus'
             return 'foreign_x11_focus'
 
