@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 from pocket_pi.app import App
 from pocket_pi.display import TkDisplay, Viewport
 from pocket_pi.hdmi_ui import TouchUI, layout, NAMES, dialogue_status
-from pocket_pi.state import CHARACTERS, Mood
+from pocket_pi.state import Mood
 from pocket_pi.render import Renderer
 from pocket_pi.settings import Settings
 
@@ -71,19 +71,25 @@ class NativeTouchTests(unittest.TestCase):
         self.assertEqual(self.app.state.emotion,'happy')
         self.assertIsNone(self.ui.current_sheet())
 
-    def test_reference_loop_names_source_and_does_not_offer_unavailable_motions(self):
-        self.display.reference_loop_ready.return_value = True
+    def test_reference_names_source_without_claiming_loop_and_keeps_favorites(self):
+        self.display.reference_target.return_value = True
         self.display.reference_presenting = True
+        self.app.sleeping = True
         self.ui.refresh(1280, 800)
-        self.assertIn('원본 ASCII 루프', self.ui.title.configure.call_args.kwargs['text'])
+        title = self.ui.title.configure.call_args.kwargs['text']
+        self.assertIn('원본 ASCII', title)
+        self.assertIn('휴식 중', title)
+        self.assertNotIn('루프', title)
+        self.app.sleeping = False
         self.ui.show('reactions')
         self.ui.refresh(1280, 800)
         self.assertIn('settings', self.ui.buttons)
-        self.assertNotIn('favorite_play', self.ui.buttons)
-        self.assertNotIn('emotion_demo', self.ui.buttons)
-        self.display.reference_loop_ready.return_value = False
-        self.ui.refresh(1280, 800)
         self.assertIn('favorite_play', self.ui.buttons)
+        self.assertIn('favorite_select', self.ui.buttons)
+        self.assertNotIn('emotion_demo', self.ui.buttons)
+        self.display.reference_target.return_value = False
+        self.ui.refresh(1280, 800)
+        self.assertIn('emotion_demo', self.ui.buttons)
 
     def test_voice_demo_and_text_request_statuses_are_distinct(self):
         self.app.state.mood=Mood.SPEAK
@@ -162,6 +168,17 @@ class NativeTouchTests(unittest.TestCase):
         display.shortcut(lambda:self.app.event('listen'))
         self.assertEqual(self.app.settings.values['volume'],70)
 
+    def test_text_event_widget_protects_input_when_focus_has_already_changed(self):
+        display = object.__new__(TkDisplay)
+        display.root = Mock()
+        display.root.focus_get.return_value.winfo_class.return_value = 'Canvas'
+        shortcut = Mock()
+        for widget_class in ('Entry', 'Text'):
+            event = Mock()
+            event.widget.winfo_class.return_value = widget_class
+            self.assertIsNone(display.shortcut(shortcut, event))
+        shortcut.assert_not_called()
+
     def test_bound_shortcuts_respect_native_focus_and_keep_safety_keys(self):
         root=Mock()
         root.focus_get.return_value.winfo_class.return_value='Button'
@@ -180,11 +197,11 @@ class NativeTouchTests(unittest.TestCase):
         self.assertTrue(display.closed)
         self.assertTrue(self.app.closed)
 
-    def test_all_five_bound_buttons_persist_and_restore(self):
+    def test_only_three_product_characters_are_selectable_and_restore(self):
         self.ui.show('characters')
         self.ui.refresh(1280, 800)
-        self.assertEqual(tuple(self.ui.buttons)[:-1], CHARACTERS)
-        for character in CHARACTERS:
+        self.assertEqual(tuple(self.ui.buttons), ('chiikawa', 'hachiware', 'usagi', 'dismiss'))
+        for character in ('chiikawa', 'hachiware', 'usagi'):
             command = next(c.kwargs['command'] for c in self.Button.call_args_list
                            if c.kwargs['text'] == NAMES[character])
             command()
@@ -201,7 +218,7 @@ class NativeTouchTests(unittest.TestCase):
         self.assertFalse(self.app.sleeping)
         self.assertEqual(self.app.state.character, 'hachiware')
         self.app.clean_until = 99999999999
-        self.ui.choose('kurimanju')
+        self.ui.choose('usagi')
         self.assertEqual(self.app.state.character, 'hachiware')
 
     def test_unchanged_refresh_skips_tk_updates_and_resize_repositions(self):

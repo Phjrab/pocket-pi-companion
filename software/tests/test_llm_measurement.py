@@ -1,7 +1,9 @@
-"""A local server trickling a partial SSE line must not evade the deadline."""
+"""Check product benchmark selection and the real loopback deadline."""
 import importlib.util
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
 from pathlib import Path
+import tempfile
 import threading
 import time
 import unittest
@@ -9,6 +11,22 @@ import unittest
 spec = importlib.util.spec_from_file_location('llm_measurement', Path(__file__).resolve().parents[1]/'scripts/measure_local_llm.py')
 measurement = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(measurement)
+
+
+class BenchmarkRosterTests(unittest.TestCase):
+    def test_override_supplies_prompts_without_extending_the_roster(self):
+        names = ('chiikawa', 'hachiware', 'usagi')
+        expected = {name: f'Fixture for {name}' for name in names}
+        source = {name: {'system_prompt': prompt} for name, prompt in expected.items()}
+        source['retired_fixture'] = {'system_prompt': 'Should never be sent'}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'personas.json'
+            path.write_text(json.dumps(source), encoding='utf-8')
+            self.assertEqual(list(measurement.benchmark_prompts(path).items()), list(expected.items()))
+            del source['usagi']
+            path.write_text(json.dumps(source), encoding='utf-8')
+            with self.assertRaises(KeyError):
+                measurement.benchmark_prompts(path)
 
 
 class DeadlineTests(unittest.TestCase):

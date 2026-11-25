@@ -1,52 +1,45 @@
-# Character personality and Usagi speech routing (2026-11-14)
+# Character personas and dialogue
 
-Base: character motions commit `dc7e4bce6f12514fbf43154c0ad625a8df4bd29e`.
-This branch preserves the concurrent Pi-validation and animation work.
+Chiikawa, Hachiware and Usagi have source-informed, unofficial Korean-language
+personas. Their prompts give them distinct ways to respond.
 
-## Personality
+- **Chiikawa** speaks gently and with a little shyness. The prompt encourages
+  kindness and one small step when it helps.
+- **Hachiware** speaks in warm, optimistic, casual Korean and can suggest a
+  concrete next step.
+- **Usagi** responds playfully with a short call and the full Korean meaning
+  in parentheses.
 
-These are source-informed **unofficial device adaptations**, not canonical dialogue.
-Only `system_prompt` enters the LLM request; tone/source metadata alone has no effect.
-Both packaged and editable default persona JSON files are synchronized.
+Both persona config files contain the same three presets. The model receives
+the selected character's `system_prompt`. The app uses `emotion_map` and
+`reactions` for stage reactions and captions. Trait references are recorded
+in the presets. [Packaged presets](../pocket_pi/config/personas.json) ·
+[Editable defaults](../config/personas.json) · [Stage reactions](INTERACTIONS.md)
 
-- Usagi: energetic, curious and playful. Short calls combined with a useful Korean
-  explanation, as explicitly requested by the user. Calls are not official translations.
-- Chiikawa: kind, cautious and sometimes tearful, but not permanently helpless.
-  Gentle support and small acts of courage, without repetitive crying or ellipses.
-- Speaki: the user-confirmed small cute meme variant, **not original Trickcal Spiki**.
-  Affectionate curious short polite Korean; occasional self-name/brief repetition is
-  an authored interpretation. Cleaning is a function, not a claimed defining personality.
+## Local and optional OpenAI dialogue
 
-Primary reference for Chiikawa/Usagi: https://www.anime-chiikawa.jp/chara.html
-Additional reference: https://www.chiikawaofficial.com/characters/
-Meme references: https://www.youtube.com/watch?v=5zg36WvWmqg and
-https://note.com/arkhnote/n/nb04955dc50a1 (secondary speech interpretation, not canon).
-The prior 2026-10-28 draft was not published; this change reworks it rather than
-claiming its earlier tests establish current model quality.
+Local text chat and configured local voice both use the character's prompt.
+Voice uses local recognition and the configured local TTS. With voice disabled,
+the voice demo uses scripted status changes. Text chat uses the local provider
+by default. To use the optional OpenAI text provider, select it in AI settings
+and register an API key. [Voice setup](VOICE_BACKENDS.md) ·
+[Conversation memory and provider data](CONVERSATION_MEMORY.md)
 
-## Explicit user-selected Usagi format
+On the local paths, the app recognizes some direct questions about sensor
+readings, audio status, visible scenes and device actions. Its reply explains
+that it cannot verify the requested observation or action in chat. General
+questions and requests about information the user supplied go to the model.
+[Three-persona dialogue verification](verification/THREE_PERSONA_DIALOGUE_20261125.md)
 
-Display/history retain the entire original reply: `야하! (좋아, 같이 해보자!)`.
-TTS receives only `야하!`. It never receives the parenthesized explanation.
-The configured vocabulary is currently short combinations of 야하 and 우라 with
-punctuation. This is deliberately small, not a claim of all canonical calls.
-One balanced ASCII parenthesis pair with non-empty meaning is required, with no
-nesting or trailing text. Invalid/no/empty parentheses, an empty call, and prose
-outside the meaning fail before TTS. There is no invented fallback response,
-empty speech call or silent full-text fallback. Other characters retain full-text TTS.
-User settings and past memory are not automatically deleted. Old replies may
-influence the model; clear that character's RAM history manually if needed.
+## Usagi reply format
 
-The actual configured TTS may pronounce these calls poorly; this is text routing,
-not an original character voice pack or voice cloning. No TTS engine/model was changed.
+For the authored example `야하! (좋아, 같이 해보자!)`, the display and
+conversation memory use the entire validated reply. Local TTS receives only
+`야하!`. Chiikawa and Hachiware use their full replies for TTS.
 
-## Validation limits
-
-Nine new tests cover distinct/synchronized presets, prompt selection/history,
-actual request system-message content and app-to-TTS routing plus malformed input.
-Full suite: 155 tests, 149 pass, four pre-existing asset failures, two skipped in
-this VM text snapshot. The unchanged base reproduced those four failures (146
- tests). compileall and diff whitespace checks pass.
-No real LLM inference, speech quality, Pi or physical display verification performed.
-Prompt instructions cannot guarantee model format compliance; invalid model output
-is deliberately not spoken. Existing demo mode remains a UI demo, not persona inference.
+Usagi's reply must start with a short call using `야하` or `우라` and put
+the complete Korean meaning inside one non-empty, balanced pair of parentheses.
+A compatible local llama.cpp server receives the Usagi grammar with model
+requests. Both text providers and the local voice path validate the reply in
+the app. A malformed reply produces an error before speech synthesis or history
+commit.

@@ -6,9 +6,9 @@ from pocket_pi.app import App
 from pocket_pi.render import Renderer
 from pocket_pi.settings import Settings
 root=Path(__file__).resolve().parents[1];out=root/'docs/demo/reactions';out.mkdir(parents=True,exist_ok=True)
-plan={10:('pointer_down',(150,100)),12:('pointer_up',(150,100)),110:('pointer_down',(100,100)),112:('pointer_move',(150,100)),114:('pointer_up',(180,100)),210:('user_text','청소해줘')}
+plan={10:('pointer_down',(150,100)),12:('pointer_up',(150,100)),110:('pointer_down',(100,100)),112:('pointer_move',(150,100)),114:('pointer_up',(180,100)),210:('doubletap',(150,100))}
 with tempfile.TemporaryDirectory() as d,patch('pocket_pi.app.time.monotonic',return_value=0) as clock:
-    s=Settings(Path(d)/'settings');s.update(character='speaki')
+    s=Settings(Path(d)/'settings');s.update(character='chiikawa')
     a=App(s,{},json.loads((root/'config/personas.json').read_text()),Renderer(root/'assets/private_characters'));frames=[];timeline=[]
     for i in range(300):
         clock.return_value=i*.05
@@ -17,5 +17,5 @@ with tempfile.TemporaryDirectory() as d,patch('pocket_pi.app.time.monotonic',ret
         if i in (0,25,120,220,295):
             frames[-1].save(out/f'frame-{i:03d}.png');timeline.append({'seconds':i*.05,'emotion':a.state.emotion,'touch_lock':bool(a.clean_until)})
     frames[0].save(out/'preview.gif',save_all=True,append_images=frames[1:],duration=50,loop=0)
-    (out/'timeline.json').write_text(json.dumps({'input':'synthetic pointer and user transcript, not microphone recording','events':plan,'snapshots':timeline},ensure_ascii=False,indent=2))
+    (out/'timeline.json').write_text(json.dumps({'input':'synthetic pointer and double-tap input','events':plan,'snapshots':timeline},ensure_ascii=False,indent=2))
     a.close()

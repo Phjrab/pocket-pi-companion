@@ -10,7 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-CHARACTERS = ('chiikawa', 'usagi', 'speaki', 'hachiware', 'kurimanju')
+CHARACTERS = ('chiikawa', 'hachiware', 'usagi')
 VENDOR = ('three.module.js', 'GLTFLoader.js', 'BufferGeometryUtils.js')
 
 
@@ -78,7 +78,7 @@ def handler_for(payloads):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--asset-root', required=True, type=Path,
-                        help='Reviewed extracted root containing five GLBs and viewer/vendor')
+                        help='Reviewed extracted root containing three GLBs and viewer/vendor')
     parser.add_argument('--port', type=int, default=8765)
     args = parser.parse_args()
     try:

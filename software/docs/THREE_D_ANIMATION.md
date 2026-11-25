@@ -2,7 +2,8 @@
 
 ## Supplied clips
 
-The November 25 review read the animation channels in the five GLBs from the
+The November 25 review read the animation channels in the private GLB archive.
+The three currently supported GLBs come from the
 private Volume v3 archive (SHA-256
 `de37f2e740422928b418bf5271f9d3211d56a0d6144c68818f920c29c1f5fc4d`).
 
@@ -10,9 +11,7 @@ private Volume v3 archive (SHA-256
 | --- | --- | --- |
 | Chiikawa | `c152b9315aaf` | Idle, Listen, Talk, Sleep, Wave, Hop |
 | Usagi | `79ac8c9a8a1f` | Idle, Listen, Talk, Sleep, Wave, Hop |
-| Speaki | `4b8af702f3b4` | Idle, Listen, Talk, Sleep, Wave, Hop |
 | Hachiware | `e135331f5a81` | Idle, Listen, Talk, Sleep, Wave, Hop |
-| Kurimanju | `6db8505b3974` | Idle, Listen, Talk, Sleep, Wave, Hop |
 
 Each listed clip has 28 channels and a maximum input time of about 3.042
 seconds. Three.js loads and resolves the named clips from each actual GLB.
@@ -85,11 +84,11 @@ node software/tests/test_three_d_diagnostics.cjs
 node software/tests/test_three_d_shortcuts.cjs
 ```
 
-The local Chromium WebGL smoke used the actual five GLBs, a temporary
+The historical November 25 Chromium WebGL smoke used the then-current set of five GLBs, a temporary
 browser profile and the local viewer server. It reproduced touch → Wave
 on the baseline and touch → Idle after the change, then verified explicit
 Wave, automatic return to Idle without replay, Hop cancellation, Listen,
 Think fallback, Talk, the time-zero static pose, animation resumption,
-Sleep and loading all five characters. This exercise covers the adapter
+Sleep and loading the then-current model set. This historical exercise covers the adapter
 and viewer protocol. The shared Tk action wiring and Pi display are
 separate integration checks.

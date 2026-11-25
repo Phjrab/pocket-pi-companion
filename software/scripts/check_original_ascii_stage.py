@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare the original Chiikawa export and the presentation adapter in one Chromium tab."""
+"""Compare a creator export and the presentation adapter in one Chromium tab."""
 import argparse
 import base64
 from contextlib import closing, contextmanager
@@ -8,23 +8,32 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import secrets
+import re
 from statistics import median
 import subprocess
 import sys
 import tempfile
 import threading
 import time
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from pocket_pi.original_ascii import HTML_SHA256, ZIP_SHA256, reference_routes
+from pocket_pi.original_ascii import CHARACTERS, HTML_SHA256_BY_CHARACTER, ZIP_SHA256, reference_routes
 
-SOURCE = 'reference/chiikawa/index.html'
 STAGE = 'reference-stage/index.html'
+# Match the embedded host's restrictions for the wrapper and creator iframe.
+WRAPPER_CSP = ("default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+               "connect-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; "
+               "frame-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
+EXPORT_CSP = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
+              "img-src data: blob:; font-src data:; base-uri 'none'; "
+              "frame-ancestors 'self'; form-action 'none'")
 FRAMES = {
     'initial': 0, 'forming': 30, 'front': 72, 'blink': 93, 'side': 160,
     'back': 174, 'hop': 235, 'landing': 245, 'arms': 351, 'expression': 380,
+    'loop-end': 419, 'loop-restart': 0, 'loop-next': 1,
 }
 
 COMPARE = r"""
@@ -80,7 +89,7 @@ async (label, frame) => {
 
 
 @contextmanager
-def server_for(routes):
+def server_for(routes, source):
     token = secrets.token_hex(16)
 
     class Handler(BaseHTTPRequestHandler):
@@ -93,16 +102,14 @@ def server_for(routes):
             if self.headers.get('Host') != f'127.0.0.1:{self.server.server_port}' or not request.path.startswith(prefix):
                 return self.send_error(404)
             route = request.path[len(prefix):]
-            if route not in routes or request.query not in (('', 'export') if route == SOURCE else ('',)):
+            if route not in routes or request.query != ('export' if route == source else ''):
                 return self.send_error(404)
             mime, data = routes[route]
             self.send_response(200)
             self.send_header('Content-Type', mime)
             self.send_header('Content-Length', str(len(data)))
             self.send_header('X-Content-Type-Options', 'nosniff')
-            csp = ("default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; "
-                   "frame-src 'self'; frame-ancestors 'self'; base-uri 'none'")
-            self.send_header('Content-Security-Policy', csp)
+            self.send_header('Content-Security-Policy', EXPORT_CSP if route == source else WRAPPER_CSP)
             self.end_headers()
             self.wfile.write(data)
 
@@ -117,14 +124,18 @@ def server_for(routes):
 
 
 @contextmanager
-def browser(chromium, root, url, stderr, viewport):
+def browser(chromium, root, url, stderr, viewport, *, headed=False):
     import websocket  # QA dependency only.
 
-    process = subprocess.Popen([
-        str(chromium), '--headless', '--disable-background-networking', '--no-first-run',
+    command = [str(chromium)]
+    if not headed:
+        command.append('--headless')
+    command.extend((
+        '--disable-background-networking', '--no-proxy-server', '--no-first-run',
         '--no-default-browser-check', '--remote-debugging-port=0', f'--user-data-dir={root}',
-        f'--window-size={viewport[0]},{viewport[1]}', url,
-    ], stdout=subprocess.DEVNULL, stderr=stderr)
+        f'--window-size={viewport[0]},{viewport[1]}', 'about:blank',
+    ))
+    process = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=stderr)
     try:
         deadline = time.monotonic() + 15
         while time.monotonic() < deadline:
@@ -133,7 +144,8 @@ def browser(chromium, root, url, stderr, viewport):
             try:
                 port = (root / 'DevToolsActivePort').read_text().splitlines()[0]
                 with urlopen(f'http://127.0.0.1:{int(port)}/json/list', timeout=1) as response:
-                    tab = next(t for t in json.load(response) if t['url'] == url)
+                    tab = next(t for t in json.load(response)
+                               if t['type'] == 'page' and t['url'] == 'about:blank')
                 break
             except (OSError, IndexError, ValueError, StopIteration):
                 time.sleep(.1)
@@ -142,12 +154,10 @@ def browser(chromium, root, url, stderr, viewport):
         with closing(websocket.create_connection(tab['webSocketDebuggerUrl'], suppress_origin=True, timeout=35)) as socket:
             request = 0
 
-            def evaluate(expression):
+            def send(method, params=None):
                 nonlocal request
                 request += 1
-                socket.send(json.dumps({'id': request, 'method': 'Runtime.evaluate',
-                                        'params': {'expression': expression, 'awaitPromise': True,
-                                                   'returnByValue': True}}))
+                socket.send(json.dumps({'id': request, 'method': method, 'params': params or {}}))
                 while True:
                     message = json.loads(socket.recv())
                     if message.get('id') == request:
@@ -155,9 +165,29 @@ def browser(chromium, root, url, stderr, viewport):
                 value = message.get('result', {})
                 if 'error' in message or 'exceptionDetails' in value:
                     raise RuntimeError(json.dumps(value.get('exceptionDetails', message.get('error'))))
-                return value['result']['value']
+                return value
 
-            yield evaluate
+            def evaluate(expression):
+                return send('Runtime.evaluate', {'expression': expression, 'awaitPromise': True,
+                                                 'returnByValue': True})['result']['value']
+
+            send('Page.enable')
+            navigation = send('Page.navigate', {'url': url})
+            if navigation.get('errorText') or navigation.get('isDownload'):
+                raise RuntimeError(f'Chromium rejected stage navigation: {navigation}')
+            if headed:
+                send('Page.bringToFront')
+            try:
+                yield evaluate
+            finally:
+                # Let Chromium flush and close its profile before the temporary
+                # directory is removed. Some helpers outlive SIGTERM on macOS.
+                if process.poll() is None:
+                    try:
+                        socket.send(json.dumps({'id': request + 1, 'method': 'Browser.close'}))
+                        process.wait(timeout=5)
+                    except (OSError, websocket.WebSocketException, subprocess.TimeoutExpired):
+                        pass
     finally:
         if process.poll() is None:
             process.terminate()
@@ -168,19 +198,65 @@ def browser(chromium, root, url, stderr, viewport):
                 process.wait(timeout=5)
 
 
-def wait_for_stage(js):
+def wait_for_document(js, url):
     deadline = time.monotonic() + 15
+    observed = None
     while time.monotonic() < deadline:
         try:
-            ready = js('window.pocketReferenceStage ? window.pocketReferenceStage.ready : null')
+            observed = js('''({url: document.URL, readyState: document.readyState,
+                wrapperScript: !!document.querySelector('script[src="stage.js"]'),
+                stageCanvas: !!document.getElementById('reference-art'),
+                adapter: !!window.pocketReferenceStage})''')
         except RuntimeError as error:
             if 'Execution context was destroyed' not in str(error):
                 raise
         else:
-            if ready is not None:
-                return ready
+            if (observed['url'] == url and observed['readyState'] != 'loading'
+                    and observed['wrapperScript'] and observed['stageCanvas'] and observed['adapter']):
+                return observed
         time.sleep(.05)
-    raise TimeoutError('Stage script did not publish its startup state')
+    raise TimeoutError(f'Chromium did not load the stage document: {observed}')
+
+
+def original_documents(js, source_url):
+    # Inspect the executed DOM, not DevTools' listed navigation target.
+    documents = js('''Array.from(document.querySelectorAll('iframe'), frame => {
+      const page = frame.contentDocument, view = frame.contentWindow;
+      return {url: page?.URL ?? null, drawing: !!page?.getElementById('drawing'),
+        art: !!page?.getElementById('art'), frame: typeof view?.frame === 'function',
+        totalFrames: view?.TOTAL_FRAMES ?? null};
+    })''')
+    if len(documents) != 2 or any(row != {
+            'url': source_url, 'drawing': True, 'art': True, 'frame': True, 'totalFrames': 420,
+    } for row in documents):
+        raise RuntimeError(f'Original document URL or scripts differ: {documents}')
+    return documents
+
+
+def check_routes(base, source, character):
+    with urlopen(base + STAGE, timeout=5) as response:
+        if response.headers.get('Content-Security-Policy') != WRAPPER_CSP:
+            raise RuntimeError('Incorrect stage CSP')
+    with urlopen(base + source + '?export', timeout=5) as response:
+        if response.headers.get('Content-Security-Policy') != EXPORT_CSP:
+            raise RuntimeError('Incorrect creator export CSP')
+        raw = response.read()
+    if hashlib.sha256(raw).hexdigest() != HTML_SHA256_BY_CHARACTER[character]:
+        raise RuntimeError('HTTP source bytes do not match the reviewed creator HTML')
+    for path in (source, source + '?export=1', STAGE + '?export',
+                 *(f'reference/{name}/index.html?export' for name in CHARACTERS if name != character)):
+        try:
+            with urlopen(base + path, timeout=5):
+                raise RuntimeError(f'Unexpected QA route: {path}')
+        except HTTPError as error:
+            if error.code != 404:
+                raise
+    dimensions = [int(re.search(rb'\b' + name + rb'\s*=\s*(\d+)', raw)[1])
+                  for name in (b'COLS', b'ROWS', b'CW', b'CH')]
+    if dimensions != ([180, 111, 6, 10] if character == 'usagi' else [154, 93, 7, 12]):
+        raise RuntimeError(f'Unexpected creator grid/cells: {dimensions}')
+    return {'wrapper_csp': WRAPPER_CSP, 'export_csp': EXPORT_CSP,
+            'rejects_unreviewed_routes': True, 'grid': dimensions[:2], 'cell': dimensions[2:]}
 
 
 def main(argv=None):
@@ -188,33 +264,50 @@ def main(argv=None):
     for name in ('root', 'chromium', 'output'):
         parser.add_argument('--'+name, type=Path, required=True)
     parser.add_argument('--size', type=int, nargs=2, default=[960, 720])
+    parser.add_argument('--headed', action='store_true', help='Show the isolated QA window in the desktop session')
+    parser.add_argument('--character', choices=CHARACTERS, default='chiikawa')
     args = parser.parse_args(argv)
-    routes = reference_routes(args.root)
+    source = f'reference/{args.character}/index.html'
+    routes = reference_routes(args.root, character=args.character)
     args.output.mkdir(mode=0o700, parents=True, exist_ok=False)
-    result = {'zip_sha256': ZIP_SHA256, 'source_html_sha256': HTML_SHA256, 'frames': []}
-    with server_for(routes) as base, tempfile.TemporaryDirectory(prefix='original-ascii-chrome-') as profile, \
+    result = {'zip_sha256': ZIP_SHA256, 'source_html_sha256': HTML_SHA256_BY_CHARACTER[args.character],
+              'character': args.character,
+              'headed': args.headed, 'frames': []}
+    with server_for(routes, source) as base, tempfile.TemporaryDirectory(prefix='original-ascii-chrome-') as profile, \
             (args.output / 'chromium.log').open('w') as log, \
-            browser(args.chromium.resolve(strict=True), Path(profile), base + STAGE, log, args.size) as js:
-        result['startup'] = wait_for_stage(js)
+            browser(args.chromium.resolve(strict=True), Path(profile), base + STAGE, log,
+                    args.size, headed=args.headed) as js:
+        result['routes'] = check_routes(base, source, args.character)
+        result['stage_document'] = wait_for_document(js, base + STAGE)
+        result['startup'] = js('window.pocketReferenceStage.ready')
+        if result['startup']['character'] != args.character:
+            raise RuntimeError('The browser loaded the wrong character')
         result['browser'] = js('''({
             userAgent: navigator.userAgent, dpr: devicePixelRatio,
             viewport: [innerWidth, innerHeight],
             bounds: document.querySelector("canvas").getBoundingClientRect().toJSON(),
             fonts: document.fonts.status, fit: getComputedStyle(document.querySelector("canvas")).objectFit
         })''')
-        js('''new Promise((resolve, reject) => {
+        load_original = '''src => new Promise((resolve, reject) => {
             const frame = document.createElement("iframe"); frame.id = "qa-original";
             const timer = setTimeout(() => reject(Error("Independent original load timeout")), 15000);
             frame.onload = async () => {
-                clearTimeout(timer);
-                await frame.contentDocument.fonts.ready;
-                if (typeof frame.contentWindow.frame !== "function") reject(Error("Original export API missing"));
-                else resolve(true);
+                try {
+                    await frame.contentDocument.fonts.ready;
+                    if (typeof frame.contentWindow.frame !== "function") throw Error("Original export API missing");
+                    resolve(true);
+                } catch (error) { reject(error); }
+                finally { clearTimeout(timer); }
             };
-            frame.src = "../reference/chiikawa/index.html?export";
+            frame.src = src;
             document.body.appendChild(frame);
-        })''')
+        })'''
+        source_url = base + source + '?export'
+        js(f'({load_original})({json.dumps(source_url)})')
+        result['original_documents'] = original_documents(js, source_url)
         for label, index in FRAMES.items():
+            if args.character == 'usagi' and label == 'expression':
+                label = 'banner'
             row = js(f'({COMPARE})({json.dumps(label)},{index})')
             for name in ('actual', 'expected'):
                 key = row.pop(name)

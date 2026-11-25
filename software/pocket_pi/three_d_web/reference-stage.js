@@ -1,10 +1,15 @@
 "use strict";
 
 (() => {
+  const character = document.body.dataset.character;
+  const names = { chiikawa: "Chiikawa", hachiware: "Hachiware", usagi: "Usagi" };
+  if (!Object.hasOwn(names, character)) throw new Error("Unsupported original ASCII character");
+  document.title = `Original ${names[character]} ASCII · miya__dev`;
   const FPS = 30;
   const TOTAL = 420;
   const CROP = Object.freeze([0, 80, 1080, 1152]);
   const canvas = document.getElementById("reference-art");
+  canvas.setAttribute("aria-label", `${names[character]} ASCII animation by miya__dev`);
   const output = canvas.getContext("2d", { alpha: false });
   const iframe = document.createElement("iframe");
   iframe.title = "Original creator export page";
@@ -73,7 +78,7 @@
   }
 
   function diagnostics() {
-    return { character: "chiikawa", ready: firstFrameMs !== null && error === null,
+    return { character, ready: firstFrameMs !== null && error === null,
       error, sourceFps: FPS, totalFrames: TOTAL, frame: lastFrame, frames, skippedFrames,
       firstFrameMs, sourceMs, copyMs, intervalMs, playing, displayDecorations: 'disabled',
       canvasSize: [canvas.width, canvas.height] };
@@ -94,7 +99,7 @@
         }
         source = page.getElementById("stage");
         if (!source || source.width !== 1080 || source.height !== 1920) {
-          throw new Error("Unexpected original Chiikawa canvas dimensions");
+          throw new Error("Unexpected original canvas dimensions");
         }
         await page.fonts.ready;
         if (error !== null) return;
@@ -116,7 +121,7 @@
         clearTimeout(timer);
       }
     }, { once: true });
-    iframe.src = "../reference/chiikawa/index.html?export";
+    iframe.src = `../reference/${character}/index.html?export`;
     document.body.appendChild(iframe);
   });
 

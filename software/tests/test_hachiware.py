@@ -11,12 +11,13 @@ ROOT=Path(__file__).resolve().parents[1]
 ASSETS=ROOT/'assets/private_characters'
 
 class HachiwareTests(unittest.TestCase):
-    def test_four_character_cycle(self):
+    def test_three_character_cycle(self):
         c=Companion()
         seen=[]
         for _ in CHARACTERS:
             seen.append(c.character);c.event('next',0)
-        self.assertEqual(seen,list(CHARACTERS));self.assertIn('hachiware',seen)
+        self.assertEqual(seen, ['usagi', 'chiikawa', 'hachiware'])
+        self.assertEqual(set(seen), set(CHARACTERS))
         self.assertEqual(c.character,'usagi')
 
     def test_settings_and_favorites(self):
@@ -28,7 +29,9 @@ class HachiwareTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             a=App(Settings(Path(d)/'settings.json'),{},json.loads((ROOT/'config/personas.json').read_text()),Renderer(ASSETS))
             try:
-                for _ in range(3):a.event('next')
+                a.event('next')
+                self.assertEqual(a.state.character, 'chiikawa')
+                a.event('next')
                 self.assertEqual(a.state.character,'hachiware')
                 self.assertIn('hachiware',a.memories)
                 a.selected=MENU_KEYS.index('character');a.change()

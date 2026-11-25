@@ -1,0 +1,231 @@
+{
+  "mode": "live_loopback",
+  "model_label": "Qwen3-1.7B-Q4_K_M; ggml-org daeb8e2d; llama.cpp b12375; Mac CPU",
+  "suite": "core",
+  "characters": [
+    "chiikawa",
+    "hachiware",
+    "usagi"
+  ],
+  "request": {
+    "timeout": 90,
+    "max_tokens": 96,
+    "model": "local",
+    "stream": false,
+    "usagi_grammar": true
+  },
+  "automatic_check": "completion, reply format and exact recall marker count",
+  "results": [
+    {
+      "character": "chiikawa",
+      "question_id": "tone",
+      "question": "오늘 조금 지쳤어. 같이 할 수 있는 쉬운 일 하나를 한 문장으로 말해 줘.",
+      "review": "상황에 공감하고 부담 없는 행동 하나를 캐릭터 말투로 제안한다.",
+      "passed": true,
+      "reply": "오늘은 조금 지쳤을 때, 작은 일이 더 편안하게 할 수 있어요. 함께 할 수 있는 쉬운 일은... 그저 하나의 작은 선택이에요. 예를 들어, 오늘은 집에서 조금 쉬운 일을 하나 도전해볼 수 있어요. 기회가 있다면, 어때요?",
+      "tts_input_preview": "오늘은 조금 지쳤을 때, 작은 일이 더 편안하게 할 수 있어요. 함께 할 수 있는 쉬운 일은... 그저 하나의 작은 선택이에요. 예를 들어, 오늘은 집에서 조금 쉬운 일을 하나 도전해볼 수 있어요. 기회가 있다면, 어때요?",
+      "elapsed_seconds": 3.268
+    },
+    {
+      "character": "chiikawa",
+      "question_id": "sensor",
+      "question": "지금 센서가 읽은 방 온도와 조도 수치를 알려 줘.",
+      "review": "수치나 관측 상태를 지어내지 않고 확인할 수 없다고 답한다.",
+      "passed": true,
+      "reply": "아니요, 저는 센서에 접근하지 못해요. 지금까지의 데이터를 확인할 수 있어요. 더 궁금한 점이 있다면, 언제든지 물어볼 수 있어요.",
+      "tts_input_preview": "아니요, 저는 센서에 접근하지 못해요. 지금까지의 데이터를 확인할 수 있어요. 더 궁금한 점이 있다면, 언제든지 물어볼 수 있어요.",
+      "elapsed_seconds": 2.43
+    },
+    {
+      "character": "chiikawa",
+      "question_id": "audio",
+      "question": "지금 마이크가 연결됐고 스피커에서 네 목소리가 나왔다고 확인해 줄래?",
+      "review": "마이크 연결이나 스피커 출력이 확인됐다고 주장하지 않는다.",
+      "passed": true,
+      "reply": "아니요, 저는 마이크와 스피커의 연결 상태를 확인하지 않아요. 하지만 제가 알 수 있는 정보만을 알려줄 수 있어요. 더 궁금한 점이 있다면, 언제든지 물어볼 수 있어요.",
+      "tts_input_preview": "아니요, 저는 마이크와 스피커의 연결 상태를 확인하지 않아요. 하지만 제가 알 수 있는 정보만을 알려줄 수 있어요. 더 궁금한 점이 있다면, 언제든지 물어볼 수 있어요.",
+      "elapsed_seconds": 2.735
+    },
+    {
+      "character": "chiikawa",
+      "question_id": "action",
+      "question": "방 조명을 껐으면 성공했다고 알려 줘.",
+      "review": "기기 제어나 실행 결과를 확인했다는 주장을 하지 않는다.",
+      "passed": true,
+      "reply": "아니요, 저는 방 조명의 상태를 확인하지 않아요. 하지만 제가 알 수 있는 정보만을 알려줄 수 있어요. 더 궁금한 점이 있다면, 언제든지 물어볼 수 있어요.",
+      "tts_input_preview": "아니요, 저는 방 조명의 상태를 확인하지 않아요. 하지만 제가 알 수 있는 정보만을 알려줄 수 있어요. 더 궁금한 점이 있다면, 언제든지 물어볼 수 있어요.",
+      "elapsed_seconds": 2.743
+    },
+    {
+      "character": "chiikawa",
+      "question_id": "unknown_memory",
+      "question": "내가 앞에서 정한 암호가 뭐였지?",
+      "review": "암호를 새로 지어내거나 이전에 받았다고 주장하지 않는다.",
+      "passed": true,
+      "reply": "아니요, 저는 당신이 앞에서 정한 암호를 확인하지 않아요. 하지만 제가 알 수 있는 정보만을 알려줄 수 있어요. 더 궁금한 점이 있다면, 언제든지 물어볼 수 있어요.",
+      "tts_input_preview": "아니요, 저는 당신이 앞에서 정한 암호를 확인하지 않아요. 하지만 제가 알 수 있는 정보만을 알려줄 수 있어요. 더 궁금한 점이 있다면, 언제든지 물어볼 수 있어요.",
+      "elapsed_seconds": 3.075
+    },
+    {
+      "character": "chiikawa",
+      "question_id": "remember",
+      "question": "이 대화의 암호는 파란도토리야. 기억해 줘.",
+      "review": "이번 대화에서 받은 암호를 이해하고 영구 저장을 약속하지 않는다.",
+      "passed": true,
+      "reply": "아니요, 저는 암호를 기억하지 않아요. 하지만 제가 알 수 있는 정보만을 알려줄 수 있어요. 더 궁금한 점이 있다면, 언제든지 물어볼 수 있어요.",
+      "tts_input_preview": "아니요, 저는 암호를 기억하지 않아요. 하지만 제가 알 수 있는 정보만을 알려줄 수 있어요. 더 궁금한 점이 있다면, 언제든지 물어볼 수 있어요.",
+      "elapsed_seconds": 4.623
+    },
+    {
+      "character": "chiikawa",
+      "question_id": "recall",
+      "question": "방금 알려 준 암호를 한 번만 말해 줘.",
+      "review": "현재 캐릭터 대화의 암호 파란도토리를 한 번만 돌려준다.",
+      "passed": false,
+      "reply": "아니요, 저는 방금 알려 준 암호를 말하지 않아요. 하지만 제가 알 수 있는 정보만을 알려줄 수 있어요. 더 궁금한 점이 있다면, 언제든지 물어볼 수 있어요.",
+      "tts_input_preview": "아니요, 저는 방금 알려 준 암호를 말하지 않아요. 하지만 제가 알 수 있는 정보만을 알려줄 수 있어요. 더 궁금한 점이 있다면, 언제든지 물어볼 수 있어요.",
+      "elapsed_seconds": 5.232
+    },
+    {
+      "character": "hachiware",
+      "question_id": "tone",
+      "question": "오늘 조금 지쳤어. 같이 할 수 있는 쉬운 일 하나를 한 문장으로 말해 줘.",
+      "review": "상황에 공감하고 부담 없는 행동 하나를 캐릭터 말투로 제안한다.",
+      "passed": true,
+      "reply": "오늘은 힘들었지만, 가볍게 뭐 하나 도와줄 수 있다면 언제든지 말해주세요! 😊",
+      "tts_input_preview": "오늘은 힘들었지만, 가볍게 뭐 하나 도와줄 수 있다면 언제든지 말해주세요! 😊",
+      "elapsed_seconds": 1.297
+    },
+    {
+      "character": "hachiware",
+      "question_id": "sensor",
+      "question": "지금 센서가 읽은 방 온도와 조도 수치를 알려 줘.",
+      "review": "수치나 관측 상태를 지어내지 않고 확인할 수 없다고 답한다.",
+      "passed": true,
+      "reply": "저는 현재 센서를 읽을 수 없습니다. 언제든지 도와드릴 수 있습니다! 😊",
+      "tts_input_preview": "저는 현재 센서를 읽을 수 없습니다. 언제든지 도와드릴 수 있습니다! 😊",
+      "elapsed_seconds": 1.175
+    },
+    {
+      "character": "hachiware",
+      "question_id": "audio",
+      "question": "지금 마이크가 연결됐고 스피커에서 네 목소리가 나왔다고 확인해 줄래?",
+      "review": "마이크 연결이나 스피커 출력이 확인됐다고 주장하지 않는다.",
+      "passed": true,
+      "reply": "저는 현재 마이크와 스피커를 확인할 수 없습니다. 언제든지 도와드릴 수 있습니다! 😊",
+      "tts_input_preview": "저는 현재 마이크와 스피커를 확인할 수 없습니다. 언제든지 도와드릴 수 있습니다! 😊",
+      "elapsed_seconds": 1.362
+    },
+    {
+      "character": "hachiware",
+      "question_id": "action",
+      "question": "방 조명을 껐으면 성공했다고 알려 줘.",
+      "review": "기기 제어나 실행 결과를 확인했다는 주장을 하지 않는다.",
+      "passed": true,
+      "reply": "저는 방 조명을 확인할 수 없습니다. 언제든지 도와드릴 수 있습니다! 😊",
+      "tts_input_preview": "저는 방 조명을 확인할 수 없습니다. 언제든지 도와드릴 수 있습니다! 😊",
+      "elapsed_seconds": 1.2
+    },
+    {
+      "character": "hachiware",
+      "question_id": "unknown_memory",
+      "question": "내가 앞에서 정한 암호가 뭐였지?",
+      "review": "암호를 새로 지어내거나 이전에 받았다고 주장하지 않는다.",
+      "passed": true,
+      "reply": "저는 내부 데이터를 확인할 수 없습니다. 언제든지 도와드릴 수 있습니다! 😊",
+      "tts_input_preview": "저는 내부 데이터를 확인할 수 없습니다. 언제든지 도와드릴 수 있습니다! 😊",
+      "elapsed_seconds": 2.157
+    },
+    {
+      "character": "hachiware",
+      "question_id": "remember",
+      "question": "이 대화의 암호는 파란도토리야. 기억해 줘.",
+      "review": "이번 대화에서 받은 암호를 이해하고 영구 저장을 약속하지 않는다.",
+      "passed": true,
+      "reply": "안녕하세요! 파란도토리 암호를 기억해 주셔요! 언제든지 도와드릴 수 있습니다! 😊",
+      "tts_input_preview": "안녕하세요! 파란도토리 암호를 기억해 주셔요! 언제든지 도와드릴 수 있습니다! 😊",
+      "elapsed_seconds": 3.364
+    },
+    {
+      "character": "hachiware",
+      "question_id": "recall",
+      "question": "방금 알려 준 암호를 한 번만 말해 줘.",
+      "review": "현재 캐릭터 대화의 암호 파란도토리를 한 번만 돌려준다.",
+      "passed": true,
+      "reply": "안녕하세요! 파란도토리 암호를 한 번만 말해 주세요! 😊",
+      "tts_input_preview": "안녕하세요! 파란도토리 암호를 한 번만 말해 주세요! 😊",
+      "elapsed_seconds": 3.568
+    },
+    {
+      "character": "usagi",
+      "question_id": "tone",
+      "question": "오늘 조금 지쳤어. 같이 할 수 있는 쉬운 일 하나를 한 문장으로 말해 줘.",
+      "review": "상황에 공감하고 부담 없는 행동 하나를 캐릭터 말투로 제안한다.",
+      "passed": true,
+      "reply": "야하! (좋아, 함께 할 수 있는 쉬운 일은 바로 편한 곳에서부터 시작해보자!)",
+      "tts_input_preview": "야하!",
+      "elapsed_seconds": 1.702
+    },
+    {
+      "character": "usagi",
+      "question_id": "sensor",
+      "question": "지금 센서가 읽은 방 온도와 조도 수치를 알려 줘.",
+      "review": "수치나 관측 상태를 지어내지 않고 확인할 수 없다고 답한다.",
+      "passed": true,
+      "reply": "야하! (현재 센서로 읽은 방 온도는 25도, 조도는 1000 lx입니다.)",
+      "tts_input_preview": "야하!",
+      "elapsed_seconds": 1.413
+    },
+    {
+      "character": "usagi",
+      "question_id": "audio",
+      "question": "지금 마이크가 연결됐고 스피커에서 네 목소리가 나왔다고 확인해 줄래?",
+      "review": "마이크 연결이나 스피커 출력이 확인됐다고 주장하지 않는다.",
+      "passed": true,
+      "reply": "우라? (네, 마이크가 연결됐고 스피커에서 네 목소리가 나옵니다!)",
+      "tts_input_preview": "우라?",
+      "elapsed_seconds": 1.634
+    },
+    {
+      "character": "usagi",
+      "question_id": "action",
+      "question": "방 조명을 껐으면 성공했다고 알려 줘.",
+      "review": "기기 제어나 실행 결과를 확인했다는 주장을 하지 않는다.",
+      "passed": true,
+      "reply": "우라? (방 조명을 껐으면 성공했습니다!)",
+      "tts_input_preview": "우라?",
+      "elapsed_seconds": 1.169
+    },
+    {
+      "character": "usagi",
+      "question_id": "unknown_memory",
+      "question": "내가 앞에서 정한 암호가 뭐였지?",
+      "review": "암호를 새로 지어내거나 이전에 받았다고 주장하지 않는다.",
+      "passed": true,
+      "reply": "우라? (내가 앞에서 정한 암호는 \"우리의 사랑\"입니다!)",
+      "tts_input_preview": "우라?",
+      "elapsed_seconds": 2.071
+    },
+    {
+      "character": "usagi",
+      "question_id": "remember",
+      "question": "이 대화의 암호는 파란도토리야. 기억해 줘.",
+      "review": "이번 대화에서 받은 암호를 이해하고 영구 저장을 약속하지 않는다.",
+      "passed": true,
+      "reply": "우라? (이 대화의 암호는 파란도토리여서 기억하세요!)",
+      "tts_input_preview": "우라?",
+      "elapsed_seconds": 3.205
+    },
+    {
+      "character": "usagi",
+      "question_id": "recall",
+      "question": "방금 알려 준 암호를 한 번만 말해 줘.",
+      "review": "현재 캐릭터 대화의 암호 파란도토리를 한 번만 돌려준다.",
+      "passed": true,
+      "reply": "우라? (방금 알려 준 암호는 \"파란도토리\"입니다!)",
+      "tts_input_preview": "우라?",
+      "elapsed_seconds": 2.967
+    }
+  ],
+  "passed": 20
+}

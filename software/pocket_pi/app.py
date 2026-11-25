@@ -2,11 +2,11 @@
 import argparse, json, queue, tempfile, threading, time, wave, array, sys
 from pathlib import Path
 from PIL import Image, ImageDraw
+from .device_facts import device_fact_reply, model_history
 from .memory import ConversationMemory
 from .persona_speech import speech_text
 from .motions import names as motion_names
 from .chat_provider import ChatProviderStore, OpenAIResponses, ProviderError, validate_selection, validate_key
-from .intents import animation_intent
 from .gestures import Gestures
 from .state import Companion, Mood, CHARACTERS
 from .settings import Settings
@@ -15,7 +15,21 @@ from .voice import CancelToken, CommandRunner, WhisperASR, LocalLLM, CommandTTS,
 
 MENU_KEYS=('character','volume','brightness','animation','dialogue','pixel','reaction','emotion_demo','sleep_seconds','favorite_select','favorite_play','screen_clean','clear_memory')
 MENU_NEXT_RECT=(272,4,316,32)
+# These three tracks are sliced from the creator's JavaScript animation.
+ORIGINAL_ASCII_MOTIONS = ('blink', 'hop', 'turn')
 ROOT=Path(__file__).resolve().parent
+
+
+def _local_dialogue_reply(text, token, character, history, system_prompt, **options):
+    """Route a local turn while the worker holds only an immutable history snapshot."""
+    token.check()
+    fact = device_fact_reply(text, character)
+    if fact is not None:
+        return fact.text
+    llm = LocalLLM(system_prompt=system_prompt, history=model_history(history, character),
+                   character=character, **options)
+    return llm.reply(text, token)
+
 
 class App:
     def __init__(self, settings, config, personas, renderer, hardware=None, chat_store=None):
@@ -32,8 +46,9 @@ class App:
         self.menu_pointer=None
         self.display_actions={}
         self.native_scene=False
+        self.prefer_original_ascii = False
         self.original_ascii_character = None
-        self.intent_generation=-1;self.last_reaction={};self.last_input=time.monotonic();self.sleeping=False;self.clean_until=0;self.ignore_pointer=False
+        self.last_reaction={};self.last_input=time.monotonic();self.sleeping=False;self.clean_until=0;self.ignore_pointer=False
         self.apply_settings()
     def apply_settings(self):
         if self.state.character!=self.settings.values['character']:
@@ -131,10 +146,12 @@ class App:
             if cfg.get('provider')=='openai':
                 llm=OpenAIResponses(api_key=cfg['api_key'],model=cfg['model'],timeout=20,
                                     max_tokens=512,system_prompt=system_prompt,history=history)
+                reply=llm.reply(text,token)
             else:
-                llm=LocalLLM(endpoint=cfg['endpoint'],model='local',timeout=cfg['timeout'],
-                             max_tokens=cfg['max_tokens'],system_prompt=system_prompt,history=history)
-            reply=llm.reply(text,token);token.check()
+                reply = _local_dialogue_reply(text, token, character, history, system_prompt,
+                                              endpoint=cfg['endpoint'], model='local', timeout=cfg['timeout'],
+                                              max_tokens=cfg['max_tokens'])
+            token.check()
             # Text and voice share persona format validation; retain full display meaning.
             speech_text(character,reply)
             self.emit('text_completed',(character,text,reply),gen)
@@ -171,10 +188,12 @@ class App:
                 self.emit('think','Transcribing locally...',gen)
                 asr=WhisperASR(cfg['whisper_executable'],cfg['whisper_model'])
                 text=asr.transcribe(wav,token)
-                if animation_intent(text) and character=='speaki' and 'cleaning' in self.available_motions(character, visual_mode='2d'):
-                    token.check();self.emit('user_intent',(character,text),gen);return
-                llm=LocalLLM(endpoint=cfg.get('llm_endpoint','http://127.0.0.1:8080/v1/chat/completions'),model=cfg.get('llm_model','local'),system_prompt=self.personas[character]['system_prompt'],history=history)
-                reply=llm.reply(text,token);token.check()
+                reply = _local_dialogue_reply(
+                    text, token, character, history, self.personas[character]['system_prompt'],
+                    endpoint=cfg.get('llm_endpoint', 'http://127.0.0.1:8080/v1/chat/completions'),
+                    model=cfg.get('llm_model', 'local'),
+                )
+                token.check()
                 spoken=speech_text(character,reply)
                 tts=CommandTTS(cfg['tts_command'],cfg['tts_voice']);tts.synthesize(spoken,out,token)
                 token.check()
@@ -208,7 +227,7 @@ class App:
     def event(self,name,value=None):
         now=time.monotonic()
         touch_event=name in ('pointer_down','pointer_move','pointer_up','tap','touch','doubletap','longpress','pet')
-        explicit=touch_event or name in ('menu','next','cancel','listen','favorite','clean','user_text')
+        explicit=touch_event or name in ('menu','next','cancel','listen','favorite','clean')
         if self.clean_until:
             if name=='cancel':self.clean_until=0;self.gestures.clear();self.last_input=now;self.state.event('cancel',now)
             return
@@ -221,8 +240,6 @@ class App:
                 self.ignore_pointer=name=='pointer_down'
             return
         if explicit:self.last_input=now
-        if name=='user_text':
-            self.handle_text(value,now);return
         if name=='favorite':self.play_favorite(now);return
         if name=='clean':self.start_clean(now);return
         if name in ('pointer_down','pointer_move','pointer_up'):
@@ -277,14 +294,6 @@ class App:
         if name=='touch':self.react('tap',now)
         elif name=='tilt' and abs(float(value))>25:self.react('tilt',now)
         elif name=='light' and self.state.mood==Mood.DARK and previous_mood!=Mood.DARK:self.react('dark',now)
-    def handle_text(self,text,now):
-        intent=animation_intent(text)
-        if intent=='cleaning' and self.state.character=='speaki' and intent in self.available_motions(visual_mode='2d'):
-            if now-self.last_reaction.get(intent,-1e9)<1:return False
-            accepted=self.state.react(intent,now,1,priority=3,duration=2.91)
-            if accepted:self.last_reaction[intent]=now
-            return accepted
-        return False
     def react(self,gesture,now):
         if now-self.last_reaction.get(gesture,-1e9)<1:return False
         defaults={'tap':'happy','doubletap':'surprised','longpress':'calm','pet':'happy','tilt':'surprised','dark':'sleepy'}
@@ -298,9 +307,9 @@ class App:
         if mode == '3d':
             return ['wave', 'hop']
         if mode == 'ascii':
-            if (character or self.state.character) == self.original_ascii_character:
-                return []
-            # Cleaning explicitly uses the legacy 2D overlay.
+            if self.prefer_original_ascii and (character or self.state.character) in CHARACTERS:
+                return list(ORIGINAL_ASCII_MOTIONS)
+            # Old caches may still list a retired animation by this name.
             return [motion for motion in self.renderer.supported_ascii_motions(character or self.state.character)
                     if motion != 'cleaning']
         if not self.renderer.assets:return []
@@ -327,7 +336,6 @@ class App:
                 '3d': 'three_d_favorites'}[self.settings.values['visual_mode']]
     def start_clean(self,now):
         self.cancel();self.menu=False;self.clean_until=now+15;self.gestures.clear()
-        if 'cleaning' in self.available_motions(visual_mode='2d'):self.state.react('cleaning',now,1,priority=3,duration=15)
     @property
     def menu_keys(self):
         first=('visual_mode',) if 'visual_mode' in self.display_actions else ()
@@ -390,11 +398,6 @@ class App:
                 if not self.closed and character==self.state.character and self.memory_generation!=gen:
                     self.memory_generation=gen
                     self.memories[character].remember(text,reply)
-            elif event=='user_intent':
-                character,text=value
-                if character!=self.state.character or self.intent_generation==gen:continue
-                self.intent_generation=gen
-                self.state.event('cancel',now);self.handle_text(text,now)
             elif event=='audio_on':
                 if self.hw:self.hw.speaker(True)
                 if value is not None:value.set()
@@ -414,14 +417,17 @@ class App:
         if timeout and not self.sleeping and not self.clean_until and not self.menu and self.state.mood not in (Mood.LISTEN,Mood.THINK,Mood.SPEAK,Mood.ERROR) and now-self.last_input>=timeout:
             self.sleeping=True;self.gestures.clear();self.state.react('sleepy',now,.4,priority=4,duration=10**9)
         self.state.tick(now)
-    def frame(self,elapsed,scene_only=False,output_size=None):
+    def frame(self,elapsed,scene_only=False,output_size=None,neutral_scene=False):
         animation_time=max(0,time.monotonic()-self.state.emotion_start) if self.state.emotion!='neutral' else elapsed
         draw_options={'scene_only':True} if scene_only else {}
-        if self.settings.values['visual_mode']=='ascii' and not (self.menu and not scene_only) and not (self.clean_until or self.state.emotion=='cleaning'):
+        if self.settings.values['visual_mode']=='ascii' and not (self.menu and not scene_only) and not self.clean_until:
             draw_options.update(ascii_mode=True, output_size=output_size)
         if scene_only and output_size:
             draw_options['output_size'] = output_size
-        im=self.renderer.draw(self.state,animation_time if self.settings.values['animation'] else 0,bottom_reserved=40 if self.clean_until and not scene_only else 0,**draw_options)
+        if neutral_scene:
+            im = Image.new('RGB', (320,240), '#101b2c')
+        else:
+            im=self.renderer.draw(self.state,animation_time if self.settings.values['animation'] else 0,bottom_reserved=40 if self.clean_until and not scene_only else 0,**draw_options)
         if self.menu and not scene_only:
             d=ImageDraw.Draw(im);d.rectangle((0,0,319,239),fill='#152235')
             d.text((14,12),'SETTINGS / close',font=font(14),fill='#d6edf7')

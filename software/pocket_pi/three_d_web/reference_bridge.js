@@ -7,7 +7,7 @@ const SHORTCUTS = new Map([
   ['t', 'tilt_demo'], ['d', 'dark_demo'], ['l', 'light_demo'],
 ]);
 
-export function createReferenceBridge(canvas, {onState} = {}) {
+export function createReferenceBridge(canvas, {character, onState} = {}) {
   const lifecycle = new AbortController();
   const signal = lifecycle.signal;
   const diagnostics = {ready:false, frames:0, frameTiming:null, visible:false};
@@ -62,7 +62,7 @@ export function createReferenceBridge(canvas, {onState} = {}) {
   async function refresh() {
     const next = await request('state').then(response => response.json());
     // The browser can launch before the first Tk poll.
-    if (next.character !== 'chiikawa' || typeof next.generation !== 'string') return;
+    if (next.character !== character || typeof next.generation !== 'string') return;
     if (state?.inputEpoch !== next.inputEpoch) {
       events.length = 0;
       closePointer();

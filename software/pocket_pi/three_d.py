@@ -17,7 +17,7 @@ import threading
 import time
 from urllib.parse import urlsplit
 
-CHARACTERS = ('chiikawa', 'usagi', 'speaki', 'hachiware', 'kurimanju')
+CHARACTERS = ('chiikawa', 'hachiware', 'usagi')
 VENDOR = ('three.module.js', 'GLTFLoader.js', 'BufferGeometryUtils.js')
 CLIPS = ('Idle', 'Listen', 'Talk', 'Sleep', 'Wave', 'Hop')
 ACTION_CLIPS = {'wave': 'Wave', 'hop': 'Hop'}
@@ -187,7 +187,27 @@ class WindowAttributes(ctypes.Structure):
         ('do_not_propagate_mask',ctypes.c_long),('override_redirect',ctypes.c_int),('screen',ctypes.c_void_p)]
 
 
+class XErrorEvent(ctypes.Structure):
+    _fields_ = [('type', ctypes.c_int), ('display', ctypes.c_void_p),
+                ('resourceid', ctypes.c_ulong), ('serial', ctypes.c_ulong),
+                ('error_code', ctypes.c_ubyte), ('request_code', ctypes.c_ubyte),
+                ('minor_code', ctypes.c_ubyte)]
+
+
+class X11ReadError(RuntimeError):
+    def __init__(self, message, window, request_code):
+        super().__init__(message)
+        self.window = window
+        self.request_code = request_code
+
+
 class X11:
+    # Core X protocol error and request codes.
+    BadWindow = 3
+    GetWindowAttributes = 3
+    QueryTree = 15
+    GetProperty = 20
+
     def __init__(self):
         lib = ctypes.util.find_library('X11')
         if not lib: raise RuntimeError('X11 library unavailable')
@@ -212,7 +232,9 @@ class X11:
         typ=ctypes.c_ulong(); fmt=ctypes.c_int(); count=ctypes.c_ulong(); left=ctypes.c_ulong(); prop=ctypes.POINTER(ctypes.c_ubyte)()
         rc=self.x.XGetWindowProperty(self.d,window,atom,0,128,0,0,ctypes.byref(typ),ctypes.byref(fmt),ctypes.byref(count),ctypes.byref(left),ctypes.byref(prop))
         try:
-            if rc != 0 or not prop or left.value: return None
+            if rc != 0:
+                raise X11ReadError('Cannot read X11 window property', window, self.GetProperty)
+            if not prop or left.value: return None
             if fmt.value == 32: return list(ctypes.cast(prop,ctypes.POINTER(ctypes.c_ulong))[:count.value])
             if fmt.value == 8: return ctypes.string_at(prop,count.value)
             return None
@@ -221,13 +243,14 @@ class X11:
     def _tree(self, window):
         root=ctypes.c_ulong(); parent=ctypes.c_ulong(); children=ctypes.POINTER(ctypes.c_ulong)(); n=ctypes.c_uint()
         if not self.x.XQueryTree(self.d,window,ctypes.byref(root),ctypes.byref(parent),ctypes.byref(children),ctypes.byref(n)):
-            raise RuntimeError('Cannot query X11 window parent')
+            raise X11ReadError('Cannot query X11 window parent', window, self.QueryTree)
         try: return parent.value, list(children[:n.value])
         finally:
             if children: self.x.XFree(children)
     def _attributes(self, window):
         result=WindowAttributes()
-        if not self.x.XGetWindowAttributes(self.d,window,ctypes.byref(result)): return None
+        if not self.x.XGetWindowAttributes(self.d,window,ctypes.byref(result)):
+            raise X11ReadError('Cannot read X11 window attributes', window, self.GetWindowAttributes)
         return result
     def _find(self, pid):
         normal=self.x.XInternAtom(self.d,b'_NET_WM_WINDOW_TYPE_NORMAL',1)
@@ -262,21 +285,37 @@ class X11:
     def _show(self, window, width, height):
         self.x.XMoveResizeWindow(self.d, window, 0, 0, max(1,width), max(1,height)); self.x.XMapWindow(self.d, window); self.x.XFlush(self.d)
     def _hide(self, window): self.x.XUnmapWindow(self.d,window); self.x.XFlush(self.d)
-    def _guard(self, fn, *args):
+    def _guard(self, fn, *args, discovery=False):
         # Xlib's default asynchronous error handler terminates the process on
         # BadWindow. Temporarily catch errors on this main-thread operation.
         errors = []
-        callback_type = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p)
-        callback = callback_type(lambda display, event: (errors.append(True), 0)[1])
+        callback_type = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.POINTER(XErrorEvent))
+        def record_error(display, event):
+            error = event.contents
+            errors.append((display, error.resourceid, error.request_code, error.error_code))
+            return 0
+        callback = callback_type(record_error)
         previous = self.x.XSetErrorHandler(ctypes.cast(callback, ctypes.c_void_p))
         try:
-            result = fn(*args)
-            self.x.XSync(self.d, 0)
-            if errors: raise RuntimeError('X11 window operation failed')
+            try:
+                result = fn(*args)
+            finally:
+                self.x.XSync(self.d, 0)
+        except X11ReadError as exc:
+            # Children can disappear between listing a parent and probing the
+            # child. Discard this scan and let poll() use its existing deadline.
+            stale = (self.d, exc.window, exc.request_code, self.BadWindow)
+            if discovery and exc.window != self.root and errors and all(e == stale for e in errors):
+                return None
+            raise
+        else:
+            if errors:
+                _, _, request, code = errors[0]
+                raise RuntimeError(f'X11 window operation failed (error {code}, request {request})')
             return result
         finally:
             self.x.XSetErrorHandler(previous)
-    def find(self, pid): return self._guard(self._find, pid)
+    def find(self, pid): return self._guard(self._find, pid, discovery=True)
     def embed(self, window, parent): return self._guard(self._embed, window, parent)
     def verify_parent(self, window, parent): return self._guard(self._verify_parent, window, parent)
     def show(self, window, width, height): return self._guard(self._show, window, width, height)

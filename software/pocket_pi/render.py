@@ -5,11 +5,9 @@ from collections import OrderedDict
 from functools import lru_cache
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
-from .state import Mood
+from .state import CHARACTERS, Mood
 from .ascii_cache import AsciiCache, DEFAULT_CACHE, VOLUME_BACKGROUND
 from .motions import names as motion_names, select as select_motion, offset as motion_offset
-
-PALETTES={'usagi':('#f8ce62','#fff3c0'), 'chiikawa':('#efadc6','#fff9ef'), 'speaki':('#b4a0df','#fff0d9'), 'hachiware':('#96c7ed','#f2f9ff'), 'kurimanju':('#a87557','#fff1d4')}
 
 @lru_cache(maxsize=16)
 def font(size):
@@ -62,7 +60,7 @@ class Renderer:
 
     def sprite(self, character, mood, elapsed=0, emotion=None, *, decode_size=(172,146)):
         self.procedural_fallback=False
-        if not self.assets:return None
+        if not self.assets or character not in CHARACTERS:return None
         root=(self.assets/character).resolve()
         if not root.is_relative_to(self.assets):raise ValueError('Asset path escapes root')
         manifest=(root/'animation.json').resolve()

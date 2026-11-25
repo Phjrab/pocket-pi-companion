@@ -17,16 +17,49 @@ class CoreTest(unittest.TestCase):
         s.event('cancel',5);self.assertEqual(s.mood,Mood.IDLE)
     def test_settings_roundtrip(self):
         with tempfile.TemporaryDirectory() as d:
-            p=Path(d)/'settings.json';s=Settings(p);s.update(volume=20,character='speaki');self.assertEqual(Settings(p).values['volume'],20)
+            p=Path(d)/'settings.json';s=Settings(p);s.update(volume=20,character='hachiware');self.assertEqual(Settings(p).values['volume'],20)
             with self.assertRaises(ValueError):s.update(volume=101)
             self.assertEqual(Settings(p).values['volume'],20)
             self.assertEqual(list(Path(d).glob('.settings-*')),[])
+    def test_migrate_retired_saved_characters_and_favorites(self):
+        for retired in ('kurimanju', 'speaki'):
+            with self.subTest(character=retired), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / 'settings.json'
+                saved = {'character': retired, 'volume': 37, 'visual_mode': '3d',
+                         'favorites': {retired: 'happy', 'usagi': 'wave'},
+                         'three_d_favorites': {retired: 'hop', 'hachiware': 'wave'}}
+                path.write_text(json.dumps(saved))
+                settings = Settings(path)
+                self.assertEqual(settings.values['character'], 'chiikawa')
+                self.assertEqual(settings.values['volume'], 37)
+                self.assertEqual(settings.values['visual_mode'], '3d')
+                self.assertEqual(settings.values['favorites'], {'usagi': 'wave'})
+                self.assertEqual(settings.values['ascii_favorites'], {'usagi': 'wave'})
+                self.assertEqual(settings.values['three_d_favorites'], {'hachiware': 'wave'})
+                self.assertEqual(json.loads(path.read_text()), saved)
+                with self.assertRaises(ValueError):
+                    settings.update(character=retired)
+                settings.update(brightness=60)
+                self.assertEqual(json.loads(path.read_text()), settings.values)
+
+    def test_migrate_saved_favorites_without_changing_supported_selection(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'settings.json'
+            saved = {'character': 'hachiware', 'ascii_favorites': {'usagi': 'hop', 'speaki': 'wave'}}
+            path.write_text(json.dumps(saved))
+            self.assertEqual(Settings(path).values['ascii_favorites'], {'usagi': 'hop'})
+            self.assertEqual(Settings(path).values['character'], 'hachiware')
+            saved['ascii_favorites']['unexpected'] = 'wave'
+            path.write_text(json.dumps(saved))
+            with self.assertRaises(ValueError):
+                Settings(path)
+
     def test_reject_settings(self):
         for x in ({'volume':True},{'brightness':-1},{'pixel':1},{'character':'no'},{'other':1},[]):
             with self.assertRaises(ValueError):validate(x)
     def test_render_all(self):
         r=Renderer()
-        for c in ('usagi','chiikawa','speaki'):
+        for c in ('usagi','chiikawa','hachiware'):
             for m in Mood:self.assertEqual(r.draw(Companion(c,m),.3).size,(320,240))
         # Missing assets now show a stable, text-only error instead of fake animation.
         self.assertTrue(r.draw(Companion(mood=Mood.SPEAK),0).tobytes()==r.draw(Companion(mood=Mood.SPEAK),.5).tobytes())

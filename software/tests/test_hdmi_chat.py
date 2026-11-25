@@ -11,7 +11,7 @@ from pocket_pi.memory import ConversationMemory
 class ChatUITests(unittest.TestCase):
     def setUp(self):
         self.app=SimpleNamespace(state=SimpleNamespace(character='usagi'),
-            memories={c:ConversationMemory() for c in ('usagi','speaki')}, chat_status='idle',
+            memories={c:ConversationMemory() for c in ('usagi','hachiware')}, chat_status='idle',
             chat_prompt='',chat_reply='',chat_error='',submit_text=Mock(return_value=True),event=Mock())
         self.display=Mock(app=self.app,touch_ui=None)
         self.display.root.winfo_screenwidth.return_value=1280
@@ -37,7 +37,7 @@ class ChatUITests(unittest.TestCase):
         self.app.memories['usagi'].remember('내 이야기','우사기 답변')
         self.dialog.poll()
         self.assertIn('내 이야기',self.dialog.output.insert.call_args.args[1])
-        self.app.state.character='speaki'
+        self.app.state.character='hachiware'
         self.dialog.poll()
         self.assertNotIn('내 이야기',self.dialog.output.insert.call_args.args[1])
         self.app.chat_status='thinking';self.app.chat_prompt='새 요청'

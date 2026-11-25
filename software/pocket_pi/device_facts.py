@@ -36,6 +36,15 @@ _AUDIO_STATUS = re.compile(
 )
 _VISUAL_SUBJECT = re.compile(r"카메라|웹캠|동영상|내\s*손가락|내\s*화면|내\s*모습|실제\s*장면")
 _VISUAL_CHECK = re.compile(r"보[여였이]|봤|볼\s*수|몇\s*개|확인|읽혔|들[려렸었]|찍[어었]|촬영\s*(?:해|됐)")
+# A live visual request can refer to the user's surroundings without naming a camera.
+_VISIBLE_OBJECT = re.compile(
+    r"(?:손에|눈앞에|내\s*앞에|(?:책상|탁자|테이블)\s*위에)\s*"
+    r"(?:든|들고\s*있는|쥔|쥐고\s*있는|놓인|놓아\s*둔|올려\s*(?:둔|놓은))"
+)
+_APPEARANCE_QUERY = re.compile(
+    r"보[여이]|봤|볼\s*수|(?:무슨|어떤|몇|얼마나).{0,12}(?:색|모양|크기|길이|개|장)"
+)
+_REPORTED_APPEARANCE = re.compile(r"(?:라|다고|이라고)\s*(?:했|말했)|기억나")
 _ACTION_SUBJECT = re.compile(
     r"조명|\b불(?:을|이|은)?\b|전등|스위치|창문|(?:현관|방)\s*문|도어락|"
     r"모터|팬|환풍기|로봇|전원|장치|기기|휴대폰|마이크|스피커"
@@ -70,7 +79,9 @@ def device_fact_reply(text, character):
     has_instrument = _SENSOR_INSTRUMENT.search(question) is not None
     if _AUDIO_SUBJECT.search(question) and _AUDIO_STATUS.search(question):
         category = 'audio_status'
-    elif _VISUAL_SUBJECT.search(question) and _VISUAL_CHECK.search(question):
+    elif ((_VISUAL_SUBJECT.search(question) and _VISUAL_CHECK.search(question))
+          or (_VISIBLE_OBJECT.search(question) and _APPEARANCE_QUERY.search(question)
+              and not _REPORTED_APPEARANCE.search(question))):
         category = 'visual_observation'
     elif (_SENSOR_SUBJECT.search(question) and _SENSOR_QUERY.search(question)
           and (has_instrument or (_SENSOR_CONTEXT.search(question) and not _OUTDOOR.search(question)))):
@@ -83,3 +94,16 @@ def device_fact_reply(text, character):
     if character == 'usagi':
         answer = f'우라? ({answer})'
     return DeviceFactReply(category, answer)
+
+
+def model_history(history, character):
+    """Project a paired ConversationMemory snapshot without changing the transcript."""
+    if len(history) % 2:
+        return tuple(history)  # Preserve malformed input for the adapter to reject.
+    result = []
+    for user, assistant in zip(history[::2], history[1::2]):
+        fact = (device_fact_reply(user[1], character)
+                if user[0] == 'user' and assistant[0] == 'assistant' else None)
+        if fact is None or assistant[1] != fact.text:
+            result.extend((user, assistant))
+    return tuple(result)

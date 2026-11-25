@@ -9,7 +9,7 @@ class SpeechTextTest(unittest.TestCase):
     def test_combinations(self):
         self.assertEqual(speech_text('usagi',' 야하, 우라! (하나씩 확인하자.) '),'야하, 우라!')
     def test_other_characters_unchanged(self):
-        for c in ('chiikawa','speaki','hachiware','kurimanju'):
+        for c in ('chiikawa','hachiware'):
             self.assertEqual(speech_text(c,'안녕 (반가워요)'),'안녕 (반가워요)')
     def test_malformed_fails_before_tts(self):
         for text in ('야하!', '야하! (누락', '야하! 누락)', '(의미만)', '  (의미)',
@@ -36,7 +36,7 @@ class AppSpeechRoutingTest(unittest.TestCase):
             self.addCleanup(app.close)
             for c,reply,expected in [('usagi','야하! (좋아!)','야하!'),
                                       ('chiikawa','안녕 (반가워)','안녕 (반가워)'),
-                                      ('speaki','네, 네!','네, 네!'),
+                                      ('hachiware','힘내 (같이 해 보자!)','힘내 (같이 해 보자!)'),
                                       ('usagi','야하! (누락',None)]:
                 with self.subTest(character=c,reply=reply),patch('pocket_pi.app.CommandRunner.run'), \
                      patch('pocket_pi.app.WhisperASR.transcribe',return_value='안녕'), \

@@ -1,12 +1,14 @@
 # Pocket Pi Companion
 
-우사기, 치이카와, 스핔이, 하치와레, 쿠리만쥬와 함께하는 비공식 개인 팬메이드 앱입니다. HDMI 터치 화면에서 캐릭터와 대화하고, 반응을 고르거나 설정에서 2D·ASCII·3D 표시를 바꿀 수 있습니다.
+치이카와·하치와레·우사기와 함께하는 비공식 개인 팬메이드 앱입니다. HDMI 터치 화면에서 캐릭터와 대화하고, 설정에서 **2D → ASCII → 3D** 표시를 바꿀 수 있습니다.
 
 현재 개발 방향은 **라즈베리파이 5 + Raspberry Pi OS 64비트 + 외부 HDMI 디스플레이 + 빵판 회로**입니다. PCB 제작은 진행하지 않으며, 센서는 보유 부품 확인 후 선택적으로 연결합니다.
 
-바탕화면의 **Pocket Pi**로 시작합니다. 로컬 모델을 기본으로 사용하며 외부 대화 제공자는 사용자가 키를 등록하고 직접 선택할 때 사용할 수 있습니다. 장치와 GPIO는 기본 비활성입니다. [실행 예제](software/README.md) · [HDMI·빵판 안내](software/docs/HDMI_BREADBOARD.md) · [11월 25일 후보의 검증 기록](software/docs/verification/STAGE_ACCEPTANCE_20261125.md)
+기존 설치와 함께 둔 이번 버전은 바탕화면의 **Pocket Pi (후보)**로 시작합니다. 일반 설치의 바로가기 이름은 **Pocket Pi**입니다. 로컬 모델을 기본으로 사용하며 외부 대화 제공자는 사용자가 키를 등록하고 직접 선택할 때 사용할 수 있습니다. 장치와 GPIO는 기본 비활성입니다. [실행 예제](software/README.md) · [HDMI·빵판 안내](software/docs/HDMI_BREADBOARD.md) · [원본 ASCII 3종 검증](software/docs/verification/ORIGINAL_ASCII_THREE_20261125.md)
 
-치이카와의 입체 ASCII는 로컬 GLB 원본에서 미리 만든 문자 프레임을 사용합니다. 나머지 네 캐릭터는 현재 2D 원본에서 만든 ASCII 캐시를 사용합니다. 일부 표정과 동작은 같은 클립을 공유합니다. [동작별 지원표](software/docs/verification/ACTION_ASSET_INTEGRATED_REVIEW_20261125.md)
+ASCII 모드는 miya__dev가 배포한 원본 HTML과 JavaScript를 오프라인에서 실행합니다. 원본 ASCII의 즐겨찾기는 깜박임·점프·회전 중 선택합니다. 2D와 3D는 각 모드의 별도 로컬 자산을 사용합니다. [제작자 배포 페이지](https://miya-prompts.pages.dev/ascii-chiikawa) · [원본 설치와 실행](software/README.md#offline-original-ascii-installation) · [현행 캐릭터·모드별 동작 지원표](software/docs/CHARACTER_MOTION_SUPPORT.md)
+
+11월 15일의 5종 검증과 초기 GLB 기반 ASCII 비교는 각 당시 버전의 기록입니다. [5종 통합 이력](software/docs/verification/FIVE_CHARACTER_INTEGRATION_20261115.md) · [11월 25일 단계별 검증](software/docs/verification/STAGE_ACCEPTANCE_20261125.md)
 
 > **Engineering prototype, not a fabrication release.** CAD checks have passed for REV E, but physical fit, power, thermal behavior and Pi 5 full-duplex I2S are not verified. Do not manufacture or power modules solely on the basis of a zero-DRC result.
 
@@ -58,4 +60,11 @@ Third-party models and designs retain their own licenses and attribution: Adafru
 
 ## Private character assets
 
-This repository is private at the owner’s request. Original-source character assets and provenance are in [software/assets/private_characters](software/assets/private_characters). These copyrighted materials are not relicensed by this project. Do not make this repository public or redistribute those assets without checking the applicable rights. Run the app with `--assets assets/private_characters` from `software/`.
+This repository is private at the owner’s request. The private 2D asset directory and its provenance records are under
+[software/assets/private_characters](software/assets/private_characters). Pass
+`--assets assets/private_characters` from `software/` to use the supported
+2D characters. Install the creator's original ASCII ZIP into a separate
+private directory and retain its `README.txt` credit to **miya__dev**.
+It describes unofficial fan work for noncommercial use. Character rights
+remain with the original rights holders. Keep the private source assets and
+captures out of public releases unless you have permission to share them.

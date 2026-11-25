@@ -53,7 +53,7 @@ try {
   await fs.writeFile(output+'/final.png', Buffer.from((await send('Page.captureScreenshot', {format:'png'})).data, 'base64'));
   console.log(JSON.stringify({status:result.status,renderSize:result.environment.renderSize,
     results:result.results.map(r => ({character:r.character,fps:r.averageFps,p95:r.frameMs.p95}))}));
-  if (result.status !== 'complete' || result.results.length !== 5 || exceptions.length) process.exitCode = 1;
+  if (result.status !== 'complete' || result.results.map(r => r.character).join(',') !== 'chiikawa,hachiware,usagi' || exceptions.length) process.exitCode = 1;
 } catch (error) {
   await fs.writeFile(output+'/driver-error.json', JSON.stringify({error:String(error),exceptions}, null, 2)+'\n');
   throw error;
