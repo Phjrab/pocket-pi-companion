@@ -29,6 +29,7 @@ from pathlib import Path
 import platform
 import socket
 import statistics
+import subprocess
 import sys
 import tempfile
 import threading
@@ -152,6 +153,30 @@ def compare_measurements(candidate, baseline):
             'limits': 'Run order, cache warmth, clocks and background activity can change these measurements.'}
 
 
+def capture_error_kind(error):
+    """Report a bounded reason without recording command arguments or paths."""
+    if isinstance(error, FileNotFoundError):
+        return 'capture_tool_missing'
+    if isinstance(error, subprocess.TimeoutExpired):
+        return 'capture_tool_timeout'
+    if isinstance(error, subprocess.CalledProcessError):
+        return 'capture_tool_failed'
+    detail = str(error)
+    for marker, kind in (
+        ('bounds outside visible output', 'outside_output'),
+        ('unmapped capture window', 'window_unmapped'),
+        ('acquire Tk focus', 'focus_not_acquired'),
+        ('lost Tk focus', 'focus_lost'),
+        ('moved or resized during grim', 'window_moved'),
+        ('Unexpected grim image', 'unexpected_image'),
+        ('one unscaled, unrotated output', 'unsupported_output_layout'),
+        ('active Wayland output', 'output_unavailable'),
+    ):
+        if marker in detail:
+            return kind
+    return type(error).__name__
+
+
 class Input:
     def __init__(self, x11):
         self.connection, self.xlib = x11.d, x11.x
@@ -228,8 +253,8 @@ class Acceptance:
             raise AssertionError(name)
         return condition
 
-    def pending(self, name, reason):
-        self.record(name, 'unverified', reason=reason)
+    def pending(self, name, reason, **details):
+        self.record(name, 'unverified', reason=reason, **details)
 
     @contextmanager
     def sampling(self):
@@ -375,7 +400,9 @@ class Acceptance:
         d = self.display
         if hasattr(d, 'failed_reference_character'):
             return d.failed_reference_character == self.app.state.character
-        return d.reference_failed
+        if hasattr(d, 'reference_failed'):
+            return bool(d.reference_failed)
+        raise AssertionError('Display has no recognized reference failure indicator')
 
     def measure_idle(self):
         if not self.args.measure_seconds:
@@ -466,21 +493,42 @@ class Acceptance:
         with patch.object(self.X11, 'hide', wrap('hide')), patch.object(self.X11, 'show', wrap('show')):
             yield
 
+    def note_capture_failure(self, label, error, window):
+        details = {'capture_error': capture_error_kind(error),
+                   'output_size': self.capture_screen}
+        try:
+            details.update(window_bounds=self.capture_support.box(window),
+                           window_viewable=bool(window.winfo_viewable()))
+        except Exception:
+            pass  # The window might have been destroyed during capture.
+        self.pending(label, 'Verified app-only capture unavailable', **details)
+
+    def restore_windowed_size(self, before):
+        # The compositor can initially clamp a requested height to fit below
+        # its panel. Restore that actual size rather than the CLI request.
+        width, height = before[2:]
+        self.root.geometry(f'{width}x{height}')
+        self.pump(2, lambda: self.capture_support.box(self.root)[2:] == [width, height])
+        self.pump(.15)
+        actual = self.capture_support.box(self.root)
+        self.check('windowed size restored after fullscreen', actual[2:] == [width, height],
+                   before=before, after=actual)
+
     def capture(self, label, window=None, focus=None):
         if self.args.no_capture:
             self.pending(f'capture {label}', '--no-capture')
             return
+        target = window or self.root
         try:
             if self.capture_screen is None:
                 self.capture_screen = self.capture_support.output_size()
-            target = window or self.root
             capture = self.capture_support.CaptureSession(self.display, self.args, {'steps': []}, self.capture_screen, self.Image)
             capture.focus_window(target, focus)
             path = self.args.output / (label + '.png')
             region = capture.read_frame(path, target)
             self.result['captures'].append({'file': path.name, 'region': region, 'subject': 'app dialog' if window else 'app root'})
-        except Exception:
-            self.pending(f'capture {label}', 'Compositor capture or verified app focus unavailable')
+        except Exception as error:
+            self.note_capture_failure(f'capture {label}', error, target)
 
     def video(self):
         if not self.args.video or self.args.no_capture:
@@ -502,8 +550,8 @@ class Acceptance:
             path = self.args.output / 'product-reference.webp'
             frames[0].save(path, save_all=True, append_images=frames[1:], duration=intervals, loop=0)
             self.result['captures'].append({'file': path.name, 'subject': 'app root', 'interval_ms': intervals})
-        except Exception:
-            self.pending('app video', 'Verified app focus or compositor capture unavailable')
+        except Exception as error:
+            self.note_capture_failure('app video', error, self.root)
 
     def static_capture(self, view):
         if self.args.no_capture:
@@ -529,8 +577,8 @@ class Acceptance:
                                             'diagnostic_source_time_s': snapshots[0][1]})
             self.check('animation off keeps the same visible canvas pixels and source time',
                        snapshots[0] == snapshots[1] and snapshots[0][1] is not None)
-        except Exception:
-            self.pending('static original frame capture', 'Verified compositor captures unavailable')
+        except Exception as error:
+            self.note_capture_failure('static original frame capture', error, self.root)
 
     def owned_address(self, view):
         # Use only the URL of this run's Chromium. Do not record its token.
@@ -873,6 +921,7 @@ class Acceptance:
                 input_device.click(cx + w//2, cy + h//2)
                 self.pump(.3)
 
+            windowed_bounds = self.capture_support.box(self.root)
             input_device.key('F11')
             self.check('browser F11 reaches product fullscreen', self.pump(3, lambda: bool(self.root.attributes('-fullscreen'))))
             self.ready()
@@ -882,7 +931,7 @@ class Acceptance:
             self.pump(.25)
             input_device.key('Escape')
             self.check('browser Escape returns to windowed', self.pump(3, lambda: not self.root.attributes('-fullscreen')))
-            self.root.geometry(f'{self.args.size[0]}x{self.args.size[1]}')
+            self.restore_windowed_size(windowed_bounds)
             self.ready()
 
             self.chat(view, input_device)
@@ -957,6 +1006,7 @@ def main(argv=None):
     args.output.mkdir(parents=True, exist_ok=False, mode=0o700)
     result = {'status': 'failed', 'date_utc': datetime.now(timezone.utc).isoformat(), 'checks': [],
               'captures': [], 'frames': [], 'characters': args.characters, 'measurements': [],
+              'harness_sha256': digest(Path(__file__).read_bytes()),
               'input': 'XTest keyboard and mouse plus programmatic Korean input',
               'unverified': ['physical touchscreen and Korean IME composition', 'microphone, TTS and sensors',
                              'performance under sustained load and visible scanout cadence']}
