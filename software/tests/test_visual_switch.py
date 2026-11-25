@@ -96,6 +96,19 @@ class VisualSwitchTests(unittest.TestCase):
         self.display.three_d_event('pointer_down', (160,120))
         self.app.event.assert_called_once_with('pointer_down', (160,120))
 
+    def test_old_shared_favorite_migrates_and_ascii_edits_are_independent(self):
+        import json
+        path = self.app.settings.path
+        path.write_text(json.dumps({'visual_mode': 'ascii', 'favorites': {'chiikawa': 'idle'}}))
+        settings = Settings(path)
+        self.assertEqual(settings.values['ascii_favorites'], {'chiikawa': 'idle'})
+        self.app.settings = settings
+        self.assertEqual(self.app.favorite_key, 'ascii_favorites')
+        settings.update(ascii_favorites={'chiikawa': 'blink'})
+        reloaded = Settings(path)
+        self.assertEqual(reloaded.values['favorites'], {'chiikawa': 'idle'})
+        self.assertEqual(reloaded.values['ascii_favorites'], {'chiikawa': 'blink'})
+
     def test_mode_specific_favorites_keep_original_selection(self):
         self.app.settings.update(favorites={'usagi':'motion_dance'}, visual_mode='3d')
         self.app.selected = self.app.menu_keys.index('favorite_select')

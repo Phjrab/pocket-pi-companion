@@ -320,7 +320,8 @@ class App:
         self.menu=False
     @property
     def favorite_key(self):
-        return 'three_d_favorites' if self.settings.values.get('visual_mode')=='3d' else 'favorites'
+        return {'2d': 'favorites', 'ascii': 'ascii_favorites',
+                '3d': 'three_d_favorites'}[self.settings.values['visual_mode']]
     def start_clean(self,now):
         self.cancel();self.menu=False;self.clean_until=now+15;self.gestures.clear()
         if 'cleaning' in self.available_motions(visual_mode='2d'):self.state.react('cleaning',now,1,priority=3,duration=15)
