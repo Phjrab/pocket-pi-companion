@@ -26,11 +26,14 @@ import http.client
 import json
 import os
 from pathlib import Path
+import platform
 import socket
+import statistics
 import sys
 import tempfile
 import threading
 import time
+from types import SimpleNamespace
 from unittest.mock import patch
 from urllib.parse import urlsplit
 
@@ -48,6 +51,15 @@ def window_size(value):
     raise argparse.ArgumentTypeError('expected WIDTHxHEIGHT (320x240 minimum)')
 
 
+def bounded_integer(low, high):
+    def parse(value):
+        number = int(value)
+        if not low <= number <= high:
+            raise argparse.ArgumentTypeError(f'expected integer in {low}..{high}')
+        return number
+    return parse
+
+
 def parser():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('--source-root', type=Path, default=Path(__file__).resolve().parents[2])
@@ -59,6 +71,13 @@ def parser():
     cli.add_argument('--size', type=window_size, default=(960, 720))
     cli.add_argument('--video', action='store_true')
     cli.add_argument('--no-capture', action='store_true', help='Run functional checks without compositor images')
+    cli.add_argument('--restarts', type=bounded_integer(2, 20), default=3,
+                     help='Number of healthy product start/exit cycles')
+    cli.add_argument('--measure-seconds', type=bounded_integer(0, 120), default=0,
+                     help='Sample each character/mode for N seconds, after two seconds of settling (0 disables)')
+    cli.add_argument('--llm-pid', type=bounded_integer(1, 2**31-1),
+                     help='Sample this existing local model process read-only')
+    cli.add_argument('--compare', type=Path, help='An earlier result.json from the same measured workload')
     return cli
 
 
@@ -87,6 +106,50 @@ def proc_profile_users(profile):
             except (FileNotFoundError, ProcessLookupError, PermissionError):
                 continue
     return users
+
+
+def summarize_usage(samples):
+    """Compare only CPU windows wholly in the phase and keep RSS scope explicit."""
+    result = {}
+    for field in ('app', 'chromium_tree', 'llm'):
+        cpu = [row[field]['cpu_percent'] for row in samples if row.get('same_phase_as_previous')
+               and row.get(field) and row[field]['cpu_percent'] is not None]
+        rss = [row[field]['rss_kib'] for row in samples if row.get(field)]
+        result[field] = {'cpu_median_percent': statistics.median(cpu) if cpu else None,
+                         'cpu_windows': len(cpu), 'peak_rss_kib': max(rss, default=None)}
+    return result
+
+
+def compare_measurements(candidate, baseline):
+    """Pair only matching workload, geometry and sampling lengths."""
+    def key(row):
+        return (row['character'], row['mode'], row['workload'], row['target_s'], tuple(row['canvas_size']))
+
+    if baseline.get('measurement_protocol') != candidate.get('measurement_protocol'):
+        return {'status': 'unverified', 'reason': 'Different measurement protocols'}
+    if baseline.get('measurement_environment') != candidate.get('measurement_environment'):
+        return {'status': 'unverified', 'reason': 'Different OS, machine, device model or session metadata'}
+    older = {key(row): row for row in baseline.get('measurements', [])}
+    rows = []
+    for current in candidate['measurements']:
+        previous = older.get(key(current))
+        if previous is None:
+            continue
+        deltas = {}
+        for component, metrics in current.get('resources', {}).items():
+            other = previous.get('resources', {}).get(component)
+            if not other:
+                continue
+            deltas[component] = {metric: metrics[metric] - other[metric]
+                                 for metric in ('cpu_median_percent', 'peak_rss_kib')
+                                 if metrics[metric] is not None and other[metric] is not None}
+        rows.append({'character': current['character'], 'mode': current['mode'],
+                     'canvas_size': current['canvas_size'], 'resource_delta': deltas,
+                     'baseline_cadence': previous['cadence'], 'candidate_cadence': current['cadence']})
+    if not rows:
+        return {'status': 'unverified', 'reason': 'No matched character, mode, workload, duration and canvas'}
+    return {'status': 'matched', 'baseline_source': baseline.get('source'), 'pairs': rows,
+            'limits': 'Run order, cache warmth, clocks and background activity can change these measurements.'}
 
 
 class Input:
@@ -154,6 +217,7 @@ class Acceptance:
         self.views = {}
         self.x_observations = []
         self.capture_screen = None
+        self.resource_trial = SimpleNamespace(start=time.monotonic(), resource_context=('functional', None))
 
     def record(self, name, outcome, **details):
         self.result['checks'].append({'name': name, 'status': outcome, **details})
@@ -166,6 +230,49 @@ class Acceptance:
 
     def pending(self, name, reason):
         self.record(name, 'unverified', reason=reason)
+
+    @contextmanager
+    def sampling(self):
+        if not self.args.measure_seconds:
+            yield
+            return
+        from soak_local_dialogue import sample_resources
+
+        stop = threading.Event()
+        output = self.args.output / 'resources.jsonl'
+        failures = []
+        model = SimpleNamespace(pid=self.args.llm_pid) if self.args.llm_pid else None
+
+        def collect():
+            try:
+                sample_resources(self.resource_trial, model, 1, output, stop)
+            except Exception as exc:
+                failures.append(type(exc).__name__)
+
+        worker = threading.Thread(target=collect, name='reference-acceptance-metrics', daemon=True)
+        worker.start()
+        try:
+            yield
+        finally:
+            stop.set()
+            worker.join(timeout=3)
+            if failures or worker.is_alive() or not output.is_file():
+                self.pending('Linux resource samples', 'Sampler did not finish')
+            else:
+                self.result['resources_file'] = output.name
+                by_phase = {}
+                with output.open(encoding='utf-8') as stream:
+                    for line in stream:
+                        row = json.loads(line)
+                        by_phase.setdefault(row['phase'], []).append(row)
+                for measurement in self.result['measurements']:
+                    rows = by_phase.get(measurement['phase'], [])
+                    measurement['resources'] = summarize_usage(rows)
+                    measurement['resource_samples'] = len(rows)
+
+    def resource_phase(self, phase, view=None):
+        process = self.views.get(view, {}).get('process')
+        self.resource_trial.resource_context = (phase, process.pid if process else None)
 
     def create(self, settings_path=None):
         settings = self.Settings(settings_path or self.scratch / 'settings.json')
@@ -261,6 +368,72 @@ class Acceptance:
                        and lifecycle[shown]['web_ready'] and lifecycle[shown]['map_state'] == 2,
                        observations=lifecycle)
         return view
+
+    def reference_has_failed(self):
+        # The 1-character checkpoint used a bool; the three-character product
+        # tracks failure per selected character.
+        d = self.display
+        if hasattr(d, 'failed_reference_character'):
+            return d.failed_reference_character == self.app.state.character
+        return d.reference_failed
+
+    def measure_idle(self):
+        if not self.args.measure_seconds:
+            self.pending('matched frame and resource sampling', '--measure-seconds not supplied')
+            return
+        from soak_local_dialogue import interval_stats
+
+        for mode in ('2d', 'ascii', '3d'):
+            if mode == '3d' and not self.args.three_d_assets:
+                self.pending('3D measurements', '--three-d-assets not supplied')
+                continue
+            self.mode(mode)
+            for character in self.args.characters:
+                self.choose(character)
+                view = self.ready('original_ascii' if mode == 'ascii' else 'three_d') if mode != '2d' else None
+                if view is None:
+                    self.check('2D sample uses Tk only', self.pump(12, self.display.browser_slot_available)
+                               and self.display.original_ascii is None and self.display.three_d is None,
+                               required=True)
+                self.app.event('cancel')
+                self.pump(2)
+                phase = f'idle:{character}:{mode}'
+                canvas = self.display.canvas
+                size = [canvas.winfo_width(), canvas.winfo_height()]
+                start = time.monotonic()
+                self.resource_phase(phase, view)
+                draws, windows = [], {}
+                configure = canvas.itemconfigure
+
+                def configure_and_observe(item, *args, **kwargs):
+                    result = configure(item, *args, **kwargs)
+                    if item == self.display.image_id and 'image' in kwargs:
+                        draws.append(time.monotonic())
+                    return result
+
+                try:
+                    with patch.object(canvas, 'itemconfigure', configure_and_observe):
+                        while time.monotonic() - start < self.args.measure_seconds:
+                            self.pump(.1)
+                            if view is not None:
+                                data = view.diagnostics or {}
+                                timing = data.get('frameTiming')
+                                if (timing and data.get('visible') and data.get('character') == character
+                                        and view._diagnostics_at >= start):
+                                    windows[data['frames']] = dict(timing)
+                    if view is not None:
+                        self.embedding(view, True)
+                    gaps = [(after - before) * 1000 for before, after in zip(draws, draws[1:])]
+                    self.result['measurements'].append({
+                        'phase': phase, 'character': character, 'mode': mode, 'workload': 'idle-no-input',
+                        'target_s': self.args.measure_seconds, 'elapsed_s': round(time.monotonic() - start, 3),
+                        'canvas_size': size, 'cadence': {'tk_image_updates': len(draws),
+                            'tk_image_intervals': interval_stats(gaps), 'browser_windows': list(windows.values())},
+                    })
+                    if view is not None and not windows:
+                        self.pending(phase + ' browser cadence', 'No bounded timing window emitted; static pose may produce few draws')
+                finally:
+                    self.resource_phase('functional')
 
     def embedding(self, view, visible):
         state = self.child(view)
@@ -447,6 +620,7 @@ class Acceptance:
             return
         self.app.event('cancel')
         start = time.monotonic()
+        self.resource_phase('visible-local-dialogue', view)
         self.check('local request submitted with visible original',
                    self.app.submit_text('안녕! 짧게 인사해 줘.'), required=True)
         before = (view.diagnostics or {}).get('frames', 0)
@@ -456,6 +630,7 @@ class Acceptance:
             data = view.diagnostics or {}
             if self.app.chat_status == 'thinking' and data.get('visible') is True and data.get('frames', 0) > before:
                 frames_seen.append(data['frames'])
+        self.resource_phase('functional')
         self.check('local request completed with original still embedded', self.app.chat_status == 'ready'
                    and self.display.original_ascii is view, elapsed_s=round(time.monotonic()-start, 3))
         self.embedding(view, True)
@@ -505,11 +680,18 @@ class Acceptance:
         self.display.original_ascii_assets = private
         self.mode('ascii')
         self.check('missing private source reports fallback',
-                   self.pump(14, lambda: self.display.reference_failed)
+                   self.pump(14, self.reference_has_failed)
                    and self.app.state.character == self.args.characters[0]
                    and bool(self.display.visual_notice), required=True)
         self.capture('missing-source-fallback')
+        if len(self.args.characters) > 1:
+            other = self.args.characters[1]
+            self.choose(other)
+            healthy = self.ready(new=True)
+            self.check_served_source(healthy, other)
+            self.check('missing source affects only its own character', not self.reference_has_failed())
         self.mode('2d')
+        self.choose(self.args.characters[0])
         self.display.original_ascii_assets = self.args.original_ascii_assets
         self.mode('ascii')
         self.ready(new=True)
@@ -583,6 +765,71 @@ class Acceptance:
             self.mode('ascii')
             self.ready(new=True)
 
+    def rapid_switches(self):
+        from pocket_pi.reference_view import ReferenceView
+
+        characters = self.args.characters
+        pairs = zip(characters, (*characters[1:], characters[0])) if len(characters) > 1 else [
+            (characters[0], next(c for c in REFERENCES if c != characters[0]))]
+        original = ReferenceView._load_routes
+        for first, middle in pairs:
+            self.choose(first)
+            initial = self.ready()
+            entered, proceed = threading.Event(), threading.Event()
+
+            def gate(view):
+                if getattr(view, 'character', None) == middle:
+                    entered.set()
+                    if not proceed.wait(8):
+                        raise RuntimeError('Rapid-switch load gate expired')
+                return original(view)
+
+            with patch.object(ReferenceView, '_load_routes', gate):
+                self.choose(middle)
+                try:
+                    if middle in characters:
+                        self.check('middle character begins loading before returning to first',
+                                   self.pump(5, entered.is_set), required=True, sequence=[first, middle, first])
+                        intermediate = self.display.original_ascii
+                        self.check('middle view has not published a frame', not intermediate.ready and not intermediate._visible)
+                    else:
+                        self.check('single-character checkpoint retired its selected renderer',
+                                   self.pump(6, lambda: self.display.original_ascii is not initial))
+                        intermediate = self.display.original_ascii
+                    self.choose(first)
+                    self.pump(.14)
+                finally:
+                    proceed.set()
+                current = self.ready(new=True)
+            self.check('rapid A→B→A retires earlier view generations', current is not initial and initial.shutdown_complete
+                       and (intermediate is None or (current is not intermediate and intermediate.shutdown_complete)),
+                       sequence=[first, middle, first])
+            self.check('previous generation no longer accepts late status or input',
+                       tcp_closed(self.views[initial]['port']))
+            self.check('new generation rejects status from the prior live view',
+                       self.post_browser(current, 'status', {'status': 'error', 'generation': initial.generation}) == 409
+                       and current.error is None)
+            self.check_served_source(current, first)
+
+    def check_retired(self, view, **details):
+        resources = self.views[view]
+        process, port, profile = (resources.get(k) for k in ('process', 'port', 'profile'))
+        users = proc_profile_users(profile) if profile is not None else []
+        self.check('owned Chromium, server and profile cleaned', view.shutdown_complete and
+                   (process is None or process.poll() is not None) and (port is None or tcp_closed(port))
+                   and (profile is None or not Path(profile).exists()) and not users,
+                   browser_pid=process.pid if process else None, residual_profile_pids=users, **details)
+
+    def healthy_restarts(self):
+        for cycle in range(1, self.args.restarts + 1):
+            view = self.ready()
+            self.display.close()
+            self.pump(12, lambda: view.shutdown_complete)
+            self.check_retired(view, restart_cycle=cycle)
+            self.create()
+            self.mode('ascii')
+            self.ready(new=True)
+
     def cleanup(self):
         if self.display:
             self.remember()
@@ -590,13 +837,8 @@ class Acceptance:
         deadline = time.monotonic() + 12
         while any(not v.shutdown_complete for v in self.views) and time.monotonic() < deadline:
             time.sleep(.05)
-        for view, resources in self.views.items():
-            proc, port, profile = (resources.get(k) for k in ('process', 'port', 'profile'))
-            users = proc_profile_users(profile) if profile is not None else []
-            self.check('owned Chromium, server and profile cleaned', view.shutdown_complete and
-                       (proc is None or proc.poll() is not None) and (port is None or tcp_closed(port))
-                       and (profile is None or not Path(profile).exists()) and not users,
-                       browser_pid=proc.pid if proc else None, residual_profile_pids=users)
+        for view in self.views:
+            self.check_retired(view)
 
     def run(self):
         self.create()
@@ -607,17 +849,10 @@ class Acceptance:
                 view = self.ready(new=True)
                 self.check_served_source(view, character)
                 self.capture('original-' + character)
+            self.rapid_switches()
             a = self.args.characters[0]
-            b = next(c for c in REFERENCES if c != a)
             self.choose(a)
-            old = self.ready()
-            self.choose(b)
-            self.pump(.09)
-            self.choose(a)
-            view = self.ready(new=True)
-            self.check('rapid A→B→A retires the previous browser', old is not view and old.shutdown_complete)
-            if 'port' in self.views[old]:
-                self.check('previous generation no longer accepts late status or input', tcp_closed(self.views[old]['port']))
+            view = self.ready()
             self.video()
 
             input_device = Input(view._x)
@@ -695,7 +930,7 @@ class Acceptance:
             process = self.views[doomed]['process']
             process.kill()
             self.check('owned browser SIGKILL shows reason and retains selected character',
-                       self.pump(12, lambda: self.display.reference_failed) and bool(self.display.visual_notice)
+                       self.pump(12, self.reference_has_failed) and bool(self.display.visual_notice)
                        and self.app.state.character == a, required=True)
             self.capture('browser-crash-fallback')
             self.mode('2d')
@@ -703,6 +938,8 @@ class Acceptance:
             self.ready(new=True)
             self.invalid_assets()
             self.loading_exit(close=False)
+            self.healthy_restarts()
+            self.measure_idle()
             self.loading_exit(close=True)
             self.migrations()
 
@@ -711,9 +948,15 @@ def main(argv=None):
     args = parser().parse_args(argv)
     if len(set(args.characters)) != len(args.characters):
         parser().error('--characters must not contain duplicates')
+    if args.measure_seconds and args.measure_seconds < 3:
+        parser().error('--measure-seconds must be 0 or at least 3')
+    if args.compare and not args.measure_seconds:
+        parser().error('--compare requires --measure-seconds')
+    if args.llm_pid and not (args.measure_seconds and args.local_config):
+        parser().error('--llm-pid requires --local-config and --measure-seconds')
     args.output.mkdir(parents=True, exist_ok=False, mode=0o700)
     result = {'status': 'failed', 'date_utc': datetime.now(timezone.utc).isoformat(), 'checks': [],
-              'captures': [], 'frames': [], 'characters': args.characters,
+              'captures': [], 'frames': [], 'characters': args.characters, 'measurements': [],
               'input': 'XTest keyboard and mouse plus programmatic Korean input',
               'unverified': ['physical touchscreen and Korean IME composition', 'microphone, TTS and sensors',
                              'performance under sustained load and visible scanout cadence']}
@@ -734,13 +977,29 @@ def main(argv=None):
         if sys.platform != 'linux' or not os.environ.get('DISPLAY'):
             result['blocked'] = 'Linux X11/XWayland desktop session required'
         else:
+            result['measurement_protocol'] = 'reference-idle-tk-install-and-browser-completion-v1'
+            try:
+                device = Path('/proc/device-tree/model').read_bytes().rstrip(b'\0').decode()
+            except (OSError, UnicodeError):
+                device = None
+            result['measurement_environment'] = {
+                'os': platform.system(), 'kernel': platform.release(), 'machine': platform.machine(),
+                'device_model': device, 'desktop_session_type': os.environ.get('XDG_SESSION_TYPE'),
+            }
             with tempfile.TemporaryDirectory(prefix='pocket-pi-reference-acceptance-') as folder:
                 session = Acceptance(args, result, Path(folder), capture_stage_session)
-                try:
-                    session.run()
-                finally:
-                    session.cleanup()
+                with session.sampling():
+                    try:
+                        session.run()
+                    finally:
+                        session.cleanup()
             result['status'] = 'failed' if any(item['status'] == 'failed' for item in result['checks']) else 'passed'
+            if args.compare:
+                with args.compare.open('rb') as previous:
+                    baseline = previous.read(16 * 1024 * 1024 + 1)
+                if len(baseline) > 16 * 1024 * 1024:
+                    raise ValueError('Comparison result exceeds 16 MiB')
+                result['comparison'] = compare_measurements(result, json.loads(baseline))
     except Exception as exc:
         # Paths or a tokenized Chromium URL in a nested exception are private.
         result['error'] = str(exc)[:180] if isinstance(exc, AssertionError) else type(exc).__name__
