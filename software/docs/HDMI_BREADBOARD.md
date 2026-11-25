@@ -1,19 +1,18 @@
 # HDMI + breadboard bring-up (2026-11-14)
 
-Latest five-character integration, current Pi acceptance and separate 3D/LLM
-performance results are in the
-[2026-11-15 report](verification/FIVE_CHARACTER_INTEGRATION_20261115.md).
-The default remains 2D. Optional integrated 3D is now available through the first
-settings page with an explicit `--three-d-assets` directory; see the
-[app integration report](verification/APP_3D_SWITCH_20261115.md). The earlier
-independent benchmark remains a separate measurement tool.
+The current app supports Chiikawa, Hachiware and Usagi. See the
+[software quick start](../README.md#hdmi-quick-start) for the 2D, original
+ASCII and 3D launch paths. The
+[2026-11-15 five-character report](verification/FIVE_CHARACTER_INTEGRATION_20261115.md)
+and [earlier 3D integration report](verification/APP_3D_SWITCH_20261115.md)
+record the older builds tested at that time. The standalone 3D benchmark
+measures its own viewer separately from the Tk application.
 
-For the integrated Pi app, provide reviewed GLBs and `viewer/vendor` under a private
-directory. Add `--three-d-assets /absolute/private/3d-root` to `pocket_pi.app`,
-`run_local_chat.py`, or `install_desktop_entry.py`. Linux Chromium and a working
-X11/XWayland session are required. Missing assets/runtime produce a visible 2D
-fallback. The supplied local-chat profile now uses a bounded 90-second timeout;
-existing custom profiles are not silently rewritten.
+For original ASCII, verify the creator ZIP offline and pass the installed
+directory as `--original-ascii-assets`. For 3D, pass the three reviewed GLBs
+and `viewer/vendor` directory as `--three-d-assets`. Both optional browser
+stages require Linux Chromium and X11/XWayland. The shipped local-chat profile
+uses a bounded 90-second timeout. The app reads custom profiles as supplied.
 
 Current target: Raspberry Pi 5, Raspberry Pi OS 64-bit, external HDMI display,
 no custom PCB. Actual OS release, session, RAM, audio and owned sensors must be
@@ -48,26 +47,23 @@ a user-scoped Noto CJK installation when system package installation is unavaila
 imports no GPIO/I2C libraries and does not require `--hardware-confirmed`.
 Legacy `hardware` settings are deliberately not applied in HDMI mode.
 
-- Initial window: `--window-size 1280x720`; content stays 4:3, letterboxed.
+- Initial window example: `--window-size 1280x800`. The scene preserves the artwork's aspect ratio.
 - F11 toggles fullscreen. Escape cancels the active interaction and exits fullscreen.
 - Ctrl+Q or the window close button exits and cleans up app/peripheral resources.
 - Existing keyboard/mouse controls still work. Pointer coordinates follow the
   actual viewport; black margins are not buttons.
-- The internal canvas remains **320×240**, scaled for HDMI; this is not a new
-  native-HD-resolution artwork/layout implementation.
+- Compact mode uses a 320×240 logical scene. The expanded layout places native
+  Tk controls around the available display area.
 - HDMI monitor brightness must be changed on the monitor. The menu displays
   `MONITOR CONTROL` and does not cycle the old SPI PWM brightness value.
 - Simulated T/D/L keys remain test inputs, not sensor measurements.
 
 ### Large touchscreen layout
 
-At 960×720 or larger, the desktop/HDMI frontend uses native Korean text and
-56-pixel touch buttons around the original 4:3 character scene. Character
-selection, favorites, labelled voice demo, cancel/wake and settings are directly
-accessible. The header offers fullscreen switching and app exit. Settings use
-six entries per page, including windowed/exit controls. Smaller windows keep
-the compact layout and its mapped scene input. Native buttons keep their normal
-keyboard actions; global shortcuts do not also fire on a focused button.
+On a window of at least 640×540, the expanded layout places native Korean
+text and touch controls around the scene. Select characters and display modes
+through the bottom controls and the settings drawer. Smaller windows use
+the compact layout. Native text inputs retain their keyboard actions.
 
 On a touch-only Pi, check whether the OS keyboard is occupying the work area
 before judging window sizes. Folding the keyboard can restore the full area;
