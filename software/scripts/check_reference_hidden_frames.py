@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""One product Tk/Chromium session. Run on the local Linux X11 desktop.
+
+Run alongside check_reference_app_session.py, or put RELEASE/software/scripts on PYTHONPATH.
+Required options are --source-root RELEASE --assets ASSETS --original-ascii-assets ORIGINALS --output NEW_DIRECTORY.
+"""
+import argparse
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import time
+from urllib.parse import urljoin
+
+from check_reference_app_session import Acceptance, REFERENCES, digest, window_size
+from reference_capture_evidence import EvidenceError, attach, original_script_hashes
+
+
+class Mismatch(RuntimeError):
+    """A measured violation with a fixed, public diagnostic."""
+
+
+class DocumentCounter:
+    def __init__(self, browser):
+        self.browser = browser
+        response = browser.call('Runtime.evaluate', expression='''({
+          stage:window.pocketReferenceStage, bridge:window.pocketPiReference, doc:document
+        })''')
+        self.handle = response['result']['objectId']
+
+    def sample(self):
+        response = self.browser.call('Runtime.callFunctionOn', objectId=self.handle, returnByValue=True,
+                                     functionDeclaration='''function() {
+          if (this.stage !== window.pocketReferenceStage || this.bridge !== window.pocketPiReference ||
+              this.doc !== document || !this.stage || !this.bridge) return null;
+          const d=this.stage.diagnostics(), b=this.bridge;
+          return {ready:d.ready && b.ready, character:d.character, draws:d.frames, frame:d.frame,
+                  bridge_draws:b.frames, mood:b.mood, animation:b.animation,
+                  presentation:b.presentation, document_hidden:document.hidden};
+        }''')
+        value = response['result'].get('value')
+        if value is None:
+            raise Mismatch('browser document or renderer identity changed')
+        if not value['ready'] or any(type(value[k]) is not int for k in ('frame', 'draws', 'bridge_draws')):
+            raise Mismatch('live renderer diagnostics unavailable')
+        return value
+
+
+def measure(session, view, counter):
+    proc = session.views[view]['process']
+    window = view._window
+    generation = view.generation
+    canvas = session.display.canvas.winfo_id()
+    selected = session.app.state.character
+    started = time.monotonic()
+    last_draws = None
+
+    def read():
+        nonlocal last_draws
+        if (session.display.original_ascii is not view or view._process is not proc or proc.poll() is not None
+                or view.generation != generation or view._snapshot.get('generation') != generation or view._window != window):
+            raise Mismatch('owned browser session changed')
+        child = session.child(view)
+        if not child or child['parent'] != canvas:
+            raise Mismatch('renderer detached from original canvas')
+        row = counter.sample()
+        if row['character'] != selected or row['presentation'] != 'companion':
+            raise Mismatch('selected character or presentation changed')
+        if last_draws is not None and row['draws'] < last_draws:
+            raise Mismatch('stage counter reset')
+        last_draws = row['draws']
+        ui = session.display.touch_ui
+        dialog = session.display.chat_dialog
+        return dict(row, t_s=round(time.monotonic()-started, 4), map_state=child['map_state'],
+                    action_selected=view._snapshot.get('action') is not None,
+                    presenting=session.display.reference_presenting, active=view._snapshot.get('active'),
+                    menu=bool(session.app.menu and ui.current_sheet() == 'settings' and ui.drawer.winfo_viewable()),
+                    chat=bool(dialog and not dialog.closed and dialog.window.winfo_viewable()))
+
+    def phase(name, *, overlay=None, rest=False, action=None):
+        entry = {'name': name, 'samples': [], 'status': 'pending'}
+        session.result['phases'].append(entry)
+        if action:
+            action()
+        def matches(row):
+            return (row['map_state'] == (0 if overlay else 2) and row['active'] is (overlay is None)
+                    and row['presenting'] is (overlay is None) and row['menu'] == (overlay == 'menu')
+                    and row['chat'] == (overlay == 'chat') and (overlay is not None or not row['document_hidden'])
+                    and not row['action_selected']
+                    and row['animation'] is (not rest) and row['mood'] == 'idle' and (not rest or row['frame'] == 72))
+
+        deadline = time.monotonic() + 6
+        while time.monotonic() < deadline:
+            session.pump(.10)
+            row = read()
+            entry['last_transition_sample'] = row
+            if matches(row):
+                break
+        else:
+            raise Mismatch(name + ' did not reach requested UI and renderer state')
+        # Allow an already dispatched state poll to finish before measuring the plateau.
+        session.pump(.35)
+        samples = entry['samples']
+        while True:
+            row = read()
+            samples.append(row)
+            if not matches(row):
+                raise Mismatch(name + ' lost requested UI or renderer state')
+            if row['t_s'] - samples[0]['t_s'] >= 1.5:
+                break
+            session.pump(.12)
+        elapsed = row['t_s'] - samples[0]['t_s']
+        entry['elapsed_s'] = round(elapsed, 4)
+        if elapsed > 2 or len(samples) < 5:
+            raise EvidenceError('insufficient sampling cadence')
+        for key in ('draws', 'bridge_draws'):
+            counts = [item[key] for item in samples]
+            entry[key + '_delta'] = counts[-1] - counts[0]
+            if counts != sorted(counts) or (counts[-1] == counts[0]) != bool(overlay or rest):
+                raise Mismatch(name + ' unexpected ' + key + ' progression')
+        if (len({r['frame'] for r in samples}) == 1) != bool(overlay or rest):
+            raise Mismatch(name + ' unexpected original frame progression')
+        entry['status'] = 'passed'
+
+    phase('visible_idle')
+    phase('menu_hidden', overlay='menu', action=session.display.touch_ui.open_settings)
+    phase('menu_resumed', action=session.display.touch_ui.dismiss)
+    phase('chat_hidden', overlay='chat', action=session.display.open_chat)
+    phase('chat_resumed', action=session.display.chat_dialog.close)
+    phase('animation_off_rest', rest=True, action=lambda: session.app.settings.update(animation=False))
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    cli.add_argument('--source-root', type=Path, default=Path(__file__).resolve().parents[2])
+    for name in ('original-ascii-assets', 'assets', 'output'):
+        cli.add_argument('--' + name, required=True, type=Path)
+    cli.add_argument('--ascii-cache', type=Path)
+    cli.add_argument('--character', choices=REFERENCES, default='chiikawa')
+    cli.add_argument('--size', type=window_size, default=(1280, 800))
+    args = cli.parse_args()
+    args.characters = [args.character]
+    args.local_config = args.three_d_assets = None
+    args.no_capture = False  # Enables the harness-owned loopback CDP endpoint.
+    args.output.mkdir(parents=True, exist_ok=False, mode=0o700)
+    result = {'status': 'unverified', 'phase': 'setup', 'character': args.character,
+              'harness_sha256': digest(Path(__file__).read_bytes()), 'phases': [], 'checks': [], 'frames': []}
+    try:
+        if sys.platform != 'linux' or not os.environ.get('DISPLAY'):
+            raise EvidenceError('Linux X11/XWayland desktop required')
+        root = args.source_root.resolve(strict=True)
+        sys.path[:0] = [str(root/'software'), str(root/'software/scripts')]
+        import capture_stage_session
+        from pocket_pi.original_ascii import verify
+        result.update(capture_stage_session.source_identity(root))
+        member = args.character + '/index.html'
+        expected = digest(verify(args.original_ascii_assets, character=args.character)[member])
+        with tempfile.TemporaryDirectory(prefix='reference-counter-') as scratch:
+            session = Acceptance(args, result, Path(scratch), capture_stage_session)
+            try:
+                with session.browser_inspection():
+                    result['phase'] = 'product_startup'
+                    session.create()
+                    session.mode('ascii')
+                    view = session.ready()
+                    if not session.pump(5, lambda: bool((view.diagnostics or {}).get('visible'))):
+                        raise EvidenceError('no initial visible browser draw report')
+                    result['phase'] = 'verify_source'
+                    address = session.owned_address(view)
+                    resources = session.views[view]
+                    result['session'] = {'pid': resources['process'].pid, 'chromium_xid': view._window,
+                                         'canvas_xid': session.display.canvas.winfo_id()}
+                    status, raw = session.read_reference_source(view, member)
+                    if status != 200 or digest(raw) != expected:
+                        raise Mismatch('served original source mismatch')
+                    result['phase'] = 'attach_owned_tab'
+                    with attach(resources['profile'], address.geturl()) as browser:
+                        url = urljoin(address.geturl(), '../reference/' + member + '?export')
+                        result['loaded_source'] = browser.loaded_scripts(url, original_script_hashes(raw))
+                        result['original_html_sha256'] = expected
+                        result['phase'] = 'live_counter'
+                        measure(session, view, DocumentCounter(browser))
+                        result['phase'] = 'cleanup'
+            finally:
+                try:
+                    session.cleanup()
+                except Exception as exc:
+                    result['cleanup_error'] = type(exc).__name__
+                cleanup = [c for c in result['checks'] if c['name'] == 'owned Chromium, server and profile cleaned']
+                result['cleanup_verified'] = bool(result.get('session') and session.display.closed
+                                                  and len(cleanup) == 1 and cleanup[0]['status'] == 'passed'
+                                                  and 'cleanup_error' not in result)
+        if not result['cleanup_verified'] or any(c['status'] == 'failed' for c in result['checks']):
+            raise Mismatch('product check or resource cleanup failed')
+        result.update(status='passed', phase='complete')
+    except (Mismatch, AssertionError) as exc:
+        result.update(status='failed', reason=str(exc) if isinstance(exc, Mismatch) else 'product assertion failed')
+    except Exception as exc:
+        result['reason'] = str(exc) if isinstance(exc, EvidenceError) else type(exc).__name__
+    if result['phases'] and result['phases'][-1]['status'] == 'pending':
+        result['phases'][-1]['status'] = result['status']
+    (args.output/'result.json').write_text(json.dumps(result, indent=2) + '\n')
+    print(result['status'], result.get('reason', ''))
+    return int(result['status'] != 'passed')
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
