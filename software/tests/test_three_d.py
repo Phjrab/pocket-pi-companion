@@ -1,3 +1,4 @@
+import gc
 import http.client
 import http.server
 import json
@@ -8,6 +9,7 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch, Mock
+from weakref import ref
 
 from pocket_pi.three_d import ThreeDView, assets, handler_for, CHARACTERS, VENDOR, X11, visual_snapshot
 
@@ -62,6 +64,23 @@ class ThreeDTests(unittest.TestCase):
                 self.assertEqual(visual_snapshot({'character': retired})['character'], 'chiikawa')
             (root/'usagi.glb').unlink();(root/'usagi.glb').symlink_to(Path(__file__).resolve())
             with self.assertRaises(ValueError): assets(root)
+
+    def test_released_server_drops_route_assets_without_waiting_for_gc(self):
+        class RouteMap(dict):
+            pass
+
+        def closed_host_refs():
+            view = ThreeDView(None, None, lambda *_: None)
+            routes = RouteMap({'': ('text/html', b'reviewed asset')})
+            factory = handler_for(view, routes, 'fixture-token')
+            with http.server.ThreadingHTTPServer(('127.0.0.1', 0), factory, bind_and_activate=False):
+                return ref(view), ref(routes), ref(factory)
+
+        gc.collect()
+        view, routes, factory = closed_host_refs()
+        self.assertIsNone(routes(), 'retired HTTP host still owns its asset table')
+        self.assertIsNone(view(), 'retired HTTP host still owns the browser view')
+        self.assertIsNone(factory())
 
     def test_http_boundary_and_main_thread_callback(self):
         events=[]; view=ThreeDView(None,None,lambda *args:events.append((threading.get_ident(),args)))
