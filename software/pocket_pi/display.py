@@ -387,7 +387,7 @@ class TkDisplay:
                     raise RuntimeError('3D 자산 경로가 설정되지 않았습니다.')
                 from .three_d import ThreeDView
                 self.create_browser('three_d', ThreeDView, self.three_d_assets, self.three_d_event)
-            cleaning = bool(self.app.clean_until or self.app.state.emotion == 'cleaning')
+            cleaning = bool(self.app.clean_until)
             # The embedded X11 view is hidden while Tk overlays a control sheet.
             active = not (cleaning or self.browser_occluded())
             selected = getattr(self.app.state, 'selected_motion', None)
@@ -426,7 +426,7 @@ class TkDisplay:
         self.clear_reference_failure()
         # Keep explicit favorites playable through the established cached renderer.
         selected = self.app.state.selected_motion
-        cleaning = bool(self.app.clean_until or self.app.state.emotion == 'cleaning')
+        cleaning = bool(self.app.clean_until)
         active = large and not (cleaning or self.browser_occluded() or selected not in (None, 'idle'))
         try:
             if self.original_ascii is None:
