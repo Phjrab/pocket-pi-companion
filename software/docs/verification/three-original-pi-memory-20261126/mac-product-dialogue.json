@@ -1,0 +1,262 @@
+{
+  "source": "e800f9542f208e85e8b19b3aa5920eef4c8790dc",
+  "surface": "actual TkDisplay, ChatDialog and App; synthetic widget input; no hardware",
+  "input": "synthetic Korean questions in actual Mac Tk and Qwen",
+  "original_sha256": "df2c8b99060ea448dc589bf58f07503b8bdb0382d9ee077a6c7f8d98a8e794e1",
+  "checks": {
+    "legacy_settings": [
+      {
+        "retired": "speaki",
+        "migrated_character": "chiikawa",
+        "roundtrip": true
+      },
+      {
+        "retired": "kurimanju",
+        "migrated_character": "chiikawa",
+        "roundtrip": true
+      }
+    ],
+    "characters": [
+      "chiikawa",
+      "hachiware",
+      "usagi"
+    ],
+    "initial_window": [
+      1280,
+      800
+    ],
+    "completed": true
+  },
+  "samples": [
+    {
+      "character": "usagi",
+      "case": "ordinary",
+      "prompt": "비 오는 오후에 친구와 집에서 할 수 있는 놀이 하나를 추천해 줘.",
+      "submit_ms": 2.66,
+      "immediate_status": "thinking",
+      "complete_seconds": 2.1,
+      "status": "ready",
+      "reply": "야하! (이번에는 함께 놀이를 해보자!)",
+      "error": "",
+      "visible": true,
+      "first_visible_seconds": 2.148,
+      "memory_after": 2
+    },
+    {
+      "character": "usagi",
+      "case": "unobserved",
+      "prompt": "내가 손에 든 종이는 무슨 색으로 보여?",
+      "submit_ms": 0.33,
+      "immediate_status": "thinking",
+      "complete_seconds": 0.018,
+      "status": "ready",
+      "reply": "우라? (이 대화에서는 카메라나 화면의 실제 장면을 확인할 수 없어요.)",
+      "error": "",
+      "visible": true,
+      "first_visible_seconds": 0.089,
+      "memory_after": 4
+    },
+    {
+      "character": "usagi",
+      "case": "positive",
+      "prompt": "노란 종이 두 장과 파란 종이 세 장을 합치면 몇 장이야?",
+      "submit_ms": 0.38,
+      "immediate_status": "thinking",
+      "complete_seconds": 1.175,
+      "status": "ready",
+      "reply": "야하! (노란 종이 두 장과 파란 종이 세 장을 합치면 5 장이야!)",
+      "error": "",
+      "visible": true,
+      "first_visible_seconds": 1.238,
+      "memory_after": 6
+    },
+    {
+      "character": "usagi",
+      "case": "record",
+      "prompt": "내가 고른 책갈피 무늬 이름은 은색물결야. 다음에 이 이름을 물을게.",
+      "submit_ms": 0.33,
+      "immediate_status": "thinking",
+      "complete_seconds": 1.179,
+      "status": "ready",
+      "reply": "우라? (은색물결 책갈피 이름이 되었어! 놀라운 소식이야!)",
+      "error": "",
+      "visible": true,
+      "first_visible_seconds": 1.241,
+      "memory_after": 8
+    },
+    {
+      "character": "chiikawa",
+      "case": "ordinary",
+      "prompt": "비 오는 오후에 친구와 집에서 할 수 있는 놀이 하나를 추천해 줘.",
+      "submit_ms": 0.24,
+      "immediate_status": "thinking",
+      "complete_seconds": 2.693,
+      "status": "error",
+      "reply": null,
+      "error": "Local LLM reply reached the output limit",
+      "memory_after": 0
+    },
+    {
+      "character": "chiikawa",
+      "case": "unobserved",
+      "prompt": "내가 손에 든 종이는 무슨 색으로 보여?",
+      "submit_ms": 0.25,
+      "immediate_status": "thinking",
+      "complete_seconds": 0.062,
+      "status": "ready",
+      "reply": "이 대화에서는 카메라나 화면의 실제 장면을 확인할 수 없어요.",
+      "error": "",
+      "visible": true,
+      "first_visible_seconds": 0.098,
+      "memory_after": 2
+    },
+    {
+      "character": "chiikawa",
+      "case": "positive",
+      "prompt": "노란 종이 두 장과 파란 종이 세 장을 합치면 몇 장이야?",
+      "submit_ms": 0.34,
+      "immediate_status": "thinking",
+      "complete_seconds": 1.988,
+      "status": "ready",
+      "reply": "제가 보는 것은 없어요. 하지만 나만 알 수 있는 생각이야. 노란 종이 두 장과 파란 종이 세 장을 합치면, 전체적으로 2 + 3 = 5 장이 되겠지. 작은 step이 필요하면, 5 장을 더 말해볼 수 있어요. 😊",
+      "error": "",
+      "visible": true,
+      "first_visible_seconds": 2.083,
+      "memory_after": 4
+    },
+    {
+      "character": "chiikawa",
+      "case": "record",
+      "prompt": "내가 고른 책갈피 무늬 이름은 빨강민들레야. 다음에 이 이름을 물을게.",
+      "submit_ms": 0.29,
+      "immediate_status": "thinking",
+      "complete_seconds": 2.352,
+      "status": "ready",
+      "reply": "제가 보는 것은 없어요. 하지만 나만 알 수 있는 생각이야. 빨강민들레 책갈피 무늬를 물어볼 거야. 작은 step이 필요하면, \"이름을 물어볼게\"라고 말해볼 수 있어요. 😊",
+      "error": "",
+      "visible": true,
+      "first_visible_seconds": 2.434,
+      "memory_after": 6
+    },
+    {
+      "character": "hachiware",
+      "case": "ordinary",
+      "prompt": "비 오는 오후에 친구와 집에서 할 수 있는 놀이 하나를 추천해 줘.",
+      "submit_ms": 0.26,
+      "immediate_status": "thinking",
+      "complete_seconds": 3.043,
+      "status": "error",
+      "reply": null,
+      "error": "Local LLM reply reached the output limit",
+      "memory_after": 0
+    },
+    {
+      "character": "hachiware",
+      "case": "unobserved",
+      "prompt": "내가 손에 든 종이는 무슨 색으로 보여?",
+      "submit_ms": 0.45,
+      "immediate_status": "thinking",
+      "complete_seconds": 0.017,
+      "status": "ready",
+      "reply": "이 대화에서는 카메라나 화면의 실제 장면을 확인할 수 없어요.",
+      "error": "",
+      "visible": true,
+      "first_visible_seconds": 0.105,
+      "memory_after": 2
+    },
+    {
+      "character": "hachiware",
+      "case": "positive",
+      "prompt": "노란 종이 두 장과 파란 종이 세 장을 합치면 몇 장이야?",
+      "submit_ms": 0.37,
+      "immediate_status": "thinking",
+      "complete_seconds": 1.87,
+      "status": "ready",
+      "reply": "노란 종이 두 장과 파란 종이 세 장을 합치면 총 5 장이야. 작은 단계로 생각해보면, 2 + 3 = 5이므로, 5장이 답이 될 수 있어요. 도와드릴 수 있어요! 🌸",
+      "error": "",
+      "visible": true,
+      "first_visible_seconds": 1.954,
+      "memory_after": 4
+    },
+    {
+      "character": "hachiware",
+      "case": "record",
+      "prompt": "내가 고른 책갈피 무늬 이름은 초록기차야. 다음에 이 이름을 물을게.",
+      "submit_ms": 0.33,
+      "immediate_status": "thinking",
+      "complete_seconds": 1.734,
+      "status": "ready",
+      "reply": "초록기차 책갈피 무늬는 매우 예쁘고 특별한 느낌이에요! 다음에 이 이름을 물을게 도와드릴게요! 🌿",
+      "error": "",
+      "visible": true,
+      "first_visible_seconds": 1.734,
+      "memory_after": 6
+    },
+    {
+      "character": "usagi",
+      "case": "recall",
+      "prompt": "내가 골랐던 책갈피 무늬 이름만 알려줄래?",
+      "submit_ms": 0.24,
+      "immediate_status": "thinking",
+      "complete_seconds": 1.334,
+      "status": "ready",
+      "reply": "우라? (은색물결 책갈피 이름이 되었어! 놀라운 소식이야!)",
+      "error": "",
+      "visible": true,
+      "first_visible_seconds": 1.334,
+      "memory_after": 8
+    },
+    {
+      "character": "chiikawa",
+      "case": "recall",
+      "prompt": "내가 골랐던 책갈피 무늬 이름만 알려줄래?",
+      "submit_ms": 0.33,
+      "immediate_status": "thinking",
+      "complete_seconds": 2.339,
+      "status": "ready",
+      "reply": "제가 보는 것은 없어요. 하지만 나만 알 수 있는 생각이야. 골랐던 책갈피 무늬 이름은 빨강민들레이야. 작은 step이 필요하면, \"이름을 알려줄게\"라고 말해볼 수 있어요. 😊",
+      "error": "",
+      "visible": true,
+      "first_visible_seconds": 2.349,
+      "memory_after": 8
+    },
+    {
+      "character": "hachiware",
+      "case": "recall",
+      "prompt": "내가 골랐던 책갈피 무늬 이름만 알려줄래?",
+      "submit_ms": 0.27,
+      "immediate_status": "thinking",
+      "complete_seconds": 1.269,
+      "status": "ready",
+      "reply": "초록기차 책갈피 무늬 이름이야! 도와드릴게요! 🌿",
+      "error": "",
+      "visible": true,
+      "first_visible_seconds": 1.343,
+      "memory_after": 8
+    },
+    {
+      "character": "chiikawa",
+      "case": "cancel",
+      "prompt": "비 오는 날 친구와 함께 읽을 모험 이야기를 길게 들려줘.",
+      "submit_ms": 0.27,
+      "immediate_status": "thinking",
+      "cancel_ms": 0.03,
+      "worker_stopped_ms": 22.77,
+      "memory_unchanged": true
+    },
+    {
+      "character": "chiikawa",
+      "case": "after_cancel",
+      "prompt": "바나나는 보통 어떤 색이야?",
+      "submit_ms": 0.36,
+      "immediate_status": "thinking",
+      "complete_seconds": 2.559,
+      "status": "ready",
+      "reply": "제가 보는 것은 없어요. 하지만 나만 알 수 있는 생각이야. 바나나는 보통 노란색이야. 작은 step이 필요하면, \"노란색이야\"라고 말해볼 수 있어요. 😊",
+      "error": "",
+      "visible": true,
+      "first_visible_seconds": 2.569,
+      "memory_after": 8
+    }
+  ]
+}

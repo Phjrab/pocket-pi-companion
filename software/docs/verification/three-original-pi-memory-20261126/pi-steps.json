@@ -1,0 +1,97 @@
+[
+  {
+    "name": "verify-files",
+    "exit": 0,
+    "elapsed_s": 0.032
+  },
+  {
+    "name": "manifest",
+    "exit": 0,
+    "elapsed_s": 1.015
+  },
+  {
+    "name": "python-regression",
+    "exit": 0,
+    "elapsed_s": 48.38
+  },
+  {
+    "name": "python-integrated",
+    "exit": 0,
+    "elapsed_s": 48.276
+  },
+  {
+    "name": "python-3d",
+    "exit": 0,
+    "elapsed_s": 0.664
+  },
+  {
+    "name": "layout-1280x800",
+    "exit": 0,
+    "elapsed_s": 1.817
+  },
+  {
+    "name": "layout-960x720",
+    "exit": 0,
+    "elapsed_s": 1.817
+  },
+  {
+    "name": "layout-800x600",
+    "exit": 0,
+    "elapsed_s": 1.716
+  },
+  {
+    "name": "desktop-install",
+    "exit": 0,
+    "elapsed_s": 0.064
+  },
+  {
+    "name": "entry-validate",
+    "exit": 0,
+    "elapsed_s": 0.004
+  },
+  {
+    "name": "restarts",
+    "exit": 0,
+    "elapsed_s": 15.219
+  },
+  {
+    "name": "compositor",
+    "exit": 0,
+    "elapsed_s": 18.918
+  },
+  {
+    "name": "compare-chiikawa",
+    "exit": 0,
+    "elapsed_s": 12.146
+  },
+  {
+    "name": "compare-hachiware",
+    "exit": 0,
+    "elapsed_s": 12.143
+  },
+  {
+    "name": "compare-usagi",
+    "exit": 0,
+    "elapsed_s": 12.601
+  },
+  {
+    "name": "ui-test",
+    "exit": 1,
+    "elapsed_s": 197.806
+  },
+  {
+    "name": "ime",
+    "exit": 1,
+    "elapsed_s": 3.376
+  },
+  {
+    "name": "film",
+    "exit": 1,
+    "elapsed_s": 20.712
+  },
+  {
+    "name": "model-stream",
+    "exit": 1,
+    "elapsed_s": 28.39
+  }
+]

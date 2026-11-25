@@ -1,0 +1,31 @@
+test_exact_routes_and_snapshot (test_serve_benchmark.ServerTests.test_exact_routes_and_snapshot) ... ok
+test_http_boundary (test_serve_benchmark.ServerTests.test_http_boundary) ... 127.0.0.1 - - [26/Nov/2026 01:46:58] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [26/Nov/2026 01:46:58] "GET /benchmark.js HTTP/1.1" 200 -
+127.0.0.1 - - [26/Nov/2026 01:46:58] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [26/Nov/2026 01:46:58] "GET /models/hachiware.glb HTTP/1.1" 200 -
+127.0.0.1 - - [26/Nov/2026 01:46:58] "GET /vendor/GLTFLoader.js HTTP/1.1" 200 -
+127.0.0.1 - - [26/Nov/2026 01:46:58] code 404, message Not Found
+127.0.0.1 - - [26/Nov/2026 01:46:58] "GET /secret.key HTTP/1.1" 404 -
+127.0.0.1 - - [26/Nov/2026 01:46:58] code 404, message Not Found
+127.0.0.1 - - [26/Nov/2026 01:46:58] "GET /../secret.key HTTP/1.1" 404 -
+127.0.0.1 - - [26/Nov/2026 01:46:58] code 404, message Not Found
+127.0.0.1 - - [26/Nov/2026 01:46:58] "GET /%2e%2e/secret.key HTTP/1.1" 404 -
+127.0.0.1 - - [26/Nov/2026 01:46:58] code 404, message Not Found
+127.0.0.1 - - [26/Nov/2026 01:46:58] "GET /viewer/ HTTP/1.1" 404 -
+127.0.0.1 - - [26/Nov/2026 01:46:58] code 404, message Not Found
+127.0.0.1 - - [26/Nov/2026 01:46:58] "GET /models/hachiware.glb?x=1 HTTP/1.1" 404 -
+127.0.0.1 - - [26/Nov/2026 01:46:58] code 404, message Not Found
+127.0.0.1 - - [26/Nov/2026 01:46:58] "GET /models/speaki.glb HTTP/1.1" 404 -
+127.0.0.1 - - [26/Nov/2026 01:46:58] code 404, message Not Found
+127.0.0.1 - - [26/Nov/2026 01:46:58] "GET /models/kurimanju.glb HTTP/1.1" 404 -
+127.0.0.1 - - [26/Nov/2026 01:46:58] code 403, message Forbidden
+127.0.0.1 - - [26/Nov/2026 01:46:58] "GET / HTTP/1.1" 403 -
+127.0.0.1 - - [26/Nov/2026 01:46:58] code 403, message Forbidden
+127.0.0.1 - - [26/Nov/2026 01:46:58] "GET / HTTP/1.1" 403 -
+ok
+test_symlink_escape_rejected (test_serve_benchmark.ServerTests.test_symlink_escape_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.514s
+
+OK

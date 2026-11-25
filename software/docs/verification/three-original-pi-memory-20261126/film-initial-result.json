@@ -1,0 +1,870 @@
+{
+  "source": "3d04abe7d26379b4950c0d5f46993cdb784e747b",
+  "utc": "2026-11-25T19:36:06.466614+00:00",
+  "method": "grim Wayland output, focused 1280x800 product window; sampled timeline, synthetic selection, no dialogue/benchmark",
+  "status": "failed",
+  "samples": [
+    {
+      "i": 0,
+      "s": 0.0361,
+      "stage_character": "chiikawa",
+      "source_s": 0.2,
+      "source_draws": 1,
+      "sheet": null
+    },
+    {
+      "i": 1,
+      "s": 0.201,
+      "stage_character": "chiikawa",
+      "source_s": 0.2,
+      "source_draws": 1,
+      "sheet": null
+    },
+    {
+      "i": 2,
+      "s": 0.3825,
+      "stage_character": "chiikawa",
+      "source_s": 0.2,
+      "source_draws": 1,
+      "sheet": null
+    },
+    {
+      "i": 3,
+      "s": 0.5861,
+      "stage_character": "chiikawa",
+      "source_s": 0.2,
+      "source_draws": 1,
+      "sheet": null
+    },
+    {
+      "i": 4,
+      "s": 0.7481,
+      "stage_character": "chiikawa",
+      "source_s": 0.2,
+      "source_draws": 1,
+      "sheet": null
+    },
+    {
+      "i": 5,
+      "s": 0.9369,
+      "stage_character": "chiikawa",
+      "source_s": 0.2,
+      "source_draws": 1,
+      "sheet": null
+    },
+    {
+      "i": 6,
+      "s": 1.1038,
+      "stage_character": "chiikawa",
+      "source_s": 1.2,
+      "source_draws": 10,
+      "sheet": null
+    },
+    {
+      "i": 7,
+      "s": 1.3082,
+      "stage_character": "chiikawa",
+      "source_s": 1.2,
+      "source_draws": 10,
+      "sheet": null
+    },
+    {
+      "i": 8,
+      "s": 1.462,
+      "stage_character": "chiikawa",
+      "source_s": 1.2,
+      "source_draws": 10,
+      "sheet": null
+    },
+    {
+      "i": 9,
+      "s": 1.6431,
+      "stage_character": "chiikawa",
+      "source_s": 1.2,
+      "source_draws": 10,
+      "sheet": null
+    },
+    {
+      "i": 10,
+      "s": 1.8354,
+      "stage_character": "chiikawa",
+      "source_s": 1.2,
+      "source_draws": 10,
+      "sheet": null
+    },
+    {
+      "i": 11,
+      "s": 2.003,
+      "stage_character": "chiikawa",
+      "source_s": 1.2,
+      "source_draws": 10,
+      "sheet": null
+    },
+    {
+      "i": 12,
+      "s": 2.2119,
+      "stage_character": "chiikawa",
+      "source_s": 2.2,
+      "source_draws": 18,
+      "sheet": null
+    },
+    {
+      "i": 13,
+      "s": 2.3602,
+      "stage_character": "chiikawa",
+      "source_s": 2.2,
+      "source_draws": 18,
+      "sheet": null
+    },
+    {
+      "i": 14,
+      "s": 2.5521,
+      "stage_character": "chiikawa",
+      "source_s": 2.2,
+      "source_draws": 18,
+      "sheet": null
+    },
+    {
+      "i": 15,
+      "s": 2.7203,
+      "stage_character": "chiikawa",
+      "source_s": 2.2,
+      "source_draws": 18,
+      "sheet": null
+    },
+    {
+      "i": 16,
+      "s": 2.9054,
+      "stage_character": "chiikawa",
+      "source_s": 2.2,
+      "source_draws": 18,
+      "sheet": null
+    },
+    {
+      "i": 17,
+      "s": 3.0925,
+      "stage_character": "chiikawa",
+      "source_s": 3.2,
+      "source_draws": 26,
+      "sheet": null
+    },
+    {
+      "i": 18,
+      "s": 3.2592,
+      "stage_character": "chiikawa",
+      "source_s": 3.2,
+      "source_draws": 26,
+      "sheet": null
+    },
+    {
+      "i": 19,
+      "s": 3.4701,
+      "stage_character": "chiikawa",
+      "source_s": 3.2,
+      "source_draws": 26,
+      "sheet": null
+    },
+    {
+      "i": 20,
+      "s": 3.6239,
+      "stage_character": "chiikawa",
+      "source_s": 3.2,
+      "source_draws": 26,
+      "sheet": null
+    },
+    {
+      "i": 21,
+      "s": 3.8092,
+      "stage_character": "chiikawa",
+      "source_s": 3.2,
+      "source_draws": 26,
+      "sheet": null
+    },
+    {
+      "i": 22,
+      "s": 3.9842,
+      "stage_character": "chiikawa",
+      "source_s": 3.2,
+      "source_draws": 26,
+      "sheet": null
+    },
+    {
+      "i": 23,
+      "s": 4.1631,
+      "stage_character": "chiikawa",
+      "source_s": 4.233333333333333,
+      "source_draws": 34,
+      "sheet": null
+    },
+    {
+      "i": 24,
+      "s": 4.351,
+      "stage_character": "chiikawa",
+      "source_s": 4.233333333333333,
+      "source_draws": 34,
+      "sheet": null
+    },
+    {
+      "i": 25,
+      "s": 4.5215,
+      "stage_character": "chiikawa",
+      "source_s": 4.233333333333333,
+      "source_draws": 34,
+      "sheet": null
+    },
+    {
+      "i": 26,
+      "s": 4.7276,
+      "stage_character": "chiikawa",
+      "source_s": 4.233333333333333,
+      "source_draws": 34,
+      "sheet": null
+    },
+    {
+      "i": 27,
+      "s": 4.8812,
+      "stage_character": "chiikawa",
+      "source_s": 4.233333333333333,
+      "source_draws": 34,
+      "sheet": null
+    },
+    {
+      "i": 28,
+      "s": 5.0896,
+      "stage_character": "chiikawa",
+      "source_s": 5.233333333333333,
+      "source_draws": 42,
+      "sheet": null
+    },
+    {
+      "i": 29,
+      "s": 5.2444,
+      "stage_character": "chiikawa",
+      "source_s": 5.233333333333333,
+      "source_draws": 42,
+      "sheet": null
+    },
+    {
+      "i": 30,
+      "s": 5.4328,
+      "stage_character": "chiikawa",
+      "source_s": 5.233333333333333,
+      "source_draws": 42,
+      "sheet": null
+    },
+    {
+      "i": 31,
+      "s": 5.6014,
+      "stage_character": "chiikawa",
+      "source_s": 5.233333333333333,
+      "source_draws": 42,
+      "sheet": null
+    },
+    {
+      "i": 32,
+      "s": 5.778,
+      "stage_character": "chiikawa",
+      "source_s": 5.233333333333333,
+      "source_draws": 42,
+      "sheet": null
+    },
+    {
+      "i": 33,
+      "s": 5.9702,
+      "stage_character": "chiikawa",
+      "source_s": 5.233333333333333,
+      "source_draws": 42,
+      "sheet": null
+    },
+    {
+      "i": 34,
+      "s": 6.1406,
+      "stage_character": "chiikawa",
+      "source_s": 5.233333333333333,
+      "source_draws": 42,
+      "sheet": null
+    },
+    {
+      "i": 35,
+      "s": 6.3474,
+      "stage_character": "chiikawa",
+      "source_s": 6.333333333333333,
+      "source_draws": 51,
+      "sheet": null
+    },
+    {
+      "i": 36,
+      "s": 6.4994,
+      "stage_character": "chiikawa",
+      "source_s": 6.333333333333333,
+      "source_draws": 51,
+      "sheet": null
+    },
+    {
+      "i": 37,
+      "s": 6.7092,
+      "stage_character": "chiikawa",
+      "source_s": 6.333333333333333,
+      "source_draws": 51,
+      "sheet": null
+    },
+    {
+      "i": 38,
+      "s": 6.862,
+      "stage_character": "chiikawa",
+      "source_s": 6.333333333333333,
+      "source_draws": 51,
+      "sheet": null
+    },
+    {
+      "i": 39,
+      "s": 7.0514,
+      "stage_character": "chiikawa",
+      "source_s": 6.333333333333333,
+      "source_draws": 51,
+      "sheet": null
+    },
+    {
+      "i": 40,
+      "s": 7.2205,
+      "stage_character": "chiikawa",
+      "source_s": 6.333333333333333,
+      "source_draws": 51,
+      "sheet": null
+    },
+    {
+      "i": 41,
+      "s": 7.4127,
+      "stage_character": "chiikawa",
+      "source_s": 7.466666666666667,
+      "source_draws": 60,
+      "sheet": null
+    },
+    {
+      "i": 42,
+      "s": 7.5876,
+      "stage_character": "chiikawa",
+      "source_s": 7.466666666666667,
+      "source_draws": 60,
+      "sheet": null
+    },
+    {
+      "i": 43,
+      "s": 7.784,
+      "stage_character": "chiikawa",
+      "source_s": 7.466666666666667,
+      "source_draws": 60,
+      "sheet": null
+    },
+    {
+      "i": 44,
+      "s": 7.9424,
+      "stage_character": "chiikawa",
+      "source_s": 7.466666666666667,
+      "source_draws": 60,
+      "sheet": null
+    },
+    {
+      "i": 45,
+      "s": 8.1224,
+      "stage_character": "chiikawa",
+      "source_s": 7.466666666666667,
+      "source_draws": 60,
+      "sheet": null
+    },
+    {
+      "i": 46,
+      "s": 8.3121,
+      "stage_character": "chiikawa",
+      "source_s": 7.466666666666667,
+      "source_draws": 60,
+      "sheet": null
+    },
+    {
+      "i": 47,
+      "s": 8.4887,
+      "stage_character": "chiikawa",
+      "source_s": 8.566666666666666,
+      "source_draws": 70,
+      "sheet": null
+    },
+    {
+      "i": 48,
+      "s": 8.6593,
+      "stage_character": "chiikawa",
+      "source_s": 8.566666666666666,
+      "source_draws": 70,
+      "sheet": null
+    },
+    {
+      "i": 49,
+      "s": 8.8435,
+      "stage_character": "chiikawa",
+      "source_s": 8.566666666666666,
+      "source_draws": 70,
+      "sheet": null
+    },
+    {
+      "i": 50,
+      "s": 9.0343,
+      "stage_character": "chiikawa",
+      "source_s": 8.566666666666666,
+      "source_draws": 70,
+      "sheet": null
+    },
+    {
+      "i": 51,
+      "s": 9.2008,
+      "stage_character": "chiikawa",
+      "source_s": 8.566666666666666,
+      "source_draws": 70,
+      "sheet": null
+    },
+    {
+      "i": 52,
+      "s": 9.3779,
+      "stage_character": "chiikawa",
+      "source_s": 8.566666666666666,
+      "source_draws": 70,
+      "sheet": null
+    },
+    {
+      "i": 53,
+      "s": 9.5689,
+      "stage_character": "chiikawa",
+      "source_s": 9.6,
+      "source_draws": 80,
+      "sheet": null
+    },
+    {
+      "i": 54,
+      "s": 9.7673,
+      "stage_character": "chiikawa",
+      "source_s": 9.6,
+      "source_draws": 80,
+      "sheet": null
+    },
+    {
+      "i": 55,
+      "s": 9.9181,
+      "stage_character": "chiikawa",
+      "source_s": 9.6,
+      "source_draws": 80,
+      "sheet": null
+    },
+    {
+      "i": 56,
+      "s": 10.1012,
+      "stage_character": "chiikawa",
+      "source_s": 9.6,
+      "source_draws": 80,
+      "sheet": null
+    },
+    {
+      "i": 57,
+      "s": 10.2926,
+      "stage_character": "chiikawa",
+      "source_s": 9.6,
+      "source_draws": 80,
+      "sheet": null
+    },
+    {
+      "i": 58,
+      "s": 10.466,
+      "stage_character": "chiikawa",
+      "source_s": 10.666666666666666,
+      "source_draws": 90,
+      "sheet": null
+    },
+    {
+      "i": 59,
+      "s": 10.6435,
+      "stage_character": "chiikawa",
+      "source_s": 10.666666666666666,
+      "source_draws": 90,
+      "sheet": null
+    },
+    {
+      "i": 60,
+      "s": 10.827,
+      "stage_character": "chiikawa",
+      "source_s": 10.666666666666666,
+      "source_draws": 90,
+      "sheet": null
+    },
+    {
+      "i": 61,
+      "s": 11.0313,
+      "stage_character": "chiikawa",
+      "source_s": 10.666666666666666,
+      "source_draws": 90,
+      "sheet": null
+    },
+    {
+      "i": 62,
+      "s": 11.1837,
+      "stage_character": "chiikawa",
+      "source_s": 10.666666666666666,
+      "source_draws": 90,
+      "sheet": null
+    },
+    {
+      "i": 63,
+      "s": 11.3598,
+      "stage_character": "chiikawa",
+      "source_s": 10.666666666666666,
+      "source_draws": 90,
+      "sheet": null
+    },
+    {
+      "i": 64,
+      "s": 11.546,
+      "stage_character": "chiikawa",
+      "source_s": 11.733333333333333,
+      "source_draws": 100,
+      "sheet": null
+    },
+    {
+      "i": 65,
+      "s": 11.7245,
+      "stage_character": "chiikawa",
+      "source_s": 11.733333333333333,
+      "source_draws": 100,
+      "sheet": null
+    },
+    {
+      "i": 66,
+      "s": 11.9071,
+      "stage_character": "chiikawa",
+      "source_s": 11.733333333333333,
+      "source_draws": 100,
+      "sheet": null
+    },
+    {
+      "i": 67,
+      "s": 12.0792,
+      "stage_character": "chiikawa",
+      "source_s": 11.733333333333333,
+      "source_draws": 100,
+      "sheet": null
+    },
+    {
+      "i": 68,
+      "s": 12.2892,
+      "stage_character": "chiikawa",
+      "source_s": 11.733333333333333,
+      "source_draws": 100,
+      "sheet": null
+    },
+    {
+      "i": 69,
+      "s": 12.4398,
+      "stage_character": "chiikawa",
+      "source_s": 11.733333333333333,
+      "source_draws": 100,
+      "sheet": null
+    },
+    {
+      "i": 70,
+      "s": 12.636,
+      "stage_character": "chiikawa",
+      "source_s": 12.766666666666667,
+      "source_draws": 109,
+      "sheet": null
+    },
+    {
+      "i": 71,
+      "s": 12.8016,
+      "stage_character": "chiikawa",
+      "source_s": 12.766666666666667,
+      "source_draws": 109,
+      "sheet": null
+    },
+    {
+      "i": 72,
+      "s": 12.9781,
+      "stage_character": "chiikawa",
+      "source_s": 12.766666666666667,
+      "source_draws": 109,
+      "sheet": null
+    },
+    {
+      "i": 73,
+      "s": 13.183,
+      "stage_character": "chiikawa",
+      "source_s": 12.766666666666667,
+      "source_draws": 109,
+      "sheet": null
+    },
+    {
+      "i": 74,
+      "s": 13.3397,
+      "stage_character": "chiikawa",
+      "source_s": 12.766666666666667,
+      "source_draws": 109,
+      "sheet": null
+    },
+    {
+      "i": 75,
+      "s": 13.5181,
+      "stage_character": "chiikawa",
+      "source_s": 12.766666666666667,
+      "source_draws": 109,
+      "sheet": null
+    },
+    {
+      "i": 76,
+      "s": 13.7041,
+      "stage_character": "chiikawa",
+      "source_s": 13.766666666666667,
+      "source_draws": 118,
+      "sheet": null
+    },
+    {
+      "i": 77,
+      "s": 13.8797,
+      "stage_character": "chiikawa",
+      "source_s": 13.766666666666667,
+      "source_draws": 118,
+      "sheet": null
+    },
+    {
+      "i": 78,
+      "s": 14.0659,
+      "stage_character": "chiikawa",
+      "source_s": 13.766666666666667,
+      "source_draws": 118,
+      "sheet": null
+    },
+    {
+      "i": 79,
+      "s": 14.2431,
+      "stage_character": "chiikawa",
+      "source_s": 13.766666666666667,
+      "source_draws": 118,
+      "sheet": null
+    },
+    {
+      "i": 80,
+      "s": 14.4275,
+      "stage_character": "chiikawa",
+      "source_s": 13.766666666666667,
+      "source_draws": 118,
+      "sheet": null
+    },
+    {
+      "i": 81,
+      "s": 14.6022,
+      "stage_character": "chiikawa",
+      "source_s": 13.766666666666667,
+      "source_draws": 118,
+      "sheet": null
+    },
+    {
+      "i": 82,
+      "s": 14.7879,
+      "stage_character": "chiikawa",
+      "source_s": 0.8333333333333334,
+      "source_draws": 132,
+      "sheet": null
+    },
+    {
+      "i": 83,
+      "s": 14.967,
+      "stage_character": "chiikawa",
+      "source_s": 0.8333333333333334,
+      "source_draws": 132,
+      "sheet": null
+    },
+    {
+      "i": 84,
+      "s": 15.1446,
+      "stage_character": "chiikawa",
+      "source_s": 0.8333333333333334,
+      "source_draws": 132,
+      "sheet": null
+    },
+    {
+      "i": 85,
+      "s": 15.3209,
+      "stage_character": "chiikawa",
+      "source_s": 0.8333333333333334,
+      "source_draws": 132,
+      "sheet": null
+    },
+    {
+      "i": 86,
+      "s": 15.5028,
+      "stage_character": "chiikawa",
+      "source_s": 0.8333333333333334,
+      "source_draws": 132,
+      "sheet": null
+    },
+    {
+      "i": 87,
+      "s": 15.7009,
+      "stage_character": "chiikawa",
+      "source_s": 1.8666666666666667,
+      "source_draws": 143,
+      "sheet": null
+    },
+    {
+      "i": 88,
+      "s": 15.8668,
+      "stage_character": "chiikawa",
+      "source_s": 1.8666666666666667,
+      "source_draws": 143,
+      "sheet": null
+    },
+    {
+      "i": 89,
+      "s": 16.0384,
+      "stage_character": "chiikawa",
+      "source_s": 1.8666666666666667,
+      "source_draws": 143,
+      "sheet": null
+    },
+    {
+      "i": 90,
+      "s": 16.2235,
+      "stage_character": null,
+      "source_s": null,
+      "source_draws": null,
+      "sheet": "characters"
+    },
+    {
+      "i": 91,
+      "s": 16.4033,
+      "stage_character": null,
+      "source_s": null,
+      "source_draws": null,
+      "sheet": "characters"
+    },
+    {
+      "i": 92,
+      "s": 16.5818,
+      "stage_character": null,
+      "source_s": null,
+      "source_draws": null,
+      "sheet": "characters"
+    },
+    {
+      "i": 93,
+      "s": 16.7582,
+      "stage_character": null,
+      "source_s": null,
+      "source_draws": null,
+      "sheet": "characters"
+    },
+    {
+      "i": 94,
+      "s": 16.9409,
+      "stage_character": null,
+      "source_s": null,
+      "source_draws": null,
+      "sheet": "characters"
+    },
+    {
+      "i": 95,
+      "s": 17.1174,
+      "stage_character": null,
+      "source_s": null,
+      "source_draws": null,
+      "sheet": "characters"
+    },
+    {
+      "i": 96,
+      "s": 17.3006,
+      "stage_character": null,
+      "source_s": null,
+      "source_draws": null,
+      "sheet": "characters"
+    },
+    {
+      "i": 97,
+      "s": 17.4775,
+      "stage_character": null,
+      "source_s": null,
+      "source_draws": null,
+      "sheet": "characters"
+    },
+    {
+      "i": 98,
+      "s": 17.6602,
+      "stage_character": null,
+      "source_s": null,
+      "source_draws": null,
+      "sheet": "characters"
+    },
+    {
+      "i": 99,
+      "s": 17.8369,
+      "stage_character": null,
+      "source_s": null,
+      "source_draws": null,
+      "sheet": "characters"
+    },
+    {
+      "i": 100,
+      "s": 18.021,
+      "stage_character": null,
+      "source_s": null,
+      "source_draws": null,
+      "sheet": "characters"
+    },
+    {
+      "i": 101,
+      "s": 18.1988,
+      "stage_character": null,
+      "source_s": null,
+      "source_draws": null,
+      "sheet": "characters"
+    },
+    {
+      "i": 102,
+      "s": 18.3815,
+      "stage_character": null,
+      "source_s": null,
+      "source_draws": null,
+      "sheet": null
+    },
+    {
+      "i": 103,
+      "s": 18.5571,
+      "stage_character": null,
+      "source_s": null,
+      "source_draws": null,
+      "sheet": null
+    },
+    {
+      "i": 104,
+      "s": 18.7389,
+      "stage_character": null,
+      "source_s": null,
+      "source_draws": null,
+      "sheet": null
+    },
+    {
+      "i": 105,
+      "s": 18.9214,
+      "stage_character": null,
+      "source_s": null,
+      "source_draws": null,
+      "sheet": null
+    }
+  ],
+  "events": [
+    {
+      "loop_seam_s": 14.788,
+      "previous_source_s": 13.766666666666667,
+      "next_source_s": 0.8333333333333334
+    },
+    {
+      "characters_menu_s": 16.038
+    },
+    {
+      "choose_hachiware_s": 18.199
+    }
+  ],
+  "error": "RuntimeError: Product lost focus during capture"
+}

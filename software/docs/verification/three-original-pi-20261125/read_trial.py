@@ -68,5 +68,7 @@ def summarize(folder, profile):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("profile", choices=("smoke", "30m", "2h"))
+    parser.add_argument("--folder", type=Path, default=Path(__file__).resolve().parent,
+                        help="Directory containing the selected run's result and compressed logs")
     args = parser.parse_args()
-    print(json.dumps(summarize(Path(__file__).resolve().parent, args.profile), indent=2))
+    print(json.dumps(summarize(args.folder, args.profile), indent=2))

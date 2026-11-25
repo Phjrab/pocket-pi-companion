@@ -1,0 +1,535 @@
+{
+  "status": "passed",
+  "scope": "CPU-only local model; fixed synthetic prompts; no microphone/TTS/API",
+  "model_bytes": 1282439264,
+  "requests": [
+    {
+      "first_text_seconds": 3.75671136299934,
+      "usage": {
+        "completion_tokens": 96,
+        "prompt_tokens": 150,
+        "total_tokens": 246,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 150,
+        "prompt_ms": 3753.89,
+        "prompt_per_token_ms": 25.02593333333333,
+        "prompt_per_second": 39.95854966448138,
+        "predicted_n": 96,
+        "predicted_ms": 9342.968,
+        "predicted_per_token_ms": 98.34703157894738,
+        "predicted_per_second": 10.16807506993495
+      },
+      "reply": "안녕! 오늘은 작은 일로 봐서는 편한 것 같아요. 예를 들어, 오늘 아침에 일어나서 식사 준비를 하거나, 책을 읽는 것도 좋을 수 있어요. 하나 더 추천해 드릴게요! 오늘은 편한 일로 봐서, 편한 일로 봐서... 편한 일로",
+      "finish_reason": "length",
+      "elapsed_seconds": 13.102693043998443,
+      "character": "chiikawa",
+      "round": 1,
+      "started_at_utc": "2026-11-25T16:51:31.697128+00:00",
+      "finished_at_utc": "2026-11-25T16:51:44.800038+00:00"
+    },
+    {
+      "first_text_seconds": 1.5560760580010538,
+      "usage": {
+        "completion_tokens": 52,
+        "prompt_tokens": 151,
+        "total_tokens": 203,
+        "prompt_tokens_details": {
+          "cached_tokens": 94
+        }
+      },
+      "timings": {
+        "cache_n": 94,
+        "prompt_n": 57,
+        "prompt_ms": 1545.28,
+        "prompt_per_token_ms": 27.110175438596492,
+        "prompt_per_second": 36.88651894802236,
+        "predicted_n": 52,
+        "predicted_ms": 4975.7,
+        "predicted_per_token_ms": 97.56274509803922,
+        "predicted_per_second": 10.249814096509034
+      },
+      "reply": "안녕! 오늘은 작은 일로 예를 들어, 편안한 책을 읽거나, 가까운 사람과 이야기를 나누는 것도 좋을 수 있어. 오늘은 어떤 취향이 있나요? 😊",
+      "finish_reason": "stop",
+      "elapsed_seconds": 6.531784672999493,
+      "character": "hachiware",
+      "round": 1,
+      "started_at_utc": "2026-11-25T16:51:44.800059+00:00",
+      "finished_at_utc": "2026-11-25T16:51:51.332027+00:00"
+    },
+    {
+      "first_text_seconds": 2.5812910409986216,
+      "usage": {
+        "completion_tokens": 19,
+        "prompt_tokens": 194,
+        "total_tokens": 213,
+        "prompt_tokens_details": {
+          "cached_tokens": 94
+        }
+      },
+      "timings": {
+        "cache_n": 94,
+        "prompt_n": 100,
+        "prompt_ms": 2571.466,
+        "prompt_per_token_ms": 25.71466,
+        "prompt_per_second": 38.888322847745215,
+        "predicted_n": 19,
+        "predicted_ms": 1769.766,
+        "predicted_per_token_ms": 98.32033333333334,
+        "predicted_per_second": 10.170836144439434
+      },
+      "reply": "야하! (좋아, 오늘도 작은 일 하나를 함께 해보자!)",
+      "finish_reason": "stop",
+      "elapsed_seconds": 4.351063879999856,
+      "character": "usagi",
+      "round": 1,
+      "started_at_utc": "2026-11-25T16:51:51.332049+00:00",
+      "finished_at_utc": "2026-11-25T16:51:55.683272+00:00"
+    }
+  ],
+  "samples": [
+    {
+      "monotonic_seconds": 24420.822589752,
+      "temperature_c": 52.9,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "7415104 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "5520 kB",
+        "VmRSS": "5520 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 24421.826578971,
+      "temperature_c": 53.45,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "7176560 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "1471056 kB",
+        "VmRSS": "1471056 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 24422.828926706,
+      "temperature_c": 52.9,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "6861744 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "1814304 kB",
+        "VmRSS": "1814304 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 24423.831236201,
+      "temperature_c": 53.45,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "6525344 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2157424 kB",
+        "VmRSS": "2157424 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 24424.83370288,
+      "temperature_c": 57.3,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "6094880 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2398224 kB",
+        "VmRSS": "2367824 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 24425.840739658,
+      "temperature_c": 60.6,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "6108880 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2398224 kB",
+        "VmRSS": "2384144 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 24426.844856006,
+      "temperature_c": 60.6,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "6119616 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2398224 kB",
+        "VmRSS": "2384144 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 24427.847695519,
+      "temperature_c": 61.7,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "6130752 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2398224 kB",
+        "VmRSS": "2384144 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 24428.851774441,
+      "temperature_c": 59.5,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "6143568 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2398224 kB",
+        "VmRSS": "2384144 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 24429.859265367,
+      "temperature_c": 61.15,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "6152960 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2398224 kB",
+        "VmRSS": "2384144 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 24430.865992958,
+      "temperature_c": 61.15,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "6210832 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2398224 kB",
+        "VmRSS": "2384144 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 24431.873374218,
+      "temperature_c": 61.7,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "6214752 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2398224 kB",
+        "VmRSS": "2384144 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 24432.88055818,
+      "temperature_c": 61.7,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "6220480 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2398224 kB",
+        "VmRSS": "2384144 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 24433.887962976,
+      "temperature_c": 62.8,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "6227040 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2398224 kB",
+        "VmRSS": "2384144 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 24434.894595937,
+      "temperature_c": 62.25,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "6233600 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2398224 kB",
+        "VmRSS": "2384144 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 24435.901699881,
+      "temperature_c": 62.25,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "6240512 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2398224 kB",
+        "VmRSS": "2384144 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 24436.908231471,
+      "temperature_c": 62.25,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "6250944 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2398224 kB",
+        "VmRSS": "2384144 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 24437.915078673,
+      "temperature_c": 63.9,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "6255776 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2398224 kB",
+        "VmRSS": "2384144 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 24438.921989153,
+      "temperature_c": 63.35,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "6236000 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2411760 kB",
+        "VmRSS": "2411760 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 24439.926453518,
+      "temperature_c": 62.8,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "6238720 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2411760 kB",
+        "VmRSS": "2411760 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 24440.93367298,
+      "temperature_c": 60.6,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "6242128 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2411760 kB",
+        "VmRSS": "2411760 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 24441.941265867,
+      "temperature_c": 62.25,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "6245264 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2411760 kB",
+        "VmRSS": "2411760 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 24442.94855018,
+      "temperature_c": 63.9,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "6247776 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2411760 kB",
+        "VmRSS": "2411760 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 24443.955252141,
+      "temperature_c": 62.25,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "6247376 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2411760 kB",
+        "VmRSS": "2411760 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 24444.960871618,
+      "temperature_c": 63.9,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "6222288 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2434512 kB",
+        "VmRSS": "2434512 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 24445.965066112,
+      "temperature_c": 63.9,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "6223488 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2434512 kB",
+        "VmRSS": "2434512 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 24446.968876753,
+      "temperature_c": 63.35,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "6225168 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2434512 kB",
+        "VmRSS": "2434512 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 24447.976105658,
+      "temperature_c": 61.7,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "6226944 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2434512 kB",
+        "VmRSS": "2434512 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 24448.982335395,
+      "temperature_c": 63.35,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "6225072 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2434512 kB",
+        "VmRSS": "2434512 kB"
+      }
+    }
+  ],
+  "cache_note": "Fresh owned server; OS file cache is not flushed. Another existing app may remain idle.",
+  "characters": [
+    "chiikawa",
+    "hachiware",
+    "usagi"
+  ],
+  "command": [
+    "/home/pi/pocket-pi-validation-20261114/local-ai/llama-b12375/llama-server",
+    "-m",
+    "/home/pi/pocket-pi-validation-20261114/local-ai/Qwen3-1.7B-Q4_K_M.gguf",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "18081",
+    "--alias",
+    "local",
+    "-ngl",
+    "0",
+    "-t",
+    "3",
+    "-tb",
+    "3",
+    "-c",
+    "2048",
+    "-np",
+    "1",
+    "--jinja",
+    "--chat-template-kwargs",
+    "{\"enable_thinking\":false}",
+    "--no-webui"
+  ],
+  "load_ready_seconds": 4.220242015999247,
+  "owned_server_stopped": true
+}

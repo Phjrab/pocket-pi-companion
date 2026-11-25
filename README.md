@@ -4,7 +4,7 @@
 
 현재 개발 방향은 **라즈베리파이 5 + Raspberry Pi OS 64비트 + 외부 HDMI 디스플레이 + 빵판 회로**입니다. PCB 제작은 진행하지 않으며, 센서는 보유 부품 확인 후 선택적으로 연결합니다.
 
-기존 설치와 함께 둔 이번 버전은 바탕화면의 **Pocket Pi (후보)**로 시작합니다. 일반 설치의 바로가기 이름은 **Pocket Pi**입니다. 로컬 모델을 기본으로 사용하며 외부 대화 제공자는 사용자가 키를 등록하고 직접 선택할 때 사용할 수 있습니다. 장치와 GPIO는 기본 비활성입니다. [실행 예제](software/README.md) · [HDMI·빵판 안내](software/docs/HDMI_BREADBOARD.md) · [3종 Pi 실측](software/docs/verification/THREE_ORIGINAL_PI_20261125.md) · [ASCII 원본 대조](software/docs/verification/ORIGINAL_ASCII_THREE_20261125.md)
+기존 설치와 함께 둔 이번 버전은 바탕화면의 **Pocket Pi (후보)**로 시작합니다. 일반 설치의 바로가기 이름은 **Pocket Pi**입니다. 로컬 모델을 기본으로 사용하며 외부 대화 제공자는 사용자가 키를 등록하고 직접 선택할 때 사용할 수 있습니다. 장치와 GPIO는 기본 비활성입니다. [실행 예제](software/README.md) · [HDMI·빵판 안내](software/docs/HDMI_BREADBOARD.md) · [3종 Pi 실측과 메모리 비교](software/docs/verification/THREE_ORIGINAL_FINAL_20261126.md) · [ASCII 원본 대조](software/docs/verification/ORIGINAL_ASCII_THREE_20261125.md)
 
 ASCII 모드는 miya__dev가 배포한 원본 HTML과 JavaScript를 오프라인에서 실행합니다. 원본 ASCII의 즐겨찾기는 깜박임·점프·회전 중 선택합니다. 2D와 3D는 각 모드의 별도 로컬 자산을 사용합니다. [제작자 배포 페이지](https://miya-prompts.pages.dev/ascii-chiikawa) · [원본 설치와 실행](software/README.md#offline-original-ascii-installation) · [현행 캐릭터·모드별 동작 지원표](software/docs/CHARACTER_MOTION_SUPPORT.md)
 

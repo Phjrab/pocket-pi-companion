@@ -170,12 +170,14 @@ Read [HARDWARE.md](docs/HARDWARE.md) first. `pip install -e '.[pi]'` installs op
 pocket-pi --mode pi --config config/example.json --hardware-confirmed
 ```
 
-`--hardware-confirmed` is an operator acknowledgement, not certification. This release does not modify OS boot configuration, install overlays or enable services. No autostart unit is installed. Use Ctrl+C to stop. ADC, I2S, SPI, sensor timing, thermals, actual frame rate and model latency require real Pi validation.
+`--hardware-confirmed` is an operator acknowledgement, not certification. This release does not modify OS boot configuration, install overlays or enable services. No autostart unit is installed. Use Ctrl+C to stop. ADC, I2S, SPI and physical sensor timing still require verification with the connected parts. The HDMI candidate's [Pi measurements](docs/verification/THREE_ORIGINAL_FINAL_20261126.md) cover renderer timing, temperature, memory and local text generation.
 
 ## Evidence
 
-The [three-character Pi report](docs/verification/THREE_ORIGINAL_PI_20261125.md)
-records the tested product revision, local model timings, resource use and rollback shortcut.
+The [three-character Pi report](docs/verification/THREE_ORIGINAL_FINAL_20261126.md)
+records the tested product revision, local model timings and resource use. The
+[baseline and rollback instructions](docs/verification/THREE_ORIGINAL_PI_20261125.md)
+identify the previous installation and its desktop shortcut.
 The [three-character original ASCII report](docs/verification/ORIGINAL_ASCII_THREE_20261125.md)
 records the source identity and local browser comparisons. The
 [November 25 stage report](docs/verification/STAGE_ACCEPTANCE_20261125.md)
