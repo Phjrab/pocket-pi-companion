@@ -6,7 +6,7 @@
 
 바탕화면의 **Pocket Pi**로 시작합니다. 로컬 모델을 기본으로 사용하며 외부 대화 제공자는 사용자가 키를 등록하고 직접 선택할 때 사용할 수 있습니다. 장치와 GPIO는 기본 비활성입니다. [실행 예제](software/README.md) · [HDMI·빵판 안내](software/docs/HDMI_BREADBOARD.md) · [원본 ASCII 3종 검증](software/docs/verification/ORIGINAL_ASCII_THREE_20261125.md)
 
-ASCII 모드는 miya__dev가 배포한 원본 HTML과 JavaScript를 오프라인에서 실행합니다. 2D와 3D는 각 모드의 별도 로컬 자산을 사용합니다. [제작자 배포 페이지](https://miya-prompts.pages.dev/ascii-chiikawa) · [원본 설치와 실행](software/README.md#offline-original-ascii-installation)
+ASCII 모드는 miya__dev가 배포한 원본 HTML과 JavaScript를 오프라인에서 실행합니다. 2D와 3D는 각 모드의 별도 로컬 자산을 사용합니다. [제작자 배포 페이지](https://miya-prompts.pages.dev/ascii-chiikawa) · [원본 설치와 실행](software/README.md#offline-original-ascii-installation) · [현행 캐릭터·모드별 동작 지원표](software/docs/CHARACTER_MOTION_SUPPORT.md)
 
 11월 15일의 5종 검증과 초기 GLB 기반 ASCII 비교는 각 당시 버전의 기록입니다. [5종 통합 이력](software/docs/verification/FIVE_CHARACTER_INTEGRATION_20261115.md) · [11월 25일 단계별 검증](software/docs/verification/STAGE_ACCEPTANCE_20261125.md)
 

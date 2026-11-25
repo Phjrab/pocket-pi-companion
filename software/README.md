@@ -30,6 +30,8 @@ back to 2D. An unavailable 3D view also falls back to 2D with a notice.
 The **대화**, **반응**, **캐릭터** and **설정** controls stay in Tk. Use
 **취소** to stop an active conversation. [Touch layout](docs/HDMI_TOUCH_UI_20261125.md)
 
+[Current character, mode and motion matrix](docs/CHARACTER_MOTION_SUPPORT.md)
+
 ### Offline original ASCII installation
 
 Copy the reviewed `ascii-meokjakgwi-code.zip` to the device. Set
