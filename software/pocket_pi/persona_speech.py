@@ -6,6 +6,18 @@ Other characters retain the existing full-text speech path.
 import re
 
 
+# Restrict shape only. The model still generates the complete meaning.
+USAGI_REPLY_GRAMMAR = r"""
+root ::= calls " (" first tail* ")"
+calls ::= call (separator call){0,3} punctuation?
+call ::= "야하" | "우라"
+separator ::= " " | ", " | "! " | "? " | "… "
+punctuation ::= "!" | "?" | "." | "…"
+first ::= [^()（）\x00-\x20\x7F-\x9F\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000]
+tail ::= first | " "
+""".strip()
+
+
 def speech_text(character, reply):
     if character != 'usagi':
         return reply

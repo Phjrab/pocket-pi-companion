@@ -30,6 +30,7 @@ from pocket_pi.state import CHARACTERS
 
 MODES = ('2d', 'ascii', '3d')
 PROFILES = {'smoke': None, '30m': 1800, '2h': 7200}
+TERMINAL_CHAT = frozenset(('ready', 'error', 'cancelled'))
 QUESTIONS = (
     '오늘 같이 할 수 있는 작은 일 하나를 한국어 한 문장으로 말해 줘.',
     '가벼운 놀이 하나를 말해 줘.',
@@ -251,6 +252,19 @@ class Frames:
                 'web_individual_render_intervals': None}
 
 
+def terminal_visible(app, dialog, output):
+    """Recognize the terminal state rendered by ChatDialog.poll."""
+    if dialog.closed or str(dialog.send_button.cget('state')) == 'disabled':
+        return False
+    if app.chat_status == 'ready':
+        return bool(app.chat_reply) and app.chat_prompt in output and output.endswith(app.chat_reply)
+    if app.chat_status == 'error':
+        return output.endswith('요청 실패\n' + app.chat_error)
+    if app.chat_status == 'cancelled':
+        return output.endswith('요청을 취소했습니다.')
+    return False
+
+
 class ProfileEnded(Exception):
     pass
 
@@ -379,66 +393,85 @@ class Trial:
 
     def send(self, dialog, prompt, *, cancel=False):
         app = self.app
-        pre_history = app.memories[app.state.character].snapshot()
-        pre_notice = dialog.notice.cget('text')
-        previous_output = dialog.output.get('1.0', 'end-1c')
-        generation = app.generation
-        started = time.monotonic()
-        dialog.input.delete('1.0', 'end')
-        dialog.input.insert('1.0', prompt)
-        dialog.send_button.invoke()
-        if app.generation == generation:
-            raise RuntimeError('Native send control did not submit: ' + app.chat_error)
         row = {'mode': app.settings.values['visual_mode'], 'character': app.state.character,
                'prompt': prompt, 'cancel_requested': cancel, 'first_feedback_s': None,
-               'reply_s': None, 'reply_widget_s': None, 'completion_s': None, 'first_token_s': None}
-        cancel_at = None
-        expected_cancel = False
+               'reply_s': None, 'reply_widget_s': None, 'completion_s': None,
+               'terminal_widget_s': None, 'first_token_s': None, 'passed': False}
 
-        def observe_request():
-            nonlocal cancel_at, expected_cancel
-            now = time.monotonic()
-            status = app.chat_status
-            output = dialog.output.get('1.0', 'end-1c')
-            if row['first_feedback_s'] is None and status == 'thinking' and (
-                    dialog.notice.cget('text') != pre_notice or output != previous_output):
-                row['first_feedback_s'] = now - started
-            if cancel and cancel_at is None and now - started >= .15:
-                cancel_at = now
-                expected_cancel = status == 'thinking'
-                if expected_cancel:
-                    dialog.cancel()
-                    row['cancel_command_s'] = now - started
-                else:
-                    row['cancel_unavailable'] = 'request had already finished'
-            if expected_cancel and 'cancel_feedback_s' not in row and output != previous_output and '취소' in output:
-                row['cancel_feedback_s'] = now - cancel_at
-            if status == 'ready' and row['reply_s'] is None:
-                row['reply_s'] = now - started
-                row['reply'] = app.chat_reply
-            if status == 'ready' and row['reply_widget_s'] is None and output != previous_output and (
-                    prompt in output and app.chat_reply and app.chat_reply in output):
-                row['reply_widget_s'] = now - started
-            if status != 'thinking' and not app.thread.is_alive():
-                if row['completion_s'] is None:
-                    row['completion_s'] = now - started
-                if expected_cancel:
-                    row['cancel_worker_and_terminal_s'] = started + row['completion_s'] - cancel_at
-                    return 'cancel_feedback_s' in row
-                return status != 'ready' or row['reply_widget_s'] is not None
-            return False
+        def worker_idle():
+            return app.thread is None or not app.thread.is_alive()
+
+        def can_send():
+            if dialog.closed or not worker_idle() or str(dialog.send_button.cget('state')) == 'disabled':
+                return False
+            return app.chat_status == 'idle' or terminal_visible(
+                app, dialog, dialog.output.get('1.0', 'end-1c'),
+            )
 
         try:
+            if not can_send() and not self.pump(3, can_send):
+                row.update(status='submit_blocked', error='Native send control did not become ready')
+                return False
+            pre_history = app.memories[app.state.character].snapshot()
+            pre_notice = dialog.notice.cget('text')
+            previous_output = dialog.output.get('1.0', 'end-1c')
+            generation = app.generation
+            started = time.monotonic()
+            dialog.input.delete('1.0', 'end')
+            dialog.input.insert('1.0', prompt)
+            dialog.send_button.invoke()
+            if app.generation == generation:
+                row.update(status='submit_rejected', error=app.chat_error or 'Native send control did not submit')
+                return False
+            if dialog.notice.cget('text') != pre_notice:
+                row['first_feedback_s'] = time.monotonic() - started
+
+            cancel_at = None
+
+            def observe_request():
+                nonlocal cancel_at
+                now = time.monotonic()
+                status = app.chat_status
+                output = dialog.output.get('1.0', 'end-1c')
+                if row['first_feedback_s'] is None and status == 'thinking' and (
+                        dialog.notice.cget('text') != pre_notice or output != previous_output):
+                    row['first_feedback_s'] = now - started
+                if cancel and cancel_at is None and status == 'thinking' and now - started >= .15:
+                    cancel_at = now
+                    dialog.cancel()
+                    row['cancel_command_s'] = now - started
+                    return False
+                if status == 'ready' and row['reply_s'] is None:
+                    row['reply_s'] = now - started
+                    row['reply'] = app.chat_reply
+                if status not in TERMINAL_CHAT:
+                    return False
+                if cancel and cancel_at is None:
+                    row['cancel_unavailable'] = 'request had already finished'
+                if row['completion_s'] is None and worker_idle():
+                    row['completion_s'] = now - started
+                    if cancel_at is not None:
+                        row['cancel_worker_and_terminal_s'] = now - cancel_at
+                if row['terminal_widget_s'] is None and terminal_visible(app, dialog, output):
+                    row['terminal_widget_s'] = now - started
+                    if status == 'ready':
+                        row['reply_widget_s'] = row['terminal_widget_s']
+                    if status == 'cancelled' and cancel_at is not None:
+                        row['cancel_feedback_s'] = now - cancel_at
+                return row['completion_s'] is not None and row['terminal_widget_s'] is not None
+
             completed = self.pump(self.config['text_chat']['timeout'] + 3, observe_request)
             row['status'] = app.chat_status
             if app.chat_error:
                 row['error'] = app.chat_error
-            if expected_cancel:
+            if not completed:
+                row['wait_error'] = 'Request or terminal widget did not settle before the deadline'
+            if cancel_at is not None:
                 row['memory_preserved'] = app.memories[app.state.character].snapshot() == pre_history
-                row['passed'] = completed and row['status'] == 'cancelled' and row['memory_preserved'] and not app.chat_reply
+                outcome = row['status'] == 'cancelled' and row['memory_preserved'] and not app.chat_reply
             else:
-                row['passed'] = completed and not cancel and row['status'] == 'ready' and bool(app.chat_reply)
-            row['passed'] = row['passed'] and row['first_feedback_s'] is not None
+                outcome = not cancel and row['status'] == 'ready' and bool(app.chat_reply)
+            row['passed'] = completed and outcome and row['first_feedback_s'] is not None
             return row['passed']
         except ProfileEnded:
             row['status'] = 'profile_deadline'
@@ -456,7 +489,7 @@ class Trial:
             with self.phase(('llm', 'llm_cancel', 'llm_retry')[index], mode):
                 if not self.send(dialog, prompt, cancel=index == 1):
                     self.failed_requests += 1
-            if self.app.thread.is_alive():
+            if self.app.thread is not None and self.app.thread.is_alive():
                 raise RuntimeError('Dialogue worker outlived its request deadline')
         dialog.close()
 
