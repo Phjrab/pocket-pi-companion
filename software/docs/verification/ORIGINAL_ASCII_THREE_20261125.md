@@ -24,3 +24,5 @@ python3 software/scripts/check_original_ascii_stage.py \
 ```
 
 Use a new output directory for each character. Detailed private PNG pairs and JSON are in `pocket-pi-reference-20261125/three-original-stage-qa-20261125`.
+
+A second Mac Chrome 158 run on the three-character product candidate checked 13 poses per character, including frames 419, 0 and 1 in that order. In all 39 comparisons the character stage matched the independent creator export at each pixel and the encoded PNG hashes agreed. The check compares a 1080×1152 character area before HTML decorations at the same source frame. [Frame numbers, drawing differences and both PNG hashes](original-ascii-three-loop-20261125.json)

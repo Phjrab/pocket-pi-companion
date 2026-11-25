@@ -33,6 +33,7 @@ EXPORT_CSP = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe
 FRAMES = {
     'initial': 0, 'forming': 30, 'front': 72, 'blink': 93, 'side': 160,
     'back': 174, 'hop': 235, 'landing': 245, 'arms': 351, 'expression': 380,
+    'loop-end': 419, 'loop-restart': 0, 'loop-next': 1,
 }
 
 COMPARE = r"""
@@ -176,7 +177,17 @@ def browser(chromium, root, url, stderr, viewport, *, headed=False):
                 raise RuntimeError(f'Chromium rejected stage navigation: {navigation}')
             if headed:
                 send('Page.bringToFront')
-            yield evaluate
+            try:
+                yield evaluate
+            finally:
+                # Let Chromium flush and close its profile before the temporary
+                # directory is removed. Some helpers outlive SIGTERM on macOS.
+                if process.poll() is None:
+                    try:
+                        socket.send(json.dumps({'id': request + 1, 'method': 'Browser.close'}))
+                        process.wait(timeout=5)
+                    except (OSError, websocket.WebSocketException, subprocess.TimeoutExpired):
+                        pass
     finally:
         if process.poll() is None:
             process.terminate()
