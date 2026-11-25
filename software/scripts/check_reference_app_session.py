@@ -15,6 +15,8 @@ Example:
 Use --characters chiikawa hachiware usagi for the three-character release.
 --local-config opts into a synthetic request to the configured local service.
 --video records a short product-window WebP if the compositor can capture it.
+Original pixel evidence uses websocket-client against the test browser's held
+loopback debug endpoint, plus grim and a single unscaled Wayland output.
 """
 import argparse
 from contextlib import contextmanager
@@ -37,6 +39,9 @@ import time
 from types import SimpleNamespace
 from unittest.mock import patch
 from urllib.parse import urlsplit
+from urllib.parse import urljoin
+
+from reference_capture_evidence import EvidenceError, attach, compare_pixels, original_script_hashes
 
 REFERENCES = ('chiikawa', 'hachiware', 'usagi')
 LEGACY_REMOVED = ('speaki', 'kurimanju')  # Migration fixtures only.
@@ -493,8 +498,147 @@ class Acceptance:
         with patch.object(self.X11, 'hide', wrap('hide')), patch.object(self.X11, 'show', wrap('show')):
             yield
 
+    @contextmanager
+    def browser_inspection(self):
+        if self.args.no_capture:
+            yield
+            return
+        from pocket_pi import three_d
+
+        launcher = subprocess.Popen
+
+        def inspectable(command, *args, **kwargs):
+            if any(item.startswith('--app=http://127.0.0.1:') for item in command):
+                command = [*command, '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0']
+            return launcher(command, *args, **kwargs)
+
+        # Change only the browser launch in this disposable test process.
+        proxy = SimpleNamespace(Popen=inspectable, TimeoutExpired=subprocess.TimeoutExpired)
+        with patch.object(three_d, 'subprocess', proxy):
+            yield
+
+    def owns_focus(self, view):
+        x = view._x
+        fn = x.x.XGetInputFocus
+        fn.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_ulong), ctypes.POINTER(ctypes.c_int)]
+        fn.restype = ctypes.c_int
+        focused, revert = ctypes.c_ulong(), ctypes.c_int()
+        x._guard(fn, x.d, ctypes.byref(focused), ctypes.byref(revert))
+        root_id = self.root.winfo_id()
+        focus_id = focused.value
+        for _ in range(20):
+            if focus_id in (root_id, view._window):
+                return True
+            if focus_id <= 1 or focus_id == x.root:
+                break
+            focus_id, _ = x._guard(x._tree, focus_id)
+        # Some X11 window managers focus Tk's toplevel wrapper directly.
+        frame_id = int(str(self.root.tk.call('wm', 'frame', self.root._w)), 0)
+        return focused.value > 1 and focused.value == frame_id
+
+    def reference_capture_session(self, view):
+        if self.capture_screen is None:
+            self.capture_screen = self.capture_support.output_size()
+        session = self.capture_support.CaptureSession(self.display, self.args, {'steps': []},
+                                                      self.capture_screen, self.Image)
+        # Do not raise or force focus onto Tk while the browser is embedded.
+        session.has_focus = lambda window: window is self.root and self.owns_focus(view)
+        return session
+
+    def fresh_reference_draw(self, view):
+        character = self.app.state.character
+        expected = view._snapshot.get('presentation')
+        initial = (view.diagnostics or {}).get('frames', 0)
+        started = time.monotonic()
+
+        def fresh():
+            state = view.diagnostics or {}
+            return (view._diagnostics_at >= started and state.get('character') == character
+                    and state.get('presentation') == expected and state.get('visible') is True
+                    and state.get('frames', 0) >= 2 and state['frames'] > initial)
+
+        # The normal companion pose is static until a touch. Exercise the
+        # product state transition without diverting the window's focus.
+        self.app.event('touch', 'Acceptance capture')
+        if not self.pump(5, fresh):
+            raise EvidenceError('No fresh visible draw for the selected character and presentation')
+        return {k: view.diagnostics[k] for k in ('character', 'presentation', 'frames')}
+
+    def proved_frame(self, view, session, browser):
+        expected_bounds = self.capture_support.box(self.display.canvas)
+        expected_character = self.app.state.character
+        expected_presentation = view._snapshot.get('presentation')
+        before = self.child(view)
+        if (before is None or before['parent'] != self.display.canvas.winfo_id()
+                or before['map_state'] != 2 or before['bounds'] != [0, 0, *expected_bounds[2:]]):
+            raise EvidenceError('Chromium is not mapped as the current canvas child')
+        prior = browser.sample()
+        if (prior['character'] != expected_character or prior['presentation'] != expected_presentation
+                or not prior['visible'] or prior['sourceDraws'] < 2
+                or prior['viewport'] != expected_bounds[2:] or prior['background'] != 'rgb(6, 7, 11)'):
+            raise EvidenceError('Browser document does not show the expected original stage')
+        browser_image = browser.screenshot()
+        region, image = session.read_frame()
+        if self.child(view) != before or self.capture_support.box(self.display.canvas) != expected_bounds:
+            raise EvidenceError('Mapped child moved during composition capture')
+        after = browser.sample()
+        if (prior['sourceFrame'], prior['sourceDraws']) != (after['sourceFrame'], after['sourceDraws']):
+            raise EvidenceError('Original frame changed during comparison')
+        if not self.capture_support.contains(region, expected_bounds):
+            raise EvidenceError('Canvas bounds outside verified app capture')
+        x, y = expected_bounds[0] - region[0], expected_bounds[1] - region[1]
+        width, height = expected_bounds[2:]
+        child_image = image.crop((x, y, x+width, y+height))
+        metrics = compare_pixels(browser_image, child_image)
+        return image, {'region': region, 'canvas': expected_bounds, 'x11': before, 'browser': prior,
+                       'pixel_comparison': metrics}
+
+    @contextmanager
+    def reference_evidence(self, view, *, fresh):
+        address = self.owned_address(view)
+        character = self.app.state.character
+        member = f'{character}/index.html'
+        expected = self.result['original_sha256'][member]
+        source_url = urljoin(address.geturl(), f'../reference/{member}?export')
+        profile = self.views[view]['profile']
+        with attach(profile, address.geturl()) as browser:
+            draws = self.fresh_reference_draw(view) if fresh else None
+            # Wait for the authored touch to finish so the two screenshots
+            # bracket the same exact, stable source frame.
+            if fresh:
+                self.pump(1)
+            status, raw = self.read_reference_source(view, member)
+            source = digest(raw)
+            if status != 200 or source != expected:
+                raise EvidenceError('Served inner HTML differs from the verified ZIP')
+            loaded = browser.loaded_scripts(source_url, original_script_hashes(raw))
+            session = self.reference_capture_session(view)
+            yield session, browser, {'original_html_sha256': source, 'fresh_visible_diagnostic': draws, **loaded}
+
+    def capture_reference(self, label, view, *, fresh=True):
+        try:
+            with self.reference_evidence(view, fresh=fresh) as (session, browser, evidence):
+                for attempt in range(3):
+                    try:
+                        image, details = self.proved_frame(view, session, browser)
+                        break
+                    except EvidenceError as error:
+                        if str(error) != 'Original frame changed during comparison' or attempt == 2:
+                            raise
+                        self.pump(.35)
+                matched = details['pixel_comparison']['matches']
+                self.check(f'{label} contains composited original ASCII pixels', matched, **evidence, **details)
+                if matched:
+                    path = self.args.output / (label + '.png')
+                    image.save(path)
+                    self.result['captures'].append({'file': path.name, 'subject': 'verified app root', **evidence, **details})
+                return (image, details) if matched else (None, None)
+        except Exception as error:
+            self.note_capture_failure(f'capture {label}', error, self.root)
+            return None, None
+
     def note_capture_failure(self, label, error, window):
-        details = {'capture_error': capture_error_kind(error),
+        details = {'capture_error': str(error) if isinstance(error, EvidenceError) else capture_error_kind(error),
                    'output_size': self.capture_screen}
         try:
             details.update(window_bounds=self.capture_support.box(window),
@@ -518,6 +662,12 @@ class Acceptance:
         if self.args.no_capture:
             self.pending(f'capture {label}', '--no-capture')
             return
+        if label.startswith('original-') or label == 'fullscreen':
+            if not self.display.reference_presenting or self.display.original_ascii is None:
+                self.pending(f'capture {label}', 'The current original browser is not presenting')
+                return
+            self.capture_reference(label, self.display.original_ascii)
+            return
         target = window or self.root
         try:
             if self.capture_screen is None:
@@ -533,23 +683,32 @@ class Acceptance:
     def video(self):
         if not self.args.video or self.args.no_capture:
             return
+        view = self.display.original_ascii
         try:
-            capture = self.capture_support.CaptureSession(self.display, self.args, {'steps': []},
-                                                          self.capture_support.output_size(), self.Image)
-            capture.focus_window(self.root)
-            frames, intervals = [], []
-            for i in range(12):
-                if i == 2:
-                    self.app.event('touch', 'Acceptance touch')
-                started = time.monotonic()
-                _, image = capture.read_frame()
-                image.thumbnail((960, 720))
-                frames.append(image)
-                self.pump(.18)
-                intervals.append(round((time.monotonic() - started) * 1000))
+            frames, sampled_at, source_frames = [], [], []
+            with self.reference_evidence(view, fresh=True) as (session, browser, evidence):
+                for i in range(12):
+                    if i in (2, 7):
+                        self.app.event('touch', 'Acceptance video')
+                    try:
+                        image, details = self.proved_frame(view, session, browser)
+                    except EvidenceError:
+                        self.pump(.14)
+                        continue
+                    if details['pixel_comparison']['matches']:
+                        image.thumbnail((960, 720))
+                        frames.append(image)
+                        sampled_at.append(time.monotonic())
+                        source_frames.append(details['browser']['sourceFrame'])
+                    self.pump(.14)
+            if len(set(source_frames)) < 2:
+                self.pending('verified original app video', 'Fewer than two distinct matched compositor frames')
+                return
+            intervals = [max(1, round((b-a)*1000)) for a, b in zip(sampled_at, sampled_at[1:])] + [160]
             path = self.args.output / 'product-reference.webp'
             frames[0].save(path, save_all=True, append_images=frames[1:], duration=intervals, loop=0)
-            self.result['captures'].append({'file': path.name, 'subject': 'app root', 'interval_ms': intervals})
+            self.result['captures'].append({'file': path.name, 'subject': 'verified app root', 'interval_ms': intervals,
+                                            'matched_source_frames': source_frames, **evidence})
         except Exception as error:
             self.note_capture_failure('app video', error, self.root)
 
@@ -558,25 +717,20 @@ class Acceptance:
             self.pending('static original frame capture', '--no-capture')
             return
         try:
-            capture = self.capture_support.CaptureSession(self.display, self.args, {'steps': []},
-                                                          self.capture_support.output_size(), self.Image)
-            capture.focus_window(self.root)
             snapshots = []
-            for _ in range(2):
-                region, image = capture.read_frame()
-                x, y, w, h = self.capture_support.box(self.display.canvas)
-                cropped = image.crop((x-region[0], y-region[1], x-region[0]+w, y-region[1]+h))
-                diagnostic = view.diagnostics or {}
-                seconds = diagnostic.get('animationTime')
-                snapshots.append((digest(cropped.tobytes()), seconds))
-                self.pump(.55)
-            path = self.args.output / 'static-original.png'
-            region = capture.read_frame(path)
-            self.result['captures'].append({'file': path.name, 'region': region, 'subject': 'app root',
-                                            'canvas_sha256': snapshots[0][0],
-                                            'diagnostic_source_time_s': snapshots[0][1]})
-            self.check('animation off keeps the same visible canvas pixels and source time',
-                       snapshots[0] == snapshots[1] and snapshots[0][1] is not None)
+            with self.reference_evidence(view, fresh=False) as (session, browser, evidence):
+                for _ in range(2):
+                    image, details = self.proved_frame(view, session, browser)
+                    if not details['pixel_comparison']['matches'] or details['browser']['animation'] is not False:
+                        break
+                    snapshots.append((details['browser']['sourceFrame'], details['browser']['sourceDraws']))
+                    self.pump(.55)
+            stable = len(snapshots) == 2 and snapshots[0] == snapshots[1]
+            self.check('animation off keeps verified original pixels without new draws', stable, **details)
+            if stable:
+                path = self.args.output / 'static-original.png'
+                image.save(path)
+                self.result['captures'].append({'file': path.name, 'subject': 'verified app root', **evidence, **details})
         except Exception as error:
             self.note_capture_failure('static original frame capture', error, self.root)
 
@@ -605,20 +759,24 @@ class Acceptance:
     def stale(self, view, epoch):
         return self.post_browser(view, 'event', {'type': 'next', 'generation': view.generation, 'epoch': epoch})
 
-    def check_served_source(self, view, character):
+    def read_reference_source(self, view, member):
         address = self.owned_address(view)
         prefix = address.path.split('/', 2)[1]
-        member = f'{character}/index.html'
         conn = http.client.HTTPConnection(address.hostname, address.port, timeout=3)
         try:
             conn.request('GET', f'/{prefix}/reference/{member}?export')
             response = conn.getresponse()
-            sha = digest(response.read(1024 * 1024 + 1))
-            self.check('actual browser host serves original ZIP bytes',
-                       response.status == 200 and sha == self.result['original_sha256'][member],
-                       character=character, served_sha256=sha)
+            return response.status, response.read(1024 * 1024 + 1)
         finally:
             conn.close()
+
+    def check_served_source(self, view, character):
+        member = f'{character}/index.html'
+        status, raw = self.read_reference_source(view, member)
+        sha = digest(raw)
+        self.check('actual browser host serves original ZIP bytes',
+                   status == 200 and sha == self.result['original_sha256'][member],
+                   character=character, served_sha256=sha)
 
     def focus(self, widget):
         widget.focus_force()
@@ -890,7 +1048,7 @@ class Acceptance:
 
     def run(self):
         self.create()
-        with self.observe_x11():
+        with self.observe_x11(), self.browser_inspection():
             self.mode('ascii')
             for character in self.args.characters:
                 self.choose(character)
@@ -1054,6 +1212,15 @@ def main(argv=None):
         # Paths or a tokenized Chromium URL in a nested exception are private.
         result['error'] = str(exc)[:180] if isinstance(exc, AssertionError) else type(exc).__name__
     finally:
+        accepted = {row['file'] for row in result['captures']
+                    if row.get('pixel_comparison', {}).get('matches') is True}
+        expected = {f'original-{char}.png' for char in args.characters}
+        result['original_composition'] = {
+            'status': 'verified' if expected <= accepted else 'unverified',
+            'verified': sorted(expected & accepted), 'missing': sorted(expected - accepted),
+        }
+        if result['status'] == 'passed' and not args.no_capture and expected - accepted:
+            result['status'] = 'incomplete'
         (args.output / 'result.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
     print(json.dumps({key: result[key] for key in ('status', 'blocked', 'error') if key in result}, ensure_ascii=False))
     return int(result['status'] != 'passed')
