@@ -1,0 +1,232 @@
+{
+  "source": "e4fcfeb670b8d8a4a6ad24fc5ae32c3188c54ed5",
+  "start_utc": "2026-11-25T14:14:05.649841+00:00",
+  "checks": [
+    {
+      "character": "chiikawa",
+      "mode": "ascii",
+      "switch_s": 1.4374565150010312
+    },
+    {
+      "character": "chiikawa",
+      "mode": "3d",
+      "switch_s": 1.8751544789993204
+    },
+    {
+      "character": "chiikawa",
+      "mode": "2d",
+      "switch_s": 0.5017653840004641
+    },
+    {
+      "character": "hachiware",
+      "mode": "ascii",
+      "switch_s": 1.2845991430003778
+    },
+    {
+      "character": "hachiware",
+      "mode": "3d",
+      "switch_s": 1.954809834000116
+    },
+    {
+      "character": "hachiware",
+      "mode": "2d",
+      "switch_s": 0.5039374759999191
+    },
+    {
+      "character": "usagi",
+      "mode": "ascii",
+      "switch_s": 1.4716871100008575
+    },
+    {
+      "character": "usagi",
+      "mode": "3d",
+      "switch_s": 1.8887402679993102
+    },
+    {
+      "character": "usagi",
+      "mode": "2d",
+      "switch_s": 0.5045318979991862
+    },
+    {
+      "character": "chiikawa",
+      "mode": "ascii",
+      "switch_s": 1.3048295289991074
+    },
+    {
+      "character": "chiikawa",
+      "mode": "3d",
+      "switch_s": 1.8739654839992
+    },
+    {
+      "character": "chiikawa",
+      "mode": "2d",
+      "switch_s": 0.5002495349999663
+    },
+    {
+      "character": "hachiware",
+      "mode": "ascii",
+      "switch_s": 1.3062623160003568
+    },
+    {
+      "character": "hachiware",
+      "mode": "3d",
+      "switch_s": 1.9376260480003111
+    },
+    {
+      "character": "hachiware",
+      "mode": "2d",
+      "switch_s": 0.5071645799998805
+    },
+    {
+      "character": "usagi",
+      "mode": "ascii",
+      "switch_s": 1.3925720189999993
+    },
+    {
+      "character": "usagi",
+      "mode": "3d",
+      "switch_s": 1.9444773039995198
+    },
+    {
+      "character": "usagi",
+      "mode": "2d",
+      "switch_s": 0.5026397889996588
+    },
+    {
+      "character": "chiikawa",
+      "mode": "ascii",
+      "switch_s": 1.295664350000152
+    },
+    {
+      "character": "chiikawa",
+      "mode": "3d",
+      "switch_s": 1.908336665999741
+    },
+    {
+      "character": "chiikawa",
+      "mode": "2d",
+      "switch_s": 0.5009011160000227
+    },
+    {
+      "character": "hachiware",
+      "mode": "ascii",
+      "switch_s": 1.3264026350007043
+    },
+    {
+      "character": "hachiware",
+      "mode": "3d",
+      "switch_s": 1.9264972199998738
+    },
+    {
+      "character": "hachiware",
+      "mode": "2d",
+      "switch_s": 0.5214082610000332
+    },
+    {
+      "character": "usagi",
+      "mode": "ascii",
+      "switch_s": 1.4089144029985619
+    },
+    {
+      "character": "usagi",
+      "mode": "3d",
+      "switch_s": 1.8407600859991362
+    },
+    {
+      "character": "usagi",
+      "mode": "2d",
+      "switch_s": 0.504821708000236
+    },
+    {
+      "character": "chiikawa",
+      "mode": "ascii",
+      "switch_s": 1.3472561689995928
+    },
+    {
+      "character": "chiikawa",
+      "mode": "3d",
+      "switch_s": 1.9415663079998922
+    },
+    {
+      "character": "chiikawa",
+      "mode": "2d",
+      "switch_s": 0.5083655239996006
+    },
+    {
+      "character": "hachiware",
+      "mode": "ascii",
+      "switch_s": 1.2684302019988536
+    },
+    {
+      "character": "hachiware",
+      "mode": "3d",
+      "switch_s": 1.884563966999849
+    },
+    {
+      "character": "hachiware",
+      "mode": "2d",
+      "switch_s": 0.504014049000034
+    },
+    {
+      "character": "usagi",
+      "mode": "ascii",
+      "switch_s": 1.4093674619998637
+    },
+    {
+      "character": "usagi",
+      "mode": "3d",
+      "switch_s": 1.8779334959999687
+    },
+    {
+      "character": "usagi",
+      "mode": "2d",
+      "switch_s": 0.5031004520005808
+    },
+    {
+      "character": "chiikawa",
+      "mode": "ascii",
+      "switch_s": 1.293671412000549
+    },
+    {
+      "character": "chiikawa",
+      "mode": "3d",
+      "switch_s": 1.9415654090007592
+    },
+    {
+      "character": "chiikawa",
+      "mode": "2d",
+      "switch_s": 0.5257588770000439
+    },
+    {
+      "character": "hachiware",
+      "mode": "ascii",
+      "switch_s": 1.3213034689997585
+    },
+    {
+      "character": "hachiware",
+      "mode": "3d",
+      "switch_s": 1.93273102600142
+    },
+    {
+      "character": "hachiware",
+      "mode": "2d",
+      "switch_s": 0.5058139110005868
+    },
+    {
+      "character": "usagi",
+      "mode": "ascii",
+      "switch_s": 1.4950765419998788
+    },
+    {
+      "character": "usagi",
+      "mode": "3d",
+      "switch_s": 1.893235960000311
+    },
+    {
+      "character": "usagi",
+      "mode": "2d",
+      "switch_s": 0.5039978670010896
+    }
+  ],
+  "status": "passed"
+}

@@ -174,6 +174,8 @@ pocket-pi --mode pi --config config/example.json --hardware-confirmed
 
 ## Evidence
 
+The [three-character Pi report](docs/verification/THREE_ORIGINAL_PI_20261125.md)
+records the tested product revision, local model timings, resource use and rollback shortcut.
 The [three-character original ASCII report](docs/verification/ORIGINAL_ASCII_THREE_20261125.md)
 records the source identity and local browser comparisons. The
 [November 25 stage report](docs/verification/STAGE_ACCEPTANCE_20261125.md)
