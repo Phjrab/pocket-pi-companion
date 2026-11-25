@@ -2,6 +2,7 @@
 import argparse, json, queue, tempfile, threading, time, wave, array, sys
 from pathlib import Path
 from PIL import Image, ImageDraw
+from .device_facts import device_fact_reply, model_history
 from .memory import ConversationMemory
 from .persona_speech import speech_text
 from .motions import names as motion_names
@@ -17,6 +18,18 @@ MENU_NEXT_RECT=(272,4,316,32)
 # These three tracks are sliced from the creator's JavaScript animation.
 ORIGINAL_ASCII_MOTIONS = ('blink', 'hop', 'turn')
 ROOT=Path(__file__).resolve().parent
+
+
+def _local_dialogue_reply(text, token, character, history, system_prompt, **options):
+    """Route a local turn while the worker holds only an immutable history snapshot."""
+    token.check()
+    fact = device_fact_reply(text, character)
+    if fact is not None:
+        return fact.text
+    llm = LocalLLM(system_prompt=system_prompt, history=model_history(history, character),
+                   character=character, **options)
+    return llm.reply(text, token)
+
 
 class App:
     def __init__(self, settings, config, personas, renderer, hardware=None, chat_store=None):
@@ -133,10 +146,12 @@ class App:
             if cfg.get('provider')=='openai':
                 llm=OpenAIResponses(api_key=cfg['api_key'],model=cfg['model'],timeout=20,
                                     max_tokens=512,system_prompt=system_prompt,history=history)
+                reply=llm.reply(text,token)
             else:
-                llm=LocalLLM(endpoint=cfg['endpoint'],model='local',timeout=cfg['timeout'],
-                             max_tokens=cfg['max_tokens'],system_prompt=system_prompt,history=history)
-            reply=llm.reply(text,token);token.check()
+                reply = _local_dialogue_reply(text, token, character, history, system_prompt,
+                                              endpoint=cfg['endpoint'], model='local', timeout=cfg['timeout'],
+                                              max_tokens=cfg['max_tokens'])
+            token.check()
             # Text and voice share persona format validation; retain full display meaning.
             speech_text(character,reply)
             self.emit('text_completed',(character,text,reply),gen)
@@ -173,8 +188,12 @@ class App:
                 self.emit('think','Transcribing locally...',gen)
                 asr=WhisperASR(cfg['whisper_executable'],cfg['whisper_model'])
                 text=asr.transcribe(wav,token)
-                llm=LocalLLM(endpoint=cfg.get('llm_endpoint','http://127.0.0.1:8080/v1/chat/completions'),model=cfg.get('llm_model','local'),system_prompt=self.personas[character]['system_prompt'],history=history)
-                reply=llm.reply(text,token);token.check()
+                reply = _local_dialogue_reply(
+                    text, token, character, history, self.personas[character]['system_prompt'],
+                    endpoint=cfg.get('llm_endpoint', 'http://127.0.0.1:8080/v1/chat/completions'),
+                    model=cfg.get('llm_model', 'local'),
+                )
+                token.check()
                 spoken=speech_text(character,reply)
                 tts=CommandTTS(cfg['tts_command'],cfg['tts_voice']);tts.synthesize(spoken,out,token)
                 token.check()
