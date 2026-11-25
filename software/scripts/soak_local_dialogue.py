@@ -272,6 +272,9 @@ class ProfileEnded(Exception):
 class Trial:
     def __init__(self, args, private, config, personas, output):
         self.args, self.config, self.personas, self.output = args, config, personas, output
+        self.characters = tuple(character for character in self.personas if character in CHARACTERS)
+        if not self.characters:
+            raise ValueError('No configured personas in the product registry')
         self.settings_path = private / 'settings.json'
         Settings(self.settings_path).update(sleep_seconds=0)
         self.store = ChatProviderStore(private / 'provider')
@@ -510,7 +513,7 @@ class Trial:
         try:
             while True:
                 for index, mode in enumerate(self.args.modes):
-                    character = CHARACTERS[(self.cycles * len(self.args.modes) + index) % len(CHARACTERS)]
+                    character = self.characters[(self.cycles + index) % len(self.characters)]
                     self.exercise(mode, character)
                 self.restart()
                 self.cycles += 1
@@ -567,6 +570,7 @@ def main(argv=None):
                 (args.output / 'events.jsonl').open('x', encoding='utf-8') as events:
             config['text_chat'] = {**config['text_chat'], 'endpoint': endpoint}
             trial = Trial(args, Path(temporary), config, personas, events)
+            result['characters'] = trial.characters
             done = threading.Event()
             sampler_errors = []
 

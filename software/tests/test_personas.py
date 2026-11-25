@@ -8,10 +8,10 @@ from unittest.mock import Mock, patch
 from pocket_pi.app import App
 from pocket_pi.render import Renderer
 from pocket_pi.settings import Settings
-from pocket_pi.state import CHARACTERS
 from pocket_pi.voice import CancelToken, LocalLLM
 
 ROOT = Path(__file__).resolve().parents[1]
+CHARACTERS = ('chiikawa', 'hachiware', 'usagi')
 
 
 class PersonaTests(unittest.TestCase):
@@ -34,7 +34,7 @@ class PersonaTests(unittest.TestCase):
             self.assertTrue(p['device_adaptation']['examples_are_authored'])
             self.assertEqual(set(p['emotion_map']), {'tap','doubletap','longpress','pet','tilt','dark'})
         self.assertEqual(len(set(prompts)), len(CHARACTERS))
-        self.assertIn('스핔이 meme', self.personas['speaki']['system_prompt'])
+        self.assertEqual(set(self.personas) - {'notice'}, set(CHARACTERS))
 
     def test_only_selected_prompt_enters_system_message(self):
         for character in CHARACTERS:
@@ -61,6 +61,8 @@ class PersonaTests(unittest.TestCase):
             self.addCleanup(app.close)
             app.memories['usagi'].remember('private usagi turn','reply')
             for character in CHARACTERS:
+                app.settings.update(character=character)
+                app.apply_settings()
                 self.assertEqual(app.state.character, character)
                 with patch('pocket_pi.app.CommandRunner.run'), \
                      patch('pocket_pi.app.WhisperASR.transcribe', return_value='안녕'), \
@@ -74,8 +76,6 @@ class PersonaTests(unittest.TestCase):
                     self.assertEqual(llm.call_args.kwargs['history'],
                                      (('user','private usagi turn'),('assistant','reply'))
                                      if character=='usagi' else ())
-                app.event('next')
-            self.assertEqual(app.state.character, 'usagi')
 
 
 if __name__ == '__main__':

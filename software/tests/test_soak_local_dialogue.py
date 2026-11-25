@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from soak_local_dialogue import (Frames, Trial, backend, proc_snapshot, process_usage,
+from soak_local_dialogue import (Frames, ProfileEnded, Trial, backend, proc_snapshot, process_usage,
                                  source_revision, terminal_visible)
 
 
@@ -141,3 +141,25 @@ class SoakMeasurementsTests(unittest.TestCase):
         self.assertTrue(terminal_visible(app, dialog, '요청을 취소했습니다.'))
         dialog.send_button.cget.return_value = 'disabled'
         self.assertFalse(terminal_visible(app, dialog, '요청을 취소했습니다.'))
+
+    def test_sustained_profile_rotates_all_three_characters_through_every_mode(self):
+        trial = object.__new__(Trial)
+        trial.characters = ('chiikawa', 'hachiware', 'usagi')
+        trial.args = SimpleNamespace(profile='30m', modes=('2d', 'ascii', '3d'))
+        trial.cycles = 0
+        trial.open = Mock()
+        trial.restart = Mock()
+        trial.log = Mock()
+        observed = []
+
+        def exercise(mode, character):
+            if len(observed) == 9:
+                raise ProfileEnded
+            observed.append((mode, character))
+
+        trial.exercise = exercise
+        self.assertTrue(trial.run())
+        self.assertEqual(trial.cycles, 3)
+        self.assertEqual(trial.restart.call_count, 3)
+        for mode in trial.args.modes:
+            self.assertEqual({character for current, character in observed if current == mode}, set(trial.characters))

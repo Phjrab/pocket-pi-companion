@@ -160,7 +160,7 @@ class VoiceTests(unittest.TestCase):
 
     def test_only_explicit_local_usagi_gets_response_grammar(self):
         reply = "야하! (백엔드가 생성한 답변이야.)"
-        for character in (None, "usagi", "chiikawa", "speaki", "hachiware", "kurimanju"):
+        for character in (None, "chiikawa", "hachiware", "usagi"):
             with self.subTest(character=character):
                 response = Mock(status=200)
                 response.read.return_value = json.dumps({
