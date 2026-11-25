@@ -1,0 +1,376 @@
+{
+  "summary": {
+    "status": "passed",
+    "profile": "2h",
+    "duration_target_s": 7200,
+    "modes": [
+      "2d",
+      "ascii",
+      "3d"
+    ],
+    "backend": "owned_local_model",
+    "platform": "linux",
+    "source_commit": "e4fcfeb670b8d8a4a6ad24fc5ae32c3188c54ed5",
+    "cycles": 109,
+    "elapsed_s": 7200.003125447001,
+    "errors": [],
+    "request_limits": {
+      "model": "local",
+      "timeout": 90,
+      "max_tokens": 96
+    },
+    "characters": [
+      "chiikawa",
+      "hachiware",
+      "usagi"
+    ],
+    "duration_reached": true,
+    "failed_requests": 0
+  },
+  "turns": 981,
+  "passed_turns": 981,
+  "cancelled": 327,
+  "first_feedback_s": {
+    "n": 981,
+    "p50": 0.001,
+    "p95": 0.003,
+    "maximum": 0.011
+  },
+  "reply_on_screen_s": {
+    "n": 654,
+    "p50": 3.749,
+    "p95": 4.932,
+    "maximum": 11.44
+  },
+  "cancel_on_screen_s": {
+    "n": 327,
+    "p50": 0.062,
+    "p95": 0.111,
+    "maximum": 0.128
+  },
+  "temperature_c": {
+    "n": 3600,
+    "p50": 57.3,
+    "p95": 62.8,
+    "maximum": 67.2
+  },
+  "throttle": [
+    "0x0"
+  ],
+  "mode_character_pairs": [
+    [
+      "2d",
+      "chiikawa"
+    ],
+    [
+      "2d",
+      "hachiware"
+    ],
+    [
+      "2d",
+      "usagi"
+    ],
+    [
+      "3d",
+      "chiikawa"
+    ],
+    [
+      "3d",
+      "hachiware"
+    ],
+    [
+      "3d",
+      "usagi"
+    ],
+    [
+      "ascii",
+      "chiikawa"
+    ],
+    [
+      "ascii",
+      "hachiware"
+    ],
+    [
+      "ascii",
+      "usagi"
+    ]
+  ],
+  "failures": [],
+  "modes": {
+    "2d": {
+      "idle": {
+        "resource_samples": 547,
+        "phases": 110,
+        "browser_completion_windows": 0,
+        "browser_draws_per_s": null,
+        "tk_phase_p50_draw_interval_ms": {
+          "n": 110,
+          "p50": 82.25,
+          "p95": 93.914,
+          "maximum": 97.63
+        },
+        "browser_window_p95_ms": null,
+        "app_rss_kib": {
+          "n": 547,
+          "p50": 95744,
+          "p95": 122368,
+          "maximum": 126272
+        },
+        "app_cpu_percent": {
+          "n": 547,
+          "p50": 18.499,
+          "p95": 23.498,
+          "maximum": 25.499
+        },
+        "chromium_tree_rss_kib": null,
+        "chromium_tree_cpu_percent": null,
+        "llm_rss_kib": {
+          "n": 547,
+          "p50": 2711648,
+          "p95": 2711696,
+          "maximum": 2718000
+        },
+        "llm_cpu_percent": {
+          "n": 547,
+          "p50": 0.0,
+          "p95": 0.0,
+          "maximum": 0.5
+        }
+      },
+      "stage_llm": {
+        "resource_samples": 7,
+        "phases": 109,
+        "browser_completion_windows": 0,
+        "browser_draws_per_s": null,
+        "tk_phase_p50_draw_interval_ms": {
+          "n": 109,
+          "p50": 127.999,
+          "p95": 140.105,
+          "maximum": 142.381
+        },
+        "browser_window_p95_ms": null,
+        "app_rss_kib": {
+          "n": 7,
+          "p50": 71792,
+          "p95": 112656,
+          "maximum": 112656
+        },
+        "app_cpu_percent": {
+          "n": 7,
+          "p50": 26.495,
+          "p95": 29.499,
+          "maximum": 29.499
+        },
+        "chromium_tree_rss_kib": null,
+        "chromium_tree_cpu_percent": null,
+        "llm_rss_kib": {
+          "n": 7,
+          "p50": 2596080,
+          "p95": 2716096,
+          "maximum": 2716096
+        },
+        "llm_cpu_percent": {
+          "n": 7,
+          "p50": 295.486,
+          "p95": 302.478,
+          "maximum": 302.478
+        }
+      }
+    },
+    "ascii": {
+      "idle": {
+        "resource_samples": 545,
+        "phases": 109,
+        "browser_completion_windows": 1089,
+        "browser_draws_per_s": 8.616,
+        "tk_phase_p50_draw_interval_ms": null,
+        "browser_window_p95_ms": {
+          "n": 1089,
+          "p50": 122.6,
+          "p95": 142,
+          "maximum": 163.4
+        },
+        "app_rss_kib": {
+          "n": 545,
+          "p50": 90528,
+          "p95": 117072,
+          "maximum": 120992
+        },
+        "app_cpu_percent": {
+          "n": 545,
+          "p50": 3.5,
+          "p95": 4.0,
+          "maximum": 4.5
+        },
+        "chromium_tree_rss_kib": {
+          "n": 545,
+          "p50": 1129264,
+          "p95": 1149200,
+          "maximum": 1160880
+        },
+        "chromium_tree_cpu_percent": {
+          "n": 545,
+          "p50": 122.494,
+          "p95": 127.495,
+          "maximum": 131.993
+        },
+        "llm_rss_kib": {
+          "n": 545,
+          "p50": 2711680,
+          "p95": 2711696,
+          "maximum": 2714032
+        },
+        "llm_cpu_percent": {
+          "n": 545,
+          "p50": 0.0,
+          "p95": 0.0,
+          "maximum": 0.5
+        }
+      },
+      "stage_llm": {
+        "resource_samples": 10,
+        "phases": 109,
+        "browser_completion_windows": 0,
+        "browser_draws_per_s": null,
+        "tk_phase_p50_draw_interval_ms": null,
+        "browser_window_p95_ms": null,
+        "app_rss_kib": {
+          "n": 10,
+          "p50": 71392.0,
+          "p95": 115488,
+          "maximum": 115488
+        },
+        "app_cpu_percent": {
+          "n": 10,
+          "p50": 6.999,
+          "p95": 8.0,
+          "maximum": 8.0
+        },
+        "chromium_tree_rss_kib": {
+          "n": 10,
+          "p50": 1038360.0,
+          "p95": 1149088,
+          "maximum": 1149088
+        },
+        "chromium_tree_cpu_percent": {
+          "n": 10,
+          "p50": 44.248,
+          "p95": 84.493,
+          "maximum": 84.493
+        },
+        "llm_rss_kib": {
+          "n": 10,
+          "p50": 2713128.0,
+          "p95": 2715936,
+          "maximum": 2715936
+        },
+        "llm_cpu_percent": {
+          "n": 10,
+          "p50": 274.238,
+          "p95": 301.983,
+          "maximum": 301.983
+        }
+      }
+    },
+    "3d": {
+      "idle": {
+        "resource_samples": 545,
+        "phases": 109,
+        "browser_completion_windows": 1090,
+        "browser_draws_per_s": 23.255,
+        "tk_phase_p50_draw_interval_ms": null,
+        "browser_window_p95_ms": {
+          "n": 1090,
+          "p50": 51.3,
+          "p95": 52.3,
+          "maximum": 53.5
+        },
+        "app_rss_kib": {
+          "n": 545,
+          "p50": 96544,
+          "p95": 122464,
+          "maximum": 126160
+        },
+        "app_cpu_percent": {
+          "n": 545,
+          "p50": 3.5,
+          "p95": 4.0,
+          "maximum": 4.5
+        },
+        "chromium_tree_rss_kib": {
+          "n": 545,
+          "p50": 1021744,
+          "p95": 1025200,
+          "maximum": 1027344
+        },
+        "chromium_tree_cpu_percent": {
+          "n": 545,
+          "p50": 14.999,
+          "p95": 16.999,
+          "maximum": 18.499
+        },
+        "llm_rss_kib": {
+          "n": 545,
+          "p50": 2711664,
+          "p95": 2711696,
+          "maximum": 2713584
+        },
+        "llm_cpu_percent": {
+          "n": 545,
+          "p50": 0.0,
+          "p95": 0.0,
+          "maximum": 0.5
+        }
+      },
+      "stage_llm": {
+        "resource_samples": 7,
+        "phases": 109,
+        "browser_completion_windows": 53,
+        "browser_draws_per_s": 13.228,
+        "tk_phase_p50_draw_interval_ms": null,
+        "browser_window_p95_ms": {
+          "n": 53,
+          "p50": 81.8,
+          "p95": 86.9,
+          "maximum": 89.3
+        },
+        "app_rss_kib": {
+          "n": 7,
+          "p50": 75440,
+          "p95": 91584,
+          "maximum": 91584
+        },
+        "app_cpu_percent": {
+          "n": 7,
+          "p50": 6.986,
+          "p95": 9.0,
+          "maximum": 9.0
+        },
+        "chromium_tree_rss_kib": {
+          "n": 7,
+          "p50": 917968,
+          "p95": 1023920,
+          "maximum": 1023920
+        },
+        "chromium_tree_cpu_percent": {
+          "n": 7,
+          "p50": 17.498,
+          "p95": 26.999,
+          "maximum": 26.999
+        },
+        "llm_rss_kib": {
+          "n": 7,
+          "p50": 2683840,
+          "p95": 2713712,
+          "maximum": 2713712
+        },
+        "llm_cpu_percent": {
+          "n": 7,
+          "p50": 296.421,
+          "p95": 304.967,
+          "maximum": 304.967
+        }
+      }
+    }
+  }
+}
