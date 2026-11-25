@@ -50,6 +50,21 @@ LEGACY_REMOVED = ('speaki', 'kurimanju')  # Migration fixtures only.
 ORIGINAL_MOTION_RANGES = {'blink': (84, 105), 'hop': (224, 249), 'turn': (132, 216)}
 
 
+def startup_reason(error):
+    detail = str(error).lower()
+    if 'devnull' in detail and 'attribute' in detail:
+        return 'inspection launcher is missing its stdio constant'
+    if 'x11' in detail or 'xwayland' in detail:
+        return 'X11 display or embedding error'
+    if 'timed out' in detail:
+        return 'startup timed out'
+    if 'chromium' in detail:
+        return 'Chromium unavailable or exited'
+    if any(word in detail for word in ('asset', 'zip', 'file', 'source')):
+        return 'missing or invalid local source'
+    return 'browser startup failed'
+
+
 def window_size(value):
     try:
         width, height = map(int, value.lower().split('x'))
@@ -386,7 +401,20 @@ class Acceptance:
                         and v._snapshot.get('character') == self.app.state.character)
             d = v.diagnostics or {}
             return d.get('character') == self.app.state.character and d.get('visible') is True
-        self.check(f'{attr} web frame for {self.app.state.character}', self.pump(16, visible), required=True)
+        shown = self.pump(16, visible)
+        problems = []
+        if not shown:
+            active_view = getattr(self.display, attr, None)
+            inspected = list(self.views)
+            if active_view is not None and active_view not in self.views:
+                inspected.append(active_view)
+            for browser in inspected:
+                if browser.error:
+                    # Never include raw Chromium arguments, token URLs or profile paths.
+                    problems.append({'view': browser.view_label,
+                                     'reason': startup_reason(browser.error)})
+        self.check(f'{attr} web frame for {self.app.state.character}', shown,
+                   required=True, startup_errors=problems)
         view = getattr(self.display, attr)
         self.embedding(view, True)
         diagnostic = view.diagnostics or {}
@@ -518,7 +546,8 @@ class Acceptance:
             return launcher(command, *args, **kwargs)
 
         # Change only the browser launch in this disposable test process.
-        proxy = SimpleNamespace(Popen=inspectable, TimeoutExpired=subprocess.TimeoutExpired)
+        proxy = SimpleNamespace(**vars(subprocess))
+        proxy.Popen = inspectable
         with patch.object(three_d, 'subprocess', proxy):
             yield
 
