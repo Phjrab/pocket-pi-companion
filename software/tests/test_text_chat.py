@@ -27,6 +27,11 @@ class TextChatTests(unittest.TestCase):
         # Generic lifecycle replies use a natural-language character.
         self.app.settings.update(character='chiikawa');self.app.apply_settings()
 
+    def test_closing_settings_before_first_question_keeps_chat_ready(self):
+        self.app.event('menu')
+        self.app.event('cancel')
+        self.assertEqual(self.app.chat_status, 'idle')
+
     def finish(self):
         self.app.thread.join(2)
         self.assertFalse(self.app.thread.is_alive())

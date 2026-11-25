@@ -46,7 +46,7 @@ class App:
         except queue.Full:pass
     def cancel(self):
         self.generation+=1
-        self.clear_chat('cancelled')
+        self.clear_chat('cancelled' if self.chat_status in ('thinking', 'cancelled') else 'idle')
         self.gestures.clear();self.last_reaction.clear()
         if self.token:self.token.cancel()
         if self.hw:self.hw.speaker(False)
