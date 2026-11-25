@@ -1,14 +1,18 @@
 """Measurement contract tests without Tk, a loaded model or GPIO."""
+import json
+import os
 from pathlib import Path
 import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
+from weakref import ref
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from soak_local_dialogue import (Frames, ProfileEnded, Trial, backend, proc_snapshot, process_usage,
-                                 source_revision, terminal_visible)
+from soak_local_dialogue import (Frames, ProfileEnded, Trial, backend, observe_canvas_images,
+                                 proc_snapshot, process_usage, source_revision, terminal_visible,
+                                 verify_restart)
 
 
 class SoakMeasurementsTests(unittest.TestCase):
@@ -148,7 +152,7 @@ class SoakMeasurementsTests(unittest.TestCase):
         trial.args = SimpleNamespace(profile='30m', modes=('2d', 'ascii', '3d'))
         trial.cycles = 0
         trial.open = Mock()
-        trial.restart = Mock()
+        trial.restart = Mock(side_effect=AssertionError("timed profiles must not restart Tk"))
         trial.log = Mock()
         observed = []
 
@@ -160,6 +164,39 @@ class SoakMeasurementsTests(unittest.TestCase):
         trial.exercise = exercise
         self.assertTrue(trial.run())
         self.assertEqual(trial.cycles, 3)
-        self.assertEqual(trial.restart.call_count, 3)
+        trial.open.assert_called_once_with()
+        trial.restart.assert_not_called()
         for mode in trial.args.modes:
             self.assertEqual({character for current, character in observed if current == mode}, set(trial.characters))
+
+    def test_image_observer_keeps_neither_widget_nor_trial_alive(self):
+        class Canvas:
+            def itemconfigure(self, tag, **kwargs):
+                return tag
+
+        trial = object.__new__(Trial)
+        trial.frames = Mock()
+        canvas = Canvas()
+        observe_canvas_images(canvas, 2, trial)
+        installed = canvas.itemconfigure
+        self.assertEqual(installed(2, image=object()), 2)
+        installed(3, image=object())
+        installed(2, state='hidden')
+        trial.frames.tk_frame.assert_called_once()
+        owner, widget = ref(trial), ref(canvas)
+        del trial, canvas
+        self.assertIsNone(owner())
+        self.assertIsNone(widget())
+
+    def test_restart_verifier_requires_new_pid_restored_state_and_empty_memory(self):
+        state = {'pid': os.getpid() + 1, 'mode': 'ascii', 'character': 'usagi', 'memories_empty': True}
+        settings = Path('/synthetic/settings.json')
+        with patch('soak_local_dialogue.subprocess.run') as launch:
+            launch.return_value = SimpleNamespace(returncode=0, stdout=json.dumps(state))
+            self.assertTrue(verify_restart(settings, 'ascii', 'usagi', True)['passed'])
+            self.assertEqual(launch.call_args.args[0][-2:], ['--_restart-probe', str(settings)])
+            self.assertFalse(verify_restart(settings, '3d', 'usagi', True)['passed'])
+            self.assertFalse(verify_restart(settings, 'ascii', 'usagi', False)['passed'])
+            for change in ({'pid': os.getpid()}, {'memories_empty': False}):
+                launch.return_value.stdout = json.dumps(state | change)
+                self.assertFalse(verify_restart(settings, 'ascii', 'usagi', True)['passed'])
