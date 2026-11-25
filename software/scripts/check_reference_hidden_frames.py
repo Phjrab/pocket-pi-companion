@@ -95,9 +95,7 @@ def measure(session, view, counter):
         deadline = time.monotonic() + 6
         settling = []
         first_unmapped = None
-        quiet_since = None
-        quiet_samples = 0
-        while time.monotonic() < deadline:
+        while first_unmapped is not None or time.monotonic() < deadline:
             row = read()
             entry['last_transition_sample'] = row
             if overlay and row['map_state'] == 0 and first_unmapped is None:
@@ -108,8 +106,9 @@ def measure(session, view, counter):
                 previous = settling[-1] if settling else None
                 settling.append(row)
                 if row['map_state'] != 0:
-                    raise Mismatch(name + ' remapped during settling')
-                elapsed = row['t_s'] - first_unmapped
+                    entry.update(status='failed', reason='remapped before bridge hidden signal')
+                    return
+                elapsed = round(row['t_s'] - first_unmapped, 4)
                 entry['settling_draws_delta'] = row['draws'] - settling[0]['draws']
                 changed = previous and any(row[k] != previous[k] for k in ('draws', 'bridge_draws', 'frame'))
                 if changed:
@@ -117,56 +116,63 @@ def measure(session, view, counter):
                         round(previous['map_observed_s']-first_unmapped, 4), round(elapsed, 4)]
                 # The bridge clears visible on inputEpoch changes. This browser-side
                 # signal supplements the X11 unmap. It is not an active-state ACK.
-                if matches(row) and row['bridge_visible'] is False:
-                    entry.setdefault('first_bridge_hidden_s_after_unmap', round(elapsed, 4))
-                    if quiet_since is None or changed:
-                        quiet_since = row['t_s']
-                        quiet_samples = 0
-                    quiet_samples += 1
-                    if elapsed <= 1.2 and quiet_samples >= 3 and row['t_s'] - quiet_since >= .25:
-                        entry['settled_s_after_unmap'] = round(elapsed, 4)
-                        break
-                else:
-                    quiet_since = None
+                if row['bridge_visible'] is False:
+                    entry['first_bridge_hidden_s_after_unmap'] = elapsed
+                    if elapsed <= 1.2:
+                        break  # This exact row is the first sample of the plateau.
                 if elapsed >= 1.2:
-                    raise Mismatch(name + ' did not settle within 1.2s of observed unmap')
+                    entry.update(status='failed', reason='no bridge hidden signal observed within 1.2s of unmap')
+                    return
             elif not overlay and matches(row) and row['bridge_visible'] is True:
                 break
             session.pump(.08)
         else:
-            raise Mismatch(name + ' did not reach requested UI and renderer state')
+            entry.update(status='failed', reason='did not reach requested UI and renderer state')
+            return
         if not overlay:
             session.pump(.35)
             row = read()
         samples = entry['samples']
         while True:
             samples.append(row)
-            if not matches(row) or row['bridge_visible'] is not (overlay is None):
-                raise Mismatch(name + ' lost requested UI or renderer state')
+            elapsed = round(row['t_s'] - samples[0]['t_s'], 4)
+            entry['elapsed_s'] = elapsed
             if overlay and any(row[k] != samples[0][k] for k in ('draws', 'bridge_draws', 'frame')):
-                raise Mismatch(name + ' drew again after settling')
-            if row['t_s'] - samples[0]['t_s'] >= 1.5:
+                entry.update(status='failed', reason='draw count or frame changed after first bridge hidden signal')
+                return
+            if not matches(row) or row['bridge_visible'] is not (overlay is None):
+                entry.update(status='failed', reason='lost requested UI or renderer state during measurement')
+                return
+            if overlay and len(samples) >= 3 and elapsed >= .25:
+                entry.setdefault('quiet_confirmed_s_after_signal', elapsed)
+            if elapsed >= 1.5:
                 break
             session.pump(.12)
             row = read()
-        elapsed = row['t_s'] - samples[0]['t_s']
-        entry['elapsed_s'] = round(elapsed, 4)
         if elapsed > 2 or len(samples) < 5:
-            raise EvidenceError('insufficient sampling cadence')
+            entry.update(status='unverified', reason='insufficient sampling cadence')
+            return
         for key in ('draws', 'bridge_draws'):
             counts = [item[key] for item in samples]
             entry[key + '_delta'] = counts[-1] - counts[0]
             if counts != sorted(counts) or (counts[-1] == counts[0]) != bool(overlay or rest):
-                raise Mismatch(name + ' unexpected ' + key + ' progression')
+                entry.update(status='failed', reason='unexpected ' + key + ' progression')
+                return
         if (len({r['frame'] for r in samples}) == 1) != bool(overlay or rest):
-            raise Mismatch(name + ' unexpected original frame progression')
+            entry.update(status='failed', reason='unexpected original frame progression')
+            return
         entry['status'] = 'passed'
 
     phase('visible_idle')
     phase('menu_hidden', overlay='menu', action=session.display.touch_ui.open_settings)
     phase('menu_resumed', action=session.display.touch_ui.dismiss)
     phase('chat_hidden', overlay='chat', action=session.display.open_chat)
-    phase('chat_resumed', action=session.display.chat_dialog.close)
+    dialog = session.display.chat_dialog
+    if dialog is not None and not dialog.closed:
+        phase('chat_resumed', action=dialog.close)
+    else:
+        session.result['phases'].append({'name': 'chat_resumed', 'status': 'unverified',
+                                         'reason': 'no open chat dialog to close'})
     phase('animation_off_rest', rest=True, action=lambda: session.app.settings.update(animation=False))
 
 
@@ -184,7 +190,7 @@ def main():
     args.no_capture = False  # Enables the harness-owned loopback CDP endpoint.
     args.output.mkdir(parents=True, exist_ok=False, mode=0o700)
     result = {'status': 'unverified', 'phase': 'setup', 'character': args.character,
-              'protocol': 'hidden-counter-v2', 'hidden_settle_limit_s': 1.2,
+              'protocol': 'hidden-counter-v3', 'bridge_hidden_deadline_s': 1.2,
               'hidden_quiet_s': .25, 'measurement_s': 1.5,
               'harness_sha256': digest(Path(__file__).read_bytes()), 'phases': [], 'checks': [], 'frames': []}
     try:
@@ -241,6 +247,13 @@ def main():
         result['reason'] = str(exc) if isinstance(exc, EvidenceError) else type(exc).__name__
     if result['phases'] and result['phases'][-1]['status'] == 'pending':
         result['phases'][-1]['status'] = result['status']
+    failed = [p['name'] for p in result['phases'] if p['status'] == 'failed']
+    if failed:
+        result['failed_phases'] = failed
+        result['status'] = 'failed'
+        result.setdefault('reason', 'failed phase: ' + ', '.join(failed))
+    elif result['status'] == 'passed' and any(p['status'] != 'passed' for p in result['phases']):
+        result.update(status='unverified', reason='incomplete phase evidence')
     (args.output/'result.json').write_text(json.dumps(result, indent=2) + '\n')
     print(result['status'], result.get('reason', ''))
     return int(result['status'] != 'passed')
