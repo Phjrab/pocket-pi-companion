@@ -3,8 +3,9 @@ from dataclasses import dataclass
 import time
 from PIL import Image
 
-
-REFERENCE_FALLBACK = '원본 ASCII를 열지 못해 기본 표시로 돌아갔어요.'
+REFERENCE_FALLBACK = '기본 표시로 돌아갔어요.'
+REFERENCE_LOADING = '원본 ASCII를 준비하고 있어요…'
+REFERENCE_PAUSED = '원본 ASCII를 잠시 멈췄어요.'
 REFERENCE_CHARACTERS = ('chiikawa', 'hachiware', 'usagi')
 QUICK_ACTIONS = {'즐겨찾기': 'favorite', '화면 닦기': 'clean', '설정': 'menu'}
 
@@ -91,6 +92,7 @@ class TkDisplay:
             self.app.display_actions['ai_settings'] = self.open_ai_settings
             self.app.display_actions['local_chat'] = self.open_chat
             self.app.display_actions['visual_mode'] = self.toggle_visual_mode
+            self.app.prefer_original_ascii = True
         except BaseException:
             self.root.destroy()
             raise
@@ -187,18 +189,15 @@ class TkDisplay:
     def animation_request(self, event=None):
         """Keep the existing keyboard shortcut for general app actions."""
         from tkinter.simpledialog import askstring
-        actions = dict(QUICK_ACTIONS)
-        if self.reference_loop_ready():
-            actions.pop('즐겨찾기')
         self.animation_dialog_open = True
         try:
             self.pause_browser_display()
-            text = askstring('빠른 조작', ', '.join(actions) + ' 중 하나를 입력하세요.', parent=self.root)
+            text = askstring('빠른 조작', ', '.join(QUICK_ACTIONS) + ' 중 하나를 입력하세요.', parent=self.root)
         finally:
             self.animation_dialog_open = False
         if self.closed or text is None:
             return
-        action = actions.get(' '.join(text.split()))
+        action = QUICK_ACTIONS.get(' '.join(text.split()))
         if action is not None:
             self.dispatch_app_event(action)
 
@@ -207,6 +206,8 @@ class TkDisplay:
         self.app.settings.update(visual_mode={'2d':'ascii', 'ascii':'3d', '3d':'2d'}[mode])
         self.browser_generation = getattr(self, 'browser_generation', 0) + 1
         self.visual_notice = ''
+        if self.reference_target():
+            self.clear_character_image()
         self.dragging = False
         self.app.gestures.clear()
         if self.app.settings.values['visual_mode'] != '3d':
@@ -276,6 +277,8 @@ class TkDisplay:
         view.poll(snapshot, *size)
 
     def pause_browser_display(self):
+        if self.reference_target():
+            self.clear_character_image()
         state = getattr(self, 'browser_state', None)
         if state is None or not state[1]['active']:
             return
@@ -288,9 +291,7 @@ class TkDisplay:
             self.poll_browser(view, {**snapshot, 'active': False}, size)
         except Exception:
             if view is getattr(self, 'original_ascii', None):
-                self.failed_reference_character = self.reference_character
-                self.stop_reference()
-                self.visual_notice = REFERENCE_FALLBACK
+                self.reference_failed(self.reference_character, '원본 ASCII 창을 숨기지 못했어요.')
             elif view is getattr(self, 'three_d', None):
                 self.stop_three_d()
                 self.app.settings.update(visual_mode='2d')
@@ -310,8 +311,7 @@ class TkDisplay:
         view.start()
 
     def reference_target(self):
-        return (bool(getattr(self, 'original_ascii_assets', None))
-                and self.app.settings.values.get('visual_mode') == 'ascii'
+        return (self.app.settings.values.get('visual_mode') == 'ascii'
                 and self.app.state.character in REFERENCE_CHARACTERS)
 
     def reference_loop_ready(self):
@@ -330,8 +330,6 @@ class TkDisplay:
 
     def reference_event(self, name, value=None):
         if self.closed or not self.reference_loop_ready():
-            return
-        if name == 'favorite':
             return
         self.browser_event(name, value)
 
@@ -424,13 +422,19 @@ class TkDisplay:
         if self.failed_reference_character == character:
             return False
         self.clear_reference_failure()
-        # Keep explicit favorites playable through the established cached renderer.
+        blocked = bool(self.app.clean_until or self.browser_occluded())
+        self.visual_notice = REFERENCE_PAUSED if blocked else REFERENCE_LOADING
+        self.clear_character_image()
         selected = self.app.state.selected_motion
+        action = selected if selected is not None and selected in self.app.available_motions(character) else None
         cleaning = bool(self.app.clean_until)
-        active = large and not (cleaning or self.browser_occluded() or selected not in (None, 'idle'))
+        active = not blocked
         try:
             if self.original_ascii is None:
                 if not active or not self.browser_slot_available():
+                    return False
+                if not self.original_ascii_assets:
+                    self.reference_failed(character, '원본 ASCII 자산 경로가 설정되지 않았어요.')
                     return False
                 from .reference_view import ReferenceView
                 self.reference_character = character
@@ -441,6 +445,8 @@ class TkDisplay:
                 'presentation': 'companion',
                 'mood': self.app.state.mood.value,
                 'sleeping': self.app.sleeping,
+                'action': action,
+                'action_id': self.app.state.emotion_start if action is not None else None,
                 'animation': self.app.settings.values['animation'],
                 'active': active,
                 'cleaning': cleaning,
@@ -454,16 +460,39 @@ class TkDisplay:
                 raise RuntimeError(self.original_ascii.error)
             self.set_reference_presenting(bool(active and self.original_ascii.ready and not self.browser_occluded()
                                                and not self.app.clean_until))
+            if self.reference_presenting:
+                self.visual_notice = ''
             return self.reference_presenting
-        except Exception:
-            self.stop_reference()
-            self.failed_reference_character = character
-            self.visual_notice = REFERENCE_FALLBACK
+        except Exception as exc:
+            self.reference_failed(character, self.reference_failure_reason(exc))
             return False
+
+    def clear_character_image(self):
+        if getattr(self, 'photo', None) is not None:
+            self.canvas.itemconfigure(self.image_id, image='')
+            self.photo = None
+
+    def reference_failed(self, character, reason):
+        self.stop_reference()
+        self.failed_reference_character = character
+        self.visual_notice = f'{reason} {REFERENCE_FALLBACK}'
+
+    @staticmethod
+    def reference_failure_reason(error):
+        detail = str(error).lower()
+        if isinstance(error, FileNotFoundError) or 'no such file' in detail:
+            return '원본 ASCII 파일을 찾지 못했어요.'
+        if 'timed out' in detail:
+            return '원본 ASCII 첫 화면이 제한 시간 안에 준비되지 않았어요.'
+        if 'chromium' in detail or 'x11' in detail:
+            return '원본 ASCII 브라우저 창을 열거나 유지하지 못했어요.'
+        if isinstance(error, ValueError) or any(word in detail for word in ('source', 'creator zip', 'reference path', 'asset')):
+            return '원본 ASCII 자산을 확인하지 못했어요.'
+        return '원본 ASCII 재생을 시작하지 못했어요.'
 
     def clear_reference_failure(self):
         self.failed_reference_character = None
-        if self.visual_notice == REFERENCE_FALLBACK:
+        if self.visual_notice in (REFERENCE_LOADING, REFERENCE_PAUSED) or self.visual_notice.endswith(REFERENCE_FALLBACK):
             self.visual_notice = ''
 
     def update(self):
@@ -475,6 +504,8 @@ class TkDisplay:
         if getattr(self.app, 'text_chat_enabled', False):
             self.app.display_actions['local_chat'] = self.open_chat
         large = self.touch_ui is not None and self.touch_ui.refresh(self.root.winfo_width(), self.root.winfo_height())
+        if self.touch_ui is not None:
+            self.touch_ui.compact_reference_controls(not large and self.reference_target() and not self.app.menu)
         size = self.touch_ui.scene_size if large else (self.canvas.winfo_width(), self.canvas.winfo_height())
         viewport = Viewport.fit(*size)
         self.viewport = viewport
@@ -482,16 +513,21 @@ class TkDisplay:
         reference_visible = not self.closed and self.update_reference(size, large)
         if self.closed:
             return
-        if not (three_d_visible or reference_visible):
+        neutral = self.reference_target() and (self.failed_reference_character != self.app.state.character
+                                               or self.browser_occluded() or self.app.clean_until)
+        compact_overlay = not large and (self.app.menu or self.app.clean_until)
+        if not (three_d_visible or reference_visible) and (not neutral or compact_overlay):
             options = {'scene_only': True} if large else {}
             if large or self.app.settings.values.get('visual_mode') == 'ascii':
                 options['output_size'] = (viewport.width, viewport.height)
+            if neutral:
+                options['neutral_scene'] = True
             frame = self.app.frame(time.monotonic()-self.start, **options).resize(
                 (viewport.width, viewport.height), Image.Resampling.LANCZOS if large else Image.Resampling.NEAREST)
             self.photo = self.photo_factory(frame, master=self.root)
             self.canvas.coords(self.image_id, viewport.x, viewport.y)
             self.canvas.itemconfigure(self.image_id, image=self.photo)
-        if self.visual_notice and not large:
+        if self.visual_notice and not large and not compact_overlay:
             self.canvas.coords(self.notice_background, 0, 0, size[0], 70)
             self.canvas.itemconfigure(self.notice_background, state='normal')
             self.canvas.itemconfigure(self.notice_id, text=self.visual_notice, width=max(100, size[0]-24))
