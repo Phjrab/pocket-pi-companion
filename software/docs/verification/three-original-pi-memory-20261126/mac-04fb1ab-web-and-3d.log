@@ -1,0 +1,47 @@
+-m unittest discover -s software/scripts/three_d -p test_*.py -v
+test_exact_routes_and_snapshot (test_serve_benchmark.ServerTests.test_exact_routes_and_snapshot) ... ok
+test_http_boundary (test_serve_benchmark.ServerTests.test_http_boundary) ... 127.0.0.1 - - [26/Nov/2026 04:59:33] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [26/Nov/2026 04:59:33] "GET /benchmark.js HTTP/1.1" 200 -
+127.0.0.1 - - [26/Nov/2026 04:59:33] "GET /manifest.json HTTP/1.1" 200 -
+127.0.0.1 - - [26/Nov/2026 04:59:33] "GET /models/hachiware.glb HTTP/1.1" 200 -
+127.0.0.1 - - [26/Nov/2026 04:59:33] "GET /vendor/GLTFLoader.js HTTP/1.1" 200 -
+127.0.0.1 - - [26/Nov/2026 04:59:33] code 404, message Not Found
+127.0.0.1 - - [26/Nov/2026 04:59:33] "GET /secret.key HTTP/1.1" 404 -
+127.0.0.1 - - [26/Nov/2026 04:59:33] code 404, message Not Found
+127.0.0.1 - - [26/Nov/2026 04:59:33] "GET /../secret.key HTTP/1.1" 404 -
+127.0.0.1 - - [26/Nov/2026 04:59:33] code 404, message Not Found
+127.0.0.1 - - [26/Nov/2026 04:59:33] "GET /%2e%2e/secret.key HTTP/1.1" 404 -
+127.0.0.1 - - [26/Nov/2026 04:59:33] code 404, message Not Found
+127.0.0.1 - - [26/Nov/2026 04:59:33] "GET /viewer/ HTTP/1.1" 404 -
+127.0.0.1 - - [26/Nov/2026 04:59:33] code 404, message Not Found
+127.0.0.1 - - [26/Nov/2026 04:59:33] "GET /models/hachiware.glb?x=1 HTTP/1.1" 404 -
+127.0.0.1 - - [26/Nov/2026 04:59:33] code 404, message Not Found
+127.0.0.1 - - [26/Nov/2026 04:59:33] "GET /models/speaki.glb HTTP/1.1" 404 -
+127.0.0.1 - - [26/Nov/2026 04:59:33] code 404, message Not Found
+127.0.0.1 - - [26/Nov/2026 04:59:33] "GET /models/kurimanju.glb HTTP/1.1" 404 -
+127.0.0.1 - - [26/Nov/2026 04:59:33] code 403, message Forbidden
+127.0.0.1 - - [26/Nov/2026 04:59:33] "GET / HTTP/1.1" 403 -
+127.0.0.1 - - [26/Nov/2026 04:59:33] code 403, message Forbidden
+127.0.0.1 - - [26/Nov/2026 04:59:33] "GET / HTTP/1.1" 403 -
+ok
+test_symlink_escape_rejected (test_serve_benchmark.ServerTests.test_symlink_escape_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.519s
+
+OK
+
+software/scripts/three_d/test_benchmark_state.cjs
+PASS mocked rAF state checks: 3-model batch, first interval exclusion, statistics, hidden/resize/clip/morph invalidation. No GPU performance measured.
+
+software/tests/test_reference_bridge.cjs
+PASS original ASCII bridge state, input, draw timing, pause and cleanup
+
+software/tests/test_three_d_animation.cjs
+PASS 3D transitions: looping, interrupted fades, one-shot completion, cancellation, static pose and missing clips
+
+software/tests/test_three_d_diagnostics.cjs
+PASS diagnostics: completed-render gaps, bounded windows, reset boundaries, static pose and optional timing
+
+software/tests/test_three_d_shortcuts.cjs
+PASS browser shortcuts preserve Enter, Shift+Enter, fullscreen, cancellation and app quit

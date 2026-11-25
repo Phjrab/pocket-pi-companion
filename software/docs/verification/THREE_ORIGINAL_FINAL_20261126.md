@@ -4,7 +4,8 @@
 
 | 구분 | 소스 |
 |---|---|
-| Pi에서 실행한 제품 | `3d04abe7d26379b4950c0d5f46993cdb784e747b`, Pi 릴리스 디렉터리 `~/pocket-pi-stage-20261125/releases/3d04abe7d263` |
+| 현재 바탕화면 후보 | `04fb1ab725f8cdd49af24f56bde22e2c7aab64f8`, Pi 릴리스 디렉터리 `~/pocket-pi-stage-20261125/releases/04fb1ab725f8`. 입력기 복구가 포함된 실행기, 실제 바탕화면 실행·입력·전체 회귀 확인 |
+| 30분·2시간 실측 제품 | `3d04abe7d26379b4950c0d5f46993cdb784e747b`, Pi 릴리스 디렉터리 `~/pocket-pi-stage-20261125/releases/3d04abe7d263` |
 | 통합 검사기 | `edccf168e3b93bb1a79cf0d424ec2881159f680a`. Pi 제품과 앱·설정·자산 동일. 손상 캐시, 모델 종료 사유 및 XWayland가 관리하는 실제 앱 창의 검사를 추가 |
 | 비교 기준 | `e4fcfeb670b8d8a4a6ad24fc5ae32c3188c54ed5`. 별도 릴리스에서 같은 원본·모델·기기로 30분과 2시간 운용 |
 | 모델 | 로컬 Qwen3-1.7B-Q4_K_M, llama.cpp b12375, CPU 스레드 3개, 컨텍스트 2048, 앱 출력 상한 96토큰 |
@@ -78,6 +79,20 @@ Pi에서는 같은 제품 회귀 검사 **340/340**, 통합 검사기 **348/348*
 
 로컬 모델을 직접 스트리밍한 세 질문에서 첫 텍스트는 1.55~3.76초, 생성 속도는 10.19~10.30토큰/초였다. 하치와레와 우사기는 정상 종료했고 치이카와 한 건은 96토큰에서 잘려 검사기가 미완으로 판정했다. 제품 앱은 완성된 답을 한 번에 표시한다. [모델 직접 측정](three-original-pi-memory-20261126/model-stream.json)
 
+치이카와의 원본 브라우저와 캔버스를 유지한 별도 Pi 검사에서 무대 대기 카운터는 11→24로 증가했다. 설정 메뉴와 대화창을 열면 X11 창이 숨겨지고 브라우저가 각각 0.853초와 0.575초 후 숨김을 보고했다. 이 전달 구간에서 각각 6회와 4회 더 그렸다. 그 뒤 1.51초간 카운터는 각각 31과 55에 고정됐고, 창을 닫으면 그리기가 재개됐다. 애니메이션을 끄면 원본 72번 자세를 유지하며 1.60초간 87회에서 멈췄다. 최초 두 검사에서 포착한 숨김 전달 지연도 함께 보존했다. [제품 카운터 기록](three-original-pi-memory-20261126/hidden-counter.json) · [첫 검사](three-original-pi-memory-20261126/hidden-counter-initial.json) · [두 번째 검사](three-original-pi-memory-20261126/hidden-counter-v2.json)
+
+### 최종 바탕화면 후보와 한글 입력기
+
+최종 후보 `04fb1ab`와 2시간 시험 제품 `3d04abe`의 앱·설정·포함 자산 파일 75개를 배포 후 SHA-256으로 대조했다. 모두 같았고, 외부 원본·GLB·모델 서버·GGUF·캐시 인덱스 식별자도 일치했다. 두 버전 사이에는 데스크톱 설치기·실행기와 검사용 스크립트·테스트 변경이 있다. 장시간 측정은 `3d04abe`에서 수행했다. [배포별 파일 차이](three-original-pi-memory-20261126/final-runtime-comparison.json) · [최종 자산·모델 명세](three-original-pi-memory-20261126/final-release-identifiers.json)
+
+첫 실행기에서는 기존 시작 항목의 파일 모드 때문에 IBus를 되살리지 못했다. 다음 실행기는 XIM을 시작했지만 한국어 엔진이 선택되지 않았다. 최종 실행기는 사용자가 기존 Pocket Pi 한글 설정을 선택했던 경우 배포본에 포함된 패널을 시작한다. 기존 설정이 한글 엔진 하나를 지정하고 새로 띄운 입력기에 활성 엔진이 없을 때 한글을 복구한다. [첫 실패](three-original-pi-memory-20261126/desktop-cold-310b97a.json) · [두 번째 실패](three-original-pi-memory-20261126/desktop-cold-55e12ac.json)
+
+IBus와 XIM이 모두 꺼져 있던 Pi에서 최종 후보 아이콘으로 실행하자 4.964초에 제품 창이 표시됐고, 그때와 10초 후 모두 XIM과 `hangul` 엔진을 확인했다. 실제 화면 키보드와 제품 대화 입력란에서는 합성 키로 `안녕하세요 hello`가 조합됐다. 입력기가 이미 있는 상태에서 같은 아이콘을 다시 열었을 때는 4.739초에 창이 표시됐고 같은 입력기 PID와 엔진이 유지됐다. 기존 아이콘과 설정의 SHA-256도 일치했다. 이번 최종 후보의 실제 손가락 검수는 사용자에게 요청했고 현재 확인 대기다. [입력기 복구](three-original-pi-memory-20261126/desktop-cold-final.json) · [한영 조합](three-original-pi-memory-20261126/ime-final.json) · [재실행](three-original-pi-memory-20261126/desktop-final-icon.json)
+
+최종 소스의 전체 Python 회귀는 **Pi 362개 통과**, **Mac 361개 통과·Linux 전용 1개 건너뜀**이었다. 실패·오류는 양쪽 모두 0건이다. 별도 Mac 3D Python 검사 3개와 브라우저 JavaScript 검사 파일 5개도 통과했다. 예전 이미지 누락 실패는 이 후보와 시험 자산에서 재현되지 않았다. [Pi 로그](three-original-pi-memory-20261126/pi-final-regression.log) · [Mac 로그](three-original-pi-memory-20261126/mac-04fb1ab725f8-regression.log) · [3D와 브라우저](three-original-pi-memory-20261126/mac-04fb1ab-web-and-3d.log)
+
+Pi의 후보 설정은 `~/pocket-pi-stage-20261125/candidate-touch-settings.json`이다. 이전 버전을 쓰려면 후보를 닫고 바탕화면의 기존 **Pocket Pi**를 연다. 증거 파일은 Pi의 `~/pocket-pi-stage-20261125/evidence`에 있다. 장시간 실측은 `three-2h-3d04abe7d263-01`, 최종 실행·입력은 `desktop-04fb1ab725f8-01`에 보관했다. 이 실행들은 로컬 모델만 사용했다. 자동 CI는 수동 실행 설정으로 유지했다.
+
 ### 역할과 검토
 
 같은 프로젝트의 기존 역할 채팅을 재사용했다. A0가 실기기 접근·배포·연속 운용을 맡고 각 작업 채팅은 분리된 작업본에서 구현하거나 검토했다.
@@ -85,7 +100,7 @@ Pi에서는 같은 제품 회귀 검사 **340/340**, 통합 검사기 **348/348*
 | 역할 | 수행한 일 | 작업 요청에 지정한 설정 |
 |---|---|---|
 | A0 | 원격 계보·자산 식별, 통합, Pi 측정·화면 확인과 복귀 경로 | 기존 오케스트레이터 세션 |
-| A2 | HDMI 화면·터치 구조, 반복 전환 시 X11 콜백 수명 | GPT-6.2 Sol · high |
+| A2 | HDMI 화면·터치 구조, 반복 전환 시 X11 콜백 수명, 기존 한글 입력기 복구 | GPT-6.2 Sol · high, Pi에서 입력기 복구 실패 재현 후 GPT-6.2 Astra · high |
 | A5 | 제작자 원본 3종, 소스 대조·크롭·루프 | GPT-6.2 Sol · xhigh |
 | A7 | 브라우저 임베드·3D, 사라진 X11 창의 재탐색 | GPT-6.2 Sol · high, X11 재현 오류에서 GPT-6.2 Astra · high |
 | A6 | 로컬 대화·음성, HTTP 자산 수명, 스트리밍 완료 구분 | GPT-6.2 Sol · high~xhigh |

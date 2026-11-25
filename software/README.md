@@ -114,6 +114,13 @@ launcher and icon. Pass the new release's asset paths and a separate copy of
 the existing settings file with `--settings`. On that Pi, open **Pocket Pi
 (후보)**, select **캐릭터**, then choose **ASCII** in **설정**.
 
+On the existing Pi Korean touchscreen setup, pass `--input-method ibus` to
+the installer. The shortcut can restart the configured Pocket Pi IBus panel
+when the daemon has exited and restore the user's Hangul engine selection.
+The launcher recognizes the existing Pocket Pi autostart entry and uses the
+panel script shipped with the candidate. An active input method keeps its
+current engine. [Korean input and Pi verification](docs/verification/THREE_ORIGINAL_FINAL_20261126.md)
+
 ## Quick start (desktop or VM)
 
 Python 3.11+ and Pillow are required. From this directory:

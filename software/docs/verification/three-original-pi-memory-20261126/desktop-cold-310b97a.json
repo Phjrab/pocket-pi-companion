@@ -1,0 +1,36 @@
+{
+  "source": "310b97a608fbe3a4d476b0ebbc94149d4d2d3b47",
+  "launch": "gio launch candidate desktop entry",
+  "status": "failed",
+  "previous_files_before": {
+    "Desktop/pocket-pi-local-chat.desktop": "c80ff373ad9db2937e70f00badda9bd9b35f40a7438967ecaaffb76cde159667",
+    ".local/share/applications/pocket-pi-local-chat.desktop": "c80ff373ad9db2937e70f00badda9bd9b35f40a7438967ecaaffb76cde159667",
+    "pocket-pi-app-3d-20261115/touch-settings.json": "bd10f073fbb068b82167a4cf68c3be41f531ad55f8d2b5fff93360622923ab91"
+  },
+  "entry_sha256": "b4c8a7e674b7748014bf29deac488b4a7a390a9bf70368100875d99e30ab8ed8",
+  "input_before": {
+    "bus": false,
+    "engine": null,
+    "xim": false,
+    "daemon_pids": []
+  },
+  "window": {
+    "procs": [
+      229824
+    ],
+    "active_candidate": true,
+    "window": 4194347,
+    "size": [
+      1280,
+      738
+    ]
+  },
+  "window_ready_seconds": 4.584,
+  "on_open": {
+    "bus": false,
+    "engine": null,
+    "xim": false,
+    "daemon_pids": []
+  },
+  "error": "AssertionError on_open"
+}
