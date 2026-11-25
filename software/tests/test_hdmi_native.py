@@ -71,19 +71,25 @@ class NativeTouchTests(unittest.TestCase):
         self.assertEqual(self.app.state.emotion,'happy')
         self.assertIsNone(self.ui.current_sheet())
 
-    def test_reference_loop_names_source_and_does_not_offer_unavailable_motions(self):
-        self.display.reference_loop_ready.return_value = True
+    def test_reference_names_source_without_claiming_loop_and_keeps_favorites(self):
+        self.display.reference_target.return_value = True
         self.display.reference_presenting = True
+        self.app.sleeping = True
         self.ui.refresh(1280, 800)
-        self.assertIn('원본 ASCII 루프', self.ui.title.configure.call_args.kwargs['text'])
+        title = self.ui.title.configure.call_args.kwargs['text']
+        self.assertIn('원본 ASCII', title)
+        self.assertIn('휴식 중', title)
+        self.assertNotIn('루프', title)
+        self.app.sleeping = False
         self.ui.show('reactions')
         self.ui.refresh(1280, 800)
         self.assertIn('settings', self.ui.buttons)
-        self.assertNotIn('favorite_play', self.ui.buttons)
-        self.assertNotIn('emotion_demo', self.ui.buttons)
-        self.display.reference_loop_ready.return_value = False
-        self.ui.refresh(1280, 800)
         self.assertIn('favorite_play', self.ui.buttons)
+        self.assertIn('favorite_select', self.ui.buttons)
+        self.assertNotIn('emotion_demo', self.ui.buttons)
+        self.display.reference_target.return_value = False
+        self.ui.refresh(1280, 800)
+        self.assertIn('emotion_demo', self.ui.buttons)
 
     def test_voice_demo_and_text_request_statuses_are_distinct(self):
         self.app.state.mood=Mood.SPEAK

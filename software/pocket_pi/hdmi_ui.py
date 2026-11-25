@@ -68,6 +68,10 @@ class TouchUI:
         self.title.pack(side='left', fill='both', expand=True)
         self.context = self.button(self.header, '취소', lambda: self.invoke('cancel'), width=112)
         self.context_visible = False
+        self.compact_menu_bar = tk.Frame(root, bg=BG, height=56)
+        self.compact_menu_bar.pack_propagate(False)
+        self.button(self.compact_menu_bar, '설정', self.open_settings, width=112).pack(side='right', fill='y')
+        self.compact_menu_visible = False
         self.panel = tk.Frame(root, bg=BG)
         self.panel.rowconfigure(0, weight=1)
         self.primary = {}
@@ -108,6 +112,15 @@ class TouchUI:
         holder = self.button(self.drawer, text, command)
         holder.grid(row=1+index//2, column=index%2, sticky='ew', padx=4, pady=3)
         return holder.control
+
+    def compact_reference_controls(self, visible):
+        if visible == self.compact_menu_visible:
+            return
+        if visible:
+            self.compact_menu_bar.pack(side='top', fill='x', before=self.display.canvas)
+        else:
+            self.compact_menu_bar.pack_forget()
+        self.compact_menu_visible = visible
 
     def dismiss(self):
         self.sheet = None
@@ -216,7 +229,7 @@ class TouchUI:
             widget.configure(**changes)
             previous.update(changes)
 
-    def rebuild(self, sheet, reference_loop):
+    def rebuild(self, sheet, reference_mode):
         self.values = {key: value for key, value in self.values.items() if not key.startswith('button:')}
         for widget in self.drawer.winfo_children():
             widget.destroy()
@@ -244,14 +257,11 @@ class TouchUI:
                 add(index, character, name, lambda c=character: self.choose(c))
             add(len(NAMES), 'dismiss', '닫기', self.dismiss)
         elif sheet == 'reactions':
-            if reference_loop:
-                tk.Label(self.drawer, text='원본 ASCII 루프에는 선택 재생이 없어요.\n다른 표시 모드에서 반응과 즐겨찾기를 재생할 수 있어요.',
-                         bg=PANEL, fg=TEXT, font=self.small, justify='left', wraplength=390).grid(
-                             row=1, column=0, columnspan=2, sticky='w', padx=4, pady=6)
+            actions = MOTION_CONTROLS[:2] if reference_mode else MOTION_CONTROLS
+            for index, key in enumerate(actions):
+                add(index, key, LABELS[key], lambda k=key: self.run_reaction(k))
+            if reference_mode:
                 add(2, 'settings', '표시 설정', self.open_settings)
-            else:
-                for index, key in enumerate(MOTION_CONTROLS):
-                    add(index, key, LABELS[key], lambda k=key: self.run_reaction(k))
             add(3, 'dismiss', '닫기', self.dismiss)
         elif sheet == 'conversation':
             add(0, 'ai_settings', 'AI 설정', self.display.open_ai_settings)
@@ -308,13 +318,13 @@ class TouchUI:
             self.geometry = geometry
         self.scene_size = geometry['scene'][2:]
         sheet = self.current_sheet()
-        reference_loop = self.display.reference_loop_ready() is True
+        reference_mode = self.display.reference_target() is True
         if sheet == 'settings':
             self.settings_page = self.app.selected//6
         signature = (sheet, self.settings_page, tuple(self.app.menu_keys), self.app.settings.values['dialogue'],
-                     reference_loop)
+                     reference_mode)
         if signature != self.signature:
-            self.rebuild(sheet, reference_loop)
+            self.rebuild(sheet, reference_mode)
             if sheet is None:
                 self.drawer.place_forget()
                 self.drawer_box = None
@@ -335,7 +345,7 @@ class TouchUI:
         title = f'{NAMES[character]}  ·  {status}'
         reference_visible = getattr(self.display, 'reference_presenting', False) is True
         if reference_visible:
-            title += '  /  원본 ASCII 루프' if self.app.settings.values['animation'] else '  /  원본 ASCII 정지'
+            title += '  /  원본 ASCII' if self.app.settings.values['animation'] else '  /  원본 ASCII 정지'
         self.configure_changed('title', self.title, text=title, fg=accent)
         for key, button in self.primary.items():
             highlighted = key == 'chat' or key == sheet
@@ -368,7 +378,8 @@ class TouchUI:
         elif getattr(self.app.renderer, 'missing_asset', False):
             message = '캐릭터 파일이 누락되었습니다. 원본 자산 경로를 확인해 주세요.'
         notice = getattr(self.display, 'visual_notice', '')
-        if isinstance(notice, str) and notice and not context:
+        reference_failed = reference_mode and getattr(self.display, 'failed_reference_character', None) == character
+        if isinstance(notice, str) and notice and (not context or reference_failed and not self.app.clean_until):
             message = notice
         self.configure_changed('caption', self.caption, text=message, wraplength=geometry['caption'][2]-32)
         # The one-line idle hint takes less room. Longer replies and errors
@@ -395,9 +406,9 @@ class TouchUI:
                     if self.app.settings.values.get('visual_mode') == '3d':
                         value = {'wave':'손 흔들기', 'hop':'점프'}.get(value, value)
                 if key == 'brightness': value = '모니터에서 조절'
-                disabled = reference_loop and key in MOTION_CONTROLS
+                disabled = reference_mode and key == 'emotion_demo'
                 if disabled:
-                    value = '원본 루프에서 사용 안 함'
+                    value = '원본 ASCII에서 사용 안 함'
                 label = '전체화면 전환' if key == 'windowed' else LABELS.get(key, key)
                 self.configure_changed('button:'+key, button, text=f'{label}\n{value}' if value != '' else label,
                                  bg='#405b7b' if self.app.menu_keys[self.app.selected]==key else '#2b405b',
@@ -409,7 +420,7 @@ class TouchUI:
                                  fg=BG if key == character or self.aqua else TEXT)
         elif sheet == 'connections':
             self.configure_changed('button:status', self.connection_label, text=self.connection_summary())
-        elif sheet == 'reactions' and not reference_loop:
+        elif sheet == 'reactions':
             favorite = self.app.settings.values[self.app.favorite_key].get(character, '없음')
             self.configure_changed('button:favorite_select', self.buttons['favorite_select'],
                                    text=f'즐겨찾기 선택\n{favorite}')

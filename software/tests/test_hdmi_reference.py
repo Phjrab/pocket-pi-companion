@@ -50,7 +50,8 @@ class ReferenceDisplayTests(unittest.TestCase):
         self.reference.start.assert_called_once()
         snapshot, width, height = self.reference.poll.call_args.args
         self.assertEqual(snapshot, {'character': 'chiikawa', 'presentation': 'companion', 'mood': 'idle',
-                                    'sleeping': False, 'animation': True, 'active': True, 'cleaning': False})
+                                    'sleeping': False, 'action': None, 'action_id': None, 'animation': True,
+                                    'active': True, 'cleaning': False})
         self.assertEqual((width, height), self.size)
 
     def test_retains_cached_ascii_after_reference_failure_without_relaunch_loop(self):
@@ -63,20 +64,75 @@ class ReferenceDisplayTests(unittest.TestCase):
         self.assertIsNone(self.app.original_ascii_character)
         self.assertIn('기본 표시', self.display.visual_notice)
 
-    def test_frame_uses_cached_renderer_until_reference_is_ready(self):
+    def test_waiting_and_modal_never_render_cached_character(self):
         self.display.touch_ui.refresh.return_value = True
         self.display.touch_ui.scene_size = self.size
         self.display.photo_factory = Mock()
         self.reference.ready = False
-        with patch.object(self.app, 'frame', return_value=Image.new('RGB', (320,240))) as frame:
+        self.display.photo = Mock()  # There may still be an image from 2D mode.
+        with patch.object(self.app, 'frame') as frame:
             self.display.update()
             self.assertIsNone(self.app.original_ascii_character)
-            self.assertTrue(frame.call_args.kwargs['scene_only'])
-            self.assertEqual(frame.call_args.kwargs['output_size'], (794,596))
+            self.assertIsNone(self.display.photo)
+            self.display.canvas.itemconfigure.assert_any_call(self.display.image_id, image='')
+            self.assertIn('준비', self.display.visual_notice)
             self.reference.ready = True
             self.display.update()
-            frame.assert_called_once()
             self.assertEqual(self.app.original_ascii_character, 'chiikawa')
+            self.display.chat_dialog = Mock(closed=False)
+            self.display.update()
+            self.assertIn('잠시', self.display.visual_notice)
+            self.assertIsNone(self.app.original_ascii_character)
+            frame.assert_not_called()
+
+    def test_frame_only_draws_fallback_after_failure_with_reason(self):
+        self.display.touch_ui.refresh.return_value = True
+        self.display.touch_ui.scene_size = self.size
+        self.display.photo_factory = Mock()
+        self.reference.error = 'Original ASCII Chromium exited'
+        with patch.object(self.app, 'frame', return_value=Image.new('RGB', (320,240))) as frame:
+            self.display.update()
+            frame.assert_called_once()
+            self.assertFalse(frame.call_args.kwargs.get('neutral_scene', False))
+            self.assertIn('브라우저 창', self.display.visual_notice)
+            self.assertIn('기본 표시', self.display.visual_notice)
+
+    def test_omitted_original_path_reports_reason_before_using_fallback(self):
+        self.display.original_ascii_assets = None
+        self.assertFalse(self.update())
+        self.assertTrue(self.display.reference_target())
+        self.assertEqual(self.display.failed_reference_character, 'chiikawa')
+        self.assertIn('자산 경로', self.display.visual_notice)
+        self.constructor.assert_not_called()
+
+    def test_handoff_keeps_neutral_until_replacement_can_start(self):
+        self.display.touch_ui.refresh.return_value = True
+        self.display.touch_ui.scene_size = self.size
+        self.display.photo_factory = Mock()
+        self.display.update()
+        self.select('ascii', 'usagi')
+        with patch.object(self.app, 'frame') as frame:
+            self.display.update()
+            self.assertIsNone(self.app.original_ascii_character)
+            self.assertIn('준비', self.display.visual_notice)
+            self.reference.close.assert_called_once()
+            self.constructor.assert_called_once()
+            frame.assert_not_called()
+
+    def test_hidden_reference_does_not_rewrite_unsupported_saved_favorite(self):
+        favorites = {'chiikawa': 'cached_motion', 'hachiware': 'hop', 'usagi': 'turn'}
+        self.app.settings.update(ascii_favorites=favorites)
+        self.assertTrue(self.update())
+        self.display.dispatch_app_event('menu')
+        self.assertIsNone(self.app.original_ascii_character)
+        with patch.object(self.app.renderer, 'supported_ascii_motions') as cache:
+            self.assertEqual(self.app.available_motions(), ['blink', 'hop', 'turn'])
+            self.app.event('favorite')
+            cache.assert_not_called()
+        self.assertTrue(self.update())
+        self.assertEqual(self.reference.poll.call_args.args[0]['action'], 'blink')
+        self.assertEqual(self.app.settings.values['ascii_favorites'], favorites)
+        self.assertEqual(Settings(self.app.settings.path).values['ascii_favorites'], favorites)
 
     def test_chat_actions_and_compact_canvas_temporarily_hide_reference(self):
         self.assertTrue(self.update())
@@ -88,20 +144,23 @@ class ReferenceDisplayTests(unittest.TestCase):
             self.display.reference_event('pointer_down', (100, 90))
             event.assert_not_called()
         self.display.chat_dialog.closed = True
-        self.assertFalse(self.update(large=False))
-        self.assertTrue(self.update())
+        self.assertTrue(self.update(large=False))
         self.app.state.selected_motion = 'blink'
-        self.assertFalse(self.update())
+        self.app.state.emotion_start = 55.25
+        self.assertTrue(self.update())
+        self.assertEqual(self.reference.poll.call_args.args[0]['action'], 'blink')
+        self.assertEqual(self.reference.poll.call_args.args[0]['action_id'], 55.25)
         self.app.state.selected_motion = None
         self.assertTrue(self.update())
         self.reference.close.assert_not_called()
         self.constructor.assert_called_once()
 
-    def test_visible_reference_keeps_native_events_except_unsupported_favorite(self):
+    def test_visible_reference_keeps_native_events_including_favorite(self):
         self.assertTrue(self.update())
         with patch.object(self.app, 'event') as event:
             self.display.reference_event('favorite')
-            event.assert_not_called()
+            event.assert_called_once_with('favorite')
+            event.reset_mock()
             self.display.reference_event('pointer_down', (100, 90))
             event.assert_called_once_with('pointer_down', (100, 90))
 
@@ -173,13 +232,14 @@ class ReferenceDisplayTests(unittest.TestCase):
         self.display.dispatch_app_event('menu')
         self.assertFalse(self.reference.poll.call_args.args[0]['active'])
 
-    def test_quick_action_dialog_only_offers_controls_supported_by_original_loop(self):
+    def test_quick_action_dialog_replays_original_favorite_then_keeps_screen_clean(self):
+        self.app.settings.update(ascii_favorites={'chiikawa': 'turn'})
         self.assertTrue(self.update())
-        with patch('tkinter.simpledialog.askstring', return_value='즐겨찾기') as ask, \
-                patch.object(self.app, 'event') as event:
+        with patch('tkinter.simpledialog.askstring', return_value='즐겨찾기'):
             self.display.animation_request()
-            self.assertNotIn('즐겨찾기', ask.call_args.args[1])
-            event.assert_not_called()
+        self.assertTrue(self.update())
+        self.assertEqual(self.reference.poll.call_args.args[0]['action'], 'turn')
+        self.assertEqual(self.app.settings.values['ascii_favorites'], {'chiikawa': 'turn'})
         with patch('tkinter.simpledialog.askstring', return_value=' 화면   닦기 '):
             self.display.animation_request()
         self.assertGreater(self.app.clean_until, 0)
