@@ -81,6 +81,37 @@ class PersonaValidationTests(unittest.TestCase):
                     self.assertEqual(app.chat_reply, '')
                     self.assertFalse(app.memories['usagi'].snapshot())
 
+    def test_incomplete_model_reply_never_reaches_memory_display_or_playback(self):
+        app = self.app
+        partial = '야하! (이 문장만 보면 완료된 것 같아.)'
+        app.memories['usagi'].remember('이전 질문', '야하! (이전 답변)')
+        history = app.memories['usagi'].snapshot()
+        for completion in ({}, {'finish_reason': None}, {'finish_reason': 'length'},
+                           {'finish_reason': 'tool_calls'}, {'finish_reason': 'content_filter'}):
+            with self.subTest(completion=completion), \
+                    patch('pocket_pi.voice.http.client.HTTPConnection') as http, \
+                    patch('pocket_pi.app.CommandRunner.run') as command, \
+                    patch('pocket_pi.app.WhisperASR.transcribe', return_value='안녕'), \
+                    patch('pocket_pi.app.CommandTTS') as tts:
+                response = Mock(status=200)
+                response.read.return_value = json.dumps({
+                    'choices': [dict(completion, message={'content': partial})],
+                }).encode()
+                http.return_value.getresponse.return_value = response
+                self.assertTrue(app.submit_text('텍스트 질문'))
+                self.finish()
+                self.assertEqual(app.chat_status, 'error')
+                self.assertEqual(app.chat_reply, '')
+                self.assertNotIn(partial, app.state.message)
+                self.assertEqual(app.memories['usagi'].snapshot(), history)
+                app.talk()
+                self.finish()
+                self.assertEqual(app.state.mood.value, 'error')
+                self.assertNotIn(partial, app.state.message)
+                self.assertEqual(app.memories['usagi'].snapshot(), history)
+                tts.assert_not_called()
+                self.assertEqual([call.args[0][0] for call in command.call_args_list], ['arecord'])
+
     def test_cancelled_voice_reply_does_not_start_tts(self):
         token = CancelToken()
         def late_reply(*_):
@@ -129,8 +160,11 @@ class PersonaValidationTests(unittest.TestCase):
             def synthesize(text, path, token):
                 self.assertEqual(text, spoken)
                 make_wav(path)
+            def command(argv, token, *, on_started=None, **kwargs):
+                if argv[0] == 'aplay' and on_started is not None:
+                    on_started()
             with self.subTest(character=character), patch.object(app, 'emit', side_effect=emit), \
-                    patch('pocket_pi.app.CommandRunner.run'), \
+                    patch('pocket_pi.app.CommandRunner.run', side_effect=command), \
                     patch('pocket_pi.app.WhisperASR.transcribe', return_value='센서 값 알려줘'), \
                     patch('pocket_pi.app.LocalLLM') as llm, \
                     patch('pocket_pi.app.CommandTTS.synthesize', side_effect=synthesize):

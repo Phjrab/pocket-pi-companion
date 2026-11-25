@@ -42,7 +42,7 @@ class MemoryTests(unittest.TestCase):
 
     def test_history_order_and_no_system_role_injection(self):
         response=Mock(status=200)
-        response.read.return_value=json.dumps({'choices':[{'message':{'content':'reply'}}]}).encode()
+        response.read.return_value=json.dumps({'choices':[{'finish_reason':'stop','message':{'content':'reply'}}]}).encode()
         connection=Mock();connection.getresponse.return_value=response
         history=[['user','first'],['assistant','answer']]
         llm=LocalLLM(connection_factory=Mock(return_value=connection),system_prompt='persona',history=history)
@@ -92,6 +92,7 @@ class AppMemoryTests(unittest.TestCase):
         def command(argv,token,**kwargs):
             if argv[0]=='aplay':
                 if cancel_at_playback:app.cancel();token.check()
+                if kwargs.get('on_started'):kwargs['on_started']()
                 if fail=='playback':raise RuntimeError('playback failed')
         with patch.object(app,'emit',side_effect=emit),patch('pocket_pi.app.CommandRunner.run',side_effect=command),patch('pocket_pi.app.WhisperASR.transcribe',return_value='오늘은 어때?',side_effect=RuntimeError('ASR failed') if fail=='asr' else None),patch('pocket_pi.app.LocalLLM') as llm,patch('pocket_pi.app.CommandTTS.synthesize',side_effect=synthesize):
             llm.return_value.reply.return_value='야하! (좋아!)'
