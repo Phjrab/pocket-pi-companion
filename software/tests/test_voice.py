@@ -27,6 +27,43 @@ class VoiceTests(unittest.TestCase):
     def test_command_success(self):
         self.assertEqual(CommandRunner().run([sys.executable, "-c", "print('ok')"], CancelToken()).strip(), "ok")
 
+    def test_started_callback_is_inside_owned_process_cleanup(self):
+        runner = CommandRunner()
+        process = Mock()
+        with patch('pocket_pi.voice.subprocess.Popen', return_value=process) as launch, \
+                patch.object(runner, '_stop') as stop:
+            def started():
+                launch.assert_called_once()
+                stop.assert_not_called()
+                raise RuntimeError('callback failed')
+            callback = Mock(side_effect=started)
+            with self.assertRaisesRegex(RuntimeError, 'callback failed'):
+                runner.run(['player'], CancelToken(), on_started=callback)
+            callback.assert_called_once_with()
+            stop.assert_called_once_with(process)
+            process.stdout.close.assert_called_once_with()
+
+    def test_started_callback_is_skipped_on_spawn_failure_or_cancellation(self):
+        runner = CommandRunner()
+        callback = Mock()
+        with patch('pocket_pi.voice.subprocess.Popen', side_effect=OSError('failed spawn')):
+            with self.assertRaisesRegex(OSError, 'failed spawn'):
+                runner.run(['player'], CancelToken(), on_started=callback)
+
+        token = CancelToken()
+        process = Mock()
+
+        def spawn(*args, **kwargs):
+            token.cancel()
+            return process
+
+        with patch('pocket_pi.voice.subprocess.Popen', side_effect=spawn), \
+                patch.object(runner, '_stop') as stop:
+            with self.assertRaises(CancelledError):
+                runner.run(['player'], token, on_started=callback)
+            stop.assert_called_once_with(process)
+        callback.assert_not_called()
+
     def test_command_no_shell(self):
         with self.assertRaises(ValueError):
             CommandRunner().run("echo nope", CancelToken())
@@ -109,7 +146,7 @@ class VoiceTests(unittest.TestCase):
 
     def test_llm_request_and_response(self):
         response = Mock(status=200)
-        response.read.return_value = json.dumps({"choices": [{"message": {"content": "안녕!"}}]}).encode()
+        response.read.return_value = json.dumps({"choices": [{"finish_reason": "stop", "message": {"content": "안녕!"}}]}).encode()
         connection = Mock()
         connection.getresponse.return_value = response
         factory = Mock(return_value=connection)

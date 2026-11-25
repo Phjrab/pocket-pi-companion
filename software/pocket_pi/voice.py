@@ -145,8 +145,12 @@ class CommandRunner:
                 time.sleep(self.kill_grace)
         process.wait(timeout=self.kill_grace + 1)
 
-    def run(self, argv, token, timeout=60, watched_files=()):
-        """watched_files is an iterable of (Path, maximum bytes) pairs."""
+    def run(self, argv, token, timeout=60, watched_files=(), *, on_started=None):
+        """Run an owned subprocess and optionally notify after a successful spawn.
+
+        watched_files is an iterable of (Path, maximum bytes) pairs.
+        on_started takes no arguments and runs inside the cleanup scope.
+        """
         if isinstance(argv, str) or not argv or timeout <= 0:
             raise ValueError("Expected an argument list and a positive timeout")
         token.check()
@@ -156,6 +160,9 @@ class CommandRunner:
         output = bytearray()
         deadline = time.monotonic() + timeout
         try:
+            if on_started is not None:
+                token.check()
+                on_started()
             with selectors.DefaultSelector() as selector:
                 selector.register(process.stdout, selectors.EVENT_READ)
                 while selector.get_map():
@@ -337,9 +344,15 @@ class LocalLLM:
             if len(body) > 65536:
                 raise VoiceError("LLM response exceeded limit")
             try:
-                answer = json.loads(body)["choices"][0]["message"]["content"]
+                choice = json.loads(body)["choices"][0]
+                finish_reason = choice["finish_reason"]
+                answer = choice["message"]["content"]
             except (ValueError, KeyError, IndexError, TypeError) as exc:
-                raise VoiceError("Invalid LLM response") from exc
+                raise VoiceError("Invalid or incomplete LLM response") from exc
+            if finish_reason == "length":
+                raise VoiceError("Local LLM reply reached the output limit")
+            if finish_reason != "stop":
+                raise VoiceError("Local LLM response did not complete normally")
             if not isinstance(answer, str) or not answer.strip() or len(answer.encode("utf-8")) > 16384:
                 raise VoiceError("Invalid LLM reply length")
             check_request()

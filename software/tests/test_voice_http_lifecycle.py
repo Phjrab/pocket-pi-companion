@@ -27,7 +27,7 @@ def server_fixture(mode):
                     return
                 self.send_response(200)
                 self.send_header('Content-Type', 'application/json')
-                body = json.dumps({'choices': [{'message': {'content': '안녕!'}}]}).encode()
+                body = json.dumps({'choices': [{'finish_reason': 'stop', 'message': {'content': '안녕!'}}]}).encode()
                 if mode == 'chunked':
                     self.send_header('Transfer-Encoding', 'chunked')
                 elif mode != 'close':

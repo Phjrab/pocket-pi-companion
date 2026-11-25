@@ -40,7 +40,7 @@ class PersonaTests(unittest.TestCase):
         for character in CHARACTERS:
             with self.subTest(character=character):
                 response = Mock(status=200)
-                response.read.return_value = json.dumps({'choices':[{'message':{'content':'반가워요.'}}]}).encode()
+                response.read.return_value = json.dumps({'choices':[{'finish_reason':'stop','message':{'content':'반가워요.'}}]}).encode()
                 connection = Mock()
                 connection.getresponse.return_value = response
                 llm = LocalLLM(system_prompt=self.personas[character]['system_prompt'],
