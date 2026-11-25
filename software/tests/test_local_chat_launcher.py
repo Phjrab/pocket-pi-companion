@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import shlex
 import socket
 import subprocess
 import tempfile
@@ -171,8 +172,15 @@ class IBusRecoveryTests(unittest.TestCase):
         config_home = home / 'config'
         self.entry = config_home / 'autostart/pocket-pi-ibus.desktop'
         self.entry.parent.mkdir(parents=True)
-        self.entry.write_text('[Desktop Entry]\nType=Application\nExec=/usr/bin/ibus-daemon --daemonize --xim\n')
-        self.entry.chmod(0o600)
+        legacy = home / 'pocket-pi-validation-20261114/software/scripts/ibus_layout_panel.py'
+        self.entry_text = ('[Desktop Entry]\nType=Application\n'
+                           f'Exec=/usr/bin/ibus-daemon --daemonize --xim "--panel=/usr/bin/python3 {legacy}" '
+                           '--emoji-extension=disable\n')
+        self.entry.write_text(self.entry_text)
+        self.entry.chmod(0o664)
+        panel = Path(launcher.__file__).resolve().with_name('ibus_layout_panel.py')
+        self.start_command = ('/usr/bin/ibus-daemon', '--daemonize', '--xim',
+                              '--panel=/usr/bin/python3 ' + shlex.quote(str(panel)), '--emoji-extension=disable')
         self.enterContext(patch.object(launcher.Path, 'home', return_value=home))
         self.enterContext(patch.object(launcher.sys, 'platform', 'linux'))
         self.enterContext(patch.dict(os.environ, {'DISPLAY': ':1', 'XDG_CONFIG_HOME': str(config_home)}))
@@ -189,13 +197,43 @@ class IBusRecoveryTests(unittest.TestCase):
         launcher.recover_ibus()
         self.assertEqual(self.commands(), [launcher.IBUS_PROBE])
 
-    def test_missing_bus_launches_only_prepared_user_entry_as_one_argument(self):
+    def test_missing_bus_uses_release_panel_with_deployed_0664_entry(self):
         self.statuses(1, 0, 1, 0)
         with patch.object(launcher.os, 'access', return_value=False), patch.object(launcher.time, 'sleep'):
             launcher.recover_ibus()
-        self.assertEqual(self.commands(), [launcher.IBUS_PROBE, ('/usr/bin/gio', 'launch', str(self.entry)),
+        self.assertEqual(self.commands(), [launcher.IBUS_PROBE, self.start_command,
                                            launcher.IBUS_PROBE, launcher.IBUS_PROBE])
         self.assertTrue(all(0 < call.kwargs['timeout'] <= 1 for call in self.command.call_args_list))
+        self.assertEqual(self.entry.stat().st_mode & 0o777, 0o664)
+        self.assertEqual(self.entry.read_text(), self.entry_text)
+
+    def test_rejects_modified_start_command(self):
+        for old, new in [('/usr/bin/ibus-daemon', '/bin/sh'), ('--xim', '--xim --replace'),
+                         ('/usr/bin/python3', '/tmp/python'), ('ibus_layout_panel.py', 'other.py'),
+                         ('--emoji-extension=disable', '--emoji-extension=/tmp/other')]:
+            with self.subTest(new=new):
+                self.entry.write_text(self.entry_text.replace(old, new))
+                self.command.reset_mock(side_effect=True)
+                self.statuses(1)
+                launcher.recover_ibus()
+                self.assertEqual(self.commands(), [launcher.IBUS_PROBE])
+
+    def test_rejects_world_writable_standard_entry(self):
+        self.entry.chmod(0o666)
+        self.assertIsNone(launcher.ibus_start_command())
+
+    def test_panel_argument_contains_only_release_path_even_with_spaces(self):
+        release = self.entry.parent / "candidate's release"
+        release.mkdir()
+        panel = release / 'ibus_layout_panel.py'
+        panel.touch()
+        with patch.object(launcher, '__file__', str(release / 'run_local_chat.py')):
+            command = launcher.ibus_start_command()
+            self.assertEqual(shlex.split(command[3].removeprefix('--panel=')), ['/usr/bin/python3', str(panel)])
+            panel.unlink()
+            self.assertIsNone(launcher.ibus_start_command())
+            panel.symlink_to(self.entry)
+            self.assertIsNone(launcher.ibus_start_command())
 
     def test_waits_for_xim_registration_when_xprop_is_available(self):
         probe = ('/usr/bin/xprop', '-root', 'XIM_SERVERS')
@@ -206,7 +244,7 @@ class IBusRecoveryTests(unittest.TestCase):
         ]
         with patch.object(launcher.os, 'access', return_value=True), patch.object(launcher.time, 'sleep'):
             launcher.recover_ibus()
-        self.assertEqual(self.commands(), [launcher.IBUS_PROBE, ('/usr/bin/gio', 'launch', str(self.entry)),
+        self.assertEqual(self.commands(), [launcher.IBUS_PROBE, self.start_command,
                                            launcher.IBUS_PROBE, probe, launcher.IBUS_PROBE, probe])
 
     def test_missing_or_slow_ibus_client_does_not_try_to_launch(self):
@@ -222,11 +260,11 @@ class IBusRecoveryTests(unittest.TestCase):
         for variant in ('absent', 'disabled', 'symlink'):
             with self.subTest(variant=variant):
                 if variant == 'disabled':
-                    self.entry.write_text('[Desktop Entry]\nType=Application\nExec=ignored\nHidden=true\n')
+                    self.entry.write_text(self.entry_text + 'Hidden=true\n')
                 elif variant == 'symlink':
                     target = self.entry.with_name('other.desktop')
                     self.entry.rename(target)
-                    target.write_text('[Desktop Entry]\nType=Application\nExec=ignored\n')
+                    target.write_text(self.entry_text)
                     self.entry.symlink_to(target)
                 self.command.reset_mock(side_effect=True)
                 self.statuses(1)
@@ -239,7 +277,7 @@ class IBusRecoveryTests(unittest.TestCase):
                 patch.object(launcher.time, 'monotonic', side_effect=[0, .1, .2, 4.8, 4.9, 4.95, 5]), \
                 patch.object(launcher.time, 'sleep') as sleep:
             launcher.recover_ibus()
-        self.assertEqual(self.commands(), [launcher.IBUS_PROBE, ('/usr/bin/gio', 'launch', str(self.entry)),
+        self.assertEqual(self.commands(), [launcher.IBUS_PROBE, self.start_command,
                                            launcher.IBUS_PROBE])
         self.assertAlmostEqual(self.command.call_args.kwargs['timeout'], .1)
         self.assertAlmostEqual(sleep.call_args.args[0], .05)

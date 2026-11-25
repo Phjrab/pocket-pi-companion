@@ -6,6 +6,7 @@ import http.client
 import json
 import os
 from pathlib import Path
+import shlex
 import signal
 import socket
 import subprocess
@@ -176,7 +177,8 @@ def stop(process):
         process.wait(timeout=5)
 
 
-def ibus_autostart_entry():
+def ibus_start_command():
+    """Recognize the installed opt-in, then use the panel shipped with this launcher."""
     home = Path.home().resolve()
     config_home = Path(os.environ.get('XDG_CONFIG_HOME', ''))
     if not config_home.is_absolute():
@@ -185,17 +187,31 @@ def ibus_autostart_entry():
     try:
         if not entry.is_relative_to(home) or entry.resolve(strict=True) != entry:
             return None
-        info = entry.stat()
-        if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o022:
+        fd = os.open(entry, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, 'rb') as stream:
+            info = os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o002:
+                return None
+            content = stream.read(16385)
+        if len(content) > 16384:
             return None
         desktop = configparser.ConfigParser(interpolation=None)
-        with entry.open(encoding='utf-8') as stream:
-            desktop.read_file(stream)
+        desktop.read_string(content.decode('utf-8'))
         section = desktop['Desktop Entry']
-        if (section.get('Type') == 'Application' and section.get('Exec')
-                and not section.getboolean('Hidden', fallback=False)
-                and not section.getboolean('DBusActivatable', fallback=False)):
-            return entry
+        if (section.get('Type') != 'Application' or section.getboolean('Hidden', fallback=False)
+                or section.getboolean('DBusActivatable', fallback=False)):
+            return None
+        daemon = ('/usr/bin/ibus-daemon', '--daemonize', '--xim')
+        legacy_panel = home / 'pocket-pi-validation-20261114/software/scripts/ibus_layout_panel.py'
+        panel = Path(__file__).resolve().with_name('ibus_layout_panel.py')
+        configured = tuple(shlex.split(section.get('Exec', '')))
+        if configured not in [(*daemon, f'--panel=/usr/bin/python3 {path}', '--emoji-extension=disable')
+                              for path in (legacy_panel, panel)]:
+            return None
+        if panel.is_file() and not panel.is_symlink():
+            # ibus-daemon tokenizes the panel argument itself. Only this release's
+            # path enters it, including when the user entry is group-writable.
+            return (*daemon, '--panel=/usr/bin/python3 ' + shlex.quote(str(panel)), '--emoji-extension=disable')
     except (OSError, RuntimeError, configparser.Error, KeyError, ValueError):
         pass
     return None
@@ -220,8 +236,8 @@ def recover_ibus(progress=None):
         # A timeout or a missing executable does not establish that IBus is absent.
         if invoke(IBUS_PROBE).returncode != 1:
             return
-        entry = ibus_autostart_entry()
-        if entry is None or invoke(('/usr/bin/gio', 'launch', str(entry))).returncode != 0:
+        command = ibus_start_command()
+        if command is None or invoke(command).returncode != 0:
             return
         xim_probe = ('/usr/bin/xprop', '-root', 'XIM_SERVERS')
         check_xim = os.access(xim_probe[0], os.X_OK)
