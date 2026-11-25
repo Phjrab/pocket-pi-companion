@@ -11,13 +11,15 @@ Repeat with the same inputs and a new --output on the candidate checkout.
 Deployments without .git must contain SOURCE_COMMIT at --source-root.
 Optional --osk requests the session keyboard; --osk-review-seconds lets an
 operator switch English/Korean and inspect the input before the second capture.
-Optional --ascii-video captures a short timed Chiikawa ASCII WebP.
+Optional --ascii-video captures a timed Chiikawa ASCII WebP from the
+live app. Its timeline follows the cache clip durations.
 """
 import argparse
 from datetime import datetime, timezone
 import hashlib
 import io
 import json
+import math
 from pathlib import Path
 import platform
 import re
@@ -93,6 +95,37 @@ def contains(outer, inner):
     x, y, w, h = outer
     ix, iy, iw, ih = inner
     return iw > 0 and ih > 0 and ix >= x and iy >= y and ix + iw <= x + w and iy + ih <= y + h
+
+
+def resolve_ascii_clip(cache, character, states):
+    """Follow renderer precedence: state first, then volume before legacy."""
+    sources = (
+        ('volume', getattr(cache, 'volume_states', {}), getattr(cache, 'volume_clips', {})),
+        ('legacy', cache.states, cache.clips),
+    )
+    for state in states:
+        for source, state_map, clips in sources:
+            if source == 'volume' and character != 'chiikawa':
+                continue
+            name = state_map.get(character, {}).get(state)
+            clip = clips.get(name) if isinstance(name, str) else None
+            if clip and all(path.is_file() for path in clip[0]):
+                return source, name, clip[1]
+    return None
+
+
+def clip_samples(ends, include_wrap=False):
+    """Pick up to 25 representative frames, including the authored endpoints."""
+    starts = [0, *ends[:-1]]
+    stride = max(1, math.ceil((len(ends)-1) / 24))
+    indices = sorted(set(range(0, len(ends), stride)) | {len(ends)-1})
+    samples = [
+        (starts[index], (starts[index] + ends[index]) / 2, index)
+        for index in indices
+    ]
+    if include_wrap:
+        samples.append((ends[-1], ends[-1] + ends[0] / 2, 0))
+    return samples
 
 
 class CaptureSession:
@@ -279,6 +312,23 @@ class CaptureSession:
                      controls_mapped=bool(dialog.input.winfo_viewable() and dialog.send_button.winfo_viewable()),
                      occlusion_and_language='review captured pixels or live display; Tk geometry is not occlusion proof')
 
+    def capture_ascii_pose(self, sample_ms):
+        # Keep the normal product rendering path and hold the painted frame
+        # while the compositor capture completes, even on a slow Pi.
+        display = self.display
+        if display.after_id is not None:
+            self.root.after_cancel(display.after_id)
+            display.after_id = None
+        now = time.monotonic()
+        display.start = now - sample_ms / 1000
+        if self.app.state.emotion != 'neutral':
+            self.app.state.emotion_start = display.start
+        display.update()
+        self.root.after_cancel(display.after_id)
+        display.after_id = None
+        self.pump(.04)
+        return self.read_frame()[1]
+
     def video(self):
         self.set_size(self.args.sizes[0])
         self.app.event('cancel')
@@ -292,42 +342,58 @@ class CaptureSession:
             self.result['partial'] = True
             return
         self.focus_window(self.root)
-        frames, offsets, phases = [], [], []
-        start = time.monotonic()
-        for label, candidates in (('idle', ()), ('blink', ('blink',)), ('touch', ()),
-                                  ('hop', ('hop', 'motion_tiny_hop')), ('spin', ('spin', 'motion_spin'))):
-            self.app.event('cancel')
-            available = cache.states.get('chiikawa', {})
-            if label == 'touch':
-                self.app.event('touch')
-            elif candidates:
-                action = next((name for name in candidates if name in available), None)
-                if action is None:
-                    phases.append({'phase': label, 'status': 'no explicit cache entry'})
+        frames, offsets, captured_at, phases = [], [], [], []
+        capture_started = time.monotonic()
+        timeline_ms = 0
+        original_start = self.display.start
+        try:
+            for action in ('idle', 'blink', 'touch', 'hop', 'turn'):
+                self.app.event('cancel')
+                phase = {'phase': action, 'start_ms': round(timeline_ms)}
+                if action == 'touch':
+                    self.app.event('touch')
+                    keys = (self.app.state.emotion, 'touch')
+                else:
+                    keys = (action,)
+                    if action != 'idle':
+                        self.app.state.react(action, time.monotonic(), 1, priority=3, duration=180)
+                clip = resolve_ascii_clip(cache, 'chiikawa', keys)
+                if clip is None:
+                    phases.append({**phase, 'status': 'no playable cache entry'})
                     self.result['partial'] = True
                     continue
-                self.app.state.react(action, time.monotonic(), 1, priority=3, duration=4)
-            self.pump(.08)
-            phase = {'phase': label, 'start_s': round(time.monotonic()-start, 3),
-                     'mood': self.app.state.mood.value, 'emotion': self.app.state.emotion}
-            asset = available.get(phase['emotion']) or available.get(phase['mood']) or available.get('idle')
-            phase['cache_clip'] = asset
-            phases.append(phase)
-            for _ in range(9):
-                self.pump(.08)
-                offsets.append(round((time.monotonic()-start)*1000))
-                _, frame = self.read_frame()
-                if frames and frame.size != frames[0].size:
-                    raise RuntimeError('App resized during ASCII video')
-                frames.append(frame)
+                source, name, ends = clip
+                samples = clip_samples(ends, include_wrap=action in ('hop', 'turn'))
+                phase.update(mood=self.app.state.mood.value, emotion=self.app.state.emotion,
+                             cache_clip=name, cache_source=source, clip_duration_ms=ends[-1],
+                             source_frame_count=len(ends), sampled_frame_indices=[s[2] for s in samples])
+                if self.app.state.emotion != 'neutral':
+                    self.app.state.emotion_until = time.monotonic() + 180
+                for offset, sample, _ in samples:
+                    offsets.append(round(timeline_ms + offset))
+                    frame = self.capture_ascii_pose(sample)
+                    if frames and frame.size != frames[0].size:
+                        raise RuntimeError('App resized during ASCII video')
+                    frames.append(frame)
+                    captured_at.append(round((time.monotonic()-capture_started)*1000))
+                # Give the captured return to the starting pose a visible hold.
+                timeline_ms += ends[-1] + (ends[0] if action in ('hop', 'turn') else 0)
+                phase['end_ms'] = round(timeline_ms)
+                phases.append(phase)
+        finally:
+            self.display.start = original_start
+            self.app.event('cancel')
+            if self.display.after_id is None and not self.display.closed:
+                self.display.update()
         if frames:
-            intervals = [max(1, end-begin) for begin, end in zip(offsets, offsets[1:])]
-            durations = intervals+[intervals[-1] if intervals else 100]
+            ends = offsets[1:] + [round(timeline_ms)]
+            durations = [max(1, end-begin) for begin, end in zip(offsets, ends)]
             path = self.args.output/'chiikawa-ascii.webp'
             frames[0].save(path, save_all=True, append_images=frames[1:], duration=durations,
                            format='WEBP', lossless=True, loop=0)
             self.note('ascii-video', file=path.name, timecodes_ms=offsets, duration_ms=sum(durations),
-                      phases=phases, injected_state=True)
+                      capture_elapsed_ms=captured_at, phases=phases, injected_state=True,
+                      timing='stepped clip time captured from the live window')
 
     def run(self):
         from pocket_pi.hdmi_ui import TouchUI
@@ -400,6 +466,7 @@ def main(argv=None):
         'partial': False, 'platform': platform.machine(), 'python': platform.python_version(),
         'harness_sha256': sha256(Path(__file__)), 'config_sha256': sha256(args.config),
         'personas_sha256': sha256(personas), 'ascii_index_sha256': sha256(ascii_cache/'index.json'),
+        'ascii_volume_index_sha256': sha256(ascii_cache/'chiikawa-volume.json'),
         'selected_glb_sha256': sha256(args.three_d_assets/(args.character+'.glb')) if args.three_d_assets else None,
         'settings': {'character': args.character, 'mode': args.mode, 'sizes': args.sizes},
         'devices': 'disabled', 'api': 'disabled; private store contains no key',
