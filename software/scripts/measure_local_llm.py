@@ -61,7 +61,8 @@ def machine_sample(pid=None):
 def stream_request(port, payload, *, deadline_seconds=90):
     start = time.monotonic()
     connection = http.client.HTTPConnection('127.0.0.1', port, timeout=min(45, deadline_seconds))
-    record = {'first_text_seconds': None, 'usage': None, 'timings': None, 'reply': ''}
+    record = {'first_text_seconds': None, 'usage': None, 'timings': None,
+              'reply': '', 'finish_reason': None}
     total_bytes = 0
     timer = None
     try:
@@ -114,8 +115,13 @@ def stream_request(port, payload, *, deadline_seconds=90):
         record['elapsed_seconds'] = time.monotonic() - start
         if record['elapsed_seconds'] > deadline_seconds:
             raise TimeoutError('Local generation deadline')
-        if not record['reply']:
-            raise RuntimeError('No text returned')
+        record['stream_completed'] = True
+        if record['finish_reason'] == 'length':
+            record['answer_status'] = 'truncated'
+        elif record['finish_reason'] == 'stop' and record['reply'].strip():
+            record['answer_status'] = 'complete'
+        else:
+            record['answer_status'] = 'incomplete'
         return record
     finally:
         if timer is not None:
@@ -138,7 +144,8 @@ def main():
         raise ValueError('Existing server and model required')
     with socket.socket() as probe:
         probe.bind(('127.0.0.1', args.port))
-    result = {'status': 'failed', 'scope': 'CPU-only local model; fixed synthetic prompts; no microphone/TTS/API',
+    result = {'status': 'failed', 'measurement_status': 'failed',
+              'scope': 'CPU-only local model; fixed synthetic prompt; raw SSE without Usagi grammar or app validation',
               'model_bytes': args.model.stat().st_size, 'requests': [], 'samples': [],
               'cache_note': 'Fresh owned server; OS file cache is not flushed. Another existing app may remain idle.'}
     done = threading.Event()
@@ -214,7 +221,9 @@ def main():
             record.update(character=character, round=round_index+1, started_at_utc=started_at,
                           finished_at_utc=datetime.now(timezone.utc).isoformat(), request=payload)
             result['requests'].append(record)
-        result['status'] = 'passed'
+        result['measurement_status'] = 'completed'
+        result['status'] = ('passed' if all(record['answer_status'] == 'complete' for record in result['requests'])
+                            else 'incomplete')
     except BaseException as exc:
         result['error'] = f'{type(exc).__name__}: {exc}'
     finally:
@@ -232,9 +241,12 @@ def main():
             monitor.join(timeout=3)
         if result.get('thermal_monitor_error') or result.get('thermal_abort'):
             result['status'] = 'failed'
+        result['answer_counts'] = {status: sum(record['answer_status'] == status for record in result['requests'])
+                                   for status in ('complete', 'truncated', 'incomplete')}
         signal.signal(signal.SIGTERM, previous)
         (args.output / 'result.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
-    print(json.dumps({key: result[key] for key in ('status', 'load_ready_seconds', 'error') if key in result}))
+    print(json.dumps({key: result[key] for key in
+                      ('status', 'measurement_status', 'answer_counts', 'load_ready_seconds', 'error') if key in result}))
     return 0 if result['status'] == 'passed' else 1
 
 
