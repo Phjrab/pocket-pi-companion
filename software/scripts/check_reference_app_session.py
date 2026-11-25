@@ -45,6 +45,9 @@ from reference_capture_evidence import EvidenceError, attach, compare_pixels, or
 
 REFERENCES = ('chiikawa', 'hachiware', 'usagi')
 LEGACY_REMOVED = ('speaki', 'kurimanju')  # Migration fixtures only.
+# Frame ranges from the reviewed original runtime. These are export-frame
+# indices, not predicted FPS or evidence of a frame actually presented.
+ORIGINAL_MOTION_RANGES = {'blink': (84, 105), 'hop': (224, 249), 'turn': (132, 216)}
 
 
 def window_size(value):
@@ -223,6 +226,7 @@ class Input:
 class Acceptance:
     def __init__(self, args, result, scratch, capture_support):
         from PIL import Image
+        from pocket_pi import app as app_module
         from pocket_pi.app import App, ROOT, load_json
         from pocket_pi.chat_provider import ChatProviderStore
         from pocket_pi.display import TkDisplay
@@ -236,6 +240,7 @@ class Acceptance:
         self.Image = Image
         self.Display, self.Ui, self.X11 = TkDisplay, TouchUI, X11
         self.App, self.Settings, self.Renderer = App, Settings, Renderer
+        self.original_favorites = hasattr(app_module, 'ORIGINAL_ASCII_MOTIONS')
         self.store = ChatProviderStore(scratch / 'provider')
         self.personas = load_json(ROOT / 'config/personas.json')
         local = load_json(args.local_config)['text_chat'] if args.local_config else {
@@ -500,7 +505,7 @@ class Acceptance:
 
     @contextmanager
     def browser_inspection(self):
-        if self.args.no_capture:
+        if self.args.no_capture and not self.original_favorites:
             yield
             return
         from pocket_pi import three_d
@@ -616,11 +621,29 @@ class Acceptance:
             yield session, browser, {'original_html_sha256': source, 'fresh_visible_diagnostic': draws, **loaded}
 
     def capture_reference(self, label, view, *, fresh=True):
+        settings = self.app.settings
+        previous_animation = settings.values['animation']
+        froze = False
         try:
             with self.reference_evidence(view, fresh=fresh) as (session, browser, evidence):
+                if fresh and self.original_favorites and previous_animation:
+                    # Current companion idle continuously loops. Use the app's
+                    # real animation toggle for one stable source-frame pair.
+                    settings.update(animation=False)
+                    froze = True
+                    deadline = time.monotonic() + 4
+                    while time.monotonic() < deadline:
+                        self.pump(.08)
+                        if view._snapshot.get('animation') is False and browser.sample()['sourceFrame'] == 72:
+                            break
+                    else:
+                        raise EvidenceError('Original fixed pose did not settle after disabling animation')
+                    evidence['capture_pose'] = 'product animation off, original export frame 72'
                 for attempt in range(3):
                     try:
                         image, details = self.proved_frame(view, session, browser)
+                        if froze and details['browser']['sourceFrame'] != 72:
+                            raise EvidenceError('Original frame changed during comparison')
                         break
                     except EvidenceError as error:
                         if str(error) != 'Original frame changed during comparison' or attempt == 2:
@@ -636,6 +659,10 @@ class Acceptance:
         except Exception as error:
             self.note_capture_failure(f'capture {label}', error, self.root)
             return None, None
+        finally:
+            if froze:
+                settings.update(animation=previous_animation)
+                self.pump(.3)
 
     def note_capture_failure(self, label, error, window):
         details = {'capture_error': str(error) if isinstance(error, EvidenceError) else capture_error_kind(error),
@@ -777,6 +804,98 @@ class Acceptance:
         self.check('actual browser host serves original ZIP bytes',
                    status == 200 and sha == self.result['original_sha256'][member],
                    character=character, served_sha256=sha)
+
+    def click_button(self, device, button):
+        self.check('motion control is mapped and enabled', bool(button.winfo_viewable())
+                   and button.cget('state') != 'disabled', required=True)
+        x, y, width, height = self.capture_support.box(button)
+        device.click(x + width//2, y + height//2)
+
+    def motion_samples(self, view, browser, action, baseline):
+        start, end = ORIGINAL_MOTION_RANGES[action]
+        character = self.app.state.character
+        samples = []
+        last_draws = baseline
+        reset_frame = None
+        accepted_id = None
+        deadline = time.monotonic() + 6
+        while time.monotonic() < deadline:
+            self.pump(.04)
+            snapshot = view._snapshot
+            if (self.display.original_ascii is not view or not view._visible or not snapshot.get('active')
+                    or snapshot.get('character') != character or snapshot.get('presentation') != 'companion'
+                    or snapshot.get('action') != action or snapshot.get('actionId') is None):
+                continue
+            accepted_id = snapshot['actionId']
+            report = browser.sample()
+            frame, draws = report['sourceFrame'], report['sourceDraws']
+            if (report['character'] != character or report['presentation'] != 'companion'
+                    or report.get('animation') is not True or not report['visible'] or draws <= last_draws):
+                continue
+            last_draws = draws
+            if start <= frame <= end:
+                samples.append(frame)
+            elif samples and 0 <= frame < start:
+                reset_frame = frame
+                break
+        # Require newly drawn, increasing source frames in the selected track,
+        # as well as the discontinuity back to the start of the idle loop.
+        progressed = len(samples) >= 2 and all(a < b for a, b in zip(samples, samples[1:]))
+        return accepted_id, samples, reset_frame, progressed and reset_frame is not None
+
+    def check_original_favorites(self, view):
+        character = self.app.state.character
+        if not self.original_favorites:
+            self.pending(f'original favorites {character}', 'Checkpoint predates original JS favorite actions')
+            return
+        self.check('original motion list exposes blink, hop and turn',
+                   self.app.available_motions() == list(ORIGINAL_MOTION_RANGES), required=True, character=character)
+        address = self.owned_address(view)
+        device = Input(view._x)
+        ui = self.display.touch_ui
+        try:
+            with attach(self.views[view]['profile'], address.geturl()) as browser:
+                for action in ORIGINAL_MOTION_RANGES:
+                    self.app.event('cancel')
+                    self.pump(.2)
+                    native = ui.active and ui.primary['reactions'].winfo_viewable()
+                    if native:
+                        self.click_button(device, ui.primary['reactions'])
+                        self.check('reaction panel opens with original favorite controls',
+                                   self.pump(2, lambda: ui.current_sheet() == 'reactions'
+                                             and 'favorite_select' in ui.buttons and 'favorite_play' in ui.buttons),
+                                   required=True, character=character)
+                        self.embedding(view, False)
+                        self.check('original reaction panel offers authored favorites only',
+                                   'emotion_demo' not in ui.buttons)
+                        for _ in range(len(ORIGINAL_MOTION_RANGES)):
+                            if self.app.settings.values['ascii_favorites'].get(character) == action:
+                                break
+                            self.click_button(device, ui.buttons['favorite_select'])
+                            self.pump(.12)
+                        self.check('native selection saves the selected original favorite',
+                                   self.app.settings.values['ascii_favorites'].get(character) == action,
+                                   required=True, character=character, action=action)
+                        baseline = browser.sample()['sourceDraws']
+                        self.click_button(device, ui.buttons['favorite_play'])
+                    else:
+                        # Compact UI has no reaction drawer. Use a saved private
+                        # setting and send the real app keyboard input instead.
+                        settings = self.app.settings
+                        settings.update(ascii_favorites={**settings.values['ascii_favorites'], character: action})
+                        baseline = browser.sample()['sourceDraws']
+                        x, y, w, h = self.capture_support.box(self.display.canvas)
+                        device.click(x + w//2, y + h//2)
+                        device.key('f')
+                    ident, frames, returned, proof = self.motion_samples(view, browser, action, baseline)
+                    self.check('product favorite drives the original JS track and returns to idle',
+                               proof, character=character, action=action,
+                               input='XTest reaction buttons' if native else 'XTest f with saved favorite',
+                               action_id_observed=ident is not None, rendered_source_frames=frames,
+                               first_returned_source_frame=returned)
+                    self.embedding(self.ready(), True)
+        except EvidenceError as error:
+            self.pending(f'original favorites {character}', str(error))
 
     def focus(self, widget):
         widget.focus_force()
@@ -943,6 +1062,9 @@ class Acceptance:
         from pocket_pi.reference_view import ReferenceView
         self.mode('2d')
         self.pump(12, self.display.browser_slot_available)
+        if self.original_favorites:
+            self.check('2D produced a raster before testing the pending original', self.pump(3, lambda:
+                       bool(self.display.canvas.itemcget(self.display.image_id, 'image'))), required=True)
         entered, allow = threading.Event(), threading.Event()
         original = ReferenceView._load_routes
 
@@ -958,6 +1080,13 @@ class Acceptance:
                 self.check('real launch worker reached private asset loading', self.pump(4, entered.is_set), required=True)
                 view = self.display.original_ascii
                 self.check('pending original view is not visible', not view.ready and not view._visible)
+                if self.original_favorites:
+                    from pocket_pi.display import REFERENCE_LOADING
+                    previous_image = self.display.canvas.itemcget(self.display.image_id, 'image')
+                    self.check('pending original has a neutral stage and a loading notice',
+                               not previous_image and self.display.photo is None
+                               and self.display.visual_notice == REFERENCE_LOADING)
+                    self.capture('pending-original-' + ('exit' if close else 'switch'))
                 if close:
                     self.display.close()
                 else:
@@ -1055,6 +1184,7 @@ class Acceptance:
                 view = self.ready(new=True)
                 self.check_served_source(view, character)
                 self.capture('original-' + character)
+                self.check_original_favorites(view)
             self.rapid_switches()
             a = self.args.characters[0]
             self.choose(a)
@@ -1221,6 +1351,15 @@ def main(argv=None):
         }
         if result['status'] == 'passed' and not args.no_capture and expected - accepted:
             result['status'] = 'incomplete'
+        if session and session.original_favorites:
+            expected_motions = {(c, a) for c in args.characters for a in ORIGINAL_MOTION_RANGES}
+            done = {(row['character'], row['action']) for row in result['checks']
+                    if row['name'] == 'product favorite drives the original JS track and returns to idle'
+                    and row['status'] == 'passed'}
+            result['original_motion_proof'] = {'status': 'verified' if expected_motions <= done else 'unverified',
+                                               'verified': sorted(done), 'missing': sorted(expected_motions - done)}
+            if expected_motions - done and result['status'] == 'passed':
+                result['status'] = 'incomplete'
         (args.output / 'result.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
     print(json.dumps({key: result[key] for key in ('status', 'blocked', 'error') if key in result}, ensure_ascii=False))
     return int(result['status'] != 'passed')
