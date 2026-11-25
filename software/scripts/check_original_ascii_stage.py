@@ -117,14 +117,18 @@ def server_for(routes):
 
 
 @contextmanager
-def browser(chromium, root, url, stderr, viewport):
+def browser(chromium, root, url, stderr, viewport, *, headed=False):
     import websocket  # QA dependency only.
 
-    process = subprocess.Popen([
-        str(chromium), '--headless', '--disable-background-networking', '--no-first-run',
+    command = [str(chromium)]
+    if not headed:
+        command.append('--headless')
+    command.extend((
+        '--disable-background-networking', '--no-proxy-server', '--no-first-run',
         '--no-default-browser-check', '--remote-debugging-port=0', f'--user-data-dir={root}',
-        f'--window-size={viewport[0]},{viewport[1]}', url,
-    ], stdout=subprocess.DEVNULL, stderr=stderr)
+        f'--window-size={viewport[0]},{viewport[1]}', 'about:blank',
+    ))
+    process = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=stderr)
     try:
         deadline = time.monotonic() + 15
         while time.monotonic() < deadline:
@@ -133,7 +137,8 @@ def browser(chromium, root, url, stderr, viewport):
             try:
                 port = (root / 'DevToolsActivePort').read_text().splitlines()[0]
                 with urlopen(f'http://127.0.0.1:{int(port)}/json/list', timeout=1) as response:
-                    tab = next(t for t in json.load(response) if t['url'] == url)
+                    tab = next(t for t in json.load(response)
+                               if t['type'] == 'page' and t['url'] == 'about:blank')
                 break
             except (OSError, IndexError, ValueError, StopIteration):
                 time.sleep(.1)
@@ -142,12 +147,10 @@ def browser(chromium, root, url, stderr, viewport):
         with closing(websocket.create_connection(tab['webSocketDebuggerUrl'], suppress_origin=True, timeout=35)) as socket:
             request = 0
 
-            def evaluate(expression):
+            def send(method, params=None):
                 nonlocal request
                 request += 1
-                socket.send(json.dumps({'id': request, 'method': 'Runtime.evaluate',
-                                        'params': {'expression': expression, 'awaitPromise': True,
-                                                   'returnByValue': True}}))
+                socket.send(json.dumps({'id': request, 'method': method, 'params': params or {}}))
                 while True:
                     message = json.loads(socket.recv())
                     if message.get('id') == request:
@@ -155,8 +158,18 @@ def browser(chromium, root, url, stderr, viewport):
                 value = message.get('result', {})
                 if 'error' in message or 'exceptionDetails' in value:
                     raise RuntimeError(json.dumps(value.get('exceptionDetails', message.get('error'))))
-                return value['result']['value']
+                return value
 
+            def evaluate(expression):
+                return send('Runtime.evaluate', {'expression': expression, 'awaitPromise': True,
+                                                 'returnByValue': True})['result']['value']
+
+            send('Page.enable')
+            navigation = send('Page.navigate', {'url': url})
+            if navigation.get('errorText') or navigation.get('isDownload'):
+                raise RuntimeError(f'Chromium rejected stage navigation: {navigation}')
+            if headed:
+                send('Page.bringToFront')
             yield evaluate
     finally:
         if process.poll() is None:
@@ -168,19 +181,39 @@ def browser(chromium, root, url, stderr, viewport):
                 process.wait(timeout=5)
 
 
-def wait_for_stage(js):
+def wait_for_document(js, url):
     deadline = time.monotonic() + 15
+    observed = None
     while time.monotonic() < deadline:
         try:
-            ready = js('window.pocketReferenceStage ? window.pocketReferenceStage.ready : null')
+            observed = js('''({url: document.URL, readyState: document.readyState,
+                wrapperScript: !!document.querySelector('script[src="stage.js"]'),
+                stageCanvas: !!document.getElementById('reference-art'),
+                adapter: !!window.pocketReferenceStage})''')
         except RuntimeError as error:
             if 'Execution context was destroyed' not in str(error):
                 raise
         else:
-            if ready is not None:
-                return ready
+            if (observed['url'] == url and observed['readyState'] != 'loading'
+                    and observed['wrapperScript'] and observed['stageCanvas'] and observed['adapter']):
+                return observed
         time.sleep(.05)
-    raise TimeoutError('Stage script did not publish its startup state')
+    raise TimeoutError(f'Chromium did not load the stage document: {observed}')
+
+
+def original_documents(js, source_url):
+    # Inspect the executed DOM, not DevTools' listed navigation target.
+    documents = js('''Array.from(document.querySelectorAll('iframe'), frame => {
+      const page = frame.contentDocument, view = frame.contentWindow;
+      return {url: page?.URL ?? null, drawing: !!page?.getElementById('drawing'),
+        art: !!page?.getElementById('art'), frame: typeof view?.frame === 'function',
+        totalFrames: view?.TOTAL_FRAMES ?? null};
+    })''')
+    if len(documents) != 2 or any(row != {
+            'url': source_url, 'drawing': True, 'art': True, 'frame': True, 'totalFrames': 420,
+    } for row in documents):
+        raise RuntimeError(f'Original document URL or scripts differ: {documents}')
+    return documents
 
 
 def main(argv=None):
@@ -188,14 +221,18 @@ def main(argv=None):
     for name in ('root', 'chromium', 'output'):
         parser.add_argument('--'+name, type=Path, required=True)
     parser.add_argument('--size', type=int, nargs=2, default=[960, 720])
+    parser.add_argument('--headed', action='store_true', help='Show the isolated QA window in the desktop session')
     args = parser.parse_args(argv)
     routes = reference_routes(args.root)
     args.output.mkdir(mode=0o700, parents=True, exist_ok=False)
-    result = {'zip_sha256': ZIP_SHA256, 'source_html_sha256': HTML_SHA256, 'frames': []}
+    result = {'zip_sha256': ZIP_SHA256, 'source_html_sha256': HTML_SHA256,
+              'headed': args.headed, 'frames': []}
     with server_for(routes) as base, tempfile.TemporaryDirectory(prefix='original-ascii-chrome-') as profile, \
             (args.output / 'chromium.log').open('w') as log, \
-            browser(args.chromium.resolve(strict=True), Path(profile), base + STAGE, log, args.size) as js:
-        result['startup'] = wait_for_stage(js)
+            browser(args.chromium.resolve(strict=True), Path(profile), base + STAGE, log,
+                    args.size, headed=args.headed) as js:
+        result['stage_document'] = wait_for_document(js, base + STAGE)
+        result['startup'] = js('window.pocketReferenceStage.ready')
         result['browser'] = js('''({
             userAgent: navigator.userAgent, dpr: devicePixelRatio,
             viewport: [innerWidth, innerHeight],
@@ -206,14 +243,17 @@ def main(argv=None):
             const frame = document.createElement("iframe"); frame.id = "qa-original";
             const timer = setTimeout(() => reject(Error("Independent original load timeout")), 15000);
             frame.onload = async () => {
-                clearTimeout(timer);
-                await frame.contentDocument.fonts.ready;
-                if (typeof frame.contentWindow.frame !== "function") reject(Error("Original export API missing"));
-                else resolve(true);
+                try {
+                    await frame.contentDocument.fonts.ready;
+                    if (typeof frame.contentWindow.frame !== "function") throw Error("Original export API missing");
+                    resolve(true);
+                } catch (error) { reject(error); }
+                finally { clearTimeout(timer); }
             };
             frame.src = "../reference/chiikawa/index.html?export";
             document.body.appendChild(frame);
         })''')
+        result['original_documents'] = original_documents(js, base + SOURCE + '?export')
         for label, index in FRAMES.items():
             row = js(f'({COMPARE})({json.dumps(label)},{index})')
             for name in ('actual', 'expected'):
