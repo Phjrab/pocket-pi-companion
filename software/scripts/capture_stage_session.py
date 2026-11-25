@@ -8,6 +8,7 @@ An external copy can test any checkout via --source-root:
     --assets software/assets/private_characters --three-d-assets /private/volume-v3 \
     --ascii-cache /private/ascii-cache --mode 3d --output /private/stage-baseline
 Repeat with the same inputs and a new --output on the candidate checkout.
+Deployments without .git must contain SOURCE_COMMIT at --source-root.
 Optional --osk requests the session keyboard; --osk-review-seconds lets an
 operator switch English/Korean and inspect the input before the second capture.
 Optional --ascii-video captures a short timed Chiikawa ASCII WebP.
@@ -19,6 +20,7 @@ import io
 import json
 from pathlib import Path
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -42,6 +44,32 @@ def sha256(path):
         return None
     with path.open('rb') as stream:
         return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def source_identity(root):
+    """Read source provenance without accidentally consulting an enclosing checkout."""
+    if (root / '.git').exists():
+        commit = subprocess.check_output(
+            ['git', 'rev-parse', 'HEAD'], cwd=root, text=True, timeout=5).strip()
+        changed = bool(subprocess.check_output(
+            ['git', '--no-optional-locks', 'status', '--porcelain', '-uno'],
+            cwd=root, timeout=5))
+        provenance = 'git'
+    else:
+        marker = root / 'SOURCE_COMMIT'
+        try:
+            with marker.open(encoding='ascii') as stream:
+                raw = stream.read(129)
+                if len(raw) > 128:
+                    raise ValueError('SOURCE_COMMIT is too long')
+                commit = raw.strip()
+        except (OSError, UnicodeError) as error:
+            raise ValueError('Source needs Git metadata or a readable SOURCE_COMMIT') from error
+        changed = None
+        provenance = 'SOURCE_COMMIT'
+    if not re.fullmatch(r'[0-9a-fA-F]{40}', commit):
+        raise ValueError(f'{provenance} must provide one 40-character hexadecimal SHA')
+    return {'source': commit.lower(), 'tracked_changes': changed, 'source_provenance': provenance}
 
 
 def output_size():
@@ -87,17 +115,42 @@ class CaptureSession:
                 return until is None
             time.sleep(.01)
 
-    def read_frame(self, target=None):
-        region = box(self.root)
-        if not self.root.winfo_viewable() or not contains(self.screen, region):
+    def has_focus(self, window):
+        try:
+            focused = window.focus_displayof()
+            return focused is not None and focused.winfo_toplevel() == window
+        except KeyError:
+            # A foreign X11 child (for example Chromium) has no Tk widget name.
+            return False
+
+    def focus_window(self, window, focus_widget=None):
+        if not window.winfo_viewable():
+            raise RuntimeError('Cannot focus an unmapped capture window')
+        window.lift()
+        (focus_widget if focus_widget is not None else window).focus_force()
+        if not self.pump(2, lambda: self.has_focus(window)):
+            raise RuntimeError('Capture window did not acquire Tk focus')
+
+    def checked_region(self, window):
+        region = box(window)
+        if not window.winfo_viewable() or not contains(self.screen, region):
             raise RuntimeError(f'App capture bounds outside visible output: {region}')
+        if not self.has_focus(window):
+            raise RuntimeError('Capture window lost Tk focus')
+        return region
+
+    def read_frame(self, target=None, window=None):
+        window = self.root if window is None else window
+        region = self.checked_region(window)
         x, y, width, height = region
         geometry = f'{x},{y} {width}x{height}'
         data = subprocess.run(['grim', '-g', geometry, '-'], check=True, timeout=6,
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout
+        if self.checked_region(window) != region:
+            raise RuntimeError('Capture window moved or resized during grim')
         with self.image.open(io.BytesIO(data)) as image:
-            if image.size != (width, height):
-                raise RuntimeError(f'Unexpected grim pixel dimensions: {image.size}')
+            if image.format != 'PNG' or image.size != (width, height):
+                raise RuntimeError(f'Unexpected grim image format or dimensions: {image.format} {image.size}')
             if target is not None:
                 target.write_bytes(data)
                 return region
@@ -131,10 +184,13 @@ class CaptureSession:
     def note(self, name, **data):
         self.result['steps'].append({'name': name, 't_s': round(time.monotonic()-self.started, 3), **data})
 
-    def capture(self, name, **details):
+    def capture(self, name, *, window=None, focus_widget=None, **details):
+        window = self.root if window is None else window
+        self.focus_window(window, focus_widget)
         path = self.args.output / (name + '.png')
-        region = self.read_frame(path)
+        region = self.read_frame(path, window)
         self.note(name, file=path.name, region=region, canvas=box(self.display.canvas),
+                  window='root' if window is self.root else 'dialog', tk_focus_verified=True,
                   actual_mode=self.app.settings.values['visual_mode'],
                   character=self.app.state.character, mood=self.app.state.mood.value,
                   animation=self.app.settings.values['animation'],
@@ -159,7 +215,7 @@ class CaptureSession:
         if not dialog or not self.pump(3, dialog.window.winfo_viewable):
             raise RuntimeError('Chat dialog did not open')
         self.pump(.3)
-        self.capture(f'{label}-chat', dialog=box(dialog.window))
+        self.capture(f'{label}-chat', window=dialog.window, focus_widget=dialog.input)
         if self.args.osk:
             self.capture_keyboard(dialog, label)
             if dialog.closed:
@@ -172,15 +228,16 @@ class CaptureSession:
         if not self.pump(2, lambda: self.app.chat_status == 'error'):
             raise RuntimeError('Expected offline missing-key chat error')
         self.pump(.2)
-        self.capture(f'{label}-ai-error', error_fixture='missing OpenAI key, rejected before network',
-                     chat_status=self.app.chat_status, dialog=box(dialog.window))
+        self.capture(f'{label}-ai-error', window=dialog.window, focus_widget=dialog.input,
+                     error_fixture='missing OpenAI key, rejected before network',
+                     chat_status=self.app.chat_status)
         dialog.close()
         self.pump(.3)
         self.display.open_ai_settings()
         ai = self.display.ai_settings_dialog
         if ai and self.pump(3, ai.window.winfo_viewable):
             self.pump(.25)
-            self.capture(f'{label}-ai-settings', dialog=box(ai.window))
+            self.capture(f'{label}-ai-settings', window=ai.window)
             ai.close()
             self.pump(.25)
         else:
@@ -215,12 +272,10 @@ class CaptureSession:
 
     def keyboard_frame(self, dialog, label, phase):
         input_box, button_box = box(dialog.input), box(dialog.send_button)
-        root_box = box(self.root)
         dialog_box = box(dialog.window)
-        self.capture(f'{label}-osk-{phase}', dialog=dialog_box, text_input=input_box,
-                     send_button=button_box, osk_show_ack=True,
-                     controls_in_crop=all(contains(root_box, b) and contains(dialog_box, b)
-                                          for b in (input_box, button_box)),
+        self.capture(f'{label}-osk-{phase}', window=dialog.window, focus_widget=dialog.input,
+                     text_input=input_box, send_button=button_box, osk_show_ack=True,
+                     controls_in_crop=all(contains(dialog_box, b) for b in (input_box, button_box)),
                      controls_mapped=bool(dialog.input.winfo_viewable() and dialog.send_button.winfo_viewable()),
                      occlusion_and_language='review captured pixels or live display; Tk geometry is not occlusion proof')
 
@@ -236,6 +291,7 @@ class CaptureSession:
             self.note('ascii-video-unavailable', reason='Chiikawa idle clip absent from ASCII cache')
             self.result['partial'] = True
             return
+        self.focus_window(self.root)
         frames, offsets, phases = [], [], []
         start = time.monotonic()
         for label, candidates in (('idle', ()), ('blink', ('blink',)), ('touch', ()),
@@ -342,8 +398,6 @@ def main(argv=None):
     result = {
         'schema': 1, 'started_utc': datetime.now(timezone.utc).isoformat(), 'status': 'failed',
         'partial': False, 'platform': platform.machine(), 'python': platform.python_version(),
-        'source': subprocess.check_output(['git','rev-parse','HEAD'], cwd=args.source_root, text=True).strip(),
-        'tracked_changes': bool(subprocess.check_output(['git','status','--porcelain','-uno'], cwd=args.source_root)),
         'harness_sha256': sha256(Path(__file__)), 'config_sha256': sha256(args.config),
         'personas_sha256': sha256(personas), 'ascii_index_sha256': sha256(ascii_cache/'index.json'),
         'selected_glb_sha256': sha256(args.three_d_assets/(args.character+'.glb')) if args.three_d_assets else None,
@@ -352,6 +406,7 @@ def main(argv=None):
         'steps': [],
     }
     try:
+        result.update(source_identity(args.source_root))
         screen = output_size()
         result['output_size'] = screen
         cfg = load_json(args.config)
