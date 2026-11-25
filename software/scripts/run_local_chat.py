@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Start an existing local llama-server for one sensor-free HDMI chat session."""
 import argparse
+import configparser
 import http.client
 import json
 import os
@@ -15,6 +16,8 @@ from contextlib import contextmanager
 
 HOST, PORT = '127.0.0.1', 18080
 ENDPOINT = f'http://{HOST}:{PORT}/v1/chat/completions'
+IBUS_PROBE = ('/usr/bin/ibus', 'list-engine', '--name-only')
+IBUS_STARTUP_TIMEOUT = 5
 
 
 class AlreadyRunning(RuntimeError):
@@ -173,9 +176,80 @@ def stop(process):
         process.wait(timeout=5)
 
 
+def ibus_autostart_entry():
+    home = Path.home().resolve()
+    config_home = Path(os.environ.get('XDG_CONFIG_HOME', ''))
+    if not config_home.is_absolute():
+        config_home = home / '.config'
+    entry = config_home / 'autostart/pocket-pi-ibus.desktop'
+    try:
+        if not entry.is_relative_to(home) or entry.resolve(strict=True) != entry:
+            return None
+        info = entry.stat()
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o022:
+            return None
+        desktop = configparser.ConfigParser(interpolation=None)
+        with entry.open(encoding='utf-8') as stream:
+            desktop.read_file(stream)
+        section = desktop['Desktop Entry']
+        if (section.get('Type') == 'Application' and section.get('Exec')
+                and not section.getboolean('Hidden', fallback=False)
+                and not section.getboolean('DBusActivatable', fallback=False)):
+            return entry
+    except (OSError, RuntimeError, configparser.Error, KeyError, ValueError):
+        pass
+    return None
+
+
+def recover_ibus(progress=None):
+    """Give the existing user autostart entry one chance to restore IBus."""
+    if not sys.platform.startswith('linux') or not os.environ.get('DISPLAY'):
+        return
+    deadline = time.monotonic() + IBUS_STARTUP_TIMEOUT
+
+    def invoke(argv, *, capture=False):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError()
+        return subprocess.run(argv, stdin=subprocess.DEVNULL,
+                              stdout=subprocess.PIPE if capture else subprocess.DEVNULL,
+                              stderr=subprocess.DEVNULL, timeout=min(1, remaining))
+
+    try:
+        # Listing engines checks the bus even if no global engine is selected.
+        # A timeout or a missing executable does not establish that IBus is absent.
+        if invoke(IBUS_PROBE).returncode != 1:
+            return
+        entry = ibus_autostart_entry()
+        if entry is None or invoke(('/usr/bin/gio', 'launch', str(entry))).returncode != 0:
+            return
+        xim_probe = ('/usr/bin/xprop', '-root', 'XIM_SERVERS')
+        check_xim = os.access(xim_probe[0], os.X_OK)
+        while time.monotonic() < deadline:
+            if progress:
+                progress()
+            status = invoke(IBUS_PROBE).returncode
+            if status not in (0, 1):
+                return
+            if status == 0:
+                # The IBus bus can answer before the separate XIM server registers.
+                if not check_xim:
+                    return
+                xim = invoke(xim_probe, capture=True)
+                if xim.returncode == 0 and b'@server=ibus' in xim.stdout.replace(b',', b' ').split():
+                    return
+            time.sleep(min(.15, max(0, deadline - time.monotonic())))
+    except (OSError, subprocess.TimeoutExpired):
+        # Input recovery is optional. Keep the normal app startup on failure.
+        return
+
+
 def run(args, app_main):
     validate(args)  # Validate all user paths and the endpoint before spawning.
     require_free_port()
+    use_ibus = getattr(args, 'input_method', None) == 'ibus'
+    if use_ibus:
+        os.environ['XMODIFIERS'] = '@im=ibus'
     command = [str(args.server), '-m', str(args.model), '--host', HOST, '--port', str(PORT),
                '--alias', 'local', '-ngl', '0', '-t', '3', '-tb', '3', '-c', '2048', '-np', '1',
                '--jinja', '--chat-template-kwargs', '{"enable_thinking":false}', '--no-webui']
@@ -189,6 +263,8 @@ def run(args, app_main):
                                    stderr=subprocess.DEVNULL, shell=False,
                                    env=dict(os.environ, HF_HUB_OFFLINE='1', HF_HUB_DISABLE_TELEMETRY='1'))
         ready(process, progress=loading.update if loading else None)
+        if use_ibus:
+            recover_ibus(progress=loading.update if loading else None)
         if loading:
             loading.close()
             loading = None
@@ -218,6 +294,7 @@ def main(argv=None):
     for name in ('server', 'model', 'config', 'assets', 'settings'):
         parser.add_argument('--' + name, required=True, type=Path)
     parser.add_argument('--desktop-notify', action='store_true', help='Show a loading window for desktop shortcut startup')
+    parser.add_argument('--input-method', choices=['ibus'], help='Use IBus XIM and recover it from the existing Pocket Pi user entry')
     parser.add_argument('--fullscreen', action='store_true')
     parser.add_argument('--original-ascii-assets', type=Path, help='Private offline publisher ASCII asset directory')
     parser.add_argument('--ascii-cache', type=Path, help='Optional prepared ASCII cache for this deployment')

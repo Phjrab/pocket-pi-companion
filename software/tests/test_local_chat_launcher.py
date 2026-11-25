@@ -2,6 +2,7 @@
 import argparse
 import importlib.util
 import json
+import os
 from pathlib import Path
 import socket
 import subprocess
@@ -57,6 +58,28 @@ class LauncherTests(unittest.TestCase):
     def test_success(self):
         self.lifecycle()
 
+    def test_ibus_recovery_runs_after_model_readiness_and_before_app(self):
+        self.args.input_method = 'ibus'
+        self.args.desktop_notify = True
+        process = Mock()
+        calls = Mock()
+        calls.app.return_value = 0
+        with patch.dict(os.environ), patch.object(launcher, 'require_free_port'), \
+                patch.object(launcher.subprocess, 'Popen', return_value=process), \
+                patch.object(launcher, 'LoadingWindow', return_value=calls.loading), \
+                patch.object(launcher, 'ready', calls.ready), \
+                patch.object(launcher, 'recover_ibus', calls.recover), patch.object(launcher, 'stop'):
+            self.assertEqual(launcher.run(self.args, calls.app), 0)
+            self.assertEqual(os.environ['XMODIFIERS'], '@im=ibus')
+        self.assertEqual([call[0] for call in calls.mock_calls], ['ready', 'recover', 'loading.close', 'app'])
+        calls.recover.assert_called_once_with(progress=calls.loading.update)
+        self.assertNotIn('--input-method', calls.app.call_args.args[0])
+
+    def test_inherited_xim_does_not_opt_in_to_recovery(self):
+        with patch.dict(os.environ, {'XMODIFIERS': '@im=ibus'}), patch.object(launcher, 'recover_ibus') as recovery:
+            self.lifecycle()
+        recovery.assert_not_called()
+
     def test_readiness_failure_cleanup(self):
         self.lifecycle(ready_error=TimeoutError())
 
@@ -98,7 +121,6 @@ class LauncherTests(unittest.TestCase):
             launcher.ready(process)
 
     def test_duplicate_lock_and_release(self):
-        import os
         runtime = Path(self.temp.name) / 'runtime'
         runtime.mkdir(mode=0o700)
         with patch.dict(os.environ, {'XDG_RUNTIME_DIR': str(runtime)}):
@@ -109,8 +131,19 @@ class LauncherTests(unittest.TestCase):
             with launcher.instance_lock():
                 pass
 
+    def test_duplicate_opt_in_invocation_stops_before_startup(self):
+        runtime = Path(self.temp.name) / 'runtime'
+        runtime.mkdir(mode=0o700)
+        argv = ['--input-method', 'ibus']
+        for name in ('server', 'model', 'config', 'assets', 'settings'):
+            argv.extend(('--' + name, str(getattr(self.args, name))))
+        with patch.dict(os.environ, {'XDG_RUNTIME_DIR': str(runtime)}), launcher.instance_lock(), \
+                patch.object(launcher, 'run') as run, patch.object(launcher, 'notify') as notify:
+            self.assertEqual(launcher.main(argv), 1)
+        run.assert_not_called()
+        notify.assert_called_once()
+
     def test_lock_released_on_exception(self):
-        import os
         runtime = Path(self.temp.name) / 'runtime'
         runtime.mkdir(mode=0o700)
         with patch.dict(os.environ, {'XDG_RUNTIME_DIR': str(runtime)}):
@@ -128,6 +161,88 @@ class LauncherTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 launcher.run(self.args, Mock())
             spawn.assert_not_called()
+
+
+class IBusRecoveryTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(prefix='input method ')
+        self.addCleanup(temp.cleanup)
+        home = Path(temp.name).resolve()
+        config_home = home / 'config'
+        self.entry = config_home / 'autostart/pocket-pi-ibus.desktop'
+        self.entry.parent.mkdir(parents=True)
+        self.entry.write_text('[Desktop Entry]\nType=Application\nExec=/usr/bin/ibus-daemon --daemonize --xim\n')
+        self.entry.chmod(0o600)
+        self.enterContext(patch.object(launcher.Path, 'home', return_value=home))
+        self.enterContext(patch.object(launcher.sys, 'platform', 'linux'))
+        self.enterContext(patch.dict(os.environ, {'DISPLAY': ':1', 'XDG_CONFIG_HOME': str(config_home)}))
+        self.command = self.enterContext(patch.object(launcher.subprocess, 'run'))
+
+    def statuses(self, *statuses):
+        self.command.side_effect = [subprocess.CompletedProcess([], status) for status in statuses]
+
+    def commands(self):
+        return [call.args[0] for call in self.command.call_args_list]
+
+    def test_active_bus_keeps_existing_engine_and_panel(self):
+        self.statuses(0)
+        launcher.recover_ibus()
+        self.assertEqual(self.commands(), [launcher.IBUS_PROBE])
+
+    def test_missing_bus_launches_only_prepared_user_entry_as_one_argument(self):
+        self.statuses(1, 0, 1, 0)
+        with patch.object(launcher.os, 'access', return_value=False), patch.object(launcher.time, 'sleep'):
+            launcher.recover_ibus()
+        self.assertEqual(self.commands(), [launcher.IBUS_PROBE, ('/usr/bin/gio', 'launch', str(self.entry)),
+                                           launcher.IBUS_PROBE, launcher.IBUS_PROBE])
+        self.assertTrue(all(0 < call.kwargs['timeout'] <= 1 for call in self.command.call_args_list))
+
+    def test_waits_for_xim_registration_when_xprop_is_available(self):
+        probe = ('/usr/bin/xprop', '-root', 'XIM_SERVERS')
+        self.command.side_effect = [
+            subprocess.CompletedProcess([], status, stdout)
+            for status, stdout in [(1, b''), (0, b''), (0, b''), (0, b'XIM_SERVERS: not found.'),
+                                   (0, b''), (0, b'XIM_SERVERS(ATOM) = @server=ibus')]
+        ]
+        with patch.object(launcher.os, 'access', return_value=True), patch.object(launcher.time, 'sleep'):
+            launcher.recover_ibus()
+        self.assertEqual(self.commands(), [launcher.IBUS_PROBE, ('/usr/bin/gio', 'launch', str(self.entry)),
+                                           launcher.IBUS_PROBE, probe, launcher.IBUS_PROBE, probe])
+
+    def test_missing_or_slow_ibus_client_does_not_try_to_launch(self):
+        for error in (FileNotFoundError(), subprocess.TimeoutExpired(launcher.IBUS_PROBE, 1)):
+            with self.subTest(error=error):
+                self.command.reset_mock(side_effect=True)
+                self.command.side_effect = error
+                launcher.recover_ibus()
+                self.assertEqual(self.commands(), [launcher.IBUS_PROBE])
+
+    def test_skips_absent_disabled_or_symlink_entry(self):
+        self.entry.unlink()
+        for variant in ('absent', 'disabled', 'symlink'):
+            with self.subTest(variant=variant):
+                if variant == 'disabled':
+                    self.entry.write_text('[Desktop Entry]\nType=Application\nExec=ignored\nHidden=true\n')
+                elif variant == 'symlink':
+                    target = self.entry.with_name('other.desktop')
+                    self.entry.rename(target)
+                    target.write_text('[Desktop Entry]\nType=Application\nExec=ignored\n')
+                    self.entry.symlink_to(target)
+                self.command.reset_mock(side_effect=True)
+                self.statuses(1)
+                launcher.recover_ibus()
+                self.assertEqual(self.commands(), [launcher.IBUS_PROBE])
+
+    def test_slow_start_has_one_attempt_with_an_overall_deadline(self):
+        self.statuses(1, 0, 1)
+        with patch.object(launcher.os, 'access', return_value=False), \
+                patch.object(launcher.time, 'monotonic', side_effect=[0, .1, .2, 4.8, 4.9, 4.95, 5]), \
+                patch.object(launcher.time, 'sleep') as sleep:
+            launcher.recover_ibus()
+        self.assertEqual(self.commands(), [launcher.IBUS_PROBE, ('/usr/bin/gio', 'launch', str(self.entry)),
+                                           launcher.IBUS_PROBE])
+        self.assertAlmostEqual(self.command.call_args.kwargs['timeout'], .1)
+        self.assertAlmostEqual(sleep.call_args.args[0], .05)
 
 
 class LoopbackPortTests(unittest.TestCase):

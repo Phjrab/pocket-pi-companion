@@ -125,6 +125,7 @@ def install(args):
         command.extend(('--three-d-assets', model_root))
     if getattr(args, 'input_method', None) == 'ibus':
         command = ['/usr/bin/env', 'XMODIFIERS=@im=ibus', *command]
+        command.extend(('--input-method', 'ibus'))
     content = (MARKER + f'\n[Desktop Entry]\nType=Application\nName={name}\n'
                'Comment=Local companion chat\nTerminal=false\nStartupNotify=false\n'
                'Categories=Game;\nExec=' + ' '.join(map(exec_arg, command)) + '\n'
@@ -143,7 +144,7 @@ def main(argv=None):
     parser.add_argument('--original-ascii-assets', type=Path, help='Private offline publisher ASCII asset directory')
     parser.add_argument('--ascii-cache', type=Path, help='Prepared ASCII cache belonging to this release')
     parser.add_argument('--three-d-assets', type=Path, help='Reviewed private GLB/vendor directory')
-    parser.add_argument('--input-method', choices=['ibus'], help='Enable Tk XIM through the existing IBus session')
+    parser.add_argument('--input-method', choices=['ibus'], help='Enable Tk XIM and opt in to Pocket Pi user IBus recovery')
     for key in ('server', 'model', 'config', 'assets', 'settings'):
         parser.add_argument('--' + key, required=True, type=Path)
     args = parser.parse_args(argv)
