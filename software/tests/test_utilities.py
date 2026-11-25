@@ -30,7 +30,7 @@ class Utilities(unittest.TestCase):
             a=self.make(d);a.selected=MENU_KEYS.index('favorite_select');a.change()
             self.assertEqual(Settings(Path(d)/'settings.json').values['favorites'],{'usagi':'idle'})
             a.settings.update(favorites={'usagi':'missing'});a.event('favorite');self.assertEqual(a.state.emotion,'idle')
-            a.settings.update(character='speaki');a.apply_settings();a.event('favorite');self.assertIn('없습니다',a.state.message)
+            a.settings.update(character='hachiware');a.apply_settings();a.event('favorite');self.assertIn('없습니다',a.state.message)
     def test_bad_settings(self):
         for data in ({'sleep_seconds':True},{'sleep_seconds':-1},{'favorites':{'usagi':'../bad'}},{'favorites':[]}):
             with self.assertRaises(ValueError):validate(data)
