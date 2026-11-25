@@ -1,0 +1,143 @@
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
+
+from PIL import Image
+
+from pocket_pi.app import App
+from pocket_pi.display import TkDisplay
+from pocket_pi.render import Renderer
+from pocket_pi.settings import Settings
+
+
+class ReferenceDisplayTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        settings = Settings(Path(temporary.name) / 'settings.json')
+        settings.update(character='chiikawa', visual_mode='ascii')
+        self.app = App(settings, {}, {}, Renderer())
+        with patch('tkinter.Tk'), patch('tkinter.Canvas'):
+            self.display = TkDisplay(self.app, three_d_assets='three-d', original_ascii_assets='original')
+        self.addCleanup(self.display.close)
+        self.display.touch_ui = Mock(active=True)
+        self.display.touch_ui.current_sheet.return_value = None
+        self.reference = Mock(ready=True, error=None, shutdown_complete=False)
+        self.constructor = Mock(return_value=self.reference)
+        module = SimpleNamespace(ReferenceView=self.constructor)
+        modules = patch.dict('sys.modules', {'pocket_pi.reference_view': module})
+        modules.start()
+        self.addCleanup(modules.stop)
+        self.size = (1232, 596)
+
+    def update(self, large=True):
+        return self.display.update_reference(self.size, large)
+
+    def select(self, mode, character='chiikawa'):
+        self.app.settings.update(visual_mode=mode, character=character)
+        self.app.apply_settings()
+
+    def test_starts_original_for_chiikawa_with_only_visual_state(self):
+        self.app.chat_reply = 'private dialogue'
+        self.assertTrue(self.update())
+        self.assertTrue(self.display.reference_presenting)
+        self.assertEqual(self.app.original_ascii_character, 'chiikawa')
+        self.constructor.assert_called_once_with(self.display.canvas, 'original', self.display.reference_event)
+        self.reference.start.assert_called_once()
+        snapshot, width, height = self.reference.poll.call_args.args
+        self.assertEqual(snapshot, {'character': 'chiikawa', 'presentation': 'companion', 'mood': 'idle',
+                                    'sleeping': False, 'animation': True, 'active': True, 'cleaning': False})
+        self.assertEqual((width, height), self.size)
+
+    def test_retains_cached_ascii_after_reference_failure_without_relaunch_loop(self):
+        self.reference.error = 'launch failed'
+        self.assertFalse(self.update())
+        self.assertFalse(self.update())
+        self.reference.close.assert_called_once()
+        self.constructor.assert_called_once()
+        self.assertEqual(self.app.settings.values['visual_mode'], 'ascii')
+        self.assertIsNone(self.app.original_ascii_character)
+        self.assertIn('기본 표시', self.display.visual_notice)
+
+    def test_frame_uses_cached_renderer_until_reference_is_ready(self):
+        self.display.touch_ui.refresh.return_value = True
+        self.display.touch_ui.scene_size = self.size
+        self.display.photo_factory = Mock()
+        self.reference.ready = False
+        with patch.object(self.app, 'frame', return_value=Image.new('RGB', (320,240))) as frame:
+            self.display.update()
+            self.assertIsNone(self.app.original_ascii_character)
+            self.assertTrue(frame.call_args.kwargs['scene_only'])
+            self.assertEqual(frame.call_args.kwargs['output_size'], (794,596))
+            self.reference.ready = True
+            self.display.update()
+            frame.assert_called_once()
+            self.assertEqual(self.app.original_ascii_character, 'chiikawa')
+
+    def test_chat_actions_and_compact_canvas_temporarily_hide_reference(self):
+        self.assertTrue(self.update())
+        self.display.chat_dialog = Mock(closed=False, keyboard_visible=True)
+        self.assertFalse(self.update())
+        self.assertIsNone(self.app.original_ascii_character)
+        self.assertFalse(self.reference.poll.call_args.args[0]['active'])
+        with patch.object(self.app, 'event') as event:
+            self.display.reference_event('pointer_down', (100, 90))
+            event.assert_not_called()
+        self.display.chat_dialog.closed = True
+        self.assertFalse(self.update(large=False))
+        self.assertTrue(self.update())
+        self.app.state.selected_motion = 'blink'
+        self.assertFalse(self.update())
+        self.app.state.selected_motion = None
+        self.assertTrue(self.update())
+        self.reference.close.assert_not_called()
+        self.constructor.assert_called_once()
+
+    def test_visible_reference_keeps_native_events_except_unsupported_favorite(self):
+        self.assertTrue(self.update())
+        with patch.object(self.app, 'event') as event:
+            self.display.reference_event('favorite')
+            event.assert_not_called()
+            self.display.reference_event('pointer_down', (100, 90))
+            event.assert_called_once_with('pointer_down', (100, 90))
+
+    def test_deferred_reference_chat_event_is_discarded_after_character_switch(self):
+        self.assertTrue(self.update())
+        with patch.object(self.display, 'text_request') as request:
+            self.display.reference_event('chat')
+            self.select('ascii', 'usagi')
+            self.display.root.after_idle.call_args.args[0]()
+            request.assert_not_called()
+
+    def test_character_change_releases_reference_before_returning(self):
+        self.assertTrue(self.update())
+        self.select('ascii', 'usagi')
+        self.assertFalse(self.update())
+        self.reference.close.assert_called_once()
+        self.select('ascii')
+        self.assertFalse(self.update())
+        self.reference.shutdown_complete = True
+        self.assertTrue(self.update())
+        self.assertEqual(self.constructor.call_count, 2)
+
+    def test_switch_waits_for_browser_exit_in_both_directions(self):
+        three_d = Mock(ready=True, error=None, shutdown_complete=False)
+        self.assertTrue(self.update())
+        self.select('3d')
+        with patch('pocket_pi.three_d.ThreeDView', return_value=three_d) as make_three_d:
+            self.assertFalse(self.display.update_three_d(self.size, True))
+            make_three_d.assert_not_called()
+            self.reference.close.assert_called_once()
+            self.reference.shutdown_complete = True
+            self.assertTrue(self.display.update_three_d(self.size, True))
+            make_three_d.assert_called_once()
+        self.select('ascii')
+        self.assertFalse(self.display.update_three_d(self.size, True))
+        self.assertFalse(self.update())
+        three_d.close.assert_called_once()
+        self.constructor.assert_called_once()
+        three_d.shutdown_complete = True
+        self.assertTrue(self.update())
+        self.assertEqual(self.constructor.call_count, 2)

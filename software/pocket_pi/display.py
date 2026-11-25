@@ -4,6 +4,9 @@ import time
 from PIL import Image
 
 
+REFERENCE_FALLBACK = '원본 ASCII를 열지 못해 기본 표시로 돌아갔어요.'
+
+
 @dataclass(frozen=True)
 class Viewport:
     x: int
@@ -25,7 +28,8 @@ class Viewport:
 
 
 class TkDisplay:
-    def __init__(self, app, fullscreen=False, size=(640, 480), title='Pocket Pi Companion', three_d_assets=None):
+    def __init__(self, app, fullscreen=False, size=(640, 480), title='Pocket Pi Companion',
+                 three_d_assets=None, original_ascii_assets=None):
         import tkinter as tk
         from PIL import ImageTk
         self.app = app
@@ -49,8 +53,14 @@ class TkDisplay:
             self.touch_ui = None
             self.chat_dialog = None
             self.ai_settings_dialog = None
+            self.animation_dialog_open = False
             self.three_d_assets = three_d_assets
             self.three_d = None
+            self.original_ascii_assets = original_ascii_assets
+            self.original_ascii = None
+            self.reference_presenting = False
+            self.reference_failed = False
+            self.retiring_browser = None
             self.visual_notice = ''
             self.start = time.monotonic()
             for key, event in (('<space>', 'listen'), ('<Tab>', 'next'), ('m', 'menu'),
@@ -156,7 +166,11 @@ class TkDisplay:
 
     def animation_request(self, event=None):
         from tkinter.simpledialog import askstring
-        text = askstring('Local animation request (not AI)', '예: 청소해줘 / 닦아줘', parent=self.root)
+        self.animation_dialog_open = True
+        try:
+            text = askstring('Local animation request (not AI)', '예: 청소해줘 / 닦아줘', parent=self.root)
+        finally:
+            self.animation_dialog_open = False
         if text is not None and not self.closed:
             self.app.event('user_text', text)
 
@@ -168,19 +182,74 @@ class TkDisplay:
         self.app.gestures.clear()
         if self.app.settings.values['visual_mode'] != '3d':
             self.stop_three_d()
+        if self.app.settings.values['visual_mode'] != 'ascii':
+            self.stop_reference()
+            self.reference_failed = False
 
     def stop_three_d(self):
-        view = getattr(self, 'three_d', None)
-        self.three_d = None
+        self.stop_browser('three_d', '3D')
+
+    def stop_reference(self):
+        self.set_reference_presenting(False)
+        self.stop_browser('original_ascii', '원본 ASCII')
+
+    def stop_browser(self, attribute, label):
+        view = getattr(self, attribute, None)
         if view is not None:
+            setattr(self, attribute, None)
+            self.retiring_browser = view
             try:
                 view.close()
             except Exception as exc:
-                self.visual_notice = '3D 창 종료를 확인하지 못했습니다. ' + str(exc)[:140]
+                self.visual_notice = f'{label} 창 종료를 확인하지 못했습니다. ' + str(exc)[:140]
+
+    def browser_slot_available(self):
+        view = getattr(self, 'retiring_browser', None)
+        if view is None:
+            return True
+        # close() hides the view immediately, but Chromium can still be exiting.
+        if getattr(view, 'shutdown_complete', False) is not True:
+            return False
+        self.retiring_browser = None
+        return True
+
+    def browser_occluded(self):
+        if self.app.menu or self.native_sheet_open() or getattr(self, 'animation_dialog_open', False):
+            return True
+        for name in ('chat_dialog', 'ai_settings_dialog'):
+            dialog = getattr(self, name, None)
+            if dialog is not None and not dialog.closed:
+                return True
+        return False
+
+    def reference_target(self):
+        return (bool(getattr(self, 'original_ascii_assets', None))
+                and self.app.settings.values.get('visual_mode') == 'ascii'
+                and self.app.state.character == 'chiikawa')
+
+    def reference_loop_ready(self):
+        view = getattr(self, 'original_ascii', None)
+        return self.reference_target() and view is not None and view.ready and not view.error
+
+    def set_reference_presenting(self, visible):
+        self.reference_presenting = visible
+        self.app.original_ascii_character = self.app.state.character if visible else None
 
     def three_d_event(self, name, value=None):
-        # Called by the view's poll on the Tk thread, never an HTTP handler.
         if self.closed or self.app.settings.values.get('visual_mode') != '3d':
+            return
+        self.browser_event(name, value)
+
+    def reference_event(self, name, value=None):
+        if self.closed or not self.reference_target() or getattr(self, 'original_ascii', None) is None:
+            return
+        if name == 'favorite' and self.reference_loop_ready():
+            return
+        self.browser_event(name, value)
+
+    def browser_event(self, name, value=None):
+        # Called by the visible view's poll on the Tk thread.
+        if self.closed or self.browser_occluded() or self.app.clean_until:
             return
         if name == 'cancel':
             self.app.event('cancel')
@@ -191,25 +260,39 @@ class TkDisplay:
         elif name == 'quit_app':
             self.close()
         elif name == 'chat':
-            self.text_request()
+            self.defer_browser_request(self.text_request)
         elif name == 'animation_request':
-            self.animation_request()
+            self.defer_browser_request(self.animation_request)
         elif name in ('tilt_demo', 'dark_demo', 'light_demo'):
             event, value = {'tilt_demo':('tilt',40), 'dark_demo':('light',2), 'light_demo':('light',100)}[name]
             self.app.event(event, value)
         elif name in ('next', 'menu', 'favorite', 'listen', 'clean'):
             self.app.event(name)
         elif name in ('pointer_down', 'pointer_move', 'pointer_up'):
-            if self.app.menu or self.app.clean_until or self.native_sheet_open():
-                return
             self.app.event(name, value)
+
+    def defer_browser_request(self, callback):
+        mode = self.app.settings.values.get('visual_mode')
+        character = self.app.state.character
+
+        def request():
+            if (not self.closed and not self.browser_occluded() and not self.app.clean_until
+                    and mode == self.app.settings.values.get('visual_mode')
+                    and character == self.app.state.character):
+                callback()
+
+        # Let the current poll finish before a native dialog starts a Tk loop.
+        self.root.after_idle(request)
 
     def update_three_d(self, size, large):
         if self.app.settings.values.get('visual_mode', '2d') != '3d':
             self.stop_three_d()
             return False
+        self.stop_reference()
         try:
             if self.three_d is None:
+                if not self.browser_slot_available():
+                    return False
                 if not self.three_d_assets:
                     raise RuntimeError('3D 자산 경로가 설정되지 않았습니다.')
                 from .three_d import ThreeDView
@@ -217,7 +300,7 @@ class TkDisplay:
                 self.three_d.start()
             cleaning = bool(self.app.clean_until or self.app.state.emotion == 'cleaning')
             # The embedded X11 view is hidden while Tk overlays a control sheet.
-            active = not (cleaning or self.app.menu or self.native_sheet_open())
+            active = not (cleaning or self.browser_occluded())
             selected = getattr(self.app.state, 'selected_motion', None)
             action = selected if selected in ('wave', 'hop') else None
             self.three_d.poll({
@@ -242,6 +325,50 @@ class TkDisplay:
             self.visual_notice = '3D를 시작하지 못해 2D로 돌아왔어요. ' + str(exc)[:140]
             return False
 
+    def update_reference(self, size, large):
+        if not self.reference_target():
+            self.stop_reference()
+            self.reference_failed = False
+            if getattr(self, 'visual_notice', '') == REFERENCE_FALLBACK:
+                self.visual_notice = ''
+            return False
+        if self.reference_failed:
+            return False
+        # Keep explicit favorites playable through the established cached renderer.
+        selected = self.app.state.selected_motion
+        cleaning = bool(self.app.clean_until or self.app.state.emotion == 'cleaning')
+        active = large and not (cleaning or self.browser_occluded() or selected not in (None, 'idle'))
+        try:
+            if self.original_ascii is None:
+                if not active or not self.browser_slot_available():
+                    return False
+                from .reference_view import ReferenceView
+                self.original_ascii = ReferenceView(self.canvas, self.original_ascii_assets, self.reference_event)
+                self.original_ascii.start()
+            self.original_ascii.poll({
+                'character': 'chiikawa',
+                'presentation': 'companion',
+                'mood': self.app.state.mood.value,
+                'sleeping': self.app.sleeping,
+                'animation': self.app.settings.values['animation'],
+                'active': active,
+                'cleaning': cleaning,
+            }, *size)
+            if self.closed:
+                return False
+            if not self.reference_target():
+                self.stop_reference()
+                return False
+            if self.original_ascii.error:
+                raise RuntimeError(self.original_ascii.error)
+            self.set_reference_presenting(bool(active and self.original_ascii.ready and not self.browser_occluded()))
+            return self.reference_presenting
+        except Exception:
+            self.stop_reference()
+            self.reference_failed = True
+            self.visual_notice = REFERENCE_FALLBACK
+            return False
+
     def update(self):
         if self.closed:
             return
@@ -253,9 +380,10 @@ class TkDisplay:
         viewport = Viewport.fit(*size)
         self.viewport = viewport
         three_d_visible = self.update_three_d(size, large)
+        reference_visible = not self.closed and self.update_reference(size, large)
         if self.closed:
             return
-        if not three_d_visible:
+        if not (three_d_visible or reference_visible):
             options = {'scene_only': True} if large else {}
             if large or self.app.settings.values.get('visual_mode') == 'ascii':
                 options['output_size'] = (viewport.width, viewport.height)
@@ -291,6 +419,7 @@ class TkDisplay:
         self.closed = True
         try:
             self.stop_three_d()
+            self.stop_reference()
             if getattr(self, 'chat_dialog', None) is not None:
                 self.chat_dialog.close()
             if getattr(self, 'ai_settings_dialog', None) is not None:
