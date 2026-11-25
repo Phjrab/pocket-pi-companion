@@ -1,7 +1,9 @@
+import errno
 import io
 import json
 from pathlib import Path
 import queue
+import signal
 import sys
 import tempfile
 import threading
@@ -26,6 +28,35 @@ def make_wav(path, rate=16000):
 class VoiceTests(unittest.TestCase):
     def test_command_success(self):
         self.assertEqual(CommandRunner().run([sys.executable, "-c", "print('ok')"], CancelToken()).strip(), "ok")
+
+    def test_command_failure_is_not_replaced_by_cleanup_error(self):
+        with self.assertRaisesRegex(VoiceError, 'exit status 7'):
+            CommandRunner().run([sys.executable, '-c', 'raise SystemExit(7)'], CancelToken())
+
+    def test_group_permission_failure_requires_darwin_exit_proof(self):
+        for platform, error_number, proven in (
+                ('darwin', errno.EPERM, True), ('darwin', errno.EPERM, False),
+                ('darwin', errno.EACCES, True), ('linux', errno.EPERM, True)):
+            with self.subTest(platform=platform, errno=error_number, proven=proven):
+                runner = CommandRunner()
+                process = Mock(pid=42)
+                error = PermissionError(error_number, 'group signal denied')
+                with patch('pocket_pi.voice.sys.platform', platform), \
+                        patch('pocket_pi.voice.os.killpg', side_effect=error) as send, \
+                        patch.object(runner, '_darwin_group_has_only_exited_leader', return_value=proven) as verify:
+                    if platform == 'darwin' and error_number == errno.EPERM and proven:
+                        runner._stop(process)
+                        process.wait.assert_called_once()
+                    else:
+                        with self.assertRaises(PermissionError) as raised:
+                            runner._stop(process)
+                        self.assertIs(raised.exception, error)
+                        process.wait.assert_not_called()
+                    send.assert_called_once_with(42, signal.SIGTERM)
+                    if platform == 'darwin' and error_number == errno.EPERM:
+                        verify.assert_called_once_with(42)
+                    else:
+                        verify.assert_not_called()
 
     def test_started_callback_is_inside_owned_process_cleanup(self):
         runner = CommandRunner()
@@ -110,6 +141,31 @@ class VoiceTests(unittest.TestCase):
                 timer.join()
             time.sleep(.8)
             self.assertFalse(marker.exists())
+
+    def test_exited_leader_still_cleans_up_a_live_descendant(self):
+        with tempfile.TemporaryDirectory() as temp:
+            ready = Path(temp) / 'ready'
+            survived = Path(temp) / 'survived'
+            grandchild = '''
+import pathlib, signal, sys, time
+signal.signal(signal.SIGTERM, signal.SIG_IGN)
+pathlib.Path(sys.argv[1]).touch()
+time.sleep(1)
+pathlib.Path(sys.argv[2]).touch()
+'''
+            child = '''
+import pathlib, subprocess, sys, time
+subprocess.Popen([sys.executable, '-c', *sys.argv[1:]],
+                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+while not pathlib.Path(sys.argv[2]).exists():
+    time.sleep(.01)
+'''
+            runner = CommandRunner(kill_grace=.03)
+            runner.run([sys.executable, '-c', child, grandchild, str(ready), str(survived)],
+                       CancelToken(), timeout=3)
+            self.assertTrue(ready.exists())
+            time.sleep(1.05)
+            self.assertFalse(survived.exists())
 
     def test_command_file_limit(self):
         with tempfile.TemporaryDirectory() as temp:
