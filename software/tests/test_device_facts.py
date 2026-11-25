@@ -1,7 +1,7 @@
 """Device fact routing covers explicit requests and leaves model questions alone."""
 import unittest
 
-from pocket_pi.device_facts import device_fact_reply
+from pocket_pi.device_facts import device_fact_reply, model_history
 from pocket_pi.persona_speech import speech_text
 CHARACTERS = ('chiikawa', 'hachiware', 'usagi')
 
@@ -73,6 +73,41 @@ class DeviceFactTests(unittest.TestCase):
         for prompt in prompts:
             with self.subTest(prompt=prompt):
                 self.assertIsNone(device_fact_reply(prompt, 'usagi'))
+
+    def test_live_object_appearance_does_not_require_a_camera_keyword(self):
+        for prompt in (
+            '내가 손에 든 종이는 무슨 색으로 보여?',
+            '내 앞에 놓인 상자의 모양은 어떤 모양이야?',
+            '책상 위에 올려놓은 컵이 무슨 색인지 알려 줘.',
+            '손에 들고 있는 조약돌이 얼마나 큰 크기로 보여?',
+        ):
+            with self.subTest(prompt=prompt):
+                result = device_fact_reply(prompt, 'usagi')
+                self.assertEqual(result.category, 'visual_observation')
+                self.assertEqual(speech_text('usagi', result.text), '우라?')
+
+    def test_appearance_in_general_questions_and_supplied_facts_stays_with_model(self):
+        for prompt in (
+            '노란 종이 두 장과 파란 종이 세 장을 합치면 몇 장이야?',
+            '손에 든 종이는 무슨 색이라고 했지?',
+            '내가 방금 알려 준 책상 위에 놓인 컵의 색은 무엇이야?',
+            '게임 속 손에 든 방패가 무슨 색이면 어울릴까?',
+            '책상 위에 놓인 물체의 색을 측정하는 방법은 뭐야?',
+        ):
+            with self.subTest(prompt=prompt):
+                self.assertIsNone(device_fact_reply(prompt, 'usagi'))
+
+    def test_app_fact_stays_in_transcript_but_is_omitted_from_model_examples(self):
+        request = '책상 위에 놓인 모형이 무슨 색이야?'
+        for character in CHARACTERS:
+            with self.subTest(character=character):
+                fact = device_fact_reply(request, character)
+                earlier = (('user', '책갈피 이름은 은색물결이야.'), ('assistant', '기억할게.'))
+                ordinary_answer = (('user', request), ('assistant', '아직 모르겠어.'))
+                app_fact_turn = (('user', request), ('assistant', fact.text))
+                history = earlier + app_fact_turn + ordinary_answer
+                self.assertEqual(model_history(history, character), earlier + ordinary_answer)
+                self.assertEqual(history[2:4], app_fact_turn)
 
     def test_unknown_or_missing_subject_is_not_a_device_claim(self):
         for prompt in (None, '', '정말 그런 거야?', '화면 고장 나면 답답하지.'):
