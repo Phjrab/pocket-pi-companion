@@ -46,6 +46,7 @@ class ReferenceDisplayTests(unittest.TestCase):
         self.assertEqual(self.app.original_ascii_character, 'chiikawa')
         self.constructor.assert_called_once()
         self.assertEqual(self.constructor.call_args.args[:2], (self.display.canvas, 'original'))
+        self.assertEqual(self.constructor.call_args.kwargs, {'character': 'chiikawa'})
         self.reference.start.assert_called_once()
         snapshot, width, height = self.reference.poll.call_args.args
         self.assertEqual(snapshot, {'character': 'chiikawa', 'presentation': 'companion', 'mood': 'idle',
@@ -172,16 +173,49 @@ class ReferenceDisplayTests(unittest.TestCase):
         self.display.dispatch_app_event('menu')
         self.assertFalse(self.reference.poll.call_args.args[0]['active'])
 
+    def test_quick_action_dialog_only_offers_controls_supported_by_original_loop(self):
+        self.assertTrue(self.update())
+        with patch('tkinter.simpledialog.askstring', return_value='즐겨찾기') as ask, \
+                patch.object(self.app, 'event') as event:
+            self.display.animation_request()
+            self.assertNotIn('즐겨찾기', ask.call_args.args[1])
+            event.assert_not_called()
+        with patch('tkinter.simpledialog.askstring', return_value=' 화면   닦기 '):
+            self.display.animation_request()
+        self.assertGreater(self.app.clean_until, 0)
+
     def test_character_change_releases_reference_before_returning(self):
         self.assertTrue(self.update())
-        self.select('ascii', 'usagi')
+        previous = self.reference
+        for character in ('hachiware', 'usagi', 'chiikawa'):
+            with self.subTest(character=character):
+                self.select('ascii', character)
+                self.assertFalse(self.update())
+                self.assertIsNone(self.app.original_ascii_character)
+                previous.close.assert_called_once()
+                previous.shutdown_complete = True
+                new_view = Mock(ready=True, error=None, shutdown_complete=False)
+                self.constructor.return_value = new_view
+                self.assertTrue(self.update())
+                self.assertEqual(self.constructor.call_args.kwargs, {'character': character})
+                self.assertEqual(new_view.poll.call_args.args[0]['character'], character)
+                self.assertEqual(self.app.original_ascii_character, character)
+                previous = new_view
+        self.assertEqual(self.constructor.call_count, 4)
+
+    def test_character_specific_reference_failure_keeps_character_and_next_can_start(self):
+        self.select('ascii', 'hachiware')
+        self.reference.error = 'source unavailable'
         self.assertFalse(self.update())
-        self.reference.close.assert_called_once()
-        self.select('ascii')
-        self.assertFalse(self.update())
+        self.assertEqual(self.app.state.character, 'hachiware')
+        self.assertEqual(self.app.settings.values['visual_mode'], 'ascii')
+        self.assertIn('기본 표시', self.display.visual_notice)
         self.reference.shutdown_complete = True
+        self.constructor.return_value = Mock(ready=True, error=None)
+        self.select('ascii', 'usagi')
         self.assertTrue(self.update())
-        self.assertEqual(self.constructor.call_count, 2)
+        self.assertEqual(self.app.original_ascii_character, 'usagi')
+        self.assertEqual(self.display.visual_notice, '')
 
     def test_switch_waits_for_browser_exit_in_both_directions(self):
         three_d = Mock(ready=True, error=None, shutdown_complete=False)

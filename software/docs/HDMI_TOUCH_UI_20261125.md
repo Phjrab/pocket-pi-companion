@@ -5,9 +5,11 @@ The home screen gives the selected character a centered 4:3 scene, with four
 the character and current activity. 취소 or 깨우기 appears when there is an
 activity to cancel or the character is sleeping. Settings, reactions, character
 selection and connection details open in a dismissible panel on the right.
+The character panel offers Chiikawa, Hachiware and Usagi.
 Reaction previews close the panel so the whole animation is visible. Fullscreen
-and app exit are in settings. At less than 640 px wide or 540 px high the original
-compact interaction returns.
+and app exit are in settings. Shift+Enter opens quick actions such as cleaning
+the screen and opening settings. Below 640 px wide or 540 px high, the compact
+layout returns.
 
 대화 opens configured text chat first, or configured voice when text chat is
 unavailable. With neither configured it shows AI settings, connection details and
@@ -21,7 +23,7 @@ The scene canvas reports canvas-local input and keeps the existing 320×240
 gesture coordinate system. The renderer receives the fitted viewport dimensions
 in both native 2D and ASCII modes. In 3D, the display sends only explicitly
 selected `wave` or `hop` with the action's start time. The embedded window is
-suspended while a control panel overlays the scene.
+suspended before the app opens a control panel or input dialog.
 
 Local visual comparison uses the actual Tk application on the same Mac at
 1280×800, 960×720 and 800×600, with Hachiware idle, 2D, and animation stopped.
