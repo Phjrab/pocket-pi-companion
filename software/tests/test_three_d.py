@@ -9,7 +9,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch, Mock
 
-from pocket_pi.three_d import ThreeDView, assets, handler_for, CHARACTERS, VENDOR, X11
+from pocket_pi.three_d import ThreeDView, assets, handler_for, CHARACTERS, VENDOR, X11, visual_snapshot
 
 
 class ThreeDTests(unittest.TestCase):
@@ -17,6 +17,37 @@ class ThreeDTests(unittest.TestCase):
         (path/'viewer/vendor').mkdir(parents=True)
         for name in CHARACTERS: (path/(name+'.glb')).write_bytes(b'model')
         for name in VENDOR: (path/'viewer/vendor'/name).write_bytes(b'vendor')
+
+    def test_visual_snapshot_distinguishes_explicit_actions_from_emotion(self):
+        for character in CHARACTERS:
+            base = dict(character=character, mood='idle', animation=True, active=True)
+            for mood, expected in (('idle', 'Idle'), ('touch', 'Idle'), ('pet', 'Idle'),
+                                   ('listen', 'Listen'), ('think', 'Idle'), ('speak', 'Talk'),
+                                   ('talk', 'Talk'), ('sleep', 'Sleep'), ('error', 'Idle')):
+                for emotion in ('happy', 'surprised', 'wave', 'hop'):
+                    with self.subTest(character=character, mood=mood, emotion=emotion):
+                        result = visual_snapshot(dict(base, mood=mood, emotion=emotion,
+                                                     message='private'))
+                        self.assertEqual(result['requestedClip'], expected)
+                        self.assertIsNone(result['actionId'])
+                        self.assertNotIn('emotion', result)
+                        self.assertNotIn('message', result)
+            for action, expected in (('wave', 'Wave'), ('hop', 'Hop')):
+                request = dict(base, action=action, action_id=12.5)
+                result = visual_snapshot(request)
+                self.assertEqual((result['requestedClip'], result['actionId']), (expected, 12.5))
+                for overrides, fallback in (({'action': None}, 'Idle'),
+                                            ({'mood': 'think'}, 'Idle'),
+                                            ({'mood': 'error'}, 'Idle'),
+                                            ({'mood': 'listen'}, 'Listen'),
+                                            ({'mood': 'speak'}, 'Talk'),
+                                            ({'sleeping': True}, 'Sleep'),
+                                            ({'animation': False}, 'Idle'),
+                                            ({'action_id': float('nan')}, 'Idle'),
+                                            ({'action_id': float('inf')}, 'Idle'),
+                                            ({'action_id': True}, 'Idle')):
+                    result = visual_snapshot({**request, **overrides})
+                    self.assertEqual((result['requestedClip'], result['actionId']), (fallback, None))
 
     def test_assets_allowlist_and_escape(self):
         with tempfile.TemporaryDirectory() as d:

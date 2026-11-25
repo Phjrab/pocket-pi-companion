@@ -1,8 +1,11 @@
 import * as THREE from 'three';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 const report = (status, message='', diagnostics=null) => fetch('./status', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(diagnostics ? {status,diagnostics} : {status,message})}).catch(()=>{});
-window.pocketPi3D = {ready:false,character:null,clip:null,fps:0,frames:0,animationTime:0,animation:false,visible:false,renderSize:[0,0],error:null};
-let renderer, scene, camera, model, mixer, active, currentAction, token=0, snapshot={}, stopped=false, staticPose=false;
+window.pocketPi3D = {ready:false,character:null,requestedClip:null,clip:null,fps:0,frames:0,animationTime:0,animation:false,visible:false,renderSize:[0,0],error:null};
+let renderer, scene, camera, model, mixer, currentAction, token=0, snapshot={}, stopped=false, staticPose=false;
+const FADE_SECONDS = 0.18;
+const ONE_SHOTS = new Set(['Wave', 'Hop']);
+let blend = null, currentClip = null, playedAction = null, playingAction = null;
 let pendingEvent=Promise.resolve(), lastFrame=0, lastFps=0, frames=0, lastState=0, lastDiagnostic=0;
 function fail(error) {if(stopped)return; stopped=true; window.pocketPi3D.ready=false; window.pocketPi3D.error=String(error); report('error',String(error));}
 function dispose(root, mx) {
@@ -25,24 +28,87 @@ async function load(name) {
     // Dispose the entire previous group with the model on next replacement.
     model.userData.pocketPiGroup=group;
     camera.position.set(0,0,Math.max(size.x,size.y)*2.4);camera.lookAt(0,0,0);
-    model.userData.pocketPiClips=g.animations; active=null; currentAction=null; staticPose=false; window.pocketPi3D.character=name;
+    model.userData.pocketPiClips = new Map(g.animations.map(clip => [clip.name, clip]));
+    currentClip = currentAction = blend = playedAction = playingAction = null;
+    staticPose = false;
+    window.pocketPi3D.character = name;
+    mx.addEventListener('finished', event => {
+      if (mixer === mx && event.action === currentAction) playingAction = null;
+    });
     chooseClip();
     if (!stopped && !window.pocketPi3D.ready) {window.pocketPi3D.ready=true;report('ready');}
   } catch(e){if(generation===token)fail(e);}
 }
-function chooseClip() {
-  if(!model)return;
-  let name=snapshot.sleeping?'Sleep':snapshot.mood==='listen'?'Listen':snapshot.mood==='speak'?'Talk':snapshot.emotion==='wave'?'Wave':snapshot.emotion==='hop'?'Hop':'Idle';
-  if(!snapshot.animation)name='Idle';
-  if(active!==name) {
-    const clip=model.userData.pocketPiClips.find(c=>c.name===name);
-    if(!clip){fail('Missing clip: '+name);return;}
-    mixer.stopAllAction();const action=mixer.clipAction(clip).reset();
-    if(name==='Wave'||name==='Hop'){action.setLoop(THREE.LoopOnce,1);action.clampWhenFinished=true;}
-    action.play(); currentAction=action;active=name;window.pocketPi3D.clip=name;
+function startClip(name, clip, immediate) {
+  const action = mixer.clipAction(clip);
+  // Preserve current weights when a new state interrupts an unfinished fade.
+  const previous = blend ? [...blend.from.keys(), currentAction] : [currentAction];
+  const from = new Map();
+  for (const old of previous) {
+    if (!old || old === action) continue;
+    const weight = old.getEffectiveWeight();
+    if (!immediate && weight > 0) from.set(old, weight);
+    else old.stop();
   }
-  if (!snapshot.animation && !staticPose) {mixer.setTime(0);staticPose=true;}
-  else if (snapshot.animation) staticPose=false;
+  const weight = !immediate && previous.includes(action) ? action.getEffectiveWeight() : 0;
+  const once = ONE_SHOTS.has(name);
+  // Returning to a loop that is still fading out keeps its sampled pose.
+  if (once || immediate || weight <= 0) action.reset();
+  action.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, once ? 1 : Infinity);
+  action.clampWhenFinished = once;
+  action.setEffectiveWeight(from.size ? weight : 1).play();
+  blend = from.size ? {from, weight, elapsed: 0} : null;
+  currentAction = action;
+  currentClip = name;
+  window.pocketPi3D.clip = name;
+}
+function chooseClip() {
+  if (!model) return;
+  const clips = model.userData.pocketPiClips;
+  const idle = clips.get('Idle');
+  if (!idle) { fail('Missing required clip: Idle'); return; }
+
+  const requested = snapshot.animation ? snapshot.requestedClip || 'Idle' : 'Idle';
+  window.pocketPi3D.requestedClip = requested;
+  const actionKey = ONE_SHOTS.has(requested) && snapshot.actionId != null && clips.has(requested)
+    ? JSON.stringify([requested, snapshot.actionId]) : null;
+  let name = clips.has(requested) ? requested : 'Idle';
+  let restart = false;
+  if (!snapshot.animation) {
+    if (!staticPose) {
+      mixer.stopAllAction();
+      startClip('Idle', idle, true);
+      mixer.setTime(0);
+      staticPose = true;
+    }
+    playingAction = null;
+    return;
+  }
+  staticPose = false;
+  if (ONE_SHOTS.has(name)) {
+    if (actionKey === null || (actionKey === playedAction && actionKey !== playingAction)) {
+      name = 'Idle';
+    } else if (actionKey !== playedAction) {
+      playedAction = playingAction = actionKey;
+      restart = true;
+    }
+  }
+  if (!ONE_SHOTS.has(name)) playingAction = null;
+  if (name !== currentClip || restart) startClip(name, clips.get(name), false);
+}
+function advanceAnimation(dt) {
+  if (blend) {
+    blend.elapsed += dt;
+    const amount = Math.min(1, blend.elapsed / FADE_SECONDS);
+    for (const [old, weight] of blend.from) {
+      if (amount === 1) old.stop();
+      else old.setEffectiveWeight(weight * (1 - amount));
+    }
+    currentAction.setEffectiveWeight(blend.weight + (1 - blend.weight) * amount);
+    if (amount === 1) blend = null;
+  }
+  mixer?.update(dt);
+  if (ONE_SHOTS.has(currentClip) && playingAction === null) chooseClip();
 }
 function postEvent(type,e) {
   let payload={type};
@@ -62,7 +128,7 @@ function frame(now){requestAnimationFrame(frame);if(stopped)return;
   if(!snapshot.active||snapshot.cleaning){window.pocketPi3D.visible=false;return;}
   try {const w=innerWidth,h=innerHeight;if(w<1||h<1)return;
     if(renderer.domElement.width!==w||renderer.domElement.height!==h){renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
-    if(snapshot.animation)mixer?.update(dt);renderer.render(scene,camera);
+    if(snapshot.animation)advanceAnimation(dt);renderer.render(scene,camera);
     frames++;if(now-lastFps>=1000){window.pocketPi3D.fps=frames*1000/(now-lastFps);frames=0;lastFps=now;}
     if (model && window.pocketPi3D.ready && !updateState.loading && snapshot.character === window.pocketPi3D.character && currentAction) {
       const d=window.pocketPi3D;
