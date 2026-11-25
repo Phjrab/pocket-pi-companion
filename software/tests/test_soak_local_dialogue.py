@@ -6,10 +6,24 @@ from types import SimpleNamespace
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from soak_local_dialogue import Frames, proc_snapshot, process_usage
+from soak_local_dialogue import Frames, proc_snapshot, process_usage, source_revision
 
 
 class SoakMeasurementsTests(unittest.TestCase):
+    def test_archive_revision_and_explicit_override(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / 'SOURCE_COMMIT'
+            sha = '123456789abcdef0' * 2 + '12345678'
+            self.assertIsNone(source_revision(path))
+            self.assertEqual(source_revision(path, sha.upper()), sha)
+            path.write_text(sha + '\n')
+            self.assertEqual(source_revision(path), sha)
+            with self.assertRaisesRegex(ValueError, 'differs'):
+                source_revision(path, '0' * 40)
+            path.write_text('bad marker')
+            with self.assertRaisesRegex(ValueError, '40-digit'):
+                source_revision(path)
+
     def test_frame_phases_reject_old_and_duplicate_browser_reports(self):
         frames = Frames(started=10)
         for stamp in (10, 10.04, 10.10):

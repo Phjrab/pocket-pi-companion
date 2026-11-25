@@ -1,6 +1,6 @@
 # Local dialogue soak on the Pi desktop
 
-Run the script from the checkout being tested in the Pi desktop session. Use the current private 2D and 3D asset roots and a prepared ASCII cache directory containing `index.json`. Set the five path variables below to the local assets, llama-server executable and GGUF. Each run needs a new output directory. The launcher settings for the owned model are CPU only, three threads, context 2048 and thinking disabled. Port 18080 must be free.
+Run the script from the checkout being tested in the Pi desktop session. Use the current private 2D and 3D asset roots and a prepared ASCII cache directory containing `index.json`. Set the five path variables below to the local assets, llama-server executable and GGUF. Each run needs a new output directory. The launcher settings for the owned model are CPU only, three threads, context 2048 and thinking disabled. Port 18080 must be free. The summary records the 40-character SHA from the archive root’s `SOURCE_COMMIT` file. For a checkout without that file, pass `--source-commit <40-character SHA>`. Neither mode requires Git on the target.
 
 ```sh
 python3 software/scripts/soak_local_dialogue.py --profile smoke \
@@ -32,4 +32,4 @@ python3 software/scripts/soak_local_dialogue.py --profile smoke --mock --modes 2
 | `phase` events | Idle and LLM windows are labelled separately. 2D/ASCII intervals are measured between Tk canvas image installs. Browser diagnostics provide count deltas over report windows and an average interval per render. Individual 3D frame timestamps and display refresh are unavailable. An LLM request shorter than a browser reporting window can produce no usable window. |
 | `resources.jsonl` | Samples every two seconds. Linux `/proc` host CPU and app, owned llama-server, and Chromium tree CPU/RSS. Use `same_phase_as_previous` for CPU comparisons within a phase. Process CPU is per core and may exceed 100%. Summed tree RSS includes shared pages, and CPU omits children missing from either sample. Temperature comes from thermal zone 0. Raw throttle bitmask comes from `vcgencmd get_throttled`. Unavailable readings are JSON `null`. Short requests can finish between resource samples. |
 
-Local validation used real Mac Tk with the loopback mock in 2D. Mode selection, send, cancellation, retry and restart passed in one cycle. Pi 3D, temperature/throttle data, live LLM load and long-duration profiles need a Pi run.
+Local validation used real Mac Tk with the loopback mock. A 2D → ASCII cycle with synthetic ASCII art passed all six sends/cancels/retries and restored ASCII on restart with empty memory. Pi 3D, temperature/throttle data, live LLM load and long-duration profiles need a Pi run.
