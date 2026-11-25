@@ -31,6 +31,19 @@ def stats(timings):
             'p95_ms': round(float(np.percentile(timings, 95)), 3)}
 
 
+def verified_index(cache_root, font_path, model_sha256):
+    index_path = cache_root / VOLUME_INDEX
+    index = json.loads(index_path.read_text())
+    with font_path.open('rb') as font_file:
+        font_sha256 = hashlib.file_digest(font_file, 'sha256').hexdigest()
+    if (index['source_sha256'] != model_sha256 or index['grid'] != list(GRID)
+            or index['fps'] != FPS):
+        raise ValueError('Cache is from a different scene')
+    if index.get('font_sha256') != font_sha256:
+        raise ValueError('Cache font SHA-256 does not match --font')
+    return index, font_sha256
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     for name in ('model', 'cache', 'font', 'output'):
@@ -39,10 +52,8 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     scene, glyphs = ChiikawaScene(args.model), VolumeGlyphs(args.font)
     index_path = args.cache / VOLUME_INDEX
-    index = json.loads(index_path.read_text())
+    index, font_sha256 = verified_index(args.cache, args.font, scene.source_sha256)
     cache = AsciiCache(args.cache)
-    if index['source_sha256'] != scene.source_sha256 or index['grid'] != list(GRID):
-        raise ValueError('Cache is from a different scene')
 
     render_ms, disk_ms, warm_ms, app_ms = [], [], [], []
     mismatches = []
@@ -115,7 +126,7 @@ def main():
     result = {
         'platform': platform.platform(), 'python': platform.python_version(), 'grid': GRID,
         'baked_fps': FPS, 'viewport': app_options['output_size'],
-        'glb_sha256': scene.source_sha256, 'font_sha256': index['font_sha256'],
+        'glb_sha256': scene.source_sha256, 'font_sha256': font_sha256,
         'triangles': len(scene.triangles), 'vertices_including_uv_splits': len(scene.attributes['POSITION']),
         'floor_world_y': scene.floor, 'floor_pixels': scene.baseline,
         'pose_samples': poses, 'pixel_mismatch_count': len(mismatches),

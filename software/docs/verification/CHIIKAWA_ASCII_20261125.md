@@ -42,3 +42,20 @@ All 384 live/baked samples matched. The cache contains 253 unique PNGs (15,675,9
 Mac suite with the actual GLB fixture ran 264 tests. 258 passed and six existing voice tests errored because macOS denied `os.killpg`.
 
 Pi acceptance still needs a visible 960×720 and 1280×800 comparison of face contrast, terminal texture, tile-edge blending, and playability under normal touch. Capture delivered frame cadence and app CPU for the same scene and settings. These local timings measure Python operations and do not predict the Pi display cadence.
+
+## On-device Tk and dialogue latency
+
+Run from the integrated checkout that contains `soak_local_dialogue.py`, with the product app closed and the Pi desktop session active. Provide the same font file used to build that cache and an available loopback port for the soak backend. The harness checks the actual font bytes against the cache index before it starts the model. It uses one owned server for both trials and creates fresh app settings and conversation memory for each mode.
+
+```sh
+python3 software/scripts/check_chiikawa_stage_latency.py \
+  --cache /private/path/ascii-cache \
+  --font /usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf \
+  --model-glb /private/path/chiikawa.glb \
+  --server /private/path/llama-server --model /private/path/model.gguf \
+  --size 1280 800 --output /private/path/chiikawa-stage-latency
+```
+
+The output directory must be new. `summary.json` records model readiness, first Canvas image install, first mapped Tk `after_idle` acknowledgement, source initialization, viewport, frame intervals by idle/dialogue/hop/turn phase, and the app reply and native chat widget times. `events.jsonl` has the phase timestamps. `resources-live.jsonl` and `resources-baked.jsonl` contain Linux app and model CPU/RSS, host CPU, temperature and throttle samples. Compare CPU windows marked `same_phase_as_previous`. `first_token_s` is unset because the product request uses a non-streaming response. A mapped Tk acknowledgement measures delivery to Tk. Physical scanout and visual acceptance require a separate capture.
+
+The live path runs the same mesh and glyph conversion on the same 16 fps sample grid as the bake. Both use the product compositor, sizing, event loop and chat widget. Use `--order baked-first` in another run to check order effects. The second trial can inherit warm filesystem pages, Python allocator memory and server prompt caches. First-frame timings include each trial's provider initialization and are separate from steady-state samples.
