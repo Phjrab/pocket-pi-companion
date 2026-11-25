@@ -155,6 +155,7 @@ class VisualSwitchTests(unittest.TestCase):
         self.display.root.attributes.return_value=True
         self.display.three_d_event('fullscreen')
         self.display.root.attributes.assert_called_with('-fullscreen',False)
+        self.app.chat_status = 'thinking'
         self.display.three_d_event('escape')
         self.assertEqual(self.app.chat_status,'cancelled')
         self.display.text_request=Mock()

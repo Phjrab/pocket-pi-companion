@@ -46,8 +46,20 @@ def main():
         if not condition: raise AssertionError(name)
 
     def capture(name):
-        path=args.output/(name+'.png')
-        subprocess.run(['grim',str(path)],check=True,timeout=10,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
+        from capture_stage_session import box, contains, output_size
+        dialog = getattr(display, 'chat_dialog', None)
+        window = dialog.window if dialog and not dialog.closed else display.root
+        window.lift()
+        window.focus_force()
+        window.update()
+        region = box(window)
+        focused = window.focus_displayof()
+        if not focused or focused.winfo_toplevel() != window or not contains([0, 0, *output_size()], region):
+            raise RuntimeError('Cannot verify app-owned capture region')
+        x, y, w, h = region
+        path = args.output / (name + '.png')
+        subprocess.run(['grim', '-g', f'{x},{y} {w}x{h}', str(path)], check=True, timeout=10,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         result['captures'].append(path.name)
 
     try:
