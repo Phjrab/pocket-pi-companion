@@ -5,6 +5,8 @@ from PIL import Image
 
 
 REFERENCE_FALLBACK = '원본 ASCII를 열지 못해 기본 표시로 돌아갔어요.'
+REFERENCE_CHARACTERS = ('chiikawa', 'hachiware', 'usagi')
+QUICK_ACTIONS = {'즐겨찾기': 'favorite', '화면 닦기': 'clean', '설정': 'menu'}
 
 
 @dataclass(frozen=True)
@@ -58,8 +60,9 @@ class TkDisplay:
             self.three_d = None
             self.original_ascii_assets = original_ascii_assets
             self.original_ascii = None
+            self.reference_character = None
             self.reference_presenting = False
-            self.reference_failed = False
+            self.failed_reference_character = None
             self.retiring_browser = None
             self.browser_state = None
             self.browser_generation = 0
@@ -135,6 +138,7 @@ class TkDisplay:
             self.app.event(name)
         else:
             self.app.event(name, value)
+        self.retire_outdated_reference()
         if self.app.menu or self.app.clean_until:
             self.pause_browser_display()
 
@@ -181,15 +185,22 @@ class TkDisplay:
         self.ai_settings_dialog = AISettingsDialog(self)
 
     def animation_request(self, event=None):
+        """Keep the existing keyboard shortcut for general app actions."""
         from tkinter.simpledialog import askstring
+        actions = dict(QUICK_ACTIONS)
+        if self.reference_loop_ready():
+            actions.pop('즐겨찾기')
         self.animation_dialog_open = True
         try:
             self.pause_browser_display()
-            text = askstring('Local animation request (not AI)', '예: 청소해줘 / 닦아줘', parent=self.root)
+            text = askstring('빠른 조작', ', '.join(actions) + ' 중 하나를 입력하세요.', parent=self.root)
         finally:
             self.animation_dialog_open = False
-        if text is not None and not self.closed:
-            self.app.event('user_text', text)
+        if self.closed or text is None:
+            return
+        action = actions.get(' '.join(text.split()))
+        if action is not None:
+            self.dispatch_app_event(action)
 
     def toggle_visual_mode(self):
         mode = self.app.settings.values.get('visual_mode', '2d')
@@ -202,14 +213,20 @@ class TkDisplay:
             self.stop_three_d()
         if self.app.settings.values['visual_mode'] != 'ascii':
             self.stop_reference()
-            self.reference_failed = False
+            self.failed_reference_character = None
 
     def stop_three_d(self):
         self.stop_browser('three_d', '3D')
 
     def stop_reference(self):
         self.set_reference_presenting(False)
+        self.reference_character = None
         self.stop_browser('original_ascii', '원본 ASCII')
+
+    def retire_outdated_reference(self):
+        character = getattr(self, 'reference_character', None)
+        if character is not None and (not self.reference_target() or character != self.app.state.character):
+            self.stop_reference()
 
     def stop_browser(self, attribute, label):
         view = getattr(self, attribute, None)
@@ -271,15 +288,15 @@ class TkDisplay:
             self.poll_browser(view, {**snapshot, 'active': False}, size)
         except Exception:
             if view is getattr(self, 'original_ascii', None):
+                self.failed_reference_character = self.reference_character
                 self.stop_reference()
-                self.reference_failed = True
                 self.visual_notice = REFERENCE_FALLBACK
             elif view is getattr(self, 'three_d', None):
                 self.stop_three_d()
                 self.app.settings.update(visual_mode='2d')
                 self.visual_notice = '3D 창을 숨기지 못해 2D로 돌아왔어요.'
 
-    def create_browser(self, attribute, factory, assets, handler):
+    def create_browser(self, attribute, factory, assets, handler, **options):
         # An old host can deliver a queued callback while its cleanup runs.
         # Bind each callback to the instance that owns the current surface.
         view = None
@@ -288,18 +305,19 @@ class TkDisplay:
             if view is not None and getattr(self, attribute, None) is view:
                 handler(*event)
 
-        view = factory(self.canvas, assets, dispatch)
+        view = factory(self.canvas, assets, dispatch, **options)
         setattr(self, attribute, view)
         view.start()
 
     def reference_target(self):
         return (bool(getattr(self, 'original_ascii_assets', None))
                 and self.app.settings.values.get('visual_mode') == 'ascii'
-                and self.app.state.character == 'chiikawa')
+                and self.app.state.character in REFERENCE_CHARACTERS)
 
     def reference_loop_ready(self):
         view = getattr(self, 'original_ascii', None)
-        return self.reference_target() and view is not None and view.ready and not view.error
+        return (self.reference_target() and view is not None and self.reference_character == self.app.state.character
+                and view.ready and not view.error)
 
     def set_reference_presenting(self, visible):
         self.reference_presenting = visible
@@ -311,9 +329,9 @@ class TkDisplay:
         self.browser_event(name, value)
 
     def reference_event(self, name, value=None):
-        if self.closed or not self.reference_target() or getattr(self, 'original_ascii', None) is None:
+        if self.closed or not self.reference_loop_ready():
             return
-        if name == 'favorite' and self.reference_loop_ready():
+        if name == 'favorite':
             return
         self.browser_event(name, value)
 
@@ -397,14 +415,15 @@ class TkDisplay:
             return False
 
     def update_reference(self, size, large):
+        character = self.app.state.character
+        self.retire_outdated_reference()
         if not self.reference_target():
             self.stop_reference()
-            self.reference_failed = False
-            if getattr(self, 'visual_notice', '') == REFERENCE_FALLBACK:
-                self.visual_notice = ''
+            self.clear_reference_failure()
             return False
-        if self.reference_failed:
+        if self.failed_reference_character == character:
             return False
+        self.clear_reference_failure()
         # Keep explicit favorites playable through the established cached renderer.
         selected = self.app.state.selected_motion
         cleaning = bool(self.app.clean_until or self.app.state.emotion == 'cleaning')
@@ -414,9 +433,11 @@ class TkDisplay:
                 if not active or not self.browser_slot_available():
                     return False
                 from .reference_view import ReferenceView
-                self.create_browser('original_ascii', ReferenceView, self.original_ascii_assets, self.reference_event)
+                self.reference_character = character
+                self.create_browser('original_ascii', ReferenceView, self.original_ascii_assets,
+                                    self.reference_event, character=character)
             self.poll_browser(self.original_ascii, {
-                'character': 'chiikawa',
+                'character': character,
                 'presentation': 'companion',
                 'mood': self.app.state.mood.value,
                 'sleeping': self.app.sleeping,
@@ -426,8 +447,8 @@ class TkDisplay:
             }, size)
             if self.closed:
                 return False
-            if not self.reference_target():
-                self.stop_reference()
+            if self.original_ascii is None or not self.reference_target() or character != self.app.state.character:
+                self.retire_outdated_reference()
                 return False
             if self.original_ascii.error:
                 raise RuntimeError(self.original_ascii.error)
@@ -436,9 +457,14 @@ class TkDisplay:
             return self.reference_presenting
         except Exception:
             self.stop_reference()
-            self.reference_failed = True
+            self.failed_reference_character = character
             self.visual_notice = REFERENCE_FALLBACK
             return False
+
+    def clear_reference_failure(self):
+        self.failed_reference_character = None
+        if self.visual_notice == REFERENCE_FALLBACK:
+            self.visual_notice = ''
 
     def update(self):
         if self.closed:

@@ -8,8 +8,8 @@ BG = '#101b2c'
 PANEL = '#192a40'
 TEXT = '#edf3fa'
 MUTED = '#acbed4'
-NAMES = {'usagi': '우사기', 'chiikawa': '치이카와', 'speaki': '스피키', 'hachiware': '하치와레', 'kurimanju': '쿠리만쥬'}
-ACCENTS = {'usagi': '#f8ce62', 'chiikawa': '#efadc6', 'speaki': '#b4a0df', 'hachiware': '#96c7ed', 'kurimanju': '#a87557'}
+NAMES = {'chiikawa': '치이카와', 'hachiware': '하치와레', 'usagi': '우사기'}
+ACCENTS = {'chiikawa': '#efadc6', 'hachiware': '#96c7ed', 'usagi': '#f8ce62'}
 LABELS = {'visual_mode': '캐릭터 표시', 'character': '캐릭터 변경', 'volume': '음량', 'brightness': '모니터 밝기',
           'animation': '애니메이션', 'dialogue': '대화', 'pixel': '픽셀 표현',
           'reaction': '반응 강도', 'emotion_demo': '표정 미리보기',
@@ -183,9 +183,10 @@ class TouchUI:
 
     def invoke(self, event):
         self.app.event(event)
+        self.display.retire_outdated_reference()
 
     def choose(self, character):
-        if self.app.clean_until:
+        if self.app.clean_until or character not in NAMES:
             return
         if self.app.sleeping:
             self.app.event('cancel')
@@ -193,13 +194,14 @@ class TouchUI:
         if self.app.state.character != character:
             self.app.settings.update(character=character)
             self.app.apply_settings()
+            self.display.retire_outdated_reference()
 
     def setting(self, key):
         if key == 'windowed':
             self.display.toggle_fullscreen()
             return
         self.app.selected = self.app.menu_keys.index(key)
-        self.app.event('listen')
+        self.invoke('listen')
 
     def next_page(self):
         self.settings_page = (self.settings_page+1) % ((len(self.app.menu_keys)+5)//6)
@@ -240,7 +242,7 @@ class TouchUI:
         elif sheet == 'characters':
             for index, (character, name) in enumerate(NAMES.items()):
                 add(index, character, name, lambda c=character: self.choose(c))
-            add(5, 'dismiss', '닫기', self.dismiss)
+            add(len(NAMES), 'dismiss', '닫기', self.dismiss)
         elif sheet == 'reactions':
             if reference_loop:
                 tk.Label(self.drawer, text='원본 ASCII 루프에는 선택 재생이 없어요.\n다른 표시 모드에서 반응과 즐겨찾기를 재생할 수 있어요.',

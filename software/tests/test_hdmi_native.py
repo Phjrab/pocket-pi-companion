@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 from pocket_pi.app import App
 from pocket_pi.display import TkDisplay, Viewport
 from pocket_pi.hdmi_ui import TouchUI, layout, NAMES, dialogue_status
-from pocket_pi.state import CHARACTERS, Mood
+from pocket_pi.state import Mood
 from pocket_pi.render import Renderer
 from pocket_pi.settings import Settings
 
@@ -191,11 +191,11 @@ class NativeTouchTests(unittest.TestCase):
         self.assertTrue(display.closed)
         self.assertTrue(self.app.closed)
 
-    def test_all_five_bound_buttons_persist_and_restore(self):
+    def test_only_three_product_characters_are_selectable_and_restore(self):
         self.ui.show('characters')
         self.ui.refresh(1280, 800)
-        self.assertEqual(tuple(self.ui.buttons)[:-1], CHARACTERS)
-        for character in CHARACTERS:
+        self.assertEqual(tuple(self.ui.buttons), ('chiikawa', 'hachiware', 'usagi', 'dismiss'))
+        for character in ('chiikawa', 'hachiware', 'usagi'):
             command = next(c.kwargs['command'] for c in self.Button.call_args_list
                            if c.kwargs['text'] == NAMES[character])
             command()
@@ -212,7 +212,7 @@ class NativeTouchTests(unittest.TestCase):
         self.assertFalse(self.app.sleeping)
         self.assertEqual(self.app.state.character, 'hachiware')
         self.app.clean_until = 99999999999
-        self.ui.choose('kurimanju')
+        self.ui.choose('usagi')
         self.assertEqual(self.app.state.character, 'hachiware')
 
     def test_unchanged_refresh_skips_tk_updates_and_resize_repositions(self):
