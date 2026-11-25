@@ -108,6 +108,12 @@ ASCII fallback uses its standard directory unless you supply
 and peripheral access disabled. [Text chat and launcher details](docs/LOCAL_CHAT.md) ·
 [HDMI and optional hardware](docs/HDMI_BREADBOARD.md)
 
+For an existing Pi installation, the opt-in `--side-by-side` flag on
+`scripts/install_desktop_entry.py` creates **Pocket Pi (후보)** with a separate
+launcher and icon. Pass the new release's asset paths and a separate copy of
+the existing settings file with `--settings`. On that Pi, open **Pocket Pi
+(후보)**, select **캐릭터**, then choose **ASCII** in **설정**.
+
 ## Quick start (desktop or VM)
 
 Python 3.11+ and Pillow are required. From this directory:
