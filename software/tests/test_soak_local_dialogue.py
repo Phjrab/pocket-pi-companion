@@ -4,12 +4,31 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from soak_local_dialogue import Frames, proc_snapshot, process_usage, source_revision
+from soak_local_dialogue import Frames, backend, proc_snapshot, process_usage, source_revision
 
 
 class SoakMeasurementsTests(unittest.TestCase):
+    def test_owned_backend_cleanup_and_environment_isolation(self):
+        args = SimpleNamespace(mock=False, server=Path('/test/llama'), model=Path('/test/model'))
+        env = {'PATH': '/bin', 'OPENAI_API_KEY': 'synthetic-key', 'HF_TOKEN': 'synthetic-token'}
+        with patch('soak_local_dialogue.os.environ', env), \
+                patch('soak_local_dialogue.require_free_port'), \
+                patch('soak_local_dialogue.subprocess.Popen') as spawn, \
+                patch('soak_local_dialogue.ready') as ready, patch('soak_local_dialogue.stop') as stop:
+            with self.assertRaisesRegex(RuntimeError, 'exercise failed'):
+                with backend(args, {}) as (endpoint, process):
+                    self.assertEqual(endpoint, 'http://127.0.0.1:18080/v1/chat/completions')
+                    self.assertIs(process, spawn.return_value)
+                    raise RuntimeError('exercise failed')
+            self.assertEqual(spawn.call_args.kwargs['env'], {
+                'PATH': '/bin', 'HF_HUB_OFFLINE': '1', 'HF_HUB_DISABLE_TELEMETRY': '1',
+            })
+            ready.assert_called_once_with(spawn.return_value)
+            stop.assert_called_once_with(spawn.return_value)
+
     def test_archive_revision_and_explicit_override(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / 'SOURCE_COMMIT'
