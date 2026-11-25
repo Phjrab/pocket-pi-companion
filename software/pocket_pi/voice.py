@@ -22,6 +22,8 @@ import time
 from urllib.parse import urlsplit
 import wave
 
+from .persona_speech import USAGI_REPLY_GRAMMAR
+
 
 class VoiceError(RuntimeError):
     """A local backend failed or exceeded a configured resource limit."""
@@ -285,7 +287,8 @@ class LocalLLM:
     """Direct numeric-loopback HTTP only: no proxies, redirects, DNS, cloud API."""
     def __init__(self, endpoint="http://127.0.0.1:8080/v1/chat/completions",
                  model="local", timeout=90, max_tokens=160, connection_factory=None,
-                 system_prompt="한국어로 짧고 친근하게 답하세요. 두 문장 이내로 답하세요.", history=()):
+                 system_prompt="한국어로 짧고 친근하게 답하세요. 두 문장 이내로 답하세요.", history=(),
+                 *, character=None):
 
         parsed = urlsplit(endpoint)
         try:
@@ -300,6 +303,7 @@ class LocalLLM:
         self.host, self.port, self.path = parsed.hostname, parsed.port or 80, parsed.path
         self.model, self.timeout, self.max_tokens = model, timeout, max_tokens
         self.system_prompt = system_prompt
+        self.grammar = USAGI_REPLY_GRAMMAR if character == "usagi" else None
         self.history = tuple(history)
         if len(self.history) > 8 or len(self.history) % 2:
             raise ValueError("History must contain at most four complete turns")
@@ -357,11 +361,13 @@ class LocalLLM:
             transport.settimeout(max(.001, deadline - time.monotonic()))
             watcher = threading.Thread(target=interrupt_http, name="local-llm-deadline", daemon=True)
             watcher.start()
-            payload = json.dumps({"model": self.model, "stream": False,
-                                  "max_tokens": self.max_tokens, "messages": [
-                                      {"role": "system", "content": self.system_prompt},
-                                      *({"role": role, "content": content} for role, content in self.history),
-                                      {"role": "user", "content": text}]}).encode("utf-8")
+            request = {"model": self.model, "stream": False, "max_tokens": self.max_tokens,
+                       "messages": [{"role": "system", "content": self.system_prompt},
+                                    *({"role": role, "content": content} for role, content in self.history),
+                                    {"role": "user", "content": text}]}
+            if self.grammar is not None:
+                request["grammar"] = self.grammar
+            payload = json.dumps(request).encode("utf-8")
             connection.request("POST", self.path, payload, {"Content-Type": "application/json"})
             response = connection.getresponse()
             check_request()

@@ -68,6 +68,7 @@ class ProviderTests(unittest.TestCase):
         self.assertEqual((method,path),('POST','/v1/responses'))
         self.assertEqual(headers['Authorization'],'Bearer '+KEY)
         data=json.loads(payload);self.assertFalse(data['store']);self.assertFalse(data['stream'])
+        self.assertNotIn('grammar',data)
         self.assertEqual(data['max_output_tokens'],512)
         self.assertEqual(data['input'][0],{'role':'user','content':'이전 질문'})
         self.assertEqual(data['input'][-1],{'role':'user','content':'안녕'})

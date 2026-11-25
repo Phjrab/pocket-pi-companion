@@ -4,10 +4,11 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from soak_local_dialogue import Frames, backend, proc_snapshot, process_usage, source_revision
+from soak_local_dialogue import (Frames, Trial, backend, proc_snapshot, process_usage,
+                                 source_revision, terminal_visible)
 
 
 class SoakMeasurementsTests(unittest.TestCase):
@@ -82,3 +83,61 @@ class SoakMeasurementsTests(unittest.TestCase):
             self.assertGreater(tree['rss_kib'], parent['rss_kib'])
             self.assertEqual(tree['cpu_percent'], parent['cpu_percent'])
             self.assertEqual(tree['cpu_processes_compared'], 1)
+
+    def test_next_request_waits_for_rendered_error_and_enabled_button(self):
+        app = SimpleNamespace(settings=SimpleNamespace(values={'visual_mode': '2d'}),
+                              state=SimpleNamespace(character='usagi'), generation=0, thread=None,
+                              chat_status='idle', chat_error='', chat_reply='', chat_prompt='',
+                              memories={'usagi': Mock()})
+        trial = object.__new__(Trial)
+        trial.view = SimpleNamespace(app=app)
+        trial.config = {'text_chat': {'timeout': 1}}
+        trial.log = Mock()
+        dialog = Mock(closed=False)
+        widget = {'state': 'normal', 'text': '대화를 입력해 주세요.', 'notice': '대화'}
+        dialog.send_button.cget.side_effect = lambda _: widget['state']
+        dialog.output.get.side_effect = lambda *args: widget['text']
+        dialog.notice.cget.side_effect = lambda _: widget['notice']
+        dialog.input.insert.side_effect = lambda _at, prompt: setattr(app, 'chat_prompt', prompt)
+
+        def invoke():
+            self.assertEqual(widget['state'], 'normal')
+            app.generation += 1
+            app.chat_status = 'thinking'
+            app.chat_error = ''
+            widget.update(state='disabled', notice='응답을 기다리는 중')
+
+        def pump(_seconds, ready):
+            self.assertEqual(app.chat_status, 'thinking')
+            self.assertFalse(ready())
+            if app.generation == 1:
+                app.chat_status, app.chat_error = 'error', 'Usagi format error'
+                rendered = '요청 실패\nUsagi format error'
+            else:
+                app.chat_status, app.chat_reply = 'ready', '야하! (완료했어!)'
+                rendered = app.chat_prompt + '\n' + app.chat_reply
+            self.assertFalse(ready(), 'a terminal worker state is not widget feedback')
+            widget['state'] = 'normal'
+            self.assertFalse(ready(), 'an enabled button alone does not reflect this request')
+            widget.update(text=rendered, notice='대화')
+            return ready()
+
+        dialog.send_button.invoke.side_effect = invoke
+        trial.pump = pump
+        self.assertFalse(trial.send(dialog, '첫 요청'))
+        first = trial.log.call_args.kwargs
+        self.assertEqual(first['status'], 'error')
+        self.assertEqual(first['error'], 'Usagi format error')
+        self.assertIsNotNone(first['terminal_widget_s'])
+        self.assertTrue(trial.send(dialog, '다음 요청'))
+        self.assertEqual(dialog.send_button.invoke.call_count, 2)
+        self.assertEqual(trial.log.call_args.kwargs['status'], 'ready')
+
+    def test_cancelled_widget_requires_own_terminal_text(self):
+        app = SimpleNamespace(chat_status='cancelled')
+        dialog = Mock(closed=False)
+        dialog.send_button.cget.return_value = 'normal'
+        self.assertFalse(terminal_visible(app, dialog, '사용자: 취소 뒤 답변을 보여 줘'))
+        self.assertTrue(terminal_visible(app, dialog, '요청을 취소했습니다.'))
+        dialog.send_button.cget.return_value = 'disabled'
+        self.assertFalse(terminal_visible(app, dialog, '요청을 취소했습니다.'))

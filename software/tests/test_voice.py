@@ -13,6 +13,7 @@ from concurrent.futures import CancelledError
 from unittest.mock import Mock, patch
 import wave
 
+from pocket_pi.persona_speech import USAGI_REPLY_GRAMMAR
 from pocket_pi.voice import (CancelToken, CommandRunner, CommandTTS, LocalLLM,
                              VoiceError, VoicePipeline, VoiceWorker, WhisperASR)
 
@@ -212,6 +213,25 @@ while not pathlib.Path(sys.argv[2]).exists():
         self.assertFalse(json.loads(request[2])["stream"])
         self.assertEqual(json.loads(request[2])["messages"][0]["content"], "custom persona")
         connection.close.assert_called_once()
+
+    def test_only_explicit_local_usagi_gets_response_grammar(self):
+        reply = "야하! (백엔드가 생성한 답변이야.)"
+        for character in (None, "usagi", "chiikawa", "speaki", "hachiware", "kurimanju"):
+            with self.subTest(character=character):
+                response = Mock(status=200)
+                response.read.return_value = json.dumps({
+                    "choices": [{"finish_reason": "stop", "message": {"content": reply}}],
+                }).encode()
+                connection = Mock()
+                connection.getresponse.return_value = response
+                client = LocalLLM(connection_factory=Mock(return_value=connection), character=character)
+                self.assertEqual(client.reply("안녕", CancelToken()), reply)
+                payload = json.loads(connection.request.call_args.args[2])
+                if character == "usagi":
+                    self.assertEqual(payload["grammar"], USAGI_REPLY_GRAMMAR)
+                else:
+                    self.assertNotIn("grammar", payload)
+                self.assertFalse(payload["stream"])
 
     def test_llm_rejects_redirect(self):
         connection = Mock()
