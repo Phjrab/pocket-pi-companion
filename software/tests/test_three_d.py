@@ -1,3 +1,4 @@
+import gc
 import http.client
 import http.server
 import json
@@ -8,6 +9,7 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch, Mock
+from weakref import ref
 
 from pocket_pi.three_d import ThreeDView, assets, handler_for, CHARACTERS, VENDOR, X11, visual_snapshot
 
@@ -62,6 +64,95 @@ class ThreeDTests(unittest.TestCase):
                 self.assertEqual(visual_snapshot({'character': retired})['character'], 'chiikawa')
             (root/'usagi.glb').unlink();(root/'usagi.glb').symlink_to(Path(__file__).resolve())
             with self.assertRaises(ValueError): assets(root)
+
+    def test_released_server_drops_route_assets_without_waiting_for_gc(self):
+        class RouteMap(dict):
+            pass
+
+        def closed_host_refs():
+            view = ThreeDView(None, None, lambda *_: None)
+            routes = RouteMap({'': ('text/html', b'reviewed asset')})
+            factory = handler_for(view, routes, 'fixture-token')
+            with http.server.ThreadingHTTPServer(('127.0.0.1', 0), factory, bind_and_activate=False):
+                return ref(view), ref(routes), ref(factory)
+
+        gc.collect()
+        view, routes, factory = closed_host_refs()
+        self.assertIsNone(routes(), 'retired HTTP host still owns its asset table')
+        self.assertIsNone(view(), 'retired HTTP host still owns the browser view')
+        self.assertIsNone(factory())
+
+    def test_http_request_in_flight_across_view_close(self):
+        class RouteMap(dict):
+            pass
+
+        entered, resume = threading.Event(), threading.Event()
+        workers = set()
+        workers_lock = threading.Lock()
+
+        class View(ThreeDView):
+            def _resolve_route(self, method, route, query):
+                with workers_lock:
+                    workers.add(threading.current_thread())
+                    if len(workers) == 3:
+                        entered.set()
+                resume.wait(5)
+                return super()._resolve_route(method, route, query)
+
+        view = View(None, None, lambda *_: None)
+        routes = RouteMap({'asset': ('text/plain', b'reviewed asset')})
+        route_ref = ref(routes)
+        server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler_for(view, routes, 'fixture'))
+        del routes
+        view._server = server
+        serve = threading.Thread(target=server.serve_forever, kwargs={'poll_interval': .01})
+        serve.start()
+        port = server.server_port
+
+        def request(method, route, data=None):
+            connection = http.client.HTTPConnection('127.0.0.1', port, timeout=5)
+            try:
+                connection.request(method, '/fixture/' + route, body=data,
+                                   headers={'Origin': f'http://127.0.0.1:{port}'})
+                response = connection.getresponse()
+                return response.status, response.read()
+            finally:
+                connection.close()
+
+        def run_request(route, result):
+            method, body = requests[route]
+            result[route] = request(method, route, body)
+
+        requests = {'asset': ('GET', None), 'status': ('POST', '{"status":"ready"}'),
+                    'event': ('POST', '{"type":"menu"}')}
+        result = {}
+        clients = [threading.Thread(target=run_request, args=(route, result)) for route in requests]
+        for client in clients:
+            client.start()
+        try:
+            self.assertTrue(entered.wait(3))
+            view.close()
+            self.assertTrue(view._cleanup_done.wait(3))
+            self.assertIsNone(view._server)
+            with self.assertRaises(ConnectionRefusedError):
+                request('GET', 'asset')
+            serve.join(3)
+            del server, serve
+            self.assertIsNotNone(route_ref(), 'accepted request still needs the route bytes')
+        finally:
+            view.close()
+            resume.set()
+            for client in clients:
+                client.join(5)
+        self.assertEqual(result['asset'], (200, b'reviewed asset'))
+        self.assertEqual(result['status'][0], 410)
+        self.assertEqual(result['event'][0], 409)
+        self.assertFalse(view._web_ready)
+        self.assertTrue(view._events.empty())
+        for worker in workers:
+            worker.join(3)
+            self.assertFalse(worker.is_alive())
+        self.assertIsNone(route_ref())
 
     def test_http_boundary_and_main_thread_callback(self):
         events=[]; view=ThreeDView(None,None,lambda *args:events.append((threading.get_ident(),args)))

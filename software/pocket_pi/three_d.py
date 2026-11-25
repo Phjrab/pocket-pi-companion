@@ -1,6 +1,7 @@
 """Optional X11 Chromium child view. All Tk/Xlib work occurs in poll() on Tk's thread."""
 import ctypes
 import ctypes.util
+from functools import partial
 import http.server
 import json
 import math
@@ -114,68 +115,77 @@ def validate_diagnostics(value):
     return result
 
 
-def handler_for(view, routes, token):
-    class Handler(http.server.BaseHTTPRequestHandler):
-        def log_message(self, *args): pass
-        def route(self):
-            if self.headers.get('Host') != '127.0.0.1:' + str(self.server.server_port): return None
-            origin = self.headers.get('Origin')
-            if origin not in (None, 'http://127.0.0.1:' + str(self.server.server_port)): return None
-            path = urlsplit(self.path)
-            prefix = '/' + token + '/'
-            if path.scheme or path.netloc or path.fragment or not path.path.startswith(prefix): return None
-            route = path.path[len(prefix):]
-            return view._resolve_route(self.command, route, path.query)
-        def send_data(self, code, content, kind='application/json'):
-            self.send_response(code); self.send_header('Content-Type', kind)
-            self.send_header('Content-Length', str(len(content))); self.send_header('Cache-Control', 'no-store')
-            self.send_header('X-Content-Type-Options', 'nosniff')
-            self.send_header('Referrer-Policy', 'no-referrer')
-            self.send_header('Content-Security-Policy', view._csp(self.route()))
-            self.end_headers(); self.wfile.write(content)
-        def do_GET(self):
-            route = self.route()
-            if route == 'state':
-                with view._lock: data = json.dumps(view._snapshot).encode()
-                return self.send_data(200, data)
-            if route in routes:
-                kind, data = routes[route]; return self.send_data(200, data, kind)
-            self.send_error(404)
-        def do_POST(self):
-            route = self.route()
-            if route not in ('event', 'status') or self.headers.get('Origin') != 'http://127.0.0.1:' + str(self.server.server_port):
-                return self.send_error(403)
-            try:
-                n = int(self.headers.get('Content-Length', '0'))
-                if not 0 < n <= 1024: raise ValueError()
-                data = json.loads(self.rfile.read(n))
-                if not isinstance(data, dict): raise ValueError()
-                if route == 'event':
-                    name = data.get('type')
-                    if name not in ('pointer_down', 'pointer_move', 'pointer_up', 'cancel', *KEY_EVENTS): raise ValueError()
-                    if name.startswith('pointer_'):
-                        x, y = data.get('x'), data.get('y')
-                        if type(x) not in (int, float) or type(y) not in (int, float) or not math.isfinite(x) or not math.isfinite(y) or not (0 <= x < 320 and 0 <= y < 240): raise ValueError()
-                        event = (name, (int(x), int(y)))
-                    else: event = (name, None)
-                    if not view._queue_event(event, data): return self.send_error(409)
-                else:
-                    if data.get('status') not in ('ready', 'error'): raise ValueError()
-                    diagnostic = view._validate_diagnostics(data['diagnostics']) if 'diagnostics' in data else None
-                    if diagnostic is not None and data['status'] != 'ready': raise ValueError()
-                    with view._lock:
-                        if view._cancel.is_set(): return self.send_error(410)
-                        if not view._status_current(data): return self.send_error(409)
-                        if data['status'] == 'ready':
-                            view._web_ready = True
-                            if diagnostic is not None and view._snapshot.get('active') and not view._snapshot.get('cleaning') and view._diagnostic_matches(diagnostic):
-                                view._diagnostics = diagnostic
-                                view._diagnostics_at = time.monotonic()
-                        else: view.error = view.view_label + ': ' + str(data.get('message', 'unknown error'))[:300]
-            except (ValueError, TypeError, json.JSONDecodeError, queue.Full): return self.send_error(400)
-            self.send_data(200, b'{}')
-    return Handler
+class _BrowserRequestHandler(http.server.BaseHTTPRequestHandler):
+    def __init__(self, request, client_address, server, *, view, routes, token):
+        self.view, self.routes, self.token = view, routes, token
+        super().__init__(request, client_address, server)
 
+    def log_message(self, *args): pass
+    def route(self):
+        if self.headers.get('Host') != '127.0.0.1:' + str(self.server.server_port): return None
+        origin = self.headers.get('Origin')
+        if origin not in (None, 'http://127.0.0.1:' + str(self.server.server_port)): return None
+        path = urlsplit(self.path)
+        prefix = '/' + self.token + '/'
+        if path.scheme or path.netloc or path.fragment or not path.path.startswith(prefix): return None
+        route = path.path[len(prefix):]
+        return self.view._resolve_route(self.command, route, path.query)
+    def send_data(self, code, content, kind='application/json'):
+        self.send_response(code); self.send_header('Content-Type', kind)
+        self.send_header('Content-Length', str(len(content))); self.send_header('Cache-Control', 'no-store')
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        self.send_header('Referrer-Policy', 'no-referrer')
+        self.send_header('Content-Security-Policy', self.view._csp(self.route()))
+        self.end_headers(); self.wfile.write(content)
+    def do_GET(self):
+        view, routes = self.view, self.routes
+        route = self.route()
+        if route == 'state':
+            with view._lock: data = json.dumps(view._snapshot).encode()
+            return self.send_data(200, data)
+        if route in routes:
+            kind, data = routes[route]; return self.send_data(200, data, kind)
+        self.send_error(404)
+    def do_POST(self):
+        view = self.view
+        route = self.route()
+        if route not in ('event', 'status') or self.headers.get('Origin') != 'http://127.0.0.1:' + str(self.server.server_port):
+            return self.send_error(403)
+        try:
+            n = int(self.headers.get('Content-Length', '0'))
+            if not 0 < n <= 1024: raise ValueError()
+            data = json.loads(self.rfile.read(n))
+            if not isinstance(data, dict): raise ValueError()
+            if route == 'event':
+                name = data.get('type')
+                if name not in ('pointer_down', 'pointer_move', 'pointer_up', 'cancel', *KEY_EVENTS): raise ValueError()
+                if name.startswith('pointer_'):
+                    x, y = data.get('x'), data.get('y')
+                    if type(x) not in (int, float) or type(y) not in (int, float) or not math.isfinite(x) or not math.isfinite(y) or not (0 <= x < 320 and 0 <= y < 240): raise ValueError()
+                    event = (name, (int(x), int(y)))
+                else: event = (name, None)
+                if not view._queue_event(event, data): return self.send_error(409)
+            else:
+                if data.get('status') not in ('ready', 'error'): raise ValueError()
+                diagnostic = view._validate_diagnostics(data['diagnostics']) if 'diagnostics' in data else None
+                if diagnostic is not None and data['status'] != 'ready': raise ValueError()
+                with view._lock:
+                    if view._cancel.is_set(): return self.send_error(410)
+                    if not view._status_current(data): return self.send_error(409)
+                    if data['status'] == 'ready':
+                        view._web_ready = True
+                        if diagnostic is not None and view._snapshot.get('active') and not view._snapshot.get('cleaning') and view._diagnostic_matches(diagnostic):
+                            view._diagnostics = diagnostic
+                            view._diagnostics_at = time.monotonic()
+                    else: view.error = view.view_label + ': ' + str(data.get('message', 'unknown error'))[:300]
+        except (ValueError, TypeError, json.JSONDecodeError, queue.Full): return self.send_error(400)
+        self.send_data(200, b'{}')
+
+
+def handler_for(view, routes, token):
+    # A new handler class per server keeps its closure (and route bytes)
+    # alive in a class cycle after shutdown. Bind state to a factory instead.
+    return partial(_BrowserRequestHandler, view=view, routes=routes, token=token)
 
 class WindowAttributes(ctypes.Structure):
     _fields_ = [('x',ctypes.c_int),('y',ctypes.c_int),('width',ctypes.c_int),('height',ctypes.c_int),
@@ -295,7 +305,9 @@ class X11:
             errors.append((display, error.resourceid, error.request_code, error.error_code))
             return 0
         callback = callback_type(record_error)
-        previous = self.x.XSetErrorHandler(ctypes.cast(callback, ctypes.c_void_p))
+        # The c_void_p argument accepts the callback directly. Explicitly casting
+        # it makes ctypes retain the callback in its own keepalive dictionary.
+        previous = self.x.XSetErrorHandler(callback)
         try:
             try:
                 result = fn(*args)
