@@ -180,6 +180,10 @@ class PersonaValidationTests(unittest.TestCase):
         for character in CHARACTERS:
             prompt = self.personas[character]['system_prompt']
             with self.subTest(character=character):
-                for required in ('제공되지 않은', '센서', '실행', '기억', '꾸미지', '모르면 인정'):
+                for required in ('conversation text only', 'cannot see, hear, inspect or control',
+                                 'no trusted device data or action log', 'cannot check',
+                                 'only what the user actually shared earlier'):
                     self.assertIn(required, prompt)
-        self.assertIn('야하·우라만', self.personas['usagi']['system_prompt'])
+        usagi = self.personas['usagi']['system_prompt']
+        self.assertIn('made from 야하 or 우라', usagi)
+        self.assertIn('one pair of parentheses', usagi)
