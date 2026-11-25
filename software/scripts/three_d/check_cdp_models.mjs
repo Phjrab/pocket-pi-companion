@@ -21,7 +21,7 @@ try{
     const shot=await send('Page.captureScreenshot',{format:'png',clip,captureBeyondViewport:false});
     await fs.writeFile(output+'/'+name+'.png',Buffer.from(shot.data,'base64'));
   };
-  for(const character of ['chiikawa','usagi','speaki','hachiware','kurimanju']){
+  for(const character of ['chiikawa','hachiware','usagi']){
     await evaluate(`(()=>{const s=document.getElementById('character');s.value=${JSON.stringify(character)};s.dispatchEvent(new Event('change'))})()`);
     let loaded=false;
     for(let i=0;i<100;i++){
@@ -44,7 +44,7 @@ try{
       records.push({character,morph,samples:[character+'-morph-'+morph+'-0.png',character+'-morph-'+morph+'-1.png']});
     }
   }
-  await fs.writeFile(output+'/result.json',JSON.stringify({status:errors.length?'failed':'captured',scope:'30 clip pairs + 15 morph pairs; pixel/visual interpretation required',records,exceptions:errors},null,2)+'\n');
+  await fs.writeFile(output+'/result.json',JSON.stringify({status:errors.length?'failed':'captured',scope:'18 clip pairs + 9 morph pairs; pixel/visual interpretation required',records,exceptions:errors},null,2)+'\n');
   console.log(JSON.stringify({pairs:records.length,exceptions:errors.length}));
   if(errors.length)process.exitCode=1;
 }finally{for(const p of pending.values())clearTimeout(p.timer);ws.close()}

@@ -430,7 +430,7 @@ def main(argv=None):
     parser.add_argument('--ascii-cache', type=Path)
     parser.add_argument('--output', type=Path, required=True, help='New directory for private evidence')
     parser.add_argument('--mode', choices=('2d', 'ascii', '3d'), default='2d')
-    parser.add_argument('--character', choices=('chiikawa','usagi','speaki','hachiware','kurimanju'),
+    parser.add_argument('--character', choices=('chiikawa','hachiware','usagi'),
                         default='chiikawa')
     parser.add_argument('--sizes', nargs='+', type=window_size, default=[(1280,800), (960,720), (800,600)])
     parser.add_argument('--osk', action='store_true', help='Open the session OS keyboard in the first chat stage')

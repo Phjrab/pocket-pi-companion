@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from '/vendor/GLTFLoader.js';
 
 const $ = id => document.getElementById(id);
-const characters = ['chiikawa', 'usagi', 'speaki', 'hachiware', 'kurimanju'];
+const characters = ['chiikawa', 'hachiware', 'usagi'];
 const renderer = new THREE.WebGLRenderer({antialias: false, powerPreference: 'low-power'});
 renderer.setPixelRatio(1);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -130,7 +130,7 @@ window.startBenchmark = async () => {
           memory: {...renderer.info.memory}, programs: renderer.info.programs?.length}, environment: environment()});
       publish();
     }
-    if (!run.cancelled) {window.benchmarkResults.status = 'complete'; status('5종 측정 완료');}
+    if (!run.cancelled) {window.benchmarkResults.status = 'complete'; status('3종 측정 완료');}
   } catch (e) {
     window.benchmarkResults.status = 'invalid';
     window.benchmarkResults.invalidReason ||= e.message;
@@ -176,7 +176,7 @@ function animate(now) {
   if (now-p.start >= p.duration) {phase = null; p.resolve(p);}
 }
 requestAnimationFrame(animate);
-try {await loadCharacter($('character').value); window.benchmarkReady = true; status('준비 완료 · 자동 측정 약 90초');}
+try {await loadCharacter($('character').value); window.benchmarkReady = true; status('준비 완료 · 자동 측정 약 54초');}
 catch (e) {status('초기화 실패: ' + e.message);}
 publish();
 
