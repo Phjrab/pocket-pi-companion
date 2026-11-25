@@ -7,27 +7,37 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from pocket_pi.reference_view import EXPORT_PAGE, ReferenceView, STAGE_PATH
+from pocket_pi.reference_view import ReferenceView, STAGE_PATH
 from pocket_pi.three_d import handler_for
 
 
 class ReferenceViewTests(unittest.TestCase):
     def test_routes_reuse_a5_asset_loader_and_local_bridge(self):
-        route_map = {STAGE_PATH + 'index.html': ('text/html', b'<body></body>'),
-                     STAGE_PATH + 'stage.js': ('text/javascript', b'wrapper'),
-                     'unused.zip': ('application/zip', b'private'),
-                     EXPORT_PAGE: ('text/html', b'creator export')}
-        loader = Mock(return_value=route_map)
-        view = ReferenceView(None, '/private/stage-original', lambda *_: None)
-        with patch.dict('sys.modules', {'pocket_pi.original_ascii': SimpleNamespace(reference_routes=loader)}):
-            routes = view._load_routes()
-        loader.assert_called_once_with('/private/stage-original')
-        bridge = STAGE_PATH + 'pocket-pi-bridge.js'
-        runtime = STAGE_PATH + 'pocket-pi-reference-runtime.js'
-        self.assertEqual(set(routes), {view.entry_route, STAGE_PATH + 'stage.js', EXPORT_PAGE, bridge, runtime})
-        self.assertIn(b'pocket-pi-reference-runtime.js', routes[view.entry_route][1])
-        self.assertEqual(routes[EXPORT_PAGE][1], b'creator export')
-        self.assertIn(b'createReferenceBridge', routes[bridge][1])
+        for character in ('chiikawa', 'hachiware', 'usagi'):
+            with self.subTest(character=character):
+                view = ReferenceView(None, '/private/stage-original', lambda *_: None, character=character)
+                route_map = {view.entry_route: ('text/html', b'<body></body>'),
+                             STAGE_PATH + 'stage.js': ('text/javascript', b'wrapper'),
+                             'unused.zip': ('application/zip', b'private'),
+                             view.export_page: ('text/html', b'creator export')}
+                loader = Mock(return_value=route_map)
+                with patch.dict('sys.modules', {'pocket_pi.original_ascii': SimpleNamespace(reference_routes=loader)}):
+                    routes = view._load_routes()
+                loader.assert_called_once_with('/private/stage-original', character=character)
+                bridge = STAGE_PATH + 'pocket-pi-bridge.js'
+                runtime = STAGE_PATH + 'pocket-pi-reference-runtime.js'
+                self.assertEqual(set(routes), {view.entry_route, STAGE_PATH + 'stage.js', view.export_page, bridge, runtime})
+                self.assertIn(f'data-pocket-pi-character="{character}"'.encode(), routes[view.entry_route][1])
+                self.assertEqual(routes[view.export_page][1], b'creator export')
+                self.assertIn(b'createReferenceBridge', routes[bridge][1])
+                other = 'usagi' if character != 'usagi' else 'chiikawa'
+                with self.assertRaisesRegex(ValueError, 'replace the current browser view'):
+                    view._visual_snapshot({'character':other})
+                self.assertEqual(view._visual_snapshot({'character':character})['character'], character)
+                self.assertIsNone(view._resolve_route('GET', f'reference/{other}/index.html', 'export'))
+        for character in ('speaki', 'kurimanju'):
+            with self.assertRaisesRegex(ValueError, 'Unsupported original ASCII character'):
+                ReferenceView(None, None, lambda *_: None, character=character)
 
     def test_local_token_state_status_and_stale_input(self):
         calls = []
@@ -39,7 +49,7 @@ class ReferenceViewTests(unittest.TestCase):
         view._x = Mock()
         snapshot = {'character': 'chiikawa', 'presentation': 'companion', 'mood': 'speak',
                     'active': True, 'animation': True, 'message': 'private', 'action': 'hop', 'action_id': 2}
-        server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler_for(view, {EXPORT_PAGE: ('text/html', b'reviewed original')}, 'fixture'))
+        server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler_for(view, {view.export_page: ('text/html', b'reviewed original')}, 'fixture'))
         loop = threading.Thread(target=server.serve_forever, daemon=True)
         loop.start()
         origin = f'http://127.0.0.1:{server.server_port}'
@@ -59,9 +69,9 @@ class ReferenceViewTests(unittest.TestCase):
             self.assertEqual(request('GET', '/unrelated/state')[0], 404)
             self.assertEqual(request('GET', '/fixture/reference-manifest.json')[0], 404)
             self.assertEqual(request('GET', '/fixture/state')[0], 404)
-            self.assertEqual(request('GET', '/fixture/' + EXPORT_PAGE)[0], 404)
-            self.assertEqual(request('GET', '/fixture/' + EXPORT_PAGE + '?export=1')[0], 404)
-            status, body, csp = request('GET', '/fixture/' + EXPORT_PAGE + '?export')
+            self.assertEqual(request('GET', '/fixture/' + view.export_page)[0], 404)
+            self.assertEqual(request('GET', '/fixture/' + view.export_page + '?export=1')[0], 404)
+            status, body, csp = request('GET', '/fixture/' + view.export_page + '?export')
             self.assertEqual((status, body), (200, b'reviewed original'))
             self.assertIn("frame-ancestors 'self'", csp)
             self.assertNotIn('connect-src', csp)

@@ -13,7 +13,8 @@ const RANGES = new Map([
 function initialize() {
   const canvas = document.getElementById('reference-art');
   const stage = window.pocketReferenceStage;
-  const bridge = createReferenceBridge(canvas, {onState: apply});
+  const character = document.querySelector('script[data-pocket-pi-character]').dataset.pocketPiCharacter;
+  const bridge = createReferenceBridge(canvas, {character, onState: apply});
   let desired = null, key = null, start = 0, pausedAt = null;
   let frame = null, lastIndex = null, actionKey = null, completedAction = null;
 
@@ -85,6 +86,9 @@ function initialize() {
     await stage.ready;
     const previous = desired;
     if (!previous) {
+      if (stage.diagnostics().character !== character) {
+        throw Error('Original ASCII stage selected a different character');
+      }
       // Prepare the first requested pose even while Chromium is unmapped.
       // The bridge sends the readiness message only after this returns.
       stage.renderFrame(track(snapshot)[1]);

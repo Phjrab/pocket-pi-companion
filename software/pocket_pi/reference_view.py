@@ -4,11 +4,10 @@ from pathlib import Path
 import queue
 import secrets
 
-from .three_d import EmbeddedBrowserView
+from .three_d import CHARACTERS, EmbeddedBrowserView
 
 
 STAGE_PATH = 'reference-stage/'
-EXPORT_PAGE = 'reference/chiikawa/index.html'
 MOODS = {
     'idle': 'idle', 'touch': 'touch', 'pet': 'touch', 'listen': 'listen',
     'think': 'think', 'speak': 'talk', 'talk': 'talk', 'sleep': 'sleep', 'error': 'error',
@@ -25,7 +24,7 @@ def validate_reference_diagnostics(value):
                 'animation', 'visible', 'renderSize', 'frameTiming'}
     if not isinstance(value, dict) or value.keys() != required:
         raise ValueError('Invalid reference diagnostics fields')
-    if (value['character'] != 'chiikawa' or value['presentation'] not in PRESENTATIONS
+    if (value['character'] not in CHARACTERS or value['presentation'] not in PRESENTATIONS
             or value['mood'] not in MOODS.values()):
         raise ValueError('Invalid reference diagnostics state')
     if (type(value['frames']) is not int or not 0 <= value['frames'] < 2**53
@@ -64,15 +63,19 @@ class ReferenceView(EmbeddedBrowserView):
     )
     _validate_diagnostics = staticmethod(validate_reference_diagnostics)
 
-    def __init__(self, parent, asset_root, on_event):
+    def __init__(self, parent, asset_root, on_event, *, character='chiikawa'):
+        if character not in CHARACTERS:
+            raise ValueError('Unsupported original ASCII character')
         super().__init__(parent, asset_root, on_event)
+        self.character = character
+        self.export_page = f'reference/{character}/index.html'
         self.generation = secrets.token_hex(16)
 
     def _load_routes(self):
         # Source identity and package staging are owned by original_ascii.
         from .original_ascii import reference_routes
-        staged = reference_routes(self.asset_root)
-        routes = {name: staged[name] for name in (self.entry_route, STAGE_PATH + 'stage.js', EXPORT_PAGE)}
+        staged = reference_routes(self.asset_root, character=self.character)
+        routes = {name: staged[name] for name in (self.entry_route, STAGE_PATH + 'stage.js', self.export_page)}
         web = Path(__file__).with_name('three_d_web')
         for filename, route in (('reference_bridge.js', 'pocket-pi-bridge.js'),
                                 ('reference_runtime.js', 'pocket-pi-reference-runtime.js')):
@@ -82,12 +85,13 @@ class ReferenceView(EmbeddedBrowserView):
         # returned by A5 remain byte-for-byte identical to the reviewed ZIP.
         if wrapper.count(b'</body>') != 1:
             raise ValueError('Invalid original ASCII stage wrapper')
-        script = b'<script type="module" src="./pocket-pi-reference-runtime.js"></script>'
+        script = (f'<script type="module" data-pocket-pi-character="{self.character}" '
+                  'src="./pocket-pi-reference-runtime.js"></script>').encode('ascii')
         routes[self.entry_route] = (kind, wrapper.replace(b'</body>', script + b'</body>'))
         return routes
 
     def _resolve_route(self, method, route, query):
-        if route == EXPORT_PAGE:
+        if route == self.export_page:
             return route if method == 'GET' and query == 'export' else None
         if query or route in ('state', 'event', 'status'):
             return None
@@ -96,13 +100,13 @@ class ReferenceView(EmbeddedBrowserView):
         return route
 
     def _csp(self, route):
-        if route == EXPORT_PAGE:
+        if route == self.export_page:
             return self.export_security_policy
         return self.content_security_policy
 
     def _visual_snapshot(self, snapshot):
-        if snapshot.get('character') != 'chiikawa':
-            raise ValueError('Original ASCII is currently available only for Chiikawa')
+        if snapshot.get('character') != self.character:
+            raise ValueError('Original ASCII character changed; replace the current browser view')
         presentation = snapshot.get('presentation', 'companion')
         if presentation not in PRESENTATIONS:
             raise ValueError('Unknown original ASCII presentation')
@@ -112,7 +116,7 @@ class ReferenceView(EmbeddedBrowserView):
         if action not in ('blink', 'touch', 'wave', 'hop', 'turn') or not _finite_number(action_id, 2**53-1):
             action = action_id = None
         return {
-            'character': 'chiikawa', 'generation': self.generation, 'presentation': presentation, 'mood': mood,
+            'character': self.character, 'generation': self.generation, 'presentation': presentation, 'mood': mood,
             'action': action, 'actionId': action_id, 'animation': bool(snapshot.get('animation')),
             'active': bool(snapshot.get('active')) and not snapshot.get('cleaning'),
             'cleaning': bool(snapshot.get('cleaning')),
