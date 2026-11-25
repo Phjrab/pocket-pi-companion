@@ -240,7 +240,10 @@ class Frames:
             if count == prior_count:
                 return
             if count > prior_count and stamp > prior_stamp:
-                self.web_windows.append({'frames': count - prior_count, 'window_ms': 1000 * (stamp - prior_stamp)})
+                window = {'frames': count - prior_count, 'window_ms': 1000 * (stamp - prior_stamp)}
+                if diag.get('frameTiming'):
+                    window['completion_gap_ms'] = dict(diag['frameTiming'])
+                self.web_windows.append(window)
         self.web_previous = stamp, count
 
     def report(self):
@@ -280,7 +283,8 @@ class Trial:
                   chat_store=self.store)
         try:
             self.view = TkDisplay(app, size=(1280, 800), title='Pocket Pi synthetic dialogue soak',
-                                  three_d_assets=self.args.three_d_assets)
+                                  fullscreen=True, three_d_assets=self.args.three_d_assets,
+                                  original_ascii_assets=getattr(self.args, 'original_ascii_assets', None))
         except BaseException:
             app.close()
             raise
@@ -304,7 +308,7 @@ class Trial:
 
     def observe(self):
         view = self.view
-        browser = view.three_d
+        browser = view.three_d or view.original_ascii
         process = getattr(browser, '_process', None)
         if process is not None and process not in self.browsers:
             self.browsers.append(process)
@@ -314,7 +318,7 @@ class Trial:
         if self.frames is not None:
             if self.app.settings.values.get('visual_mode') != phase['mode']:
                 raise RuntimeError(view.visual_notice or 'Visual mode changed during a measured phase')
-            if phase['mode'] == '3d':
+            if browser:
                 self.frames.browser(browser, time.monotonic())
 
     def pump(self, seconds, until=None):
@@ -358,12 +362,13 @@ class Trial:
             if self.app.settings.values.get('visual_mode') == mode:
                 break
             self.view.toggle_visual_mode()
-        if mode == '3d':
+        native_reference = self.view.reference_target()
+        if mode == '3d' or native_reference:
             def visible():
-                browser = self.view.three_d
+                browser = self.view.original_ascii if native_reference else self.view.three_d
                 diag = browser.diagnostics if browser is not None and browser.ready else None
                 if self.app.settings.values.get('visual_mode') != mode:
-                    raise RuntimeError(self.view.visual_notice or '3D fell back to another mode')
+                    raise RuntimeError(self.view.visual_notice or 'Browser fell back to another mode')
                 return bool(diag and diag.get('character') == character and diag.get('visible'))
             if not self.pump(15, visible):
                 raise RuntimeError('No visible browser render diagnostics for selected character')
@@ -371,11 +376,11 @@ class Trial:
             self.pump(.2)
         if self.app.settings.values.get('visual_mode') != mode or self.app.state.character != character:
             raise RuntimeError('Product mode or character differs from the requested selection')
-        if mode == 'ascii':
+        if mode == 'ascii' and not native_reference:
             cache = self.app.renderer.ascii_cache
             if cache is None or not cache.has_idle(character):
                 raise RuntimeError('ASCII idle asset is unavailable for ' + character)
-        self.log('selected', mode=mode, character=character)
+        self.log('selected', mode=mode, character=character, original_web=native_reference)
 
     def send(self, dialog, prompt, *, cancel=False):
         app = self.app
@@ -448,10 +453,21 @@ class Trial:
 
     def exercise(self, mode, character):
         self.switch(mode, character)
-        self.view.open_chat()
-        dialog = self.view.chat_dialog
         with self.phase('idle', mode):
             self.pump(3 if self.args.profile == 'smoke' else 12)
+        with self.phase('stage_llm', mode):
+            # Measure the exposed stage while the normal app worker is generating.
+            start = time.monotonic()
+            if not self.app.submit_text('한국어로 짧게 인사해 줘.'):
+                raise RuntimeError('Visible-stage local submission was rejected')
+            complete = self.pump(self.config['text_chat']['timeout'] + 5,
+                                 lambda: self.app.chat_status != 'thinking' and not self.app.thread.is_alive())
+            self.log('visible_stage_request', character=character, mode=mode, status=self.app.chat_status,
+                     elapsed_s=time.monotonic() - start, completed=complete)
+            if not complete or self.app.chat_status != 'ready':
+                self.failed_requests += 1
+        self.view.open_chat()
+        dialog = self.view.chat_dialog
         for index, prompt in enumerate(QUESTIONS):
             with self.phase(('llm', 'llm_cancel', 'llm_retry')[index], mode):
                 if not self.send(dialog, prompt, cancel=index == 1):
@@ -502,7 +518,7 @@ def main(argv=None):
     parser.add_argument('--source-commit', help='40-digit SHA when SOURCE_COMMIT is absent')
     parser.add_argument('--modes', choices=MODES, nargs='+', default=MODES)
     parser.add_argument('--mock', action='store_true', help='Use a local synthetic HTTP fixture for the short smoke')
-    for flag in ('assets', 'ascii-cache', 'three-d-assets', 'server', 'model'):
+    for flag in ('assets', 'ascii-cache', 'three-d-assets', 'original-ascii-assets', 'server', 'model'):
         parser.add_argument('--' + flag, type=Path)
     args = parser.parse_args(argv)
     if args.mock and (args.profile != 'smoke' or args.server or args.model):
@@ -551,6 +567,8 @@ def main(argv=None):
             finally:
                 result['elapsed_s'] = time.monotonic() - trial.start
                 result['cycles'] = trial.cycles
+                target = PROFILES[args.profile]
+                result['duration_reached'] = result['elapsed_s'] >= target if target is not None else None
                 result['failed_requests'] = trial.failed_requests
                 done.set()
                 sampler.join()
