@@ -63,6 +63,18 @@ contribute to the pose. Python's existing diagnostic `clip` and
 For example, after Wave finishes, the request may remain Wave until expiry
 while the actual clip has already returned to Idle.
 
+`view.diagnostics.get('frameTiming')` exposes per-report WebGL render
+completion gaps in milliseconds. The dictionary has `count`, `p50Ms`,
+`p95Ms` and `maxMs`; it is null when there are no samples and absent for
+older viewers. The browser timestamps immediately after `renderer.render()`
+returns. These are browser-observed intervals, with GPU presentation timing
+outside the measurement. Reports are roughly one second apart and drain a
+ring of up to 120 intervals. A hidden view, resize or model replacement
+discards the pending ring and previous completion timestamp. A soak test
+can read each new diagnostic once using its existing report timestamp,
+record the count and percentiles per window, and take the largest window
+maximum. Window percentiles cannot be averaged into a phase percentile.
+
 ## Verification
 
 ```sh

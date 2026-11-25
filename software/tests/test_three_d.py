@@ -125,6 +125,21 @@ class ThreeDTests(unittest.TestCase):
             self.assertEqual(send({'status':'ready','diagnostics':{**valid,'url':'secret'}}),400)
             self.assertEqual(send({'status':'ready','diagnostics':{k:v for k,v in valid.items() if k!='fps'}}),400)
             self.assertEqual(send({'status':'error','diagnostics':valid}),400)
+            timing = {'count': 20, 'p50Ms': 34, 'p95Ms': 56, 'maxMs': 60}
+            with_timing = {**valid, 'frameTiming': timing}
+            self.assertEqual(send({'status':'ready','diagnostics':with_timing}),200)
+            public = view.diagnostics
+            self.assertEqual(public, with_timing)
+            public['frameTiming']['maxMs'] = 0
+            self.assertEqual(view.diagnostics, with_timing)
+            for bad in ({**timing, 'count': 121}, {**timing, 'count': True},
+                        {**timing, 'p50Ms': float('nan')}, {**timing, 'maxMs': float('inf')},
+                        {**timing, 'p95Ms': 20}, {**timing, 'url':'secret'}):
+                self.assertEqual(send({'status':'ready','diagnostics':{**valid, 'frameTiming':bad}}),400)
+                self.assertEqual(view.diagnostics, with_timing)
+            self.assertEqual(send({'status':'ready','diagnostics':{**valid, 'frameTiming':None}}),200)
+            self.assertIsNone(view.diagnostics['frameTiming'])
+            self.assertEqual(send({'status':'ready','diagnostics':valid}),200)
             wrong={**valid,'character':'chiikawa'}
             self.assertEqual(send({'status':'ready','diagnostics':wrong}),200)
             self.assertEqual(view.diagnostics,valid)
