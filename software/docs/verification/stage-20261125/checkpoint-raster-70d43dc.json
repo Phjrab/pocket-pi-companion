@@ -1,0 +1,111 @@
+{
+  "platform": "Linux-6.18.60+rpt-rpi-2712-aarch64-with-glibc2.41",
+  "python": "3.13.5",
+  "grid": [
+    135,
+    90
+  ],
+  "baked_fps": 16,
+  "viewport": [
+    768,
+    576
+  ],
+  "glb_sha256": "c152b9315aafc682dbfab7d3e8cc442fb2ce64ff4d34d81474536dd3a472bd71",
+  "font_sha256": "54bf827eb99404e8f430c330ad30f063334f637eba0109b6a18d4f566a8e9dd8",
+  "triangles": 8100,
+  "vertices_including_uv_splits": 4580,
+  "floor_world_y": 0.12024033069610596,
+  "floor_pixels": 243.0,
+  "pose_samples": {
+    "front": {
+      "state": "idle",
+      "sample": 0,
+      "seconds": 0.0,
+      "mesh_bbox_270px": [
+        53,
+        46,
+        217,
+        243
+      ]
+    },
+    "blink": {
+      "state": "idle",
+      "sample": 24,
+      "seconds": 1.5,
+      "mesh_bbox_270px": [
+        53,
+        46,
+        217,
+        243
+      ]
+    },
+    "touch": {
+      "state": "touch",
+      "sample": 16,
+      "seconds": 1.0,
+      "mesh_bbox_270px": [
+        50,
+        40,
+        219,
+        243
+      ]
+    },
+    "hop": {
+      "state": "hop",
+      "sample": 30,
+      "seconds": 1.875,
+      "mesh_bbox_270px": [
+        54,
+        31,
+        216,
+        227
+      ]
+    },
+    "side": {
+      "state": "turn",
+      "sample": 15,
+      "seconds": 0.9375,
+      "mesh_bbox_270px": [
+        54,
+        44,
+        216,
+        243
+      ]
+    },
+    "back": {
+      "state": "turn",
+      "sample": 24,
+      "seconds": 1.5,
+      "mesh_bbox_270px": [
+        53,
+        46,
+        217,
+        243
+      ]
+    }
+  },
+  "pixel_mismatch_count": 0,
+  "live_mesh_and_glyphs": {
+    "samples": 384,
+    "median_ms": 87.046,
+    "p95_ms": 89.752
+  },
+  "cold_cache_png": {
+    "samples": 384,
+    "median_ms": 3.866,
+    "p95_ms": 3.924
+  },
+  "warm_cache_png": {
+    "samples": 384,
+    "median_ms": 0.02,
+    "p95_ms": 0.022
+  },
+  "app_frame_from_cache": {
+    "samples": 384,
+    "median_ms": 20.518,
+    "p95_ms": 20.846
+  },
+  "unique_pngs": 253,
+  "png_bytes": 16648595,
+  "index_sha256": "ee91ee69642db08a4b0f1548f7149c8cdec715eed77a8b0562166541a3932172"
+}

@@ -1,10 +1,12 @@
 # Pocket Pi Companion
 
-A local-first Raspberry Pi companion prototype with original-source character images, voice integration interfaces and custom hardware.
+우사기, 치이카와, 스핔이, 하치와레, 쿠리만쥬와 함께하는 비공식 개인 팬메이드 앱입니다. HDMI 터치 화면에서 캐릭터와 대화하고, 반응을 고르거나 설정에서 2D·ASCII·3D 표시를 바꿀 수 있습니다.
 
 현재 개발 방향은 **라즈베리파이 5 + Raspberry Pi OS 64비트 + 외부 HDMI 디스플레이 + 빵판 회로**입니다. PCB 제작은 진행하지 않으며, 센서는 보유 부품 확인 후 선택적으로 연결합니다.
 
-시작: [HDMI·빵판 실행 안내](software/docs/HDMI_BREADBOARD.md). 기존 REV E PCB/SPI 자료는 과거 설계 기록으로 보존합니다.
+바탕화면의 **Pocket Pi**로 시작합니다. 로컬 모델을 기본으로 사용하며 외부 대화 제공자는 사용자가 키를 등록하고 직접 선택할 때 사용할 수 있습니다. 장치와 GPIO는 기본 비활성입니다. [실행 예제](software/README.md) · [HDMI·빵판 안내](software/docs/HDMI_BREADBOARD.md) · [11월 25일 후보의 검증 기록](software/docs/verification/STAGE_ACCEPTANCE_20261125.md)
+
+치이카와의 입체 ASCII는 로컬 GLB 원본에서 미리 만든 문자 프레임을 사용합니다. 나머지 네 캐릭터는 현재 2D 원본에서 만든 ASCII 캐시를 사용합니다. 일부 표정과 동작은 같은 클립을 공유합니다. [동작별 지원표](software/docs/verification/ACTION_ASSET_INTEGRATED_REVIEW_20261125.md)
 
 > **Engineering prototype, not a fabrication release.** CAD checks have passed for REV E, but physical fit, power, thermal behavior and Pi 5 full-duplex I2S are not verified. Do not manufacture or power modules solely on the basis of a zero-DRC result.
 
@@ -19,7 +21,7 @@ A local-first Raspberry Pi companion prototype with original-source character im
 | FreeCAD assembly | [native FCStd](hardware/rev-e/assembly/Companion_REV_E_CaseFree_DRAFT.FCStd) | Editable nominal/reference assembly |
 | Full STEP | [compressed STEP](hardware/rev-e/assembly/exports/Companion_REV_E_STEP_DRAFT.zip) | Extract before opening |
 | Hardware pin contract | [PINMAP.csv](hardware/rev-e/PINMAP.csv) | REV E source mapping |
-| Software | [MVP and quick start](software/README.md) | HDMI/optional-peripheral VM implementation; see latest verification report; actual Pi/audio/models unvalidated |
+| Software | [MVP and quick start](software/README.md) | External HDMI stage and local dialogue. See the dated software verification for measured device coverage |
 | Sourcing evidence | [docs/sourcing](docs/sourcing) | Dated evidence, not a live inventory promise |
 | Owner-authorized conversation archive | [docs/conversation](docs/conversation) | Historical decisions, not current engineering truth |
 | Superseded prototypes | [archive](archive) | Historical only; do not fabricate |

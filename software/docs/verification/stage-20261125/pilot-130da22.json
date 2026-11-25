@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "profile": "smoke",
+  "duration_target_s": null,
+  "modes": [
+    "2d",
+    "ascii",
+    "3d"
+  ],
+  "backend": "owned_local_model",
+  "platform": "linux",
+  "cycles": 1,
+  "elapsed_s": 61.88825984899995,
+  "errors": [],
+  "request_limits": {
+    "model": "local",
+    "timeout": 90,
+    "max_tokens": 96
+  },
+  "failed_requests": 0
+}

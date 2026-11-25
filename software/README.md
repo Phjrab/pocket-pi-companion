@@ -1,10 +1,31 @@
 # Pocket Pi Companion software MVP
 
-A local-first Python runtime for Raspberry Pi 5 with an external HDMI display and optional breadboard peripherals. The older REV E/SPI backend is retained separately. **VM-tested software prototype, not hardware-certified firmware.** No robot interfaces or cloud API calls exist.
+A local-first Python runtime for Raspberry Pi 5 with an external HDMI display and optional breadboard peripherals. The older REV E/SPI backend is retained separately. Text chat defaults to a local provider. The optional OpenAI provider requires explicit selection and a separately stored API key. The HDMI profile starts with voice and peripherals disabled.
 
 ## HDMI + breadboard (current direction)
 
 Start with `python -m pocket_pi.app --mode hdmi --config config/hdmi.json --assets assets/private_characters --fullscreen` in the Pi local desktop. No GPIO/I2C is accessed by default. See [HDMI_BREADBOARD.md](docs/HDMI_BREADBOARD.md) for SSH/session handling, optional sensors, safe activation and unverified device checks. This is not an auto-deployment to the Pi.
+
+### Launch the character stage
+
+From the `software/` directory, a prepared cache can be selected explicitly. Use the reviewed Volume v3 model and viewer directory already on the private device.
+
+```sh
+python -m pocket_pi.app --mode hdmi --config config/hdmi-local-chat.json \
+  --assets assets/private_characters --ascii-cache "$ASCII_CACHE" \
+  --three-d-assets "$ASSETS_3D" --window-size 1280x800 --fullscreen
+```
+
+This command connects to a local model server when one is running. To start and stop an owned llama.cpp server together with the app, use the desktop shortcut or the following launcher. The four path variables are absolute paths to your prepared cache, GLB/viewer directory, llama-server binary, and GGUF respectively.
+
+```sh
+python scripts/run_local_chat.py --server "$LLAMA_SERVER" --model "$GGUF" \
+  --config config/hdmi-local-chat.json --assets assets/private_characters \
+  --settings ~/.config/pocket-pi/settings.json --ascii-cache "$ASCII_CACHE" \
+  --three-d-assets "$ASSETS_3D" --window-size 1280x800 --fullscreen
+```
+
+Use 대화, 반응, 캐릭터 and 설정 at the foot of the stage. Display mode, fullscreen, diagnostics and exit are available in settings. Tap 취소 to stop an active conversation. The touch target layout adapts to 1280×800, 960×720 and 800×600. Character memories are separate and live in RAM. Favorites are stored per character and visual mode. See the [touch layout](docs/HDMI_TOUCH_UI_20261125.md) and [device verification](docs/verification/STAGE_ACCEPTANCE_20261125.md).
 
 ## Quick start (desktop or VM)
 
@@ -23,11 +44,11 @@ Desktop requires Tk (`python3-tk` on Debian). Install `fonts-noto-cjk` for Korea
 
 Keys: Space starts a five-second dialogue capture (or explicitly labelled simulation), Tab switches character, M opens settings/advances row, Space changes selected value, Escape cancels/closes. T simulates tilt; D/L simulate dark/light. Click the top bar for settings. Settings include character, volume, brightness, animation, dialogue, pixel mode, reaction intensity and an emotion demo. See [INTERACTIONS.md](docs/INTERACTIONS.md) for tap/doubletap/hold/pet gestures. Mouse/touch selects and changes a row. On hardware MENU advances, PTT changes, BACK closes; brightness and volume cycle 0..100 in ten-point steps.
 
-Settings are validated and atomically replaced at `~/.config/pocket-pi/settings.json`. Malformed files fail visibly instead of silently resetting preferences. Use `--settings` for another path. No chat history or audio recordings are persisted by this application. Temporary WAVs are removed after each turn. Only one turn runs at a time; cancel invalidates old result messages. Shutdown waits up to3seconds for the worker; an in-flight HTTP socket call can remain alive until its20second timeout in the daemon worker, with no subsequent audio playback. The process may exit before that daemon finishes.
+Settings are validated and atomically replaced at `~/.config/pocket-pi/settings.json`. Malformed files fail visibly instead of silently resetting preferences. Use `--settings` for another path. No chat history or audio recordings are persisted by this application. Temporary WAVs are removed after each turn. Only one turn runs at a time; cancel invalidates old result messages. Cancellation invalidates late replies and interrupts the owned local HTTP call. Shutdown waits up to three seconds for the worker. An incomplete model response is rejected before display, memory or speech.
 
 ## Characters and animation
 
-Usagi, Chiikawa and Speaki now use original-source images only. **The earlier code-drawn substitute characters have been removed at the user's request.** Missing assets show a text-only missing-asset screen, never a substitute likeness. Runtime preserves original aspect ratio and applies whole-image bobbing/scale changes. Expressions come only from provided original frames. No invented eyes/mouth are drawn over the original, and no phoneme lip-sync is claimed.
+The five 2D characters use source images or existing animation clips. Hachiware and Kurimanju retain background artwork in their web clips. Their sleep labels reuse other clips. **The earlier code-drawn substitute characters have been removed at the user's request.** Missing assets show a text-only missing-asset screen, never a substitute likeness. Runtime preserves original aspect ratio and applies whole-image bobbing/scale changes. Expressions come only from provided original frames. No invented eyes/mouth are drawn over the original, and no phoneme lip-sync is claimed.
 
 `config/personas.json` is an editable example. Use `--personas config/personas.json` after editing; installed defaults are packaged in `pocket_pi/config/`. Tone, reaction text and system prompts are project interpretations, not canon. Source images do not establish personality facts.
 
@@ -37,7 +58,7 @@ Use `--assets /path/to/private-skins`. After the repository is confirmed private
 {"states":{"idle":{"frames":["original-1.png"],"frame_ms":250},"touch":{"frames":["original-2.png"],"frame_ms":250}}}
 ```
 
-Frames are selected without altering faces. GIF frame delays are preserved with a20ms minimum. Limits:240 GIF frames,40million decoded source pixels per file (cached frames are resized to at most172×146); manifest sequences permit120entries,64KiB manifest. Every source asset must have recorded provenance and usage conditions. Publicly viewable does not mean openly licensed; a private repository or personal use does not itself grant redistribution rights. Keep originals and credits together, preserve original bytes and do not commit assets publicly. Use only material allowed for the intended use. No image downloading is performed by the app.
+Frames are selected without altering faces. GIF frame delays are preserved with a20ms minimum. Limits:240 GIF frames,40million decoded source pixels per file (HDMI scene frames are sized for the viewport within the byte budget, and the compact preview has a 172×146 cap); manifest sequences permit120entries,64KiB manifest. Every source asset must have recorded provenance and usage conditions. Publicly viewable does not mean openly licensed; a private repository or personal use does not itself grant redistribution rights. Keep originals and credits together, preserve original bytes and do not commit assets publicly. Use only material allowed for the intended use. No image downloading is performed by the app.
 
 ## Real local dialogue
 
@@ -57,7 +78,7 @@ pocket-pi --mode pi --config config/example.json --hardware-confirmed
 
 ## Evidence
 
-Latest HDMI/breadboard VM checks and limits: [2026-11-14 report](docs/verification/HDMI_BREADBOARD_REVIEW_20261114.md). Historical reports below describe their dated snapshots, not current hardware certification.
+The [November 25 acceptance report](docs/verification/STAGE_ACCEPTANCE_20261125.md) identifies each tested commit, environment, model and measurement. The [November 14 VM report](docs/verification/HDMI_BREADBOARD_REVIEW_20261114.md) covers its earlier snapshot. CI runs by manual dispatch. Acceptance uses local and Pi results.
 
 
 [TEST_REPORT.md](docs/TEST_REPORT.md), [state previews](docs/demo/contact-sheet.png), [settings](docs/demo/settings.png), [animation](docs/demo/animation.gif). Previews are actual rendered runtime output, not photographs of a physical board.
@@ -67,7 +88,7 @@ Transparent animation update:12APNG cutouts now replace GIFs in runtime emotion 
 
 ### Short conversation memory
 
-Successful local voice turns now retain up to four turns / 8 KiB of UTF-8 content per character in RAM only. SETTINGS → CLEAR_MEMORY clears the current character and cancels its pending dialogue. See [CONVERSATION_MEMORY.md](docs/CONVERSATION_MEMORY.md) for privacy, byte limits, and VM tests. Actual model recall and Pi performance remain unverified.
+Successful local voice turns now retain up to four turns / 8 KiB of UTF-8 content per character in RAM only. SETTINGS → CLEAR_MEMORY clears the current character and cancels its pending dialogue. See [CONVERSATION_MEMORY.md](docs/CONVERSATION_MEMORY.md) for privacy, byte limits, and VM tests. See the dated device report for measured recall and latency by model.
 
 ### Automatic ASCII display (desktop / HDMI)
 
@@ -106,3 +127,7 @@ entries fall back to 2D with a clear label (not simulated ASCII). Existing
 its original 2D overlay. The clip timeline retains source delays, but the
 existing 50 ms desktop refresh can skip shorter source frames. No NumPy is
 needed on the playback machine.
+
+### Volumetric ASCII for Chiikawa
+
+Prepare the additional cache from the authorized Chiikawa GLB and use the *same* font for live/baked comparisons. The companion plays the prepared frames with Pillow. The other four characters continue using the 90×54 conversion. [Preparation and measurements](docs/verification/CHIIKAWA_ASCII_20261125.md) · [Action and fallback table](docs/verification/ACTION_ASSET_INTEGRATED_REVIEW_20261125.md)

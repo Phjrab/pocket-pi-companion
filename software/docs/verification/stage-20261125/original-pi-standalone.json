@@ -1,0 +1,77 @@
+{
+  "scope": "unmodified author page in local desktop Chromium",
+  "utc": "2026-11-25T12:58:08.528428+00:00",
+  "source_sha256": "3b915a52de44358b72386b40adc281f95c15f9841336f4732df788338491a357",
+  "frames": [
+    {
+      "pose": "build",
+      "frame": 35,
+      "rgba_sha256": "9fe855290225e56c6bcbadeaefd31cb5790a5d3b848adb3a77ceda1861f70c03"
+    },
+    {
+      "pose": "front",
+      "frame": 72,
+      "rgba_sha256": "8c855a0f05430e2fc2ee55a0799c3f33a5f6e70c0a98d1ce4d5a6b2e255af1f4"
+    },
+    {
+      "pose": "blink",
+      "frame": 93,
+      "rgba_sha256": "16d44ed6cbf56d9e0820117e7f8413767187c058528e1852910cc789c9a47619"
+    },
+    {
+      "pose": "side",
+      "frame": 160,
+      "rgba_sha256": "f25f2920e163de2f502a63d0282b1cd5958aac1c5e729b44670edb0c4d2b2cfb"
+    },
+    {
+      "pose": "back",
+      "frame": 174,
+      "rgba_sha256": "4280d28375500a7e8ea736e8b52bf5c4178b0a5518cb036ea0b7c5bdbb071c7f"
+    },
+    {
+      "pose": "hop",
+      "frame": 235,
+      "rgba_sha256": "2ae2f1456b96dd7eefb0acf3a35534f89e454331162d4e0624f824d760e6324b"
+    },
+    {
+      "pose": "landing",
+      "frame": 247,
+      "rgba_sha256": "69261837cb56f0a09de36d1d0ce6ca5c5dcdca55ac00ac816ee24c3481cf69d5"
+    },
+    {
+      "pose": "arms",
+      "frame": 381,
+      "rgba_sha256": "e05152653c760c7cb1d5a88b198f30c3e6bc6ffd0ae22aa9a5a70cd4989d515d"
+    },
+    {
+      "pose": "loop-end",
+      "frame": 419,
+      "rgba_sha256": "b60400273db9c451bdd09f1bba893a5ec9275fcb9522c414876e12d08dd9d2e9"
+    },
+    {
+      "pose": "loop-start",
+      "frame": 0,
+      "rgba_sha256": "ca96a04a1f9e257849dc958a6af4706ed41fe674c04eeefc5b3f50f81c1ab502"
+    }
+  ],
+  "browser": "Chrome/156.0.8078.79",
+  "display": {
+    "width": 1280,
+    "height": 744,
+    "visible": "visible",
+    "focused": true,
+    "canvas": [
+      1080,
+      1920
+    ],
+    "grid": [
+      154,
+      93
+    ],
+    "font": "\"Cascadia Mono\", Consolas, monospace",
+    "frames": 420
+  },
+  "advancing": true,
+  "status": "passed",
+  "browser_leader_exit": 0
+}

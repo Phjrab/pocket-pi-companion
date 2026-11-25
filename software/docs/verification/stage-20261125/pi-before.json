@@ -1,0 +1,59 @@
+{
+  "utc": "2026-11-25T12:34:18.666039+00:00",
+  "hardware": "Raspberry Pi 5 Model B Rev 1.0",
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "kernel": "6.18.60+rpt-rpi-2712",
+  "python": "3.13.5",
+  "pillow": "12.3.0",
+  "arch": "aarch64",
+  "free_mib": {
+    "code": 0,
+    "output": "total        used        free      shared  buff/cache   available\nMem:            8058         560        5359          28        2247        7497\nSwap:           2047           0        2047"
+  },
+  "disk": {
+    "code": 0,
+    "output": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/mmcblk0p2   57G  9.6G   45G  18% /"
+  },
+  "session": {
+    "code": 0,
+    "output": "Remote=no\nType=wayland\nState=active"
+  },
+  "hdmi": {
+    "code": 0,
+    "output": "HDMI-A-2 \"Mediatrix Peripherals Inc MPI107 0x88888800 (HDMI-A-2)\"\n  Make: Mediatrix Peripherals Inc\n  Model: MPI107\n  Serial: 0x88888800\n  Enabled: yes\n  Modes:\n    1280x800 px, 63.592999 Hz (preferred, current)\n    1920x1080 px, 60.000000 Hz\n  Position: 0,0\n  Transform: normal\n  Scale: 1.000000\n  Adaptive Sync: disabled"
+  },
+  "capture": {
+    "code": 0,
+    "output": "**** List of CAPTURE Hardware Devices ****"
+  },
+  "playback": {
+    "code": 0,
+    "output": "**** List of PLAYBACK Hardware Devices ****\ncard 0: vc4hdmi0 [vc4-hdmi-0], device 0: MAI PCM i2s-hifi-0 [MAI PCM i2s-hifi-0]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\ncard 1: vc4hdmi1 [vc4-hdmi-1], device 0: MAI PCM i2s-hifi-0 [MAI PCM i2s-hifi-0]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0"
+  },
+  "temp": {
+    "code": 0,
+    "output": "temp=49.9'C"
+  },
+  "throttle": {
+    "code": 0,
+    "output": "throttled=0x0"
+  },
+  "old_source": "1855edb41f9e29baa8c1857780a1ceec5916b76b",
+  "old_runtime_checked": 150,
+  "old_runtime_mismatch": [],
+  "old_app_or_llm_pids": [],
+  "old_shortcut_hash": "c80ff373ad9db2937e70f00badda9bd9b35f40a7438967ecaaffb76cde159667",
+  "settings_hash": "bd10f073fbb068b82167a4cf68c3be41f531ad55f8d2b5fff93360622923ab91",
+  "config_hash": "2508428c6aa776671ad7cfc7ba836f0d7fece22bd33c2063982f120b82d0753e",
+  "glbs": {
+    "chiikawa.glb": "c152b9315aafc682dbfab7d3e8cc442fb2ce64ff4d34d81474536dd3a472bd71",
+    "hachiware.glb": "e135331f5a81dcb7e154d7df59ba03fa2df314dd8d2a47b0f9e5e7a7556013d6",
+    "kurimanju.glb": "6db8505b397471981425cd1d1dbde5239c49f671dd47771f1d97b538d6c23692",
+    "speaki.glb": "4b8af702f3b4f6f9e655afb1c17319944d2be127cd6800d4c3eb3504304e20d1",
+    "usagi.glb": "79ac8c9a8a1f45527611234c3f306cd9748b2b10f12b36c41feb2e8b5410a7b3"
+  },
+  "model_hash": "d2387ca2dbfee2ffabce7120d3770dadca0b293052bc2f0e138fdc940d9bc7b5",
+  "server_hash": "335a93e5185572b9f067f4cd0fe5a4e815dceb03b5f3a89b8c73577c770bfed0",
+  "touch_input": true,
+  "existing_user_ascii_cache": false
+}
