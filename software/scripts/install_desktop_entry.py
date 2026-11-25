@@ -104,8 +104,11 @@ def install(args):
     applications = safe_directory(data_home / 'applications', home)
     desktop = safe_directory(Path(desktop_text), home)
     icons = safe_directory(data_home / 'icons', home)
-    icon = icons / (ID + '.svg')
-    targets = list(dict.fromkeys([applications / (ID + '.desktop'), desktop / (ID + '.desktop')]))
+    side_by_side = getattr(args, 'side_by_side', False)
+    entry_id = ID + '-candidate' if side_by_side else ID
+    name = 'Pocket Pi (후보)' if side_by_side else 'Pocket Pi'
+    icon = icons / (entry_id + '.svg')
+    targets = list(dict.fromkeys([applications / (entry_id + '.desktop'), desktop / (entry_id + '.desktop')]))
     for target in [icon, *targets]:
         check_target(target)
     command = [args.python, root / 'scripts/run_local_chat.py', '--server', args.server,
@@ -122,7 +125,7 @@ def install(args):
         command.extend(('--three-d-assets', model_root))
     if getattr(args, 'input_method', None) == 'ibus':
         command = ['/usr/bin/env', 'XMODIFIERS=@im=ibus', *command]
-    content = (MARKER + '\n[Desktop Entry]\nType=Application\nName=Pocket Pi\n'
+    content = (MARKER + f'\n[Desktop Entry]\nType=Application\nName={name}\n'
                'Comment=Local companion chat\nTerminal=false\nStartupNotify=false\n'
                'Categories=Game;\nExec=' + ' '.join(map(exec_arg, command)) + '\n'
                'Path=' + value(root) + '\nIcon=' + value(icon) + '\n')
@@ -135,6 +138,7 @@ def install(args):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--side-by-side', action='store_true', help='Install a separate candidate shortcut and icon')
     parser.add_argument('--python', type=Path, default=Path(sys.executable))
     parser.add_argument('--original-ascii-assets', type=Path, help='Private offline publisher ASCII asset directory')
     parser.add_argument('--ascii-cache', type=Path, help='Prepared ASCII cache belonging to this release')
