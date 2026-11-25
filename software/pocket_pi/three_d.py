@@ -295,7 +295,9 @@ class X11:
             errors.append((display, error.resourceid, error.request_code, error.error_code))
             return 0
         callback = callback_type(record_error)
-        previous = self.x.XSetErrorHandler(ctypes.cast(callback, ctypes.c_void_p))
+        # The c_void_p argument accepts the callback directly. Explicitly casting
+        # it makes ctypes retain the callback in its own keepalive dictionary.
+        previous = self.x.XSetErrorHandler(callback)
         try:
             try:
                 result = fn(*args)
