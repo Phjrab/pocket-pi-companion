@@ -41,7 +41,9 @@ from unittest.mock import patch
 from urllib.parse import urlsplit
 from urllib.parse import urljoin
 
-from reference_capture_evidence import EvidenceError, attach, compare_pixels, original_script_hashes
+from reference_capture_evidence import (
+    EvidenceError, InspectableSubprocess, attach, browser_startup_reason, compare_pixels, original_script_hashes,
+)
 
 REFERENCES = ('chiikawa', 'hachiware', 'usagi')
 LEGACY_REMOVED = ('speaki', 'kurimanju')  # Migration fixtures only.
@@ -326,19 +328,39 @@ class Acceptance:
         self.pump(.2)
 
     def remember(self):
-        d = self.display
         for attr in ('original_ascii', 'three_d', 'retiring_browser'):
-            v = getattr(d, attr, None)
-            if v is None:
-                continue
-            with v._lock:
-                resources = self.views.setdefault(v, {})
-                if v._process is not None:
-                    resources['process'] = v._process
-                if v._server is not None:
-                    resources['port'] = v._server.server_port
-                if v._profile is not None:
-                    resources['profile'] = v._profile.name
+            view = getattr(self.display, attr, None)
+            if view is not None:
+                self.remember_view(view, attr)
+
+    def remember_view(self, view, attr):
+        with view._lock:
+            resources = self.views.get(view)
+            if resources is None:
+                role = attr
+                if attr == 'retiring_browser':
+                    role = 'original_ascii' if getattr(view, 'view_label', None) == 'Original ASCII' else 'three_d'
+                resources = {'startup': {'view': len(self.views) + 1, 'role': role,
+                                         'window_observed': False, 'web_ready_observed': False,
+                                         'visible_observed': False}}
+                self.views[view] = resources
+            startup = resources['startup']
+            character = getattr(view, 'character', None) or view._snapshot.get('character')
+            if character in (*REFERENCES, *LEGACY_REMOVED):
+                startup.setdefault('character', character)
+            if view._process is not None:
+                resources['process'] = view._process
+            if view._server is not None:
+                resources['port'] = view._server.server_port
+            if view._profile is not None:
+                resources['profile'] = view._profile.name
+            startup['window_observed'] |= bool(view._window)
+            startup['web_ready_observed'] |= view._web_ready
+            startup['visible_observed'] |= view._visible
+            reason = browser_startup_reason(view.error)
+            if reason is not None and 'reason' not in startup:
+                startup['reason'] = reason
+                startup['error_phase'] = 'after_presentation' if startup['visible_observed'] else 'before_presentation'
 
     def pump(self, seconds, until=None):
         deadline = time.monotonic() + seconds
@@ -386,7 +408,9 @@ class Acceptance:
                         and v._snapshot.get('character') == self.app.state.character)
             d = v.diagnostics or {}
             return d.get('character') == self.app.state.character and d.get('visible') is True
-        self.check(f'{attr} web frame for {self.app.state.character}', self.pump(16, visible), required=True)
+        prepared = self.pump(16, visible)
+        details = {} if prepared else {'reason': 'view_readiness_timeout'}
+        self.check(f'{attr} web frame for {self.app.state.character}', prepared, required=True, **details)
         view = getattr(self.display, attr)
         self.embedding(view, True)
         diagnostic = view.diagnostics or {}
@@ -510,16 +534,8 @@ class Acceptance:
             return
         from pocket_pi import three_d
 
-        launcher = subprocess.Popen
-
-        def inspectable(command, *args, **kwargs):
-            if any(item.startswith('--app=http://127.0.0.1:') for item in command):
-                command = [*command, '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0']
-            return launcher(command, *args, **kwargs)
-
         # Change only the browser launch in this disposable test process.
-        proxy = SimpleNamespace(Popen=inspectable, TimeoutExpired=subprocess.TimeoutExpired)
-        with patch.object(three_d, 'subprocess', proxy):
+        with patch.object(three_d, 'subprocess', InspectableSubprocess(three_d.subprocess)):
             yield
 
     def owns_focus(self, view):
@@ -1172,7 +1188,11 @@ class Acceptance:
         deadline = time.monotonic() + 12
         while any(not v.shutdown_complete for v in self.views) and time.monotonic() < deadline:
             time.sleep(.05)
-        for view in self.views:
+        startup = self.result['browser_startup'] = []
+        for view, resources in self.views.items():
+            self.remember_view(view, resources['startup']['role'])
+            startup.append({**resources['startup'], 'process_observed': 'process' in resources,
+                            'shutdown_complete': view.shutdown_complete})
             self.check_retired(view)
 
     def run(self):
