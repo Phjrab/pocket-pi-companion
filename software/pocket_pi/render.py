@@ -6,7 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 from .state import Mood
-from .ascii_cache import AsciiCache, DEFAULT_CACHE
+from .ascii_cache import AsciiCache, DEFAULT_CACHE, VOLUME_BACKGROUND
 from .motions import names as motion_names, select as select_motion, offset as motion_offset
 
 PALETTES={'usagi':('#f8ce62','#fff3c0'), 'chiikawa':('#efadc6','#fff9ef'), 'speaki':('#b4a0df','#fff0d9'), 'hachiware':('#96c7ed','#f2f9ff'), 'kurimanju':('#a87557','#fff1d4')}
@@ -27,6 +27,22 @@ def rgb565(image):
         out[i//3*2]=n>>8;out[i//3*2+1]=n&255
     return bytes(out)
 
+
+def bounded_size(size):
+    w, h = size
+    scale = min(1, 1600/w, 1200/h)
+    return max(1, round(w*scale)), max(1, round(h*scale))
+
+
+def decode_dimensions(width, height, limit, pixel_budget):
+    scale = min(1, limit[0]/width, limit[1]/height)
+    if round(width*scale)*round(height*scale) <= pixel_budget:
+        return max(1, round(width*scale)), max(1, round(height*scale))
+    # Keep large clips renderable within the existing cache byte budget.
+    scale = min(scale, math.sqrt(pixel_budget/(width*height)))
+    return max(1, int(width*scale)), max(1, int(height*scale))
+
+
 class Renderer:
     def __init__(self, asset_dir=None, pixel=False, cache_bytes=32*1024*1024, *, ascii_cache=DEFAULT_CACHE):
         self.assets = Path(asset_dir).resolve() if asset_dir else None
@@ -36,7 +52,15 @@ class Renderer:
         self.cache={};self.expression_fallback=False
         self.frame_cache=OrderedDict();self.cache_bytes=cache_bytes;self.cached_bytes=0
         self.current_bounds=None;self.animation_bounds={}
-    def sprite(self, character, mood, elapsed=0, emotion=None):
+    def supported_ascii_motions(self, character):
+        return self._get_ascii_cache().supported_motions(character)
+
+    def _get_ascii_cache(self):
+        if self.ascii_cache is None:
+            self.ascii_cache = AsciiCache(self.ascii_cache_path)
+        return self.ascii_cache
+
+    def sprite(self, character, mood, elapsed=0, emotion=None, *, decode_size=(172,146)):
         self.procedural_fallback=False
         if not self.assets:return None
         root=(self.assets/character).resolve()
@@ -63,11 +87,11 @@ class Renderer:
                 for filename in frames:
                     if not (root/filename).resolve().is_relative_to(self.assets):raise ValueError('Asset path escapes root')
                 name=frames[int(max(0,elapsed)*1000/duration)%len(frames)]
-                if len(frames)==1:return self.load_frame(root/name,elapsed)
+                if len(frames)==1:return self.load_frame(root/name,elapsed,decode_size=decode_size)
                 # Multi-file expression sequences share one centered canvas and union.
                 loaded=[]
                 for filename in frames:
-                    frame=self.load_frame(root/filename,elapsed);loaded.append((frame,self.current_bounds))
+                    frame=self.load_frame(root/filename,elapsed,decode_size=decode_size);loaded.append((frame,self.current_bounds))
                 width=max(f.width for f,b in loaded);height=max(f.height for f,b in loaded)
                 boxes=[]
                 for f,b in loaded:
@@ -81,54 +105,73 @@ class Renderer:
         for state in (mood.value,'idle'):
             for ext in ('gif','png'):
                 p=root/(state+'.'+ext)
-                if p.is_file():return self.load_frame(p,elapsed)
+                if p.is_file():return self.load_frame(p,elapsed,decode_size=decode_size)
         return None
-    def load_frame(self,path,elapsed):
+    def load_frame(self,path,elapsed,*,decode_size=(172,146)):
         p=path.resolve()
         if not p.is_relative_to(self.assets):raise ValueError('Asset path escapes root')
-        if p not in self.frame_cache:
+        # Nearby live resize events reuse a decode rather than reloading the clip.
+        if decode_size[0]>304 or decode_size[1]>216:
+            decode_size = tuple(max(1, math.ceil(side/64)*64) for side in decode_size)
+        key = p, decode_size
+        if key not in self.frame_cache:
             frames=[];durations=[]
             with Image.open(p) as im:
                 count=getattr(im,'n_frames',1)
                 start=1 if im.info.get('default_image',False) else 0
-                if count>240 or im.width*im.height*count>40_000_000:raise ValueError('Animation too large')
-                scale=min(1,172/im.width,146/im.height)
-                estimate=(count-start)*max(1,round(im.width*scale))*max(1,round(im.height*scale))*4
-                if estimate>self.cache_bytes:raise ValueError('Animation exceeds frame cache budget')
+                if not start<count<=240 or im.width*im.height*count>40_000_000:raise ValueError('Animation too large')
+                pixels = self.cache_bytes // ((count-start)*4)
+                prior_scale = min(1, 172/im.width, 146/im.height)
+                prior_pixels = max(1,round(im.width*prior_scale))*max(1,round(im.height*prior_scale))
+                if prior_pixels>pixels:raise ValueError('Animation exceeds frame cache budget')
+                dimensions = decode_dimensions(im.width, im.height, decode_size, pixels)
+                estimate = (count-start)*dimensions[0]*dimensions[1]*4
                 while self.frame_cache and self.cached_bytes+estimate>self.cache_bytes:
-                    _,(_,_,size)=self.frame_cache.popitem(last=False);self.cached_bytes-=size
+                    old_key,(_,_,size)=self.frame_cache.popitem(last=False)
+                    self.animation_bounds.pop(old_key, None)
+                    self.cached_bytes-=size
                 for i in range(start,count):
                     # Pillow composites APNG disposal/blend before convert; never flatten alpha.
-                    im.seek(i);frame=im.convert('RGBA');frame.thumbnail((172,146),Image.Resampling.LANCZOS)
+                    im.seek(i)
+                    frame=im.convert('RGBA')
+                    if frame.size != dimensions:
+                        frame=frame.resize(dimensions,Image.Resampling.LANCZOS)
                     frames.append(frame);durations.append(max(20,int(im.info.get('duration',100))))
             size=sum(f.width*f.height*4 for f in frames)
             while self.frame_cache and self.cached_bytes+size>self.cache_bytes:
-                _,(_,_,old)=self.frame_cache.popitem(last=False);self.cached_bytes-=old
+                old_key,(_,_,old)=self.frame_cache.popitem(last=False)
+                self.animation_bounds.pop(old_key, None)
+                self.cached_bytes-=old
             if size>self.cache_bytes:raise ValueError('Animation exceeds frame cache budget')
-            self.frame_cache[p]=(frames,durations,size);self.cached_bytes+=size
-        if p not in self.animation_bounds:
-            boxes=[f.getchannel('A').getbbox() for f in self.frame_cache[p][0]]
+            self.frame_cache[key]=(frames,durations,size);self.cached_bytes+=size
+        if key not in self.animation_bounds:
+            boxes=[f.getchannel('A').getbbox() for f in self.frame_cache[key][0]]
             boxes=[b for b in boxes if b]
-            self.animation_bounds[p]=(min(b[0] for b in boxes),min(b[1] for b in boxes),max(b[2] for b in boxes),max(b[3] for b in boxes)) if boxes else None
-        self.current_bounds=self.animation_bounds[p]
-        self.frame_cache.move_to_end(p)
-        frames,durations,_=self.frame_cache[p];position=max(0,elapsed)*1000%sum(durations)
+            self.animation_bounds[key]=(min(b[0] for b in boxes),min(b[1] for b in boxes),max(b[2] for b in boxes),max(b[3] for b in boxes)) if boxes else None
+        self.current_bounds=self.animation_bounds[key]
+        self.frame_cache.move_to_end(key)
+        frames,durations,_=self.frame_cache[key];position=max(0,elapsed)*1000%sum(durations)
         for frame,duration in zip(frames,durations):
             if position<duration:return frame.copy()
             position-=duration
         return frames[-1].copy()
     def draw(self, state, elapsed=0, bottom_reserved=0, scene_only=False, *, ascii_mode=False, output_size=None):
-        im=Image.new('RGB',(320,240),'#152235'); d=ImageDraw.Draw(im)
         self.expression_fallback=False;self.current_bounds=None
         self.missing_asset=False
-        art = None
+        art, ascii_motion, volume = None, False, False
         if ascii_mode:
-            if self.ascii_cache is None:
-                self.ascii_cache = AsciiCache(self.ascii_cache_path)
-            art = self.ascii_cache.frame(state.character, state.mood.value, state.emotion, elapsed)
+            art, ascii_motion, volume = self._get_ascii_cache().sample(
+                state.character, state.mood.value, state.emotion, elapsed)
+        im = Image.new('RGB', (320,240), VOLUME_BACKGROUND if volume else '#152235')
+        d = ImageDraw.Draw(im)
+        native = bounded_size(output_size) if output_size and scene_only and not (ascii_mode or self.pixel) else None
+        sx, sy = (native[0]/320, native[1]/240) if native else (1, 1)
         sprite=None
         if art is None:
-            try:sprite=self.sprite(state.character,state.mood,elapsed,state.emotion)
+            # Keep the standalone sprite API's preview size. The display uses
+            # the actual drawing area as the decode target.
+            decode_size = max(1,round(304*sx)), max(1,round(216*sy))
+            try:sprite=self.sprite(state.character,state.mood,elapsed,state.emotion,decode_size=decode_size)
             except FileNotFoundError:self.missing_asset=True
         # Fixed union of alpha bounds over the entire animation, never per-frame zoom.
         subtitle=not scene_only and state.mood in (Mood.LISTEN,Mood.THINK,Mood.SPEAK,Mood.ERROR) and bool(state.message.strip())
@@ -142,14 +185,18 @@ class Renderer:
             explicit=state.emotion in motion_names(state.character)
             mx=motion.x if motion and explicit else 0; my=motion.y if motion and explicit else 0
             scale=min(max(1,available_w-2*mx)/w,max(1,available_h-2*my)/h)
-            sprite=sprite.resize((max(1,round(w*scale)),max(1,round(h*scale))),Image.Resampling.NEAREST if self.pixel else Image.Resampling.LANCZOS)
+            logical_w, logical_h = max(1,round(w*scale)), max(1,round(h*scale))
+            sprite=sprite.resize((max(1,round(logical_w*sx)),max(1,round(logical_h*sy))),
+                                 Image.Resampling.NEAREST if self.pixel else Image.Resampling.LANCZOS)
             bob=round(math.sin(elapsed*3)*3)
-            x=(320-sprite.width)//2;y=area[1]+(area[3]-area[1]-sprite.height)//2+bob
+            x=(320-logical_w)//2;y=area[1]+(area[3]-area[1]-logical_h)//2+bob
             if motion:
                 dx,dy=motion_offset(motion,motion_time);x+=round(dx);y+=round(dy)
-            x=max(area[0],min(x,area[2]-sprite.width))
-            y=max(area[1],min(y,area[3]-sprite.height))
-            im.paste(sprite,(x,y),sprite)
+            x=max(area[0],min(x,area[2]-logical_w))
+            y=max(area[1],min(y,area[3]-logical_h))
+            if native:
+                im = Image.new('RGB', native, '#152235')
+            im.paste(sprite,(round(x*sx),round(y*sy)),sprite)
         elif art is None:
             d.text((85,108),'캐릭터 파일 누락' if self.missing_asset else '캐릭터 이미지 없음',font=font(15),fill='#d9e8ee')
         # Small unobtrusive menu affordance. Existing title-area touch and M key work.
@@ -170,17 +217,30 @@ class Renderer:
         if art is not None:
             # Paint at viewport resolution instead of shrinking the 90-column
             # art into the low-resolution 2D canvas then enlarging it in Tk.
-            w,h = output_size or im.size
-            scale = min(1, 1600 / w, 1200 / h)
-            w,h = max(1,round(w*scale)),max(1,round(h*scale))
+            w,h = bounded_size(output_size or im.size)
             im=im.resize((w,h),Image.Resampling.LANCZOS)
             x1,y1,x2,y2=area
             # Avoid the top-right compact menu affordance.
             top=max(y1,30) if not scene_only else y1
-            edge=max(1, min(int((x2-x1)*w/320), int((y2-top)*h/240)))
+            motion, motion_time = (select_motion(state.character, state.mood.value, state.emotion, elapsed)
+                                   if ascii_motion else (None, 0))
+            explicit = motion and state.emotion in motion_names(state.character)
+            mx = math.ceil(motion.x*w/320) if explicit else 0
+            my = math.ceil(motion.y*h/240) if explicit else 0
+            edge=max(1, min(int((x2-x1)*w/320)-2*mx, int((y2-top)*h/240)-2*my))
             x=(w-edge)//2
             y=int((top+y2)*h/480-edge/2)
-            im.paste(art.resize((edge,edge),Image.Resampling.LANCZOS),(x,y))
+            if motion:
+                dx, dy = motion_offset(motion, motion_time)
+                x += round(dx*w/320)
+                y += round(dy*h/240)
+            art = art.resize((edge,edge),Image.Resampling.LANCZOS)
+            # Idle translations can move the edge of the white backing. Keep
+            # the compact menu and subtitle outside the paint region.
+            first = max(y, math.ceil(top*h/240))
+            last = min(y+edge, math.floor(y2*h/240))
+            if first < last:
+                im.paste(art.crop((0,first-y,edge,last-y)),(x,first))
         elif self.pixel:
             im=im.resize((160,120),Image.Resampling.NEAREST).resize((320,240),Image.Resampling.NEAREST)
         return im

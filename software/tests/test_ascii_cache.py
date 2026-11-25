@@ -14,7 +14,9 @@ from pocket_pi.render import Renderer
 from pocket_pi.settings import Settings
 from pocket_pi.state import CHARACTERS, Mood
 
-FONT = Path('/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf')
+FONT = next((p for p in (Path('/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf'),
+                        Path('/System/Library/Fonts/Menlo.ttc')) if p.exists()),
+            Path('/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf'))
 
 
 class CacheTests(unittest.TestCase):
@@ -52,7 +54,7 @@ class CacheTests(unittest.TestCase):
             app.close()
 
 
-@unittest.skipUnless(FONT.exists(), 'Offline preview fixture needs DejaVu Sans Mono')
+@unittest.skipUnless(FONT.exists(), 'Offline preview fixture needs a local monospace font')
 class OfflineCompilerTests(unittest.TestCase):
     def test_all_five_timing_aliases_and_app_frames(self):
         try:
