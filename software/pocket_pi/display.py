@@ -4,15 +4,6 @@ import time
 from PIL import Image
 
 
-def three_d_emotion(emotion):
-    # These are visual alternatives using supplied clips, not new authored faces.
-    if emotion in ('hop', 'excited', 'surprised', 'motion_hop', 'motion_tiny_hop', 'motion_cheer', 'motion_ready'):
-        return 'hop'
-    if emotion in ('wave', 'happy', 'touched', 'motion_greeting'):
-        return 'wave'
-    return 'neutral'
-
-
 @dataclass(frozen=True)
 class Viewport:
     x: int
@@ -109,6 +100,9 @@ class TkDisplay:
     def escape(self, event=None):
         self.dragging = False
         self.app.event('cancel')
+        ui = getattr(self, 'touch_ui', None)
+        if ui is not None:
+            ui.dismiss()
         self.root.attributes('-fullscreen', False)
         return 'break'
 
@@ -116,8 +110,12 @@ class TkDisplay:
         self.dragging = False
         self.root.attributes('-fullscreen', False)
 
+    def native_sheet_open(self):
+        ui = getattr(self, 'touch_ui', None)
+        return ui is not None and ui.active and ui.current_sheet() is not None
+
     def pointer(self, name, event):
-        if getattr(self, 'touch_ui', None) is not None and self.touch_ui.active and self.app.menu:
+        if self.native_sheet_open():
             return
         # Every press starts a new hit test, even if a previous release was
         # lost. Only an already accepted drag may extend into the margins.
@@ -202,7 +200,7 @@ class TkDisplay:
         elif name in ('next', 'menu', 'favorite', 'listen', 'clean'):
             self.app.event(name)
         elif name in ('pointer_down', 'pointer_move', 'pointer_up'):
-            if self.app.menu or self.app.clean_until:
+            if self.app.menu or self.app.clean_until or self.native_sheet_open():
                 return
             self.app.event(name, value)
 
@@ -218,11 +216,15 @@ class TkDisplay:
                 self.three_d = ThreeDView(self.canvas, self.three_d_assets, self.three_d_event)
                 self.three_d.start()
             cleaning = bool(self.app.clean_until or self.app.state.emotion == 'cleaning')
-            active = not (cleaning or (self.app.menu and not large))
+            # The embedded X11 view is hidden while Tk overlays a control sheet.
+            active = not (cleaning or self.app.menu or self.native_sheet_open())
+            selected = getattr(self.app.state, 'selected_motion', None)
+            action = selected if selected in ('wave', 'hop') else None
             self.three_d.poll({
                 'character': self.app.state.character,
                 'mood': self.app.state.mood.value,
-                'emotion': three_d_emotion(self.app.state.emotion),
+                'action': action,
+                'action_id': self.app.state.emotion_start if action is not None else None,
                 'sleeping': self.app.sleeping,
                 'animation': self.app.settings.values['animation'],
                 'active': active,
@@ -255,7 +257,7 @@ class TkDisplay:
             return
         if not three_d_visible:
             options = {'scene_only': True} if large else {}
-            if self.app.settings.values.get('visual_mode') == 'ascii':
+            if large or self.app.settings.values.get('visual_mode') == 'ascii':
                 options['output_size'] = (viewport.width, viewport.height)
             frame = self.app.frame(time.monotonic()-self.start, **options).resize(
                 (viewport.width, viewport.height), Image.Resampling.LANCZOS if large else Image.Resampling.NEAREST)
