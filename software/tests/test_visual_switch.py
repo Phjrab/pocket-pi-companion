@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 from pocket_pi.app import App
-from pocket_pi.display import TkDisplay, three_d_emotion
+from pocket_pi.display import TkDisplay
 from pocket_pi.render import Renderer
 from pocket_pi.settings import Settings, validate
 
@@ -60,7 +60,7 @@ class VisualSwitchTests(unittest.TestCase):
         self.app.state.message = 'private dialogue'
         self.assertTrue(self.display.update_three_d((908,580), True))
         snapshot = view.poll.call_args.args[0]
-        self.assertEqual(set(snapshot), {'character','mood','emotion','sleeping','animation','active','cleaning'})
+        self.assertEqual(set(snapshot), {'character','mood','action','action_id','sleeping','animation','active','cleaning'})
         self.assertNotIn('private dialogue', str(snapshot))
         self.app.clean_until = 1
         self.assertFalse(self.display.update_three_d((908,580), True))
@@ -68,7 +68,7 @@ class VisualSwitchTests(unittest.TestCase):
         self.app.clean_until = 0
         self.app.menu = True
         self.assertFalse(self.display.update_three_d((640,480), False))
-        self.assertTrue(self.display.update_three_d((908,580), True))
+        self.assertFalse(self.display.update_three_d((908,580), True))
 
     def test_switch_back_closes_once_and_preserves_conversation(self):
         self.app.settings.update(visual_mode='3d')
@@ -102,12 +102,22 @@ class VisualSwitchTests(unittest.TestCase):
         self.assertEqual(self.app.favorite_key, 'favorites')
         self.assertEqual(Settings(self.app.settings.path).values['favorites']['usagi'], 'motion_dance')
 
-    def test_explicit_visual_alternatives_for_touch_reactions(self):
-        for emotion in ('happy','touched','wave'):
-            self.assertEqual(three_d_emotion(emotion), 'wave')
-        for emotion in ('excited','surprised','motion_hop'):
-            self.assertEqual(three_d_emotion(emotion), 'hop')
-        self.assertEqual(three_d_emotion('unprovided-sensor-action'), 'neutral')
+    def test_only_explicit_3d_actions_are_sent_with_occurrence(self):
+        self.app.settings.update(visual_mode='3d')
+        view = Mock(error='', ready=True)
+        self.display.three_d = view
+        for emotion, selection, action in [('happy', None, None), ('wave', None, None),
+                                          ('hop', None, None), ('motion_hop', None, None),
+                                          ('wave', 'wave', 'wave'), ('hop', 'hop', 'hop'),
+                                          ('excited', 'excited', None)]:
+            with self.subTest(emotion=emotion, selected=selection):
+                self.app.state.emotion = emotion
+                self.app.state.selected_motion = selection
+                self.app.state.emotion_start = 50.25
+                self.display.update_three_d((908,580), True)
+                snapshot = view.poll.call_args.args[0]
+                self.assertEqual(snapshot['action'], action)
+                self.assertEqual(snapshot['action_id'], 50.25 if action else None)
 
     def test_renderer_cleanup_error_does_not_skip_app_close(self):
         self.display.three_d = Mock()

@@ -5,8 +5,8 @@ from unittest.mock import Mock, patch
 
 from pocket_pi.app import App
 from pocket_pi.display import TkDisplay, Viewport
-from pocket_pi.hdmi_ui import TouchUI, layout, NAMES
-from pocket_pi.state import CHARACTERS
+from pocket_pi.hdmi_ui import TouchUI, layout, NAMES, dialogue_status
+from pocket_pi.state import CHARACTERS, Mood
 from pocket_pi.render import Renderer
 from pocket_pi.settings import Settings
 
@@ -21,6 +21,7 @@ class NativeTouchTests(unittest.TestCase):
         def widget(*args, **kwargs):
             result = Mock()
             result.winfo_children.return_value = []
+            result.winfo_reqheight.return_value = 24
             return result
         for name in ('Frame', 'Label', 'Button'):
             p = patch('pocket_pi.hdmi_ui.tk.'+name, side_effect=widget)
@@ -31,32 +32,55 @@ class NativeTouchTests(unittest.TestCase):
         self.ui = TouchUI(self.display)
 
     def test_native_geometry_and_compact_fallback(self):
-        self.assertEqual(layout(1280,800)['scene'], (24,100,908,580))
-        self.assertTrue(self.ui.refresh(1280,800))
-        self.display.canvas.place.assert_called_with(x=24,y=100,width=908,height=580)
-        v=Viewport.fit(*self.ui.scene_size)
-        self.assertEqual(v.point(v.x+v.width/2,v.y+v.height/2), (160,120))
-        self.assertIsNone(v.point(0,10))
-        self.assertTrue(self.app.native_scene)
-        self.assertFalse(self.ui.refresh(800,600))
+        for width, height in ((1280,800),(960,720),(800,600)):
+            with self.subTest(size=(width,height)):
+                geometry=layout(width,height)
+                self.assertTrue(self.ui.refresh(width,height))
+                for x,y,w,h in geometry.values():
+                    self.assertTrue(0<=x<x+w<=width and 0<=y<y+h<=height)
+                v=Viewport.fit(*self.ui.scene_size)
+                self.assertEqual(v.point(v.x+v.width/2,v.y+v.height/2), (160,120))
+                self.assertIsNone(v.point(0,10))
+                self.assertTrue(self.app.native_scene)
+        self.assertFalse(self.ui.refresh(640,480))
         self.assertFalse(self.app.native_scene)
         self.display.canvas.pack.assert_called_with(fill='both',expand=True)
-        self.assertIsNone(layout(1280,640))
-        # Each button's container has a fixed minimum touch height.
+        self.assertIsNone(layout(1280,338))
         self.assertTrue(all(c.kwargs['height']>=56 for c in self.Frame.call_args_list if 'height' in c.kwargs))
 
-    def test_native_controls_labels_and_character_change(self):
+    def test_home_has_only_primary_controls_and_routes_to_existing_actions(self):
         self.ui.refresh(1280,800)
-        labels=[c.kwargs['text'] for c in self.Button.call_args_list]
-        self.assertIn('음성 데모 · 모의 대화',labels)
-        self.assertIn('앱 종료',labels)
-        self.assertIn('전체화면 전환',labels)
-        choose=next(c.kwargs['command'] for c in self.Button.call_args_list if c.kwargs['text']=='스피키')
-        choose()
-        self.assertEqual(self.app.state.character,'speaki')
-        self.assertEqual(Settings(self.app.settings.path).values['character'],'speaki')
+        self.assertEqual(tuple(self.ui.primary), ('chat','reactions','characters','settings'))
+        self.assertFalse(self.ui.buttons)
+        self.assertFalse(self.ui.context_visible)
+        self.assertEqual([c.kwargs['text'] for c in self.Button.call_args_list][-4:],
+                         ['대화','반응','캐릭터','설정'])
+        self.ui.conversation()
         self.ui.refresh(1280,800)
-        self.assertIn('스피키',self.ui.title.configure.call_args.kwargs['text'])
+        self.assertIn('voice_demo',self.ui.buttons)
+        self.assertIn('ai_settings',self.ui.buttons)
+        self.ui.show('connections')
+        self.ui.refresh(1280,800)
+        self.assertIn('마이크·스피커 · 음성 대화에 사용 안 함',self.ui.connection_summary())
+        self.assertIn('센서 · 사용 안 함',self.ui.connection_summary())
+        self.ui.show('reactions')
+        self.ui.refresh(1280,800)
+        self.assertIn('favorite_play',self.ui.buttons)
+        self.assertIn('favorite_select',self.ui.buttons)
+        self.ui.run_reaction('emotion_demo')
+        self.assertEqual(self.app.state.emotion,'happy')
+        self.assertIsNone(self.ui.current_sheet())
+
+    def test_voice_demo_and_text_request_statuses_are_distinct(self):
+        self.app.state.mood=Mood.SPEAK
+        self.assertEqual(dialogue_status(self.app),'음성 데모 · 말하기')
+        self.app.chat_status='thinking'
+        self.assertEqual(dialogue_status(self.app),'생각 중')
+        self.app.chat_status='idle'
+        self.app.config['voice']={'enabled':True}
+        self.assertEqual(dialogue_status(self.app),'말하는 중')
+        self.app.state.mood=Mood.IDLE
+        self.assertEqual(dialogue_status(self.app),'준비')
 
     def test_settings_pagination_and_scene_does_not_receive_menu_taps(self):
         self.app.display_actions={'windowed':Mock(),'quit_app':Mock()}
@@ -77,6 +101,18 @@ class NativeTouchTests(unittest.TestCase):
             event.assert_not_called()
         self.ui.next_page();self.ui.refresh(1280,800)
         self.assertEqual(self.app.selected,0)
+
+    def test_native_2d_frame_receives_fitted_viewport_size(self):
+        from PIL import Image
+        with patch('tkinter.Tk'), patch('tkinter.Canvas'):
+            display = TkDisplay(self.app)
+        display.touch_ui = Mock(scene_size=layout(1280,800)['scene'][2:])
+        display.touch_ui.refresh.return_value = True
+        display.photo_factory = Mock()
+        with patch.object(self.app, 'frame', return_value=Image.new('RGB',(320,240))) as frame:
+            display.update()
+        self.assertEqual(frame.call_args.kwargs, {'scene_only': True,
+                         'output_size': (display.viewport.width, display.viewport.height)})
 
     def test_scene_only_omits_bitmap_menu_and_caption(self):
         self.app.menu=True
@@ -131,8 +167,9 @@ class NativeTouchTests(unittest.TestCase):
         self.assertTrue(self.app.closed)
 
     def test_all_five_bound_buttons_persist_and_restore(self):
+        self.ui.show('characters')
         self.ui.refresh(1280, 800)
-        self.assertEqual(tuple(self.ui.buttons), CHARACTERS)
+        self.assertEqual(tuple(self.ui.buttons)[:-1], CHARACTERS)
         for character in CHARACTERS:
             command = next(c.kwargs['command'] for c in self.Button.call_args_list
                            if c.kwargs['text'] == NAMES[character])
@@ -172,21 +209,21 @@ class NativeTouchTests(unittest.TestCase):
         self.ui.refresh(960, 720)
         for widget in widgets:
             widget.place.assert_called_once()
-        self.ui.caption.configure.assert_called_once_with(wraplength=552)
-        self.ui.refresh(800, 600)
+        self.ui.caption.configure.assert_called_once_with(wraplength=880)
+        self.ui.refresh(640,480)
         for widget in widgets[:3]:
             widget.place_forget.reset_mock()
-        self.ui.refresh(800, 600)
+        self.ui.refresh(640,480)
         for widget in widgets[:3]:
             widget.place_forget.assert_not_called()
         for widget in widgets:
             widget.place.reset_mock()
-        self.ui.refresh(960, 720)
+        self.ui.refresh(960,720)
         for widget in widgets:
             widget.place.assert_called_once()
 
     def test_changed_values_and_rebuilt_buttons_are_applied(self):
-        from pocket_pi.state import Mood
+        self.ui.show('characters')
         self.ui.refresh(1280, 800)
         old = self.ui.buttons
         self.ui.choose('hachiware')
@@ -197,17 +234,18 @@ class NativeTouchTests(unittest.TestCase):
         self.app.state.mood = Mood.SPEAK
         self.app.state.message = '안녕하세요'
         self.ui.refresh(1280, 800)
-        self.assertEqual(self.ui.caption.configure.call_args.kwargs['text'], '안녕하세요')
+        self.assertIn('미리 보고', self.ui.caption.configure.call_args.kwargs['text'])
+        self.assertTrue(self.ui.context_visible)
         with patch('pocket_pi.hdmi_ui.time.monotonic', return_value=100) as clock:
             self.app.clean_until = 115
             self.ui.refresh(1280, 800)
-            self.assertIn('16초', self.ui.caption.configure.call_args.kwargs['text'])
+            self.assertIn('15초', self.ui.caption.configure.call_args.kwargs['text'])
             self.ui.caption.configure.reset_mock()
             self.ui.refresh(1280, 800)
             self.ui.caption.configure.assert_not_called()
             clock.return_value = 101
             self.ui.refresh(1280, 800)
-            self.assertIn('15초', self.ui.caption.configure.call_args.kwargs['text'])
+            self.assertIn('14초', self.ui.caption.configure.call_args.kwargs['text'])
         self.app.clean_until = 0
         self.app.menu = True
         self.ui.refresh(1280, 800)
