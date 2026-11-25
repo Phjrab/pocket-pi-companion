@@ -20,7 +20,9 @@ from urllib.parse import urlsplit
 CHARACTERS = ('chiikawa', 'usagi', 'speaki', 'hachiware', 'kurimanju')
 VENDOR = ('three.module.js', 'GLTFLoader.js', 'BufferGeometryUtils.js')
 CLIPS = ('Idle', 'Listen', 'Talk', 'Sleep', 'Wave', 'Hop')
-FIELDS = ('character', 'mood', 'emotion', 'sleeping', 'animation', 'active', 'cleaning')
+ACTION_CLIPS = {'wave': 'Wave', 'hop': 'Hop'}
+MOOD_CLIPS = {'listen': 'Listen', 'speak': 'Talk', 'talk': 'Talk'}
+ACTION_MOODS = ('idle', 'touch', 'pet', 'tilt', 'dark')
 KEY_EVENTS = ('escape', 'fullscreen', 'quit_app', 'chat', 'animation_request', 'next', 'menu', 'favorite', 'listen', 'clean', 'tilt_demo', 'dark_demo', 'light_demo')
 
 
@@ -40,6 +42,35 @@ def assets(root):
     for name in VENDOR:
         add('vendor/' + name, root / 'viewer' / 'vendor' / name, root, 'text/javascript; charset=utf-8')
     return routes
+
+
+def visual_snapshot(snapshot):
+    """Translate application state into a clip request, independent of GLB data."""
+    character = snapshot.get('character')
+    mood = snapshot.get('mood')
+    if mood not in (*ACTION_MOODS, *MOOD_CLIPS, 'think', 'sleep', 'error'):
+        mood = 'idle'
+    animation = bool(snapshot.get('animation'))
+    clip = 'Idle'
+    action_id = None
+    if animation:
+        if snapshot.get('sleeping') or mood == 'sleep':
+            clip = 'Sleep'
+        elif mood in MOOD_CLIPS:
+            clip = MOOD_CLIPS[mood]
+        elif mood in ACTION_MOODS:
+            action = snapshot.get('action')
+            occurrence = snapshot.get('action_id')
+            if (isinstance(action, str) and action in ACTION_CLIPS
+                    and type(occurrence) in (int, float) and 0 <= occurrence <= 2**53 - 1):
+                clip = ACTION_CLIPS[action]
+                action_id = occurrence
+    return {
+        'character': character if character in CHARACTERS else 'chiikawa',
+        'mood': mood, 'requestedClip': clip, 'actionId': action_id,
+        'animation': animation, 'active': bool(snapshot.get('active')),
+        'cleaning': bool(snapshot.get('cleaning')),
+    }
 
 
 def validate_diagnostics(value):
@@ -287,10 +318,7 @@ class ThreeDView:
         if profile: profile.cleanup()
     def poll(self, snapshot, width, height):
         if self._cancel.is_set() or not self._started: return
-        clean = {k: (str(snapshot.get(k, ''))[:32] if k in ('character', 'mood', 'emotion') else bool(snapshot.get(k))) for k in FIELDS}
-        if clean['character'] not in CHARACTERS: clean['character'] = 'chiikawa'
-        if clean['mood'] not in ('idle', 'listen', 'think', 'speak', 'touch', 'tilt', 'dark', 'error'): clean['mood'] = 'idle'
-        if clean['emotion'] not in ('neutral', 'wave', 'hop'): clean['emotion'] = 'neutral'
+        clean = visual_snapshot(snapshot)
         with self._lock:
             if (clean['character'] != self._snapshot.get('character') or not clean['active'] or clean['cleaning']): self._diagnostics = None
             self._snapshot = clean; process = self._process; web_ready = self._web_ready

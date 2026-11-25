@@ -6,7 +6,7 @@ const frame = source.slice(source.indexOf('function frame(now)'), source.indexOf
 const run = new Function('assert', `
 let snapshot={active:true,cleaning:false,animation:true,mood:'idle',character:'usagi'};
 let stopped=false,lastFrame=0,lastFps=0,frames=0,lastDiagnostic=0,model=null;
-let currentAction={time:0};let mixer={update(dt){currentAction.time+=dt}};
+let currentAction={time:0};function advanceAnimation(dt){currentAction.time+=dt}
 let window={pocketPi3D:{ready:false,character:null,clip:null,fps:0,frames:0}};
 let renderer={domElement:{width:800,height:600},render(){},setSize(){}};
 let camera={updateProjectionMatrix(){}},scene={},innerWidth=800,innerHeight=600;
