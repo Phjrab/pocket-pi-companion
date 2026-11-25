@@ -100,42 +100,6 @@
       "suggested_frame_ms": 250,
       "timing_note": "250 ms is app timing, not verified original website cadence.",
       "installed_original": "usagi/original-sheet.png"
-    },
-    {
-      "character": "speaki",
-      "file": "../image(6).png",
-      "kind": "user_supplied_still",
-      "state": "sparkling_eyes",
-      "source_url": null,
-      "credit": "User-provided reference; underlying Trickcal/EPID GAMES character; exact image author/source not verified.",
-      "source_type": "user_attachment",
-      "sha256": "c211a9e468372e660bdf7c172a8029d65d387732f413bce90cc1028577423f71",
-      "license": "No transferable/republication license verified. Keep provenance distinct from project code.",
-      "identity_note": "Visual match plus public secondary description supports 스핔이, a meme based on Trickcal 스피키. Not an invented purple hood character.",
-      "animation_note": "Two separate expression stills, NOT authenticated consecutive animation frames."
-    },
-    {
-      "character": "speaki",
-      "file": "../image(7).png",
-      "kind": "user_supplied_still",
-      "state": "smiling_closed_eyes",
-      "source_url": null,
-      "credit": "User-provided reference; underlying Trickcal/EPID GAMES character; exact image author/source not verified.",
-      "source_type": "user_attachment",
-      "sha256": "3040ce0dd4dbc97866147e44f184258955d0b5a4ef3b89a282f78eb7396ced63",
-      "license": "No transferable/republication license verified. Keep provenance distinct from project code.",
-      "identity_note": "Visual match plus public secondary description supports 스핔이, a meme based on Trickcal 스피키. Not an invented purple hood character.",
-      "animation_note": "Two separate expression stills, NOT authenticated consecutive animation frames."
-    }
-  ],
-  "identity_references": [
-    {
-      "url": "https://www.namu.moe/w/%EC%8A%A4%ED%95%94%EC%9D%B4",
-      "type": "secondary; identity context only, not art license"
-    },
-    {
-      "url": "https://game.naver.com/lounge/trickcal/board/58",
-      "type": "Official Trickcal lounge; further original asset/usage terms not obtained"
     }
   ]
 }

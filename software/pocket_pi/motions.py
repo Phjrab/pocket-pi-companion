@@ -13,7 +13,7 @@ class Motion:
     y: float = 0
     speed: float = 1
 
-# Six intentionally distinct, selectable presets for each character.
+# Six selectable presets for characters with procedural 2D motion.
 MOTIONS = {
     'usagi': {
         'motion_hop': Motion('hop', y=16, speed=1.4),
@@ -31,20 +31,11 @@ MOTIONS = {
         'motion_peek': Motion('peek', x=12, speed=.4),
         'motion_drowsy': Motion('nod', y=8, speed=.3),
     },
-    'speaki': {
-        'motion_greeting': Motion('hop', y=9, speed=.8),
-        'motion_patrol': Motion('sway', x=22, speed=.45),
-        'motion_proud': Motion('dance', x=8, y=6, speed=.7),
-        'motion_check': Motion('peek', x=16, speed=.65),
-        'motion_rest': Motion('nod', y=5, speed=.3),
-        'motion_ready': Motion('hop', y=12, speed=1.2),
-    },
 }
 
 IDLE = {
     'usagi': ('motion_sway', 'motion_peek', 'motion_hop'),
     'chiikawa': ('motion_shy_sway', 'motion_peek', 'motion_nod'),
-    'speaki': ('motion_rest', 'motion_check', 'motion_patrol'),
 }
 
 def names(character):
