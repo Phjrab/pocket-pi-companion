@@ -184,6 +184,11 @@ class IBusRecoveryTests(unittest.TestCase):
         self.enterContext(patch.object(launcher.Path, 'home', return_value=home))
         self.enterContext(patch.object(launcher.sys, 'platform', 'linux'))
         self.enterContext(patch.dict(os.environ, {'DISPLAY': ':1', 'XDG_CONFIG_HOME': str(config_home)}))
+        os.environ.pop('IBUS_ADDRESS', None)
+        self.enterContext(patch.object(launcher.secrets, 'token_hex', return_value='testnonce'))
+        self.address = 'unix:abstract=pocket-pi-ibus-testnonce'
+        self.daemon = (*self.start_command, '--address=' + self.address)
+        self.engine = ('/usr/bin/ibus', 'engine')
         self.command = self.enterContext(patch.object(launcher.subprocess, 'run'))
 
     def statuses(self, *statuses):
@@ -197,12 +202,50 @@ class IBusRecoveryTests(unittest.TestCase):
         launcher.recover_ibus()
         self.assertEqual(self.commands(), [launcher.IBUS_PROBE])
 
+    def test_cold_start_restores_only_unambiguous_hangul_on_the_owned_bus(self):
+        ok = subprocess.CompletedProcess([], 0, b'', b'')
+        unset = subprocess.CompletedProcess([], 1, b'', b'No global engine.\nNo engine is set.\n')
+        hangul = subprocess.CompletedProcess([], 0, b"['hangul']\n", b'')
+        empty = subprocess.CompletedProcess([], 0, b'@as []\n', b'')
+        multiple = subprocess.CompletedProcess([], 0, b"['anthy', 'hangul']\n", b'')
+        active = subprocess.CompletedProcess([], 0, b'anthy\n', b'')
+        lost = subprocess.CompletedProcess([], 1, b'', b"Can't connect to IBus.\n")
+        for outcomes, expected_set in [([unset, hangul, empty, unset, ok], True),
+                                       ([active], False), ([lost], False), ([unset, empty], False),
+                                       ([unset, multiple], False), ([unset, hangul, multiple], False),
+                                       ([unset, hangul, empty, active], False),
+                                       ([unset, FileNotFoundError()], False),
+                                       ([unset, hangul, empty, subprocess.TimeoutExpired(self.engine, 1)], False)]:
+            with self.subTest(outcomes=outcomes):
+                self.command.reset_mock(side_effect=True)
+                self.command.side_effect = [lost, ok, ok, *outcomes]
+                with patch.object(launcher.os, 'access', return_value=False):
+                    launcher.recover_ibus()
+                calls = self.command.call_args_list
+                self.assertEqual(self.commands()[:3], [launcher.IBUS_PROBE, self.daemon, launcher.IBUS_PROBE])
+                self.assertEqual(self.commands().count((*self.engine, 'hangul')), int(expected_set))
+                for call in calls[3:]:
+                    if call.args[0][:2] == self.engine:
+                        self.assertEqual(call.kwargs['env']['IBUS_ADDRESS'], self.address)
+                if expected_set:
+                    settings = ('/usr/bin/gsettings', 'get', 'org.freedesktop.ibus.general')
+                    self.assertEqual(self.commands()[3:], [self.engine, (*settings, 'preload-engines'),
+                                                           (*settings, 'engines-order'), self.engine,
+                                                           (*self.engine, 'hangul')])
+
+    def test_session_with_explicit_bus_address_keeps_its_engine_policy(self):
+        self.statuses(1, 0, 0)
+        with patch.dict(os.environ, {'IBUS_ADDRESS': 'unix:path=/session/custom'}), \
+                patch.object(launcher.os, 'access', return_value=False):
+            launcher.recover_ibus()
+        self.assertEqual(self.commands(), [launcher.IBUS_PROBE, self.start_command, launcher.IBUS_PROBE])
+
     def test_missing_bus_uses_release_panel_with_deployed_0664_entry(self):
-        self.statuses(1, 0, 1, 0)
+        self.statuses(1, 0, 1, 0, 0)
         with patch.object(launcher.os, 'access', return_value=False), patch.object(launcher.time, 'sleep'):
             launcher.recover_ibus()
-        self.assertEqual(self.commands(), [launcher.IBUS_PROBE, self.start_command,
-                                           launcher.IBUS_PROBE, launcher.IBUS_PROBE])
+        self.assertEqual(self.commands(), [launcher.IBUS_PROBE, self.daemon,
+                                           launcher.IBUS_PROBE, launcher.IBUS_PROBE, self.engine])
         self.assertTrue(all(0 < call.kwargs['timeout'] <= 1 for call in self.command.call_args_list))
         self.assertEqual(self.entry.stat().st_mode & 0o777, 0o664)
         self.assertEqual(self.entry.read_text(), self.entry_text)
@@ -240,12 +283,12 @@ class IBusRecoveryTests(unittest.TestCase):
         self.command.side_effect = [
             subprocess.CompletedProcess([], status, stdout)
             for status, stdout in [(1, b''), (0, b''), (0, b''), (0, b'XIM_SERVERS: not found.'),
-                                   (0, b''), (0, b'XIM_SERVERS(ATOM) = @server=ibus')]
+                                   (0, b''), (0, b'XIM_SERVERS(ATOM) = @server=ibus'), (0, b'anthy')]
         ]
         with patch.object(launcher.os, 'access', return_value=True), patch.object(launcher.time, 'sleep'):
             launcher.recover_ibus()
-        self.assertEqual(self.commands(), [launcher.IBUS_PROBE, self.start_command,
-                                           launcher.IBUS_PROBE, probe, launcher.IBUS_PROBE, probe])
+        self.assertEqual(self.commands(), [launcher.IBUS_PROBE, self.daemon,
+                                           launcher.IBUS_PROBE, probe, launcher.IBUS_PROBE, probe, self.engine])
 
     def test_missing_or_slow_ibus_client_does_not_try_to_launch(self):
         for error in (FileNotFoundError(), subprocess.TimeoutExpired(launcher.IBUS_PROBE, 1)):
@@ -277,7 +320,7 @@ class IBusRecoveryTests(unittest.TestCase):
                 patch.object(launcher.time, 'monotonic', side_effect=[0, .1, .2, 4.8, 4.9, 4.95, 5]), \
                 patch.object(launcher.time, 'sleep') as sleep:
             launcher.recover_ibus()
-        self.assertEqual(self.commands(), [launcher.IBUS_PROBE, self.start_command,
+        self.assertEqual(self.commands(), [launcher.IBUS_PROBE, self.daemon,
                                            launcher.IBUS_PROBE])
         self.assertAlmostEqual(self.command.call_args.kwargs['timeout'], .1)
         self.assertAlmostEqual(sleep.call_args.args[0], .05)
