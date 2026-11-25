@@ -32,6 +32,7 @@ class App:
         self.menu_pointer=None
         self.display_actions={}
         self.native_scene=False
+        self.original_ascii_character = None
         self.intent_generation=-1;self.last_reaction={};self.last_input=time.monotonic();self.sleeping=False;self.clean_until=0;self.ignore_pointer=False
         self.apply_settings()
     def apply_settings(self):
@@ -297,6 +298,8 @@ class App:
         if mode == '3d':
             return ['wave', 'hop']
         if mode == 'ascii':
+            if (character or self.state.character) == self.original_ascii_character:
+                return []
             # Cleaning explicitly uses the legacy 2D overlay.
             return [motion for motion in self.renderer.supported_ascii_motions(character or self.state.character)
                     if motion != 'cleaning']
@@ -458,6 +461,7 @@ def main(argv=None):
     p.add_argument('--personas',default=str(ROOT/'config/personas.json'))
     p.add_argument('--settings',default='~/.config/pocket-pi/settings.json')
     p.add_argument('--assets',help='Local-only skin root: CHARACTER/STATE.png')
+    p.add_argument('--original-ascii-assets', type=Path, help='Private offline publisher ASCII assets prepared for this release')
     p.add_argument('--three-d-assets',help='Reviewed private GLB/vendor directory for optional 3D display')
     from .ascii_cache import DEFAULT_CACHE
     p.add_argument('--ascii-cache',default=DEFAULT_CACHE,
@@ -522,7 +526,8 @@ def main(argv=None):
             try:
                 display=TkDisplay(app,args.fullscreen,size,
                     'Pocket Pi Companion • HDMI' if args.mode=='hdmi' else 'Pocket Pi Companion • desktop',
-                    three_d_assets=args.three_d_assets)
+                    three_d_assets=args.three_d_assets,
+                    **({'original_ascii_assets': args.original_ascii_assets} if args.original_ascii_assets else {}))
             except Exception as exc:
                 raise RuntimeError('Cannot open graphical window. Run in the Pi local desktop session; '
                                    'SSH login alone does not select the physical HDMI display. '

@@ -30,6 +30,8 @@ class VisualSwitchTests(unittest.TestCase):
         self.assertEqual(self.app.available_motions('chiikawa'), ['blink', 'turn'])
         self.app.renderer.supported_ascii_motions.assert_called_once_with('chiikawa')
         self.assertEqual(self.app.available_motions('chiikawa', visual_mode='2d'), [])
+        self.app.original_ascii_character = 'chiikawa'
+        self.assertEqual(self.app.available_motions('chiikawa'), [])
 
     def test_legacy_default_enum_and_persisted_switch(self):
         self.assertEqual(validate({'character':'kurimanju'})['visual_mode'], '2d')

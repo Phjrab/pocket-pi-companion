@@ -111,6 +111,8 @@ def install(args):
     command = [args.python, root / 'scripts/run_local_chat.py', '--server', args.server,
                '--model', args.model, '--config', args.config, '--assets', args.assets,
                '--settings', args.settings, '--fullscreen', '--desktop-notify']
+    if getattr(args, 'original_ascii_assets', None):
+        command.extend(('--original-ascii-assets', args.original_ascii_assets.expanduser().absolute()))
     if getattr(args, 'ascii_cache', None):
         command.extend(('--ascii-cache', args.ascii_cache.expanduser().absolute()))
     if getattr(args, 'three_d_assets', None):
@@ -134,6 +136,7 @@ def install(args):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--python', type=Path, default=Path(sys.executable))
+    parser.add_argument('--original-ascii-assets', type=Path, help='Private offline publisher ASCII asset directory')
     parser.add_argument('--ascii-cache', type=Path, help='Prepared ASCII cache belonging to this release')
     parser.add_argument('--three-d-assets', type=Path, help='Reviewed private GLB/vendor directory')
     parser.add_argument('--input-method', choices=['ibus'], help='Enable Tk XIM through the existing IBus session')
