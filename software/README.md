@@ -48,7 +48,7 @@ Settings are validated and atomically replaced at `~/.config/pocket-pi/settings.
 
 ## Characters and animation
 
-The five 2D characters use source images or existing animation clips. Hachiware and Kurimanju retain background artwork in their web clips. Their sleep labels reuse other clips. **The earlier code-drawn substitute characters have been removed at the user's request.** Missing assets show a text-only missing-asset screen, never a substitute likeness. Runtime preserves original aspect ratio and applies whole-image bobbing/scale changes. Expressions come only from provided original frames. No invented eyes/mouth are drawn over the original, and no phoneme lip-sync is claimed.
+The 2D renderer uses the existing source images and clips for Chiikawa, Hachiware and Usagi. Hachiware's web clips retain their background artwork. The runtime preserves aspect ratio, and expressions come from the provided frames. A missing asset displays its status as text.
 
 `config/personas.json` is an editable example. Use `--personas config/personas.json` after editing; installed defaults are packaged in `pocket_pi/config/`. Tone, reaction text and system prompts are project interpretations, not canon. Source images do not establish personality facts.
 
@@ -83,7 +83,7 @@ The [November 25 acceptance report](docs/verification/STAGE_ACCEPTANCE_20261125.
 
 [TEST_REPORT.md](docs/TEST_REPORT.md), [state previews](docs/demo/contact-sheet.png), [settings](docs/demo/settings.png), [animation](docs/demo/animation.gif). Previews are actual rendered runtime output, not photographs of a physical board.
 
-Transparent animation update:12APNG cutouts now replace GIFs in runtime emotion manifests. Original GIFs remain archived unchanged; CUTOUT_MANIFEST.json records provenance/transforms. Pillow preserves APNG alpha, duration, blend/disposal and excludes a separate default poster. Decoded-frame LRU cache is limited to32MiB; source image decoding and Python/Pillow overhead are additional, so this is not a total-process RAM limit. First loads/evicted reloads can pause the UI.
+Six reviewed APNG cutouts are listed in the active legacy 2D asset index. Original GIFs remain archived unchanged; CUTOUT_MANIFEST.json records provenance/transforms. Pillow preserves APNG alpha, duration, blend/disposal and excludes a separate default poster. Decoded-frame LRU cache is limited to32MiB; source image decoding and Python/Pillow overhead are additional, so this is not a total-process RAM limit. First loads/evicted reloads can pause the UI.
 
 
 ### Short conversation memory

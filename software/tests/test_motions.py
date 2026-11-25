@@ -10,8 +10,9 @@ from pocket_pi.app import App
 from pocket_pi.settings import Settings
 
 class MotionsTest(unittest.TestCase):
-    def test_eighteen_presets(self):
-        self.assertEqual([len(names(c)) for c in MOTIONS], [6, 6, 6])
+    def test_twelve_active_presets(self):
+        self.assertEqual({c: len(names(c)) for c in MOTIONS}, {'usagi': 6, 'chiikawa': 6})
+        self.assertEqual(names('hachiware'), ())
         self.assertEqual(names('unknown'), ())
 
     def test_bounded_and_closed(self):
@@ -34,8 +35,8 @@ class MotionsTest(unittest.TestCase):
     def test_no_override_voice_sleep_or_authored_emotion(self):
         for mood in ('listen','think','speak','error','dark'):
             self.assertIsNone(select('usagi',mood,'neutral',9)[0])
-        for emotion in ('sleepy','cleaning','happy'):
-            self.assertIsNone(select('speaki','idle',emotion,9)[0])
+        for emotion in ('sleepy','happy'):
+            self.assertIsNone(select('chiikawa','idle',emotion,9)[0])
 
     def test_each_preset_changes_frame_and_stays_in_area(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -70,7 +71,8 @@ class MotionsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)/'usagi';root.mkdir()
             (root/'animation.json').write_text(json.dumps({'states':{'idle':{'frames':['missing.png']}}}))
-            app=App(Settings(Path(tmp)/'settings.json'),{}, {},Renderer(tmp))
+            settings=Settings(Path(tmp)/'settings.json');settings.update(character='usagi')
+            app=App(settings,{}, {},Renderer(tmp))
             self.assertEqual(app.available_motions(),[])
             Image.new('RGBA',(20,20),'red').save(root/'missing.png')
             self.assertTrue(set(names('usagi')).issubset(app.available_motions()))
