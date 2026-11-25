@@ -13,8 +13,24 @@ from pathlib import Path
 import socket
 import signal
 import subprocess
+import sys
 import threading
 import time
+
+SOFTWARE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SOFTWARE))
+from pocket_pi.state import CHARACTERS
+
+
+def benchmark_prompts(path):
+    """Use the shipped product roster and take prompt text from the requested file."""
+    shipped = json.loads((SOFTWARE / 'pocket_pi/config/personas.json').read_text(encoding='utf-8'))
+    personas = json.loads(path.read_text(encoding='utf-8'))
+    prompts = {character: personas[character]['system_prompt']
+               for character in shipped if character in CHARACTERS}
+    if not prompts:
+        raise ValueError('No shipped personas in the product registry')
+    return prompts
 
 
 def machine_sample(pid=None):
@@ -137,6 +153,8 @@ def main():
 
     previous = signal.signal(signal.SIGTERM, interrupt)
     try:
+        prompts = benchmark_prompts(args.personas)
+        result['characters'] = list(prompts)
         initial = machine_sample()
         if 'temperature_c' not in initial:
             raise RuntimeError('Temperature monitoring unavailable')
@@ -185,11 +203,9 @@ def main():
         else:
             raise TimeoutError('Server readiness deadline')
         result['load_ready_seconds'] = time.monotonic() - start
-        personas = json.loads(args.personas.read_text())
-        characters = ('usagi', 'chiikawa', 'speaki', 'hachiware', 'kurimanju')
-        for round_index, character in [(i, c) for i in range(args.rounds) for c in characters]:
+        for round_index, character in [(i, c) for i in range(args.rounds) for c in prompts]:
             payload = {'model': 'local', 'messages': [
-                {'role': 'system', 'content': personas[character]['system_prompt']},
+                {'role': 'system', 'content': prompts[character]},
                 {'role': 'user', 'content': '안녕! 오늘 할 수 있는 작은 일 하나를 짧게 추천해 줘.'}],
                 'temperature': 0, 'seed': 42, 'max_tokens': 96, 'stream': True,
                 'stream_options': {'include_usage': True}}
