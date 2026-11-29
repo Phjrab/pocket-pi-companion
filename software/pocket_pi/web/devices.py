@@ -1,0 +1,431 @@
+"""Device modes, input ownership and the browser tools API."""
+import logging
+import threading
+import time
+from collections import deque
+from dataclasses import dataclass
+from uuid import uuid4
+
+from flask import jsonify, request
+
+from ..persona_speech import Expression, choose_expression
+from .hardware.input import Inputs, LogReplay, validate_sample
+from .hardware.keypad import KEYPAD_FACE, MODES, VOICES, KeypadConsole, piano_notes
+from .hardware.live import LiveDevices
+from .hardware.music import PRESETS, parse_melody
+from .hardware.oled_art import prepare_geometry, preset_drawing, render_oled_drawing
+from .hardware.outputs import Outputs
+from .hardware.profile import DEFAULTS, load_profile
+
+
+LOG = logging.getLogger(__name__)
+LEASE_SECONDS = 3
+TREE_MELODY = PRESETS["carol"][1] * 3
+SENSOR_INTENTS = {
+    "touch": "greeting", "longpress": "agreement", "climate": "comfort",
+    "tilt": "surprise", "light": "sleepy", "light_relative": "sleepy",
+}
+
+
+@dataclass(frozen=True)
+class StageReaction:
+    action_id: int
+    expression: Expression
+    expires: float
+    priority: int
+
+    def matches(self, state):
+        return (state["activity"] == "idle" and state["actionId"] == self.action_id
+                and state["emotion"] == self.expression.emotion
+                and state["reaction"] == (self.expression.text or None))
+
+
+class DeviceService:
+    def __init__(self, app, desk):
+        self.desk = desk
+        self.clock = app.config.get("DEVICE_CLOCK", time.monotonic)
+        self.mode = app.config["DEVICE_MODE"]
+        self.error = ""
+        self.inputs = Inputs()
+        self.outputs = Outputs(desk.audio_lock)
+        self.live = None
+        self.replay = None
+        self.hardware = {name: dict(state="disabled", reason="") for name in DEFAULTS}
+        self.lock = threading.RLock()
+        self.input_dispatch = threading.Lock()
+        self.stop = threading.Event()
+        self.worker = None
+        self.lease = None
+        self.lease_client = None
+        self.lease_until = 0
+        self.lease_floor = 0
+        self.consoles = {}
+        self.stopped_music = {}
+        self.events = deque(maxlen=32)
+        self.event_id = self.sample_seq = 0
+        self.sample_session = uuid4().hex
+        self.started = self.clock()
+        self.reactions = {}
+        self.expression_history = {}
+        self.cooldowns = {}
+        self.manual = app.config.get("DEVICE_AUTOSTART", True) is False
+        try:
+            if self.mode == "live":
+                self.live = LiveDevices(load_profile(app.config.get("DEVICE_PROFILE")))
+                self.hardware = self.live.status()
+            elif self.mode == "replay":
+                path = app.config.get("REPLAY_PATH")
+                if not path:
+                    raise ValueError("REPLAY_PATH is required in replay mode")
+                self.replay = LogReplay(path)
+            elif self.mode not in ("none", "fake"):
+                raise ValueError("Unknown device mode")
+        except (OSError, ValueError, TypeError, RecursionError) as exc:
+            self.error = str(exc)
+        desk.on_invalidate(self.invalidate)
+        desk.on_close(self.close)
+        desk.set_observation_reader(self.observations)
+        if self.mode != "none" and not self.error and not self.manual:
+            self.worker = threading.Thread(target=self.run, name="pocket-pi-web-devices", daemon=True)
+            self.worker.start()
+
+    def invalidate(self, sid, generation):
+        key = (sid, generation)
+        try:
+            self.desk.snapshot(sid)
+        except KeyError:
+            ended = True
+        else:
+            ended = False
+        with self.lock:
+            if ended:
+                self.expression_history.pop(sid, None)
+            self.consoles.pop(key, None)
+            self.stopped_music.pop(key, None)
+            self.outputs.cancel(key)
+            self.cooldowns = {ident: at for ident, at in self.cooldowns.items() if ident[0] != key}
+            if self.lease == key:
+                self.lease = None
+                self.outputs.mole = None
+                self.inputs.release("keypad")
+                self.inputs.release("question_button")
+            self.reactions.pop(key, None)
+
+    def close(self):
+        self.stop.set()
+        if self.worker:
+            self.worker.join(timeout=3)
+            if self.worker.is_alive():
+                LOG.warning("Web devices shutdown pending until device I/O returns")
+        elif self.live:
+            self.outputs.close(self.live, self.clock())
+
+    def run(self):
+        try:
+            while not self.stop.is_set():
+                self.tick()
+                self.stop.wait(.02)
+        except Exception:
+            LOG.exception("Device service stopped")
+            with self.lock:
+                self.error = "장치 서비스가 중단됐어요."
+        finally:
+            if self.live:
+                self.outputs.close(self.live, self.clock())
+
+    def tick(self):
+        now = self.clock()
+        live_samples = list(self.live.tick(now)) if self.live else ()
+        with self.input_dispatch:
+            with self.lock:
+                owner = self._owner(now)
+                actions = []
+                for device, kind, data, captured in live_samples:
+                    try:
+                        actions.extend(self._feed(device, kind, data, now, captured, "hardware"))
+                    except (ValueError, KeyError, TypeError, OverflowError) as exc:
+                        LOG.warning("Invalid %s sample: %s", device, exc)
+                        actions.extend(self._feed(device, "status", dict(state="error", reason="invalid sample"),
+                                                  now, now, "hardware"))
+                if self.replay and (owner or self.replay.start is not None):
+                    actions.extend(self.replay.poll(now, self.inputs))
+                self.inputs.expire(now)
+                if self.live:
+                    self.hardware = self.live.status()
+            self._react(owner, actions, now)
+            self._finish_reaction(now)
+        if self.live:
+            with self.lock:
+                panel = self.consoles.get(self._owner(now))
+                self.outputs.mole = panel.snapshot()["target"] if panel else None
+                frame = self.outputs.advance(self.live, now)
+            self.outputs.show(self.live, frame, now)
+            with self.lock:
+                self.hardware = self.live.status()
+
+    def _feed(self, device, kind, data, now, captured, source):
+        validate_sample(device, kind, data)
+        self.sample_seq += 1
+        meta = dict(session_id=self.sample_session, seq=self.sample_seq,
+                    t_ms=max(0, round((captured - self.started) * 1000)))
+        result = self.inputs.add(device, kind, data, now, source=source, captured=captured, metadata=meta)
+        return result
+
+    def _owner(self, now):
+        return self.lease if now < self.lease_until else None
+
+    def _emit(self, owner, kind, value=None):
+        self.event_id += 1
+        self.events.append((owner, {"seq": self.event_id, "type": kind, "value": value}))
+
+    def _react(self, owner, actions, now):
+        if owner is None:
+            return
+        for kind, value in actions:
+            if kind in ("study", "keypad"):
+                def deliver():
+                    with self.lock:
+                        if self._owner(now) != owner:
+                            return
+                        if kind == "study":
+                            self._emit(owner, "open-study")
+                        else:
+                            console = self._console(owner)
+                            result = console.cycle() if value == "cycle" else console.press(value, self._piano(owner))
+                            self._emit(owner, "keypad", result["mode"])
+                self.desk.when_current(*owner, deliver)
+                continue
+            sid, generation = owner
+            if kind in ("next", "previous"):
+                if (navigate := getattr(self.desk, "navigate", None)):
+                    navigate(sid, generation, 1 if kind == "next" else -1)
+                else:
+                    with self.lock:
+                        self._emit(owner, "character-step", 1 if kind == "next" else -1)
+                continue
+            if ((kind == "tilt" and abs(value) <= 25)
+                    or (kind == "light" and value >= 10)
+                    or (kind == "light_relative" and value is not True)):
+                continue
+            intent = SENSOR_INTENTS.get(kind)
+            if intent or kind == "favorite":
+                self._show_reaction(owner, intent, now)
+
+    def _show_reaction(self, owner, intent, now):
+        sid, generation = owner
+        priority = 2 if intent in (None, "agreement") else 1
+
+        def show():
+            state = self.desk.snapshot(sid)
+            with self.lock:
+                if (self._owner(now) != owner or state["activity"] != "idle"
+                        or now < self.cooldowns.get((owner, intent), 0)):
+                    return
+                previous = self.reactions.get(owner)
+                if previous and (now >= previous.expires or not previous.matches(state)):
+                    previous = None
+                if previous and priority < previous.priority:
+                    return
+                character = state["character_id"]
+                history = self.expression_history.get(sid, {}).get(character, ())
+                expression = (choose_expression(character, intent, recent=tuple(history), allow_silent=True)
+                              if intent else Expression("", "hop", 1.6))
+                if previous and priority <= previous.priority and expression.emotion == previous.expression.emotion:
+                    return
+                action = state["actionId"] + 1
+                text = expression.text or None
+                if self.desk.apply(sid, generation, emotion=expression.emotion, reaction=text, actionId=action):
+                    self.cooldowns[owner, intent] = now + 1
+                    self.reactions[owner] = StageReaction(action, expression, now + expression.duration, priority)
+                    if intent:
+                        by_character = self.expression_history.setdefault(sid, {})
+                        by_character.setdefault(character, deque(maxlen=4)).append(expression.text)
+        self.desk.when_current(*owner, show)
+
+    def _finish_reaction(self, now):
+        with self.lock:
+            expired = [(owner, self.reactions.pop(owner)) for owner in tuple(self.reactions)
+                       if now >= self.reactions[owner].expires]
+
+        for owner, reaction in expired:
+            def clear():
+                if reaction.matches(self.desk.snapshot(owner[0])):
+                    self.desk.apply(*owner, emotion=None, reaction=None)
+            self.desk.when_current(*owner, clear)
+
+    def observations(self):
+        # Pocket dialogue accepts only fresh, specifically identified hardware tuples.
+        readings = {}
+        if self.mode != "live" or self.stop.is_set():
+            return readings
+        with self.lock:
+            current = self.inputs.snapshot(self.clock())
+            for device, label, key in (("bh1750", "light", "lux"), ("adxl345", "tilt", "degrees")):
+                record = current.get(device, {})
+                if record.get("state") == "ready" and record.get("source") == "hardware":
+                    readings[label] = (device, record["data"][key], record["sample_at"])
+        return readings
+
+    def _console(self, owner):
+        if owner not in self.consoles:
+            self.consoles[owner] = KeypadConsole(self.clock)
+        return self.consoles[owner]
+
+    def _piano(self, owner):
+        if self.hardware["buzzer"]["state"] != "ready":
+            return None
+        return lambda frames, mono: self.outputs.enqueue(owner, "piano", frames, mono)
+
+    def status(self, owner, since, client):
+        with self.lock:
+            now = self.clock()
+            active = self._owner(now)
+            if (client and self.mode != "none" and not self.error
+                    and (active is None or (active == owner and self.lease_client in (None, client)))):
+                if active is None:
+                    self.lease_floor = self.event_id
+                self.lease, self.lease_until = owner, now + LEASE_SECONDS
+                self.lease_client = client
+            owns_input = bool(client and self._owner(now) == owner and self.lease_client == client)
+            reading = self.inputs.snapshot(now)
+            for device, hardware in self.hardware.items():
+                if hardware["state"] != "disabled" and device not in reading and device in (
+                    "bh1750", "adxl345", "question_button", "joystick_button", "keypad",
+                ):
+                    reading[device] = hardware
+            return dict(mode=self.mode, error=self.error or None, hardware=self.hardware.copy(),
+                        readings=reading, input_session=self.inputs.matrix.session,
+                        owns_input=owns_input,
+                        events=[event for key, event in self.events if key == owner and owns_input
+                                and event["seq"] > max(since, self.lease_floor)],
+                        cursor=self.event_id, keypad=self._console(owner).snapshot(),
+                        keypad_face=KEYPAD_FACE, output_feedback=self.outputs.feedback)
+
+    def inject(self, owner, data):
+        if self.mode != "fake":
+            raise PermissionError("모의 장치 모드에서만 입력할 수 있어요.")
+        device, kind, sample = data["device_id"], data["type"], data["data"]
+        with self.input_dispatch:
+            with self.lock:
+                if device not in self.inputs.states and len(self.inputs.states) >= 64:
+                    raise ValueError("Too many simulated devices")
+                now = self.clock()
+                if self._owner(now) in (None, owner):
+                    if self._owner(now) is None:
+                        self.lease_floor = self.event_id
+                        self.lease_client = None
+                    self.lease, self.lease_until = owner, now + LEASE_SECONDS
+                actions = self._feed(device, kind, sample, now, now, "simulation")
+                target = self._owner(now)
+            self._react(target, actions, now)
+
+    def command(self, owner, path, data):
+        with self.lock:
+            if path == "keypad":
+                console = self._console(owner)
+                if "key" in data:
+                    key = data["key"]
+                    if type(key) is not int or not 0 <= key < 16:
+                        raise ValueError("키를 확인해 주세요.")
+                    return console.press(key, self._piano(owner))
+                mode, voice, retry = data.get("mode"), data.get("voice"), data.get("retry", False)
+                if ((mode is not None and mode not in MODES) or (voice is not None and voice not in VOICES)
+                        or type(retry) is not bool or data.keys() - {"mode", "voice", "retry"}):
+                    raise ValueError("키패드 설정을 확인해 주세요.")
+                return console.update(mode=mode, voice=voice, retry=retry)
+            if path == "drawing":
+                subject = data.get("preset")
+                if not isinstance(subject, str) or not (preset := preset_drawing(subject)):
+                    raise ValueError("그림을 선택해 주세요.")
+                geometry = prepare_geometry(preset)
+                if self.hardware["oled"]["state"] == "ready":
+                    self.outputs.drawing = render_oled_drawing(geometry)
+                return dict(geometry=geometry, oled=self.hardware["oled"]["state"] == "ready")
+            if path == "music":
+                playback_id = data.get("playback_id")
+                if playback_id is not None and (not isinstance(playback_id, str) or not 1 <= len(playback_id) <= 64):
+                    raise ValueError("Invalid playback ID")
+                if playback_id is not None and playback_id in self.stopped_music.get(owner, ()):
+                    raise BlockingIOError("재생이 취소됐어요.")
+                preset = data.get("preset")
+                if preset == "tree":
+                    label, melody = "겨울 트리", TREE_MELODY
+                elif isinstance(preset, str) and preset in PRESETS:
+                    label, melody = PRESETS[preset]
+                elif "notes" in data:
+                    label, melody = "나의 멜로디", parse_melody(data)
+                else:
+                    raise ValueError("곡을 선택해 주세요.")
+                active = self.hardware["buzzer"]["state"] == "ready"
+                if preset == "tree":
+                    accepted = self.outputs.start_tree(owner, self.clock(), melody, self.hardware)
+                else:
+                    accepted = not active or self.outputs.music(owner, preset, melody)
+                if not accepted:
+                    raise BlockingIOError("다른 소리가 재생 중이에요.")
+                return dict(label=label, notes=melody, buzzer=active,
+                            oled=preset == "tree" and self.hardware["oled"]["state"] == "ready")
+            if path == "stop":
+                playback_id = data.get("playback_id")
+                if isinstance(playback_id, str) and 1 <= len(playback_id) <= 64:
+                    self.stopped_music.setdefault(owner, deque(maxlen=16)).append(playback_id)
+                self.outputs.cancel(owner)
+                return dict(stopped=True)
+            if path == "led":
+                if self.hardware["led"]["state"] != "ready":
+                    raise PermissionError("LED를 사용할 수 없어요.")
+                self.outputs.led_until = self.clock() + 8
+                self.outputs.led_owner = owner
+                return dict(seconds=8)
+            raise ValueError("Unknown tool")
+
+
+def register(app, desk):
+    service = DeviceService(app, desk)
+    app.extensions["devices"] = service
+
+    def owner():
+        sid = desk.session_id()
+        return sid, desk.snapshot(sid)["generation"]
+
+    @app.get("/api/devices/status")
+    def status():
+        since = request.args.get("since", type=int)
+        client = request.args.get("client", "")
+        if request.args.get("foreground") != "1" or len(client) > 64:
+            client = ""
+        return jsonify(service.status(owner(), since if since is not None else service.event_id, client))
+
+    @app.post("/api/devices/fake")
+    def fake():
+        try:
+            service.inject(owner(), request.get_json())
+        except PermissionError as exc:
+            return jsonify(error=str(exc)), 409
+        except (KeyError, TypeError, ValueError, OverflowError):
+            return jsonify(error="모의 입력의 형식을 확인해 주세요."), 400
+        return jsonify(accepted=True)
+
+    @app.post("/api/devices/<any(keypad,drawing,music,stop,led):path>")
+    def command(path):
+        data = request.get_json()
+        if not isinstance(data, dict):
+            return jsonify(error="도구 입력을 확인해 주세요."), 400
+        key = owner()
+        if "generation" in data:
+            generation = data.pop("generation")
+            if type(generation) is not int or generation != key[1]:
+                return jsonify(error="캐릭터가 변경됐어요."), 409
+        result = None
+
+        def perform():
+            nonlocal result
+            result = service.command(key, path, data)
+        try:
+            if not desk.when_current(*key, perform):
+                return jsonify(error="캐릭터가 변경됐어요."), 409
+        except (PermissionError, BlockingIOError) as exc:
+            return jsonify(error=str(exc)), 409
+        except (KeyError, TypeError, ValueError, OverflowError):
+            return jsonify(error="도구 입력을 확인해 주세요."), 400
+        return jsonify(result)

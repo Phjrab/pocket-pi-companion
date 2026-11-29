@@ -1,0 +1,317 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from threading import Lock
+from unittest.mock import Mock, patch
+
+from flask import Flask
+
+from pocket_pi.persona_speech import Expression, choose_expression
+from pocket_pi.sensor_input import make_replay
+from pocket_pi.web.devices import register
+from pocket_pi.web.hardware.input import Inputs, LogReplay, Matrix
+from pocket_pi.web.hardware.live import LiveDevices, ghosted, normalize
+from pocket_pi.web.hardware.outputs import Outputs
+from pocket_pi.web.hardware.profile import load_profile
+from pocket_pi.web.state import DeskState
+
+
+DEMO = Path(__file__).resolve().parents[1] / "examples" / "sensor-input" / "demo.jsonl"
+
+
+class Clock:
+    now = 100.
+
+    def __call__(self):
+        return self.now
+
+    def advance(self, seconds):
+        self.now += seconds
+
+
+class DeviceRouteTests(unittest.TestCase):
+    def make_service(self, mode="fake", **config):
+        app = Flask(__name__)
+        app.config.update(TESTING=True, SECRET_KEY="generated-test-only", DEVICE_MODE=mode,
+                          DEVICE_AUTOSTART=False, DEVICE_CLOCK=Clock(), **config)
+        desk = DeskState()
+        register(app, desk)
+        self.addCleanup(desk.close)
+
+        @app.get("/test-state")
+        def state():
+            return desk.snapshot(desk.session_id())
+
+        return app.test_client(), app.extensions["devices"], desk
+
+    @staticmethod
+    def fake(client, device, kind, **data):
+        return client.post("/api/devices/fake", json=dict(device_id=device, type=kind, data=data))
+
+    @staticmethod
+    def status(client, token="one", since=0):
+        return client.get(f"/api/devices/status?foreground=1&client={token}&since={since}").json
+
+    def test_hardware_absent_tools_remain_usable(self):
+        client, service, _ = self.make_service("none")
+        self.assertIsNone(service.worker)
+        result = self.status(client)
+        self.assertEqual("none", result["mode"])
+        self.assertTrue(all(item["state"] == "disabled" for item in result["hardware"].values()))
+        self.assertEqual(409, self.fake(client, "ldr", "light_relative", percent=10).status_code)
+        self.assertEqual(409, client.post("/api/devices/led", json={}).status_code)
+        drawing = client.post("/api/devices/drawing", json={"preset": "cat"}).json
+        self.assertTrue(drawing["geometry"])
+        self.assertFalse(drawing["oled"])
+        music = client.post("/api/devices/music", json={"preset": "tree"}).json
+        self.assertTrue(music["notes"])
+        self.assertFalse(music["buzzer"])
+        client.post("/api/devices/stop", json={"playback_id": "cancelled"})
+        cancelled = client.post("/api/devices/music", json={"preset": "tree", "playback_id": "cancelled"})
+        self.assertEqual(409, cancelled.status_code)
+        note = client.post("/api/devices/keypad", json={"key": 1}).json
+        self.assertEqual([{"key": 1, "sequence": 1}], note["pianoEvents"])
+        game = client.post("/api/devices/keypad", json={"mode": "mole"}).json
+        hit = client.post("/api/devices/keypad", json={"key": game["target"]}).json
+        self.assertEqual((1, 1), (hit["score"], hit["combo"]))
+        math = client.post("/api/devices/keypad", json={"mode": "math"}).json
+        self.assertEqual(16, len(math["choices"]))
+        quiz = client.post("/api/devices/keypad", json={"mode": "quiz"}).json
+        self.assertEqual(4, len(quiz["choices"]))
+        self.assertEqual(400, client.post("/api/devices/keypad", json={"key": True}).status_code)
+        self.assertEqual(409, client.post("/api/devices/keypad", json={"generation": 0, "key": 3}).status_code)
+
+    def test_fake_problem_button_has_baseline_debounce_and_one_tab_delivery(self):
+        client, service, _ = self.make_service()
+        self.assertTrue(self.status(client)["owns_input"])
+        self.assertFalse(self.status(client, "same-cookie-tab")["owns_input"])
+        for pressed in (True, True, False, False, True, True, True):
+            self.assertEqual(200, self.fake(client, "question_button", "button", pressed=pressed).status_code)
+            service.clock.advance(.06)
+        fired = self.status(client)
+        self.assertEqual(["open-study"], [event["type"] for event in fired["events"]])
+        self.assertEqual([], self.status(client, "same-cookie-tab")["events"])
+        self.assertEqual([], self.status(client, since=fired["cursor"])["events"])
+        # A failed input stays blocked until an explicit ready sample.
+        self.fake(client, "question_button", "status", state="error", reason="disconnected")
+        self.fake(client, "question_button", "button", pressed=False)
+        self.assertEqual("error", self.status(client)["readings"]["question_button"]["state"])
+        self.fake(client, "question_button", "status", state="ready", reason="")
+        self.assertNotIn("data", self.status(client)["readings"]["question_button"])
+
+    def test_axis_direction_units_and_priority_keep_observations_honest(self):
+        client, service, desk = self.make_service()
+        self.status(client)
+        self.fake(client, "joystick", "joystick", raw_x=None, x=None, raw_y=0, y=-1)
+        self.assertEqual([], self.status(client)["events"])
+        self.fake(client, "joystick", "joystick", raw_x=1000, x=.95, raw_y=None, y=None)
+        navigation = self.status(client)["events"]
+        if hasattr(desk, "navigate"):
+            self.assertEqual("hachiware", client.get("/test-state").json["character_id"])
+            self.status(client)
+        else:
+            self.assertEqual("character-step", navigation[0]["type"])
+        self.fake(client, "ldr", "light_relative", percent=5)
+        service.clock.advance(.35)
+        self.fake(client, "ldr", "light_relative", percent=6)
+        state = client.get("/test-state").json
+        self.assertIn(state["emotion"], {"calm", "sleepy"})
+        desk.apply(state["session_id"], state["generation"], activity="speaking", emotion="happy")
+        self.fake(client, "imu", "acceleration", ax_g=1, ay_g=0, az_g=0)
+        self.assertEqual("happy", client.get("/test-state").json["emotion"])
+        self.fake(client, "bh1750", "light", lux=77)
+        readings = self.status(client)["readings"]
+        self.assertEqual({"percent": 6}, readings["ldr"]["data"])
+        self.assertEqual({"lux": 77}, readings["bh1750"]["data"])
+        self.assertEqual({}, desk.observations())
+        service.clock.advance(2.05)
+        self.assertEqual("stale", self.status(client)["readings"]["ldr"]["state"])
+
+    def test_sensor_expressions_keep_authored_duration_and_recent_choices(self):
+        client, service, desk = self.make_service()
+        state = client.get("/test-state").json
+        switched = desk.change(state["session_id"], {"character_id": "usagi"})
+        owner = (switched["session_id"], switched["generation"])
+        self.status(client)
+        with patch("pocket_pi.web.devices.choose_expression", side_effect=(
+            Expression("우나…", "sleepy", 3.2), Expression("", "sleepy", 3.2),
+            Expression("푸르르르…", "calm", 3.2),
+        )) as choose:
+            service._react(owner, [("light", 5)], service.clock())
+            self.assertEqual(("sleepy", "우나…"), self.read_reaction(client))
+            choose.assert_called_once_with("usagi", "sleepy", recent=(), allow_silent=True)
+            service.clock.advance(.5)
+            service._react(owner, [("light_relative", True)], service.clock())
+            self.assertEqual(1, choose.call_count)
+            service.clock.advance(1.5)
+            self.status(client)
+            service._react(owner, [("light_relative", True)], service.clock())
+            self.assertEqual(2, choose.call_count)
+            self.assertEqual(("sleepy", "우나…"), self.read_reaction(client))
+            self.assertEqual(1, client.get("/test-state").json["actionId"])
+            service.clock.advance(1)
+            service.tick()
+            self.assertEqual(("sleepy", "우나…"), self.read_reaction(client))
+            service.clock.advance(.21)
+            service.tick()
+            self.assertEqual((None, None), self.read_reaction(client))
+            self.status(client)
+            service._react(owner, [("light_relative", True)], service.clock())
+            choose.assert_called_with("usagi", "sleepy", recent=("우나…",), allow_silent=True)
+            self.assertEqual(("calm", "푸르르르…"), self.read_reaction(client))
+
+    @staticmethod
+    def read_reaction(client):
+        current = client.get("/test-state").json
+        return current["emotion"], current["reaction"]
+
+    def test_silent_choice_is_retained_and_expiry_does_not_overwrite_chat(self):
+        client, service, desk = self.make_service()
+        state = client.get("/test-state").json
+        owner = (state["session_id"], state["generation"])
+        self.status(client)
+        with patch("pocket_pi.web.devices.choose_expression", side_effect=(
+            Expression("", "shy", 1.4), Expression("어…?", "worried", 1.4),
+        )) as choose:
+            service._react(owner, [("tilt", 30)], service.clock())
+            self.assertEqual(("shy", None), self.read_reaction(client))
+            self.assertEqual(("",), tuple(service.expression_history[owner[0]]["chiikawa"]))
+            service.clock.advance(1.5)
+            service.tick()
+            self.assertEqual((None, None), self.read_reaction(client))
+            service._react(owner, [("tilt", 30)], service.clock())
+            choose.assert_called_with("chiikawa", "surprise", recent=("",), allow_silent=True)
+            self.assertEqual(("worried", "어…?"), self.read_reaction(client))
+            desk.apply(*owner, activity="thinking", emotion="happy", actionId=3)
+            service._react(owner, [("climate", None)], service.clock())
+            self.assertEqual(2, choose.call_count)
+            service.clock.advance(2)
+            service.tick()
+            self.assertEqual(("happy", None), self.read_reaction(client))
+
+    def test_real_persona_choice_avoids_last_two_and_is_session_scoped(self):
+        client, service, desk = self.make_service()
+        state = client.get("/test-state").json
+        owner = (state["session_id"], state["generation"])
+        profile = choose_expression("chiikawa", "sleepy", seed=0, allow_silent=True)
+        previous = []
+        for _ in range(5):
+            self.status(client)
+            service._react(owner, [("light", 5)], service.clock())
+            text = self.read_reaction(client)[1] or ""
+            self.assertNotIn(text, previous[-2:])
+            previous.append(text)
+            service.clock.advance(profile.duration + .01)
+            service.tick()
+        self.assertEqual(previous[-4:], list(service.expression_history[owner[0]]["chiikawa"]))
+        changed = desk.change(owner[0], {"character_id": "usagi"})
+        self.assertIsNone(changed["reaction"])
+        self.assertIn("chiikawa", service.expression_history[owner[0]])
+        desk.end_session(owner[0])
+        self.assertNotIn(owner[0], service.expression_history)
+
+    def test_pin_overlap_and_absent_oled_degrade_independently(self):
+        client, service, _ = self.make_service("live", DEVICE_PROFILE={"i2s": True, "keypad": True})
+        self.assertIsNone(service.live)
+        self.assertIn("BCM20", self.status(client)["error"])
+        live = LiveDevices(load_profile({"oled": True, "led": True}))
+        led = Mock()
+        def open_device(name, *_):
+            if name == "oled":
+                raise OSError("no SSD1306")
+            return led
+        with patch.object(live, "_open", side_effect=open_device):
+            list(live.tick(100.))
+        self.assertEqual("unavailable", live.status()["oled"]["state"])
+        self.assertEqual("ready", live.status()["led"]["state"])
+        self.assertTrue(ghosted({0, 1, 4, 5}))
+        self.assertFalse(ghosted({0, 1, 4}))
+        self.assertEqual(-1, normalize(0, 500, False))
+        self.assertEqual(-1, normalize(1023, 500, True))
+
+    def test_legacy_replay_actions_match_existing_sample(self):
+        legacy = make_replay(DEMO)
+        replay = LogReplay(DEMO)
+        inputs = Inputs()
+        for ms in sorted({0, 7200, *legacy._times}):
+            older, newer = legacy.poll(ms / 1000), replay.poll(ms / 1000, inputs)
+            self.assertEqual(older, newer, f"at {ms}ms")
+        self.assertTrue(all(row["source"] == "replay" for row in inputs.snapshot(7.2).values() if "source" in row))
+
+    def test_replay_extension_preserves_origin_and_climate_expiry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "synthetic.jsonl"
+            raw = [(0, "climate", "climate", dict(temperature_c=24, humidity_percent=45)),
+                   (3000, "climate", "status", dict(state="error", reason="no response")),
+                   (3100, "climate", "climate", dict(temperature_c=27, humidity_percent=45)),
+                   (4000, "climate", "status", dict(state="ready", reason="")),
+                   (4100, "climate", "climate", dict(temperature_c=26, humidity_percent=45))]
+            rows = [dict(schema_version=1, session_id="origin", t_ms=ms, device_id=device,
+                         seq=index, source="hardware", type=kind, data=data)
+                    for index, (ms, device, kind, data) in enumerate(raw, 1)]
+            path.write_text("\n".join(map(json.dumps, rows)), encoding="utf-8")
+            client, service, desk = self.make_service("replay", REPLAY_PATH=path)
+            self.status(client)
+            service.tick()
+            service.clock.advance(3.5)
+            service.tick()
+            bad = self.status(client)["readings"]["climate"]
+            self.assertEqual(("error", "replay", "hardware", 1, 0, 3500),
+                             tuple(bad[key] for key in ("state", "source", "origin_source",
+                                                        "origin_seq", "t_ms", "age_ms")))
+            self.assertEqual(24, bad["data"]["temperature_c"])
+            service.clock.advance(.7)
+            service.tick()
+            good = self.status(client)["readings"]["climate"]
+            self.assertEqual(("ready", 5, 26), (good["state"], good["origin_seq"], good["data"]["temperature_c"]))
+            self.assertEqual({}, desk.observations())
+            service.clock.advance(12.01)
+            self.assertEqual("stale", self.status(client)["readings"]["climate"]["state"])
+
+    def test_keypad_reconnect_and_long_press(self):
+        matrix = Matrix()
+        self.assertEqual([], matrix.update([0], 0))
+        self.assertEqual([], matrix.update([0], .02))
+        matrix.update([], .04)
+        matrix.update([], .06)
+        matrix.update([15], .1)
+        self.assertEqual([], matrix.update([15], .12))
+        self.assertEqual(["cycle"], matrix.update([15], .78))
+        self.assertEqual([], matrix.update([15], .9))
+        matrix.update(None, 1)
+        matrix.update([15], 1.1)
+        self.assertEqual([], matrix.update([15], 2))
+        matrix.update([], 2.1)
+        self.assertEqual([], matrix.update([], 2.2))
+        matrix.update([0], 2.3)
+        self.assertEqual([0], matrix.update([0], 2.4))
+
+    def test_pwm_uses_shared_audio_lock_and_bounded_queue(self):
+        lock = Lock()
+        output = Outputs(lock)
+        device = Mock()
+        buzzer = Mock()
+        device.output.side_effect = lambda name: [buzzer] if name == "buzzer" else None
+        owner = ("test", 1)
+        frames = [((440,), .1)]
+        for _ in range(5):
+            self.assertTrue(output.enqueue(owner, "piano", frames, frames))
+        self.assertFalse(output.enqueue(owner, "piano", frames, frames))
+        with lock:
+            output.advance(device, 0)
+            self.assertIsNone(output.playing)
+            self.assertEqual([], list(output.queue))
+            buzzer.off.assert_not_called()
+        output.enqueue(owner, "piano", frames, frames)
+        output.advance(device, .1)
+        self.assertTrue(lock.locked())
+        self.assertEqual(440, buzzer.frequency)
+        output.cancel(owner)
+        output.advance(device, .11)
+        self.assertFalse(lock.locked())
+        buzzer.off.assert_called_once()
+
+
+if __name__ == "__main__":
+    unittest.main()

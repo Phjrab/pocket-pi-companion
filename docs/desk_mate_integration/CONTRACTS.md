@@ -8,6 +8,7 @@ M0의 desk는 프로세스당 한 객체다. Flask 요청 중 desk.session_id()�
 - desk.observations() → Pocket device_facts가 받는 관측 사전. M5가 desk.set_observation_reader(fn)로 등록. desk.audio_lock은 음성 재생·음악의 공용 비재진입 threading.Lock. 장시간 무한 블로킹 금지.
 
 ## 패널과 HTTP
+- 상태 응답의 `reaction`은 대기 중 표시할 Pocket 센서 반응 문구 또는 null이다. `desk.apply`는 이 필드도 받는다. 활동 변경과 캐릭터 전환은 이전 문구를 지운다. 장치 서비스가 같은 세션과 세대에서 반응의 만료를 관리한다.
 - M1이 메인 HTML과 module bootstrap을 갖는다. ES 모듈 /static/characters/stage.mjs 의 mountStage(element) → {update(state),pause(bool),destroy()}. study/study.mjs 와 tools/tools.mjs 에서는 mountStudy(element, context), mountTools(element, context) → {open(tool?),close(),destroy()}. context={getState:()=> latest state, mountStage, refresh:()=>Promise}. 모듈은 같은 origin만 호출. 작은 무대는 필요할 때만 mount하거나 보이는 메인 무대 재사용. 시험·의존성 주입은 각 담당자가 handoff에 기록. 세부 계약 변경은 M0와 조정.
 - M3 POST /api/companion/text, /api/companion/voice: {request_id,generation,text?}, 완료 시 {reply,request_id,...}, 오류 {error}. POST /api/companion/cancel {request_id,generation}. GET /api/companion/history → {messages:[{role,content}]}. 완성 검증 전에는 표시·기억·합성 금지. 캐릭터별 bounded 대화. POCKET_PROFILE 설정 경로로 기존 프로필 읽되 로컬만 허용한다. Study 실패·장애 fallback 금지.
 - Study API는 /api/study/ 아래만. 준비·미리보기는 로컬, 새 문제/후속 질문 명시 제출만 외부. M4가 상세 endpoint, problem_id, request_id, 취소, 중복 방지, stream 단말을 handoff에 명시. 앱 설정 STUDY_API_KEY/STUDY_MODEL은 서버에만. 카메라는 CAMERA_DEVICE가 있을 때 명시 preview에서만 열고 해제.

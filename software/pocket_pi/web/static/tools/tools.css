@@ -1,0 +1,99 @@
+.pocket-tools {
+    display: grid;
+    min-inline-size: 0;
+    gap: 10px;
+}
+
+.pocket-tools section,
+.pocket-tools form {
+    display: grid;
+    gap: 10px;
+}
+
+.pocket-tools p { margin: 0; }
+.pocket-tools p:empty, .pocket-tools output:empty { display: none; }
+
+.tool-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.pocket-tools label { color: var(--muted, inherit); }
+.pocket-tools input,
+.pocket-tools select {
+    min-block-size: 44px;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    border: 1px solid var(--line, currentColor);
+    border-radius: 8px;
+    background: var(--surface, transparent);
+    color: var(--ink, inherit);
+    padding: 6px 9px;
+    font: inherit;
+}
+
+.pocket-tools input[type=number] { inline-size: 5rem; }
+.pocket-tools [data-time] {
+    font-size: clamp(2rem, 7vw, 3rem);
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.pocket-tools [data-answer] { overflow-wrap: anywhere; }
+.pocket-tools [data-question] { font-size: 1.15rem; }
+.pocket-tools [data-score] { color: var(--muted, inherit); }
+
+.tool-piano-stage {
+    position: relative;
+    block-size: clamp(104px, 17vh, 154px);
+    border: 1px solid var(--line, currentColor);
+    border-radius: 10px;
+    overflow: clip;
+}
+
+.tool-keys {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.tool-keys button {
+    min-inline-size: 0;
+    padding: 4px;
+    overflow-wrap: anywhere;
+}
+
+.tool-keys[data-mode=quiz] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tool-keys[data-mode=piano] { grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); }
+.tool-keys[data-mode=piano] button { min-block-size: 56px; }
+
+.pocket-tools [data-target],
+.pocket-tools [data-hit],
+.pocket-tools button[data-mode][aria-pressed=true] {
+    background: var(--accent, #e3ecbd);
+    border-color: var(--accent, #e3ecbd);
+    color: var(--accent-ink, #1e281c);
+}
+
+.pocket-tools canvas {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 2 / 1;
+    background: #1a222c;
+    border: 1px solid var(--line, currentColor);
+    border-radius: 10px;
+}
+
+.tool-readings {
+    display: grid;
+    grid-template-columns: minmax(5.75rem, auto) 1fr;
+    gap: 7px 10px;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.tool-readings dd { margin: 0; color: var(--muted, inherit); }
+.pocket-tools .tool-error { color: #ffbaad; overflow-wrap: anywhere; }

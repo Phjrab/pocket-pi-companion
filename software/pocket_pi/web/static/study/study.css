@@ -1,0 +1,120 @@
+.study-tool,
+.study-tool form,
+.study-tool [data-study="prepare"] {
+    display: grid;
+    gap: .65rem;
+}
+
+.study-tool label {
+    display: grid;
+    gap: .3rem;
+}
+
+.study-camera-controls,
+.study-actions {
+    display: flex;
+    align-items: end;
+    gap: .5rem;
+    flex-wrap: wrap;
+}
+
+.study-tool .study-check {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+}
+
+.study-tool button,
+.study-tool select {
+    font: inherit;
+    min-height: 2.5rem;
+    padding: .3rem .6rem;
+    border: 1px solid currentColor;
+    border-radius: .45rem;
+    color: inherit;
+    background: transparent;
+}
+
+.study-tool button:disabled,
+.study-tool select:disabled {
+    opacity: .55;
+}
+
+.study-tool button[type="submit"] {
+    justify-self: start;
+    color: #18232a;
+    background: #e6edeb;
+    border-color: transparent;
+    font-weight: 600;
+}
+
+.study-tool textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: .55rem;
+    border-radius: .4rem;
+    font: inherit;
+}
+
+.study-tool input[type="file"] {
+    display: block;
+    max-width: 100%;
+    font: inherit;
+}
+
+.study-tool img,
+.study-tool video {
+    display: block;
+    width: 100%;
+    max-height: min(22rem, 50vh);
+    object-fit: contain;
+    border-radius: .45rem;
+    background: #111b21;
+}
+
+.study-tool .study-status {
+    margin: 0;
+    font-size: .9rem;
+}
+
+.study-tool .study-status:empty {
+    display: none;
+}
+
+.study-tool .study-answer,
+.study-tool .study-question {
+    margin: 0;
+    padding: .6rem .75rem;
+    border-inline-start: 2px solid currentColor;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.study-tool .study-question {
+    border: 0;
+    font-weight: 600;
+}
+
+.study-tool [data-study="answers"] {
+    display: grid;
+    gap: .85rem;
+}
+
+.study-tool [data-study="partial"] {
+    opacity: .78;
+}
+
+.study-tool .study-formula-block {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+    text-align: center;
+}
+
+.study-tool [hidden],
+.study-tool[hidden] {
+    display: none;
+}

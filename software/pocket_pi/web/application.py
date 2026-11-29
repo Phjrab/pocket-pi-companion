@@ -3,6 +3,7 @@ import argparse
 import os
 from pathlib import Path
 import secrets
+import signal
 from urllib.parse import urlsplit
 
 from flask import Flask, abort, jsonify, render_template, request, session
@@ -16,10 +17,13 @@ def create_app(config=None):
     app.config.from_mapping(
         SECRET_KEY=secrets.token_bytes(32), SESSION_COOKIE_SAMESITE="Strict",
         SESSION_COOKIE_HTTPONLY=True, MAX_CONTENT_LENGTH=12 * 1024 * 1024,
+        TRUSTED_HOSTS=["localhost", "127.0.0.1", "[::1]"],
         ORIGINALS_ROOT=os.getenv("POCKET_ORIGINALS_ROOT"), POCKET_PROFILE=os.getenv("POCKET_PROFILE"),
         POCKET_SETTINGS=os.getenv("POCKET_SETTINGS"), DEVICE_MODE="none", DEVICE_PROFILE=None,
-        CAMERA_DEVICE=None, REPLAY_PATH=None, STUDY_API_KEY=os.getenv("OPENAI_API_KEY"),
-        STUDY_MODEL=os.getenv("POCKET_STUDY_MODEL"),
+        CAMERA_DEVICE=None, REPLAY_PATH=None,
+        STUDY_API_KEY=os.getenv("STUDY_API_KEY") or os.getenv("OPENAI_API_KEY"),
+        STUDY_MODEL=os.getenv("STUDY_MODEL") or os.getenv("POCKET_STUDY_MODEL"),
+        STUDY_OCR_LANG=os.getenv("POCKET_STUDY_OCR_LANG", "eng"),
     )
     if config:
         app.config.update(config)
@@ -96,11 +100,17 @@ def main(argv=None):
         DEVICE_MODE=args.devices, REPLAY_PATH=args.replay, DEVICE_PROFILE=args.device_profile,
         CAMERA_DEVICE=args.camera_device,
     ))
-    # Loopback also allows access through an SSH local port forward.
+    def terminate(_signum, _frame):
+        raise KeyboardInterrupt
+
+    previous = signal.signal(signal.SIGTERM, terminate)
     try:
         app.run(host="127.0.0.1", port=args.port, threaded=True, use_reloader=False)
     finally:
-        app.extensions["desk"].close()
+        try:
+            app.extensions["desk"].close()
+        finally:
+            signal.signal(signal.SIGTERM, previous)
 
 
 if __name__ == "__main__":

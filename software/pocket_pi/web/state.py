@@ -39,7 +39,7 @@ class DeskState:
                 session_id=sid, character_id=self._preferences.get("character", "chiikawa"),
                 generation=1, theme=self._preferences.get("theme", DEFAULT_THEME),
                 animation=self._preferences.get("animation", True), activity="idle",
-                emotion=None, actionId=0, inputEpoch=0,
+                emotion=None, reaction=None, actionId=0, inputEpoch=0,
             )
             evicted = self._sessions.popitem(last=False) if len(self._sessions) > self._capacity else None
         if evicted:
@@ -59,8 +59,10 @@ class DeskState:
             return True
 
     def apply(self, sid, generation, **fields):
-        if fields.keys() - {"activity", "emotion", "actionId"}:
+        if fields.keys() - {"activity", "emotion", "reaction", "actionId"}:
             raise ValueError("Unsupported stage update")
+        if "activity" in fields:
+            fields.setdefault("reaction", None)
         return self.when_current(sid, generation, lambda: self._sessions[sid].update(fields))
 
     def change(self, sid, changes):
@@ -77,7 +79,7 @@ class DeskState:
             old = current["generation"]
             switched = changes.get("character_id", current["character_id"]) != current["character_id"]
             if switched:
-                current.update(generation=old + 1, activity="idle", emotion=None,
+                current.update(generation=old + 1, activity="idle", emotion=None, reaction=None,
                                actionId=0, inputEpoch=current["inputEpoch"] + 1)
             current.update(changes)
             result = current.copy()
