@@ -1,8 +1,10 @@
+import queue
+import subprocess
 import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from pocket_pi.chat_ui import ChatDialog, AISettingsDialog, keyboard_command, dialog_geometry
+from pocket_pi.chat_ui import ChatDialog, AISettingsDialog, SessionKeyboard, keyboard_command, dialog_geometry
 from pocket_pi.chat_provider import DEFAULT_OPENAI_MODEL
 from pocket_pi.display import TkDisplay
 from pocket_pi.memory import ConversationMemory
@@ -11,15 +13,25 @@ from pocket_pi.memory import ConversationMemory
 class ChatUITests(unittest.TestCase):
     def setUp(self):
         self.app=SimpleNamespace(state=SimpleNamespace(character='usagi'),
+            config={}, settings=SimpleNamespace(values={'dialogue': True}), thread=None,
+            menu=False, clean_until=0, sleeping=False,
             memories={c:ConversationMemory() for c in ('usagi','hachiware')}, chat_status='idle',
-            chat_prompt='',chat_reply='',chat_error='',submit_text=Mock(return_value=True),event=Mock())
-        self.display=Mock(app=self.app,touch_ui=None)
+            chat_prompt='',chat_reply='',chat_error='',submit_text=Mock(return_value=True),event=Mock(),cancel=Mock())
+        self.display=Mock(app=self.app,touch_ui=None,chat_drafts={},closed=False,session_keyboard=None)
         self.display.root.winfo_screenwidth.return_value=1280
         self.display.root.winfo_screenheight.return_value=800
         for name in ('Toplevel','Frame','Label','Text','Scrollbar','Button'):
             p=patch('pocket_pi.chat_ui.tk.'+name)
             setattr(self,name,p.start());self.addCleanup(p.stop)
-        self.Text.side_effect=lambda *args,**kwargs:Mock()
+        def text_widget(*args, **kwargs):
+            widget = Mock()
+            widget.yview.return_value = (0, 1)
+            widget.tag_ranges.return_value = ()
+            return widget
+        self.Text.side_effect = text_widget
+        self.Frame.side_effect = lambda *args, **kwargs: Mock()
+        self.Button.side_effect = lambda *args, **kwargs: Mock()
+        self.display.root.tk.getboolean.side_effect = bool
         self.dialog=ChatDialog(self.display)
         self.addCleanup(self.dialog.close)
 
@@ -33,39 +45,155 @@ class ChatUITests(unittest.TestCase):
         self.dialog.send()
         self.dialog.input.delete.assert_not_called()
 
+    def voice_dialog(self):
+        self.dialog.close()
+        self.app.config['voice'] = {'enabled': True}
+        self.dialog = ChatDialog(self.display)
+        self.addCleanup(self.dialog.close)
+        return self.dialog
+
+    def test_mic_starts_one_voice_turn_keeps_panel_open_and_preserves_draft(self):
+        dialog = self.voice_dialog()
+        self.app.event.side_effect = lambda _: setattr(self.app, 'thread', Mock())
+        dialog.input.get.return_value = '작성 중인 메시지'
+        dialog.input.delete.reset_mock()
+        dialog.start_voice()
+        dialog.start_voice()  # Worker is active before it posts listening.
+        dialog.send()
+        self.app.event.assert_called_once_with('listen')
+        self.app.submit_text.assert_not_called()
+        dialog.input.delete.assert_not_called()
+        dialog.mic_button.configure.assert_called_with(state='disabled')
+        dialog.cancel_button.configure.assert_called_with(state='normal')
+        self.assertTrue(self.app.chat_panel_open)
+        for status in ('listening', 'transcribing', 'thinking', 'speaking'):
+            self.app.chat_status = status
+            dialog.poll()
+            dialog.start_voice()
+        self.app.event.assert_called_once_with('listen')
+        self.app.chat_status = 'ready'
+        dialog.poll()
+        dialog.mic_button.configure.assert_called_with(state='disabled')
+        self.app.thread = None
+        dialog.poll()
+        dialog.mic_button.configure.assert_called_with(state='normal')
+
+    def test_mic_requires_real_voice_and_app_available(self):
+        self.assertIsNone(self.dialog.mic_button)
+        self.dialog.start_voice()
+        self.app.event.assert_not_called()
+        dialog = self.voice_dialog()
+        for name in ('menu', 'clean_until', 'sleeping'):
+            setattr(self.app, name, True)
+            dialog.poll()
+            dialog.start_voice()
+            dialog.mic_button.configure.assert_called_with(state='disabled')
+            setattr(self.app, name, False)
+        self.app.settings.values['dialogue'] = False
+        dialog.poll()
+        dialog.start_voice()
+        self.app.event.assert_not_called()
+
+    def test_mic_actions_fit_two_rows_in_a_narrow_panel(self):
+        dialog = self.voice_dialog()
+        dialog.layout_actions(156)
+        dialog.actions.configure.assert_called_with(height=88)
+        dialog.mic_button.grid.assert_called_with(row=0, column=1, sticky='nsew', padx=1)
+        dialog.send_button.grid.assert_called_with(row=1, column=1, sticky='nsew', padx=1)
+        dialog.layout_actions(262)
+        dialog.actions.configure.assert_called_with(height=44)
+        dialog.send_button.grid.assert_called_with(row=0, column=3, sticky='nsew', padx=1)
+
     def test_poll_history_and_character_separation(self):
         self.app.memories['usagi'].remember('내 이야기','우사기 답변')
         self.dialog.poll()
         self.assertIn('내 이야기',self.dialog.output.insert.call_args.args[1])
         self.app.state.character='hachiware'
         self.dialog.poll()
-        self.assertNotIn('내 이야기',self.dialog.output.insert.call_args.args[1])
+        self.assertFalse(self.dialog.rows)
+        self.dialog.output.delete.assert_called_with('1.0', 'end')
         self.app.chat_status='thinking';self.app.chat_prompt='새 요청'
         self.dialog.poll()
         self.dialog.send_button.configure.assert_called_with(state='disabled')
         self.assertIn('새 요청',self.dialog.output.insert.call_args.args[1])
 
-    def test_close_cancels_pending_and_timers_preserves_memory(self):
+    def test_fold_preserves_pending_draft_and_memory_and_cleans_timers(self):
         self.app.memories['usagi'].remember('보존','답변')
         self.app.chat_status='thinking'
+        self.dialog.input.get.return_value = '다음 질문'
+        self.assertTrue(self.app.chat_panel_open)
         self.dialog.close();self.dialog.close()
-        self.app.event.assert_called_once_with('cancel')
-        self.dialog.window.destroy.assert_called_once()
-        self.assertEqual(self.dialog.window.after_cancel.call_count,2)
+        self.assertFalse(self.app.chat_panel_open)
+        self.assertEqual(self.display.chat_drafts, {'usagi': '다음 질문'})
+        self.app.event.assert_not_called()
+        self.app.cancel.assert_not_called()
+        self.dialog.window.place_forget.assert_called_once()
+        self.dialog.window.destroy.assert_not_called()
+        self.assertEqual(self.dialog.window.after_cancel.call_count,1)
         self.assertTrue(self.app.memories['usagi'].snapshot())
         before=self.dialog.window.after.call_count
         self.dialog.poll()
         self.assertEqual(self.dialog.window.after.call_count,before)
 
     def test_controls_remain_fixed_while_history_can_shrink(self):
-        self.dialog.window.minsize.assert_called_with(480,260)
-        self.dialog.window.rowconfigure.assert_called_with(1,weight=1,minsize=40)
-        self.assertTrue(any(c.kwargs.get('height')==60 for c in self.Frame.call_args_list))
+        self.Toplevel.assert_not_called()
+        self.dialog.window.rowconfigure.assert_called_with(1,weight=1)
+        self.assertTrue(any(c.kwargs.get('height')==44 for c in self.Frame.call_args_list))
         self.Scrollbar.assert_called_once()
-        self.assertEqual(self.Scrollbar.call_args.kwargs['width'],48)
+        self.assertEqual(self.Scrollbar.call_args.kwargs['width'],22)
         bindings={c.args[0]:c.args[1] for c in self.dialog.input.bind.call_args_list}
         self.assertEqual(bindings['<Return>'],self.dialog.send)
         self.assertIn('<Shift-Return>',bindings)
+
+    def test_escape_folds_from_editor_and_preserves_scene_cancel(self):
+        display = object.__new__(TkDisplay)
+        display.root = Mock()
+        display.app = self.app
+        display.chat_dialog = self.dialog
+        self.dialog.input.master = self.dialog.window
+        self.assertEqual(display.escape(SimpleNamespace(widget=self.dialog.input)), 'break')
+        self.assertFalse(self.app.chat_panel_open)
+        self.app.event.assert_not_called()
+        self.dialog.open()
+        self.assertEqual(display.escape(), 'break')
+        self.app.event.assert_called_once_with('cancel')
+        self.assertTrue(self.app.chat_panel_open)
+
+    def test_active_voice_can_cancel_and_shortcuts_do_not_commit_ime(self):
+        for status in ('listening', 'transcribing', 'thinking', 'speaking'):
+            self.app.chat_status = status
+            self.dialog.poll()
+            self.dialog.cancel_button.configure.assert_called_with(state='normal')
+            self.dialog.send_button.configure.assert_called_with(state='disabled')
+        self.dialog.cancel()
+        self.app.cancel.assert_called_once_with()
+        self.app.chat_status = 'idle'
+        self.dialog.input.get.return_value = '한'
+        key = SimpleNamespace(time=42, serial=17)
+        self.dialog.track_ime_commit(SimpleNamespace(time=0, serial=21, keycode=0, char='한'))
+        self.dialog.send(key)
+        self.app.submit_text.assert_not_called()
+        self.dialog.send(SimpleNamespace(time=128, serial=29))
+        self.app.submit_text.assert_called_once_with('한')
+
+    def test_send_between_character_change_and_poll_keeps_draft_separate(self):
+        self.dialog.input.get.return_value = '우사기 초안'
+        self.app.state.character = 'hachiware'
+        self.dialog.send()
+        self.app.submit_text.assert_not_called()
+        self.assertEqual(self.display.chat_drafts['usagi'], '우사기 초안')
+
+    def test_history_appends_without_scrolling_a_reader(self):
+        self.app.memories['usagi'].remember('처음', '답변')
+        self.dialog.poll()
+        self.dialog.output.delete.reset_mock()
+        self.dialog.output.see.reset_mock()
+        self.dialog.output.yview.return_value = (0.2, 0.4)
+        self.app.memories['usagi'].remember('다음', '답변2')
+        self.dialog.poll()
+        self.dialog.output.delete.assert_not_called()
+        self.dialog.output.see.assert_not_called()
+        self.assertNotIn('처음', self.dialog.output.insert.call_args.args[1])
 
     def test_keyboard_failure_is_reported_without_tk_in_worker(self):
         with patch('pocket_pi.chat_ui.keyboard_command',side_effect=OSError),patch('pocket_pi.chat_ui.threading.Thread') as thread:
@@ -76,8 +204,8 @@ class ChatUITests(unittest.TestCase):
         self.assertFalse(self.dialog.keyboard_busy)
 
     def test_close_hides_keyboard_even_before_poll_accepts_result(self):
-        self.dialog.keyboard_opened=True
-        self.dialog.keyboard_visible=False
+        self.display.session_keyboard.owner = self.dialog
+        self.dialog.keyboard_visible = False
         with patch('pocket_pi.chat_ui.threading.Thread') as thread,patch('pocket_pi.chat_ui.keyboard_command') as command:
             self.dialog.close()
             thread.call_args.kwargs['target']()
@@ -138,7 +266,7 @@ class ChatUITests(unittest.TestCase):
     def test_chat_provider_label_is_not_local_for_openai(self):
         self.app.chat_provider='openai';self.app.chat_model='gpt-4.1-mini'
         self.dialog.poll()
-        heading=self.dialog.heading.configure.call_args.kwargs['text']
+        heading=self.dialog.notice.configure.call_args.kwargs['text']
         self.assertIn('OpenAI',heading)
         self.assertNotIn('로컬 AI',heading)
         self.assertIn('API 사용료',self.dialog.provider_notice())
@@ -148,19 +276,19 @@ class ChatUITests(unittest.TestCase):
         root.winfo_rootx.return_value=0;root.winfo_rooty.return_value=0
         root.winfo_width.return_value=1280;root.winfo_height.return_value=800
         self.dialog.fit_to_root()
-        self.dialog.window.geometry.assert_called_with('820x640+230+4')
+        self.dialog.window.place.assert_called_with(x=912,y=4,width=364,height=792)
         root.winfo_height.return_value=338
         self.dialog.fit_to_root()
-        self.dialog.window.geometry.assert_called_with('820x290+230+4')
+        self.dialog.window.place.assert_called_with(x=912,y=4,width=364,height=330)
         # Include titlebar allowance; all client controls end above root bottom.
         w,h,x,y=dialog_geometry((0,0,1280,338),(820,640))
         self.assertLessEqual(y+40+h,338)
-        count=self.dialog.window.geometry.call_count
+        count=self.dialog.window.place.call_count
         self.dialog.fit_to_root()
-        self.assertEqual(self.dialog.window.geometry.call_count,count)
+        self.assertEqual(self.dialog.window.place.call_count,count)
         root.winfo_height.return_value=800
         self.dialog.fit_to_root()
-        self.dialog.window.geometry.assert_called_with('820x640+230+4')
+        self.dialog.window.place.assert_called_with(x=912,y=4,width=364,height=792)
         dialog=self.settings_dialog()
         root.winfo_height.return_value=338
         dialog.fit_to_root()
@@ -180,6 +308,7 @@ class ChatUITests(unittest.TestCase):
             chat.assert_called_once_with(display)
 
     def test_osk_uses_wm_maximize_and_restores_exact_previous_window(self):
+        self.dialog=self.settings_dialog()
         window=self.dialog.window
         window.geometry.return_value='820x640+230+111'
         window.attributes.return_value=False
@@ -206,9 +335,11 @@ class ChatUITests(unittest.TestCase):
             self.assertEqual([c.args[0] for c in command.call_args_list],[True,False])
 
     def test_osk_preserves_preexisting_maximize_and_hide_failure(self):
+        self.dialog=self.settings_dialog()
         self.dialog.window.attributes.return_value=True
         self.dialog.begin_keyboard_layout()
         self.dialog.keyboard_visible=True
+        self.display.session_keyboard.visible = True
         with patch('pocket_pi.chat_ui.threading.Thread') as thread,patch('pocket_pi.chat_ui.keyboard_command',side_effect=OSError):
             self.dialog.toggle_keyboard()
             thread.call_args.kwargs['target']()
@@ -222,6 +353,7 @@ class ChatUITests(unittest.TestCase):
         self.dialog.window.geometry.assert_not_called()
 
     def test_failed_osk_open_restores_window_and_negative_origin_is_valid(self):
+        self.dialog=self.settings_dialog()
         self.dialog.window.geometry.return_value='760x430+12+24'
         self.dialog.window.attributes.return_value=False
         with patch('pocket_pi.chat_ui.threading.Thread') as thread,patch('pocket_pi.chat_ui.keyboard_command',side_effect=OSError):
@@ -234,3 +366,64 @@ class ChatUITests(unittest.TestCase):
         self.assertGreaterEqual(x,0)
         self.assertGreaterEqual(y,0)
         self.assertNotIn('+-',f'{w}x{h}+{x}+{y}')
+
+
+class SessionKeyboardTests(unittest.TestCase):
+    def setUp(self):
+        self.session = SessionKeyboard()
+        self.owner = object()
+        self.jobs = []
+        worker = patch('pocket_pi.chat_ui.threading.Thread')
+        worker.start().side_effect = lambda *, target, daemon: Mock(start=lambda: self.jobs.append(target))
+        self.addCleanup(worker.stop)
+        self.environment = patch('pocket_pi.chat_ui.keyboard_environment', return_value={})
+        self.environment.start()
+        self.addCleanup(self.environment.stop)
+
+    def test_start_on_missing_service_only_once_and_stop_owned_process(self):
+        missing = subprocess.CalledProcessError(1, [], stderr=b'org.freedesktop.DBus.Error.ServiceUnknown')
+        results = queue.Queue()
+        with patch('pocket_pi.chat_ui.keyboard_command', side_effect=[missing, None, None, missing, None, None]) as cmd, \
+             patch('pocket_pi.chat_ui.shutil.which', return_value='/usr/bin/squeekboard'), \
+             patch('pocket_pi.chat_ui.subprocess.Popen') as launch, patch('pocket_pi.chat_ui.subprocess.run') as wait:
+            launch.return_value.poll.return_value = None
+            self.session.request(self.owner, True, results)
+            self.jobs.pop()()
+            self.assertEqual(results.get_nowait(), (True, None))
+            self.session.release(self.owner)
+            self.jobs.pop()()
+            self.session.request(self.owner, True, results)
+            self.jobs.pop()()
+            self.assertEqual(results.get_nowait(), (True, None))
+            self.assertEqual(wait.call_count, 2)
+            launch.assert_called_once()
+            self.session.shutdown()
+            self.jobs.pop()()
+            launch.return_value.terminate.assert_called_once()
+            self.assertEqual([call.args[0] for call in cmd.call_args_list], [True, True, False, True, True, False])
+
+    def test_fold_while_service_is_starting_cannot_show_late(self):
+        missing = subprocess.CalledProcessError(1, [], stderr=b'org.freedesktop.DBus.Error.ServiceUnknown')
+        with patch('pocket_pi.chat_ui.keyboard_command', side_effect=[missing, None]) as cmd, \
+             patch('pocket_pi.chat_ui.shutil.which',return_value='/usr/bin/squeekboard'), \
+             patch('pocket_pi.chat_ui.subprocess.Popen'), \
+             patch('pocket_pi.chat_ui.subprocess.run', side_effect=lambda *a, **kw: self.session.release(self.owner)):
+            self.session.request(self.owner, True)
+            self.jobs.pop(0)()
+            self.jobs.pop(0)()
+            self.assertEqual([call.args[0] for call in cmd.call_args_list], [True, False])
+            self.assertFalse(self.session.visible)
+
+    def test_existing_session_service_is_used_without_spawning_or_terminating(self):
+        with patch('pocket_pi.chat_ui.keyboard_command') as cmd, patch('pocket_pi.chat_ui.subprocess.Popen') as launch:
+            self.session.request(self.owner, True)
+            self.jobs.pop()()
+            self.session.release(self.owner)
+            # Reopen and show before the old hide worker can run.
+            self.session.request(object(), True)
+            while self.jobs:
+                self.jobs.pop(0)()
+            self.session.shutdown()
+            self.jobs.pop()()
+            self.assertEqual([call.args[0] for call in cmd.call_args_list], [True, True, False])
+            launch.assert_not_called()

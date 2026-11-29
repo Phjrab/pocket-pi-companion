@@ -151,7 +151,11 @@ class CaptureSession:
     def has_focus(self, window):
         try:
             focused = window.focus_displayof()
-            return focused is not None and focused.winfo_toplevel() == window
+            while focused is not None:
+                if focused == window:
+                    return True
+                focused = focused.master
+            return False
         except KeyError:
             # A foreign X11 child (for example Chromium) has no Tk widget name.
             return False
@@ -492,8 +496,8 @@ def main(argv=None):
                                     title='Pocket Pi stage capture', three_d_assets=args.three_d_assets)
                 result['tk'] = str(display.root.tk.call('info', 'patchlevel'))
                 network_disabled = RuntimeError('Network AI providers are disabled in this capture')
-                with patch('pocket_pi.app.OpenAIResponses', side_effect=network_disabled), \
-                     patch('pocket_pi.app.LocalLLM', side_effect=network_disabled):
+                with patch('pocket_pi.dialogue.OpenAIResponses', side_effect=network_disabled), \
+                     patch('pocket_pi.dialogue.LocalLLM', side_effect=network_disabled):
                     CaptureSession(display, args, result, screen, Image).run()
             finally:
                 if display is not None:

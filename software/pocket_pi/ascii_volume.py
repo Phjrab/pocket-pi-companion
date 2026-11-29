@@ -21,6 +21,9 @@ STATES = {
     'motion_peek': 'Turn', 'motion_shy_sway': 'Listen', 'motion_nod': 'Listen',
     'motion_drowsy': 'Sleep', 'listen': 'Listen', 'think': 'Listen',
     'speak': 'Talk', 'sleepy': 'Sleep', 'dark': 'Sleep',
+    'excited': 'Hop', 'proud': 'Wave', 'grateful': 'Listen', 'affectionate': 'Wave',
+    'curious': 'Listen', 'playful': 'Hop', 'shy': 'Blink', 'worried': 'Listen',
+    'sad': 'Idle', 'disappointed': 'Blink', 'frustrated': 'Hop', 'relieved': 'Idle',
 }
 
 

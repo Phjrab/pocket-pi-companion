@@ -17,6 +17,8 @@ Use --characters chiikawa hachiware usagi for the three-character release.
 --video records a short product-window WebP if the compositor can capture it.
 Original pixel evidence uses websocket-client against the test browser's held
 loopback debug endpoint, plus grim and a single unscaled Wayland output.
+Run both harnesses from the release under test. For older revisions, use the
+harness from that revision with --source-root pointing to that same release.
 """
 import argparse
 from contextlib import contextmanager
@@ -99,6 +101,8 @@ def parser():
     cli.add_argument('--size', type=window_size, default=(960, 720))
     cli.add_argument('--video', action='store_true')
     cli.add_argument('--no-capture', action='store_true', help='Run functional checks without compositor images')
+    cli.add_argument('--right-panels-only', action='store_true',
+                     help='Run the right panel, character selection, favorite and modal scenarios')
     cli.add_argument('--restarts', type=bounded_integer(2, 20), default=3,
                      help='Number of healthy product start/exit cycles')
     cli.add_argument('--measure-seconds', type=bounded_integer(0, 120), default=0,
@@ -838,7 +842,79 @@ class Acceptance:
         x, y, width, height = self.capture_support.box(button)
         device.click(x + width//2, y + height//2)
 
-    def motion_samples(self, view, browser, action, baseline):
+    def side_panel(self, sheet):
+        ui = self.display.touch_ui
+        if not (ui.active and ui.current_sheet() == sheet and ui.drawer.winfo_viewable()
+                and self.display.reference_presenting):
+            return None
+        x, y, width, height = self.capture_support.box(ui.drawer)
+        cx, cy, cw, ch = self.capture_support.box(self.display.canvas)
+        rx, ry, rw, rh = self.capture_support.box(self.root)
+        if not (rx <= cx < cx+cw <= x < x+width <= rx+rw and ry <= cy < cy+ch <= ry+rh
+                and ry <= y < y+height <= ry+rh and max(cy, y) < min(cy+ch, y+height)):
+            return None
+        return {'panel': [x, y, width, height], 'canvas': [cx, cy, cw, ch]}
+
+    def check_visible_panel(self, view, sheet):
+        self.check(f'{sheet} is a mapped right-side panel',
+                   self.pump(3, lambda: self.side_panel(sheet)), required=True,
+                   geometry=self.side_panel(sheet))
+        self.embedding(view, True)
+
+    def native_panels(self, view, device):
+        ui = self.display.touch_ui
+        if not ui.active:
+            if self.args.right_panels_only:
+                raise AssertionError('Window is too small for right panel acceptance')
+            self.pending('native settings and character panels', 'Run at a large window size to exercise the right panels')
+            return view
+
+        def progress(candidate, sheet):
+            self.check_visible_panel(candidate, sheet)
+            first = None
+
+            def advanced():
+                nonlocal first
+                diagnostics = candidate.diagnostics or {}
+                if not (self.side_panel(sheet) and self.display.original_ascii is candidate
+                        and diagnostics.get('visible')):
+                    return False
+                count = diagnostics['frames']
+                if first is None:
+                    first = count
+                return count > first
+
+            self.check(f'{sheet} leaves original frames running',
+                       self.pump(3, advanced), required=True)
+
+        self.click_button(device, ui.primary['settings'])
+        progress(view, 'settings')
+        self.capture('settings-panel')
+        self.click_button(device, ui.buttons['dismiss'])
+        self.check('settings panel closes', self.pump(2, lambda: ui.current_sheet() is None), required=True)
+        self.click_button(device, ui.primary['characters'])
+        progress(view, 'characters')
+        initial = self.app.state.character
+        for character in (*[c for c in self.args.characters if c != initial], initial):
+            previous = view
+            changed = character != self.app.state.character
+            self.click_button(device, ui.buttons[character])
+            self.check('character button selects with panel retained',
+                       self.pump(2, lambda: self.app.state.character == character
+                                 and ui.current_sheet() == 'characters' and ui.drawer.winfo_viewable()),
+                       required=True, character=character)
+            view = self.ready(new=changed)
+            self.check('character selection uses the correct renderer lifetime',
+                       (view is not previous and previous.shutdown_complete) if changed else view is previous,
+                       character=character)
+            progress(view, 'characters')
+            device = Input(view._x)
+        self.capture('characters-panel')
+        self.click_button(device, ui.buttons['dismiss'])
+        self.check('character panel closes', self.pump(2, lambda: ui.current_sheet() is None), required=True)
+        return view
+
+    def motion_samples(self, view, browser, action, baseline, *, keep_panel):
         start, end = ORIGINAL_MOTION_RANGES[action]
         character = self.app.state.character
         samples = []
@@ -848,6 +924,8 @@ class Acceptance:
         deadline = time.monotonic() + 6
         while time.monotonic() < deadline:
             self.pump(.04)
+            if keep_panel:
+                self.check_motion_panel(view)
             snapshot = view._snapshot
             if (self.display.original_ascii is not view or not view._visible or not snapshot.get('active')
                     or snapshot.get('character') != character or snapshot.get('presentation') != 'companion'
@@ -870,6 +948,12 @@ class Acceptance:
         progressed = len(samples) >= 2 and all(a < b for a, b in zip(samples, samples[1:]))
         return accepted_id, samples, reset_frame, progressed and reset_frame is not None
 
+    def check_motion_panel(self, view):
+        child = self.child(view)
+        if (self.side_panel('reactions') is None or self.display.original_ascii is not view
+                or not child or child['map_state'] != 2 or child['parent'] != self.display.canvas.winfo_id()):
+            self.check('reaction panel and renderer stay visible during favorite playback', False, required=True)
+
     def check_original_favorites(self, view):
         character = self.app.state.character
         if not self.original_favorites:
@@ -880,26 +964,25 @@ class Acceptance:
         address = self.owned_address(view)
         device = Input(view._x)
         ui = self.display.touch_ui
+        native = bool(ui.active and ui.primary['reactions'].winfo_viewable())
         try:
+            if native:
+                self.click_button(device, ui.primary['reactions'])
+                self.check_visible_panel(view, 'reactions')
+                self.check('original reaction panel offers authored favorites only',
+                           'favorite_select' in ui.buttons and 'favorite_play' in ui.buttons
+                           and 'emotion_demo' not in ui.buttons, required=True)
             with attach(self.views[view]['profile'], address.geturl()) as browser:
                 for action in ORIGINAL_MOTION_RANGES:
                     self.app.event('cancel')
                     self.pump(.2)
-                    native = ui.active and ui.primary['reactions'].winfo_viewable()
                     if native:
-                        self.click_button(device, ui.primary['reactions'])
-                        self.check('reaction panel opens with original favorite controls',
-                                   self.pump(2, lambda: ui.current_sheet() == 'reactions'
-                                             and 'favorite_select' in ui.buttons and 'favorite_play' in ui.buttons),
-                                   required=True, character=character)
-                        self.embedding(view, False)
-                        self.check('original reaction panel offers authored favorites only',
-                                   'emotion_demo' not in ui.buttons)
                         for _ in range(len(ORIGINAL_MOTION_RANGES)):
                             if self.app.settings.values['ascii_favorites'].get(character) == action:
                                 break
                             self.click_button(device, ui.buttons['favorite_select'])
                             self.pump(.12)
+                            self.check_motion_panel(view)
                         self.check('native selection saves the selected original favorite',
                                    self.app.settings.values['ascii_favorites'].get(character) == action,
                                    required=True, character=character, action=action)
@@ -914,15 +997,23 @@ class Acceptance:
                         x, y, w, h = self.capture_support.box(self.display.canvas)
                         device.click(x + w//2, y + h//2)
                         device.key('f')
-                    ident, frames, returned, proof = self.motion_samples(view, browser, action, baseline)
+                    ident, frames, returned, proof = self.motion_samples(
+                        view, browser, action, baseline, keep_panel=native)
                     self.check('product favorite drives the original JS track and returns to idle',
                                proof, character=character, action=action,
                                input='XTest reaction buttons' if native else 'XTest f with saved favorite',
+                               reaction_panel_retained=native,
                                action_id_observed=ident is not None, rendered_source_frames=frames,
                                first_returned_source_frame=returned)
                     self.embedding(self.ready(), True)
         except EvidenceError as error:
             self.pending(f'original favorites {character}', str(error))
+        finally:
+            if native and ui.current_sheet() == 'reactions':
+                self.click_button(device, ui.buttons['dismiss'])
+                self.check('reaction panel closes after sequential playback',
+                           self.pump(2, lambda: ui.current_sheet() is None and not ui.drawer.winfo_viewable()),
+                           required=True)
 
     def focus(self, widget):
         widget.focus_force()
@@ -938,22 +1029,28 @@ class Acceptance:
         self.check('browser Enter opens actual chat', self.pump(3, lambda: self.display.chat_dialog is not None), required=True)
         dialog = self.display.chat_dialog
         self.pump(.3)
-        self.embedding(view, False)
+        self.embedding(view, True)
+        x, y, width, height = self.capture_support.box(dialog.input)
+        device.click(x + width//2, y + height//2)
+        self.pump(.15)
         self.focus(dialog.input)
         dialog.input.insert('1.0', '한글 테스트 ')
+        dialog.input.mark_set('insert', 'end-1c')
         for key in ('m', 'f', 'c'):
             device.key(key)
         self.pump(.25)
-        self.check('text keystrokes remain in chat input', dialog.input.get('1.0', 'end-1c') == '한글 테스트 mfc'
-                   and not self.app.menu and not self.app.clean_until)
-        self.capture('chat', dialog.window, dialog.input)
+        text = dialog.input.get('1.0', 'end-1c')
+        self.check('text keystrokes remain in chat input', text == '한글 테스트 mfc'
+                   and not self.app.menu and not self.app.clean_until, text=text,
+                   settings_open=bool(self.app.menu), cleaning=bool(self.app.clean_until))
+        self.capture('chat', focus=dialog.input)
         if self.args.local_config:
             dialog.input.delete('1.0', 'end')
             dialog.input.insert('1.0', '안녕! 짧게 인사해 줘.')
             start = time.monotonic()
             dialog.send_button.invoke()
             self.check('local prompt starts while chat owns focus', self.app.chat_status == 'thinking')
-            self.embedding(view, False)
+            self.embedding(view, True)
             self.check('synthetic local response completed', self.pump(95, lambda: self.app.chat_status == 'ready'),
                        elapsed_s=round(time.monotonic() - start, 3))
             dialog.input.insert('1.0', '이번 요청은 바로 취소할 거야.')
@@ -964,7 +1061,7 @@ class Acceptance:
                        self.pump(4, lambda: not self.app.thread or not self.app.thread.is_alive())
                        and self.app.memories[self.app.state.character].snapshot() == before)
         dialog.close()
-        self.check('same reference resumes after chat', self.ready() is view)
+        self.check('same reference remains after chat', self.ready() is view)
 
     def visible_dialogue(self, view):
         if not self.args.local_config:
@@ -993,14 +1090,20 @@ class Acceptance:
             self.pending('draws during local generation', 'No fresh bounded browser diagnostic during the request')
 
     def dialogs(self, view, device):
+        epoch = view._snapshot['inputEpoch']
         self.display.open_ai_settings()
         self.pump(.4)
         dialog = self.display.ai_settings_dialog
         self.embedding(view, False)
+        self.check('old epoch input is rejected while AI settings hides the renderer',
+                   self.stale(view, epoch) == 409, required=True)
         self.focus(dialog.model)
         self.capture('ai-settings', dialog.window, dialog.model)
         dialog.close()
         self.check('same reference resumes after AI settings', self.ready() is view)
+        character = self.app.state.character
+        self.check('old epoch cannot select another character after modal closes',
+                   self.stale(view, epoch) == 409 and self.app.state.character == character)
 
         import tkinter as tk
         window = tk.Toplevel(self.root)
@@ -1212,6 +1315,10 @@ class Acceptance:
                 self.check_served_source(view, character)
                 self.capture('original-' + character)
                 self.check_original_favorites(view)
+            if self.args.right_panels_only:
+                view = self.native_panels(view, Input(view._x))
+                self.dialogs(view, Input(view._x))
+                return
             self.rapid_switches()
             a = self.args.characters[0]
             self.choose(a)
@@ -1252,16 +1359,7 @@ class Acceptance:
             self.chat(view, input_device)
             self.visible_dialogue(view)
             self.dialogs(view, input_device)
-            epoch = view._snapshot['inputEpoch']
-            self.display.touch_ui.open_settings()
-            self.pump(.35)
-            self.embedding(view, False)
-            self.check('old epoch input is rejected while menu owns the window', self.stale(view, epoch) == 409)
-            self.capture('menu')
-            self.display.touch_ui.dismiss()
-            self.ready()
-            self.check('late event cannot select another character after resume',
-                       self.stale(view, epoch) == 409 and self.app.state.character == a)
+            view = self.native_panels(view, input_device)
             wrong = '0' * 32 if view.generation != '0' * 32 else '1' * 32
             self.check('live host refuses status for a different generation',
                        self.post_browser(view, 'status', {'status': 'error', 'generation': wrong}) in (409, 410)
@@ -1318,10 +1416,13 @@ def main(argv=None):
         parser().error('--compare requires --measure-seconds')
     if args.llm_pid and not (args.measure_seconds and args.local_config):
         parser().error('--llm-pid requires --local-config and --measure-seconds')
+    if args.right_panels_only and (args.video or args.measure_seconds or args.local_config):
+        parser().error('--right-panels-only cannot be combined with --video, --measure-seconds or --local-config')
     args.output.mkdir(parents=True, exist_ok=False, mode=0o700)
     result = {'status': 'failed', 'date_utc': datetime.now(timezone.utc).isoformat(), 'checks': [],
               'captures': [], 'frames': [], 'characters': args.characters, 'measurements': [],
               'harness_sha256': digest(Path(__file__).read_bytes()),
+              'scope': 'right-panels' if args.right_panels_only else 'full',
               'input': 'XTest keyboard and mouse plus programmatic Korean input',
               'unverified': ['physical touchscreen and Korean IME composition', 'microphone, TTS and sensors',
                              'performance under sustained load and visible scanout cadence']}
@@ -1370,6 +1471,13 @@ def main(argv=None):
         result['error'] = str(exc)[:180] if isinstance(exc, AssertionError) else type(exc).__name__
     finally:
         originals, coverage = reference_capture_coverage(result['captures'], args.characters, video=args.video)
+        if args.right_panels_only:
+            panels = {'settings-panel.png', 'characters-panel.png'}
+            captured = {entry['file'] for entry in result['captures']}
+            missing = sorted(set(originals['missing']) | (panels - captured))
+            coverage = {'status': 'unverified' if missing else 'verified',
+                        'verified': sorted(set(originals['verified']) | (panels & captured)),
+                        'missing': missing}
         result['original_composition'] = originals
         result['reference_capture_coverage'] = coverage
         if result['status'] == 'passed' and not args.no_capture and coverage['missing']:

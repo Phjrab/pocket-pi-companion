@@ -4,6 +4,7 @@ import argparse
 import configparser
 import http.client
 import json
+import math
 import os
 from pathlib import Path
 import secrets
@@ -111,11 +112,18 @@ def validate(args):
         raise ValueError('--assets must be an existing original asset directory')
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from pocket_pi.voice import validate_text_chat_config, validate_voice_config
+    replay = getattr(args, 'sensor_replay', None)
+    speed = getattr(args, 'replay_speed', 1.0)
+    if replay is not None:
+        if not replay.is_file() or not math.isfinite(speed) or speed <= 0:
+            raise ValueError('Sensor replay needs a readable JSONL file and a positive finite speed')
+    elif speed != 1:
+        raise ValueError('--replay-speed requires --sensor-replay')
     config = json.loads(args.config.read_text(encoding='utf-8'))
     if not isinstance(config, dict):
         raise ValueError('Config must be an object')
-    if config.get('peripherals') != {} or config.get('voice', {}).get('enabled') is not False:
-        raise ValueError('Launcher requires peripherals: {} and voice.enabled: false')
+    if config.get('peripherals') != {}:
+        raise ValueError('Launcher requires peripherals: {}')
     validate_voice_config(config.get('voice', {}), config.get('audio', {}))
     validate_text_chat_config(config.get('text_chat', {}))
     chat = config.get('text_chat', {})
@@ -310,7 +318,7 @@ def run(args, app_main):
     try:
         if getattr(args, 'desktop_notify', False):
             loading = LoadingWindow()
-        print('Loading local model (up to 120 seconds). Voice and sensors are disabled.', flush=True)
+        print('Loading local model (up to 120 seconds). Opening the configured chat profile.', flush=True)
         process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                    stderr=subprocess.DEVNULL, shell=False,
                                    env=dict(os.environ, HF_HUB_OFFLINE='1', HF_HUB_DISABLE_TELEMETRY='1'))
@@ -323,6 +331,9 @@ def run(args, app_main):
         print('Local model ready. Opening HDMI app.', flush=True)
         argv = ['--mode', 'hdmi', '--config', str(args.config), '--assets', str(args.assets),
                 '--settings', str(args.settings.expanduser()), '--window-size', args.window_size]
+        if getattr(args, 'sensor_replay', None) is not None:
+            argv.extend(('--sensor-replay', str(args.sensor_replay.resolve()),
+                         '--replay-speed', str(getattr(args, 'replay_speed', 1.0))))
         if args.fullscreen:
             argv.append('--fullscreen')
         if getattr(args, 'original_ascii_assets', None):
@@ -351,6 +362,8 @@ def main(argv=None):
     parser.add_argument('--original-ascii-assets', type=Path, help='Private offline publisher ASCII asset directory')
     parser.add_argument('--ascii-cache', type=Path, help='Optional prepared ASCII cache for this deployment')
     parser.add_argument('--three-d-assets', type=Path, help='Optional reviewed private 3D GLB/vendor root')
+    parser.add_argument('--sensor-replay', type=Path, help='Play a JSONL v1 sensor log alongside local chat')
+    parser.add_argument('--replay-speed', type=float, default=1.0)
     parser.add_argument('--window-size', default='1280x800')
     args = parser.parse_args(argv)
     # App.main performs further UI/config validation; reject malformed geometry

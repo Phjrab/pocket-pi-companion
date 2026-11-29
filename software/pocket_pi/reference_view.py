@@ -5,12 +5,16 @@ import queue
 import secrets
 
 from .three_d import CHARACTERS, EmbeddedBrowserView
+from .motions import EMOTION_LABELS
+from .themes import snapshot_theme, theme_routes
 
 
 STAGE_PATH = 'reference-stage/'
 MOODS = {
+    **{emotion: emotion for emotion in EMOTION_LABELS},
     'idle': 'idle', 'touch': 'touch', 'pet': 'touch', 'listen': 'listen',
     'think': 'think', 'speak': 'talk', 'talk': 'talk', 'sleep': 'sleep', 'error': 'error',
+    'surprise': 'surprise', 'reply': 'reply',
 }
 PRESENTATIONS = ('demo', 'companion')
 
@@ -76,6 +80,7 @@ class ReferenceView(EmbeddedBrowserView):
         from .original_ascii import reference_routes
         staged = reference_routes(self.asset_root, character=self.character)
         routes = {name: staged[name] for name in (self.entry_route, STAGE_PATH + 'stage.js', self.export_page)}
+        routes.update(theme_routes(STAGE_PATH))
         web = Path(__file__).with_name('three_d_web')
         for filename, route in (('reference_bridge.js', 'pocket-pi-bridge.js'),
                                 ('reference_runtime.js', 'pocket-pi-reference-runtime.js')):
@@ -117,6 +122,7 @@ class ReferenceView(EmbeddedBrowserView):
             action = action_id = None
         return {
             'character': self.character, 'generation': self.generation, 'presentation': presentation, 'mood': mood,
+            'theme': snapshot_theme(snapshot.get('theme')),
             'action': action, 'actionId': action_id, 'animation': bool(snapshot.get('animation')),
             'active': bool(snapshot.get('active')) and not snapshot.get('cleaning'),
             'cleaning': bool(snapshot.get('cleaning')),

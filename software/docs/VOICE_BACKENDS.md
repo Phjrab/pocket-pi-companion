@@ -1,7 +1,6 @@
 # Local voice backends
 
-This is an initial integration layer with a limited two-request Pi text-only
-measurement recorded below; full speech quality and latency remain unverified.
+For the C920, Korean Piper voice, and desktop icon on the configured Pi, see the [Pi voice installation and measurements](../../docs/software_refresh/VOICE_ON_PI.md). The earlier text-only measurements below describe a separate setup.
 No backend is downloaded, installed, started, or
 paid for automatically. Python 3.11 standard library only; process management
 requires Linux/POSIX with `waitid(WNOWAIT)` (the Raspberry Pi target is Linux).
@@ -21,7 +20,15 @@ multilingual model file. English-only `.en` models are unsuitable for Korean.
 `-otxt` requests a text file and `-of` supplies the output basename, so the
 adapter reads `transcript.txt`, not console logging. The app contract deliberately
 requires mono, 16-bit PCM WAV at 16 kHz, at most 120 seconds. Convert/capture audio
-before calling it. ASR output is limited to 16 KiB UTF-8.
+before calling it. ASR output is limited to 16 KiB UTF-8. An optional local
+`voice.whisper_vad_model` enables Silero voice activity detection with the
+whisper.cpp CLI. Empty and pathological repeated-character transcripts raise a
+retry message before the dialogue model is called.
+
+On Raspberry Pi OS, `audio.playback_device: "auto-hdmi"` checks the vc4 HDMI
+cards for an audio-capable sink on each reply. An explicit ALSA device name
+continues to select that device. When synthesis succeeds but HDMI playback
+fails, the recognized question and generated answer remain visible in chat.
 
 Official flag reference, checked 2026-10-21:
 https://github.com/ggml-org/whisper.cpp/blob/master/examples/cli/README.md

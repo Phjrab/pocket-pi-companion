@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""One product Tk/Chromium session. Run on the local Linux X11 desktop.
+"""Measure active right panels and paused render states in one Tk/Chromium session.
 
-Run alongside check_reference_app_session.py, or put RELEASE/software/scripts on PYTHONPATH.
-Required options are --source-root RELEASE --assets ASSETS --original-ascii-assets ORIGINALS --output NEW_DIRECTORY.
+Run on Linux X11 or XWayland with a window large enough for the native panels.
+Use both harnesses from the release under test. For historical menu-occlusion
+results, use that revision's companion harnesses and matching --source-root.
 """
 import argparse
 import json
@@ -25,7 +26,8 @@ class DocumentCounter:
     def __init__(self, browser):
         self.browser = browser
         response = browser.call('Runtime.evaluate', expression='''({
-          stage:window.pocketReferenceStage, bridge:window.pocketPiReference, doc:document
+          stage:window.pocketReferenceStage, bridge:window.pocketPiReference, doc:document,
+          sampleCanvas:new OffscreenCanvas(64,64)
         })''')
         self.handle = response['result']['objectId']
 
@@ -35,14 +37,20 @@ class DocumentCounter:
           if (this.stage !== window.pocketReferenceStage || this.bridge !== window.pocketPiReference ||
               this.doc !== document || !this.stage || !this.bridge) return null;
           const d=this.stage.diagnostics(), b=this.bridge;
-          return {ready:d.ready && b.ready, character:d.character, draws:d.frames, frame:d.frame,
+          const ctx = this.sampleCanvas.getContext('2d', {willReadFrequently:true});
+          ctx.globalCompositeOperation = 'copy';
+          ctx.drawImage(document.getElementById('reference-art'), 0, 0, 64, 64);
+          const pixels = ctx.getImageData(0, 0, 64, 64).data;
+          let checksum = 2166136261;
+          for (const byte of pixels) checksum = Math.imul(checksum ^ byte, 16777619);
+          return {pixels:checksum >>> 0, ready:d.ready && b.ready, character:d.character, draws:d.frames, frame:d.frame,
                   bridge_draws:b.frames, mood:b.mood, animation:b.animation,
                   presentation:b.presentation, bridge_visible:b.visible, document_hidden:document.hidden};
         }''')
         value = response['result'].get('value')
         if value is None:
             raise Mismatch('browser document or renderer identity changed')
-        if not value['ready'] or any(type(value[k]) is not int for k in ('frame', 'draws', 'bridge_draws')):
+        if not value['ready'] or any(type(value[k]) is not int for k in ('frame', 'draws', 'bridge_draws', 'pixels')):
             raise Mismatch('live renderer diagnostics unavailable')
         return value
 
@@ -73,22 +81,30 @@ def measure(session, view, counter):
         last_draws = row['draws']
         ui = session.display.touch_ui
         dialog = session.display.chat_dialog
+        settings = session.display.ai_settings_dialog
+        sheet = ui.current_sheet() if ui.drawer.winfo_viewable() else None
         return dict(row, t_s=round(time.monotonic()-started, 4), map_observed_s=round(map_observed, 4),
                     map_state=child['map_state'],
                     action_selected=view._snapshot.get('action') is not None,
                     presenting=session.display.reference_presenting, active=view._snapshot.get('active'),
-                    menu=bool(session.app.menu and ui.current_sheet() == 'settings' and ui.drawer.winfo_viewable()),
+                    sheet=sheet, side_panel=session.side_panel(sheet) if sheet else None,
+                    modal=bool(settings and not settings.closed),
+                    modal_mapped=bool(settings and not settings.closed and settings.window.winfo_viewable()),
+                    cleaning=bool(session.app.clean_until),
                     chat=bool(dialog and not dialog.closed and dialog.window.winfo_viewable()))
 
-    def phase(name, *, overlay=None, rest=False, action=None):
+    def phase(name, *, sheet=None, chat=False, modal=False, cleaning=False, rest=False, action=None):
         entry = {'name': name, 'samples': [], 'status': 'pending'}
         session.result['phases'].append(entry)
         if action:
             action()
+        hidden = modal or cleaning
         def matches(row):
-            return (row['map_state'] == (0 if overlay else 2) and row['active'] is (overlay is None)
-                    and row['presenting'] is (overlay is None) and row['menu'] == (overlay == 'menu')
-                    and row['chat'] == (overlay == 'chat') and (overlay is not None or not row['document_hidden'])
+            return (row['map_state'] == (0 if hidden else 2) and row['active'] is (not hidden)
+                    and row['presenting'] is (not hidden) and row['sheet'] == sheet
+                    and (sheet is None or row['side_panel'] is not None)
+                    and row['chat'] is chat and row['modal'] is modal and row['cleaning'] is cleaning
+                    and (hidden or not row['document_hidden'])
                     and not row['action_selected']
                     and row['animation'] is (not rest) and row['mood'] == 'idle' and (not rest or row['frame'] == 72))
 
@@ -98,7 +114,7 @@ def measure(session, view, counter):
         while first_unmapped is not None or time.monotonic() < deadline:
             row = read()
             entry['last_transition_sample'] = row
-            if overlay and row['map_state'] == 0 and first_unmapped is None:
+            if hidden and row['map_state'] == 0 and first_unmapped is None:
                 first_unmapped = row['map_observed_s']
                 entry.update(first_unmapped_s=first_unmapped, settling_samples=settling,
                              last_draw_change_interval_s_after_unmap=None)
@@ -110,7 +126,7 @@ def measure(session, view, counter):
                     return
                 elapsed = round(row['t_s'] - first_unmapped, 4)
                 entry['settling_draws_delta'] = row['draws'] - settling[0]['draws']
-                changed = previous and any(row[k] != previous[k] for k in ('draws', 'bridge_draws', 'frame'))
+                changed = previous and any(row[k] != previous[k] for k in ('draws', 'bridge_draws', 'frame', 'pixels'))
                 if changed:
                     entry['last_draw_change_interval_s_after_unmap'] = [
                         round(previous['map_observed_s']-first_unmapped, 4), round(elapsed, 4)]
@@ -123,27 +139,35 @@ def measure(session, view, counter):
                 if elapsed >= 1.2:
                     entry.update(status='failed', reason='no bridge hidden signal observed within 1.2s of unmap')
                     return
-            elif not overlay and matches(row) and row['bridge_visible'] is True:
+            elif not hidden and matches(row) and row['bridge_visible'] is True:
                 break
             session.pump(.08)
         else:
             entry.update(status='failed', reason='did not reach requested UI and renderer state')
             return
-        if not overlay:
+        if not hidden:
             session.pump(.35)
             row = read()
         samples = entry['samples']
+        modal_mapped = False
         while True:
             samples.append(row)
             elapsed = round(row['t_s'] - samples[0]['t_s'], 4)
             entry['elapsed_s'] = elapsed
-            if overlay and any(row[k] != samples[0][k] for k in ('draws', 'bridge_draws', 'frame')):
-                entry.update(status='failed', reason='draw count or frame changed after first bridge hidden signal')
+            if (hidden or rest) and any(row[k] != samples[0][k] for k in ('draws', 'bridge_draws', 'frame', 'pixels')):
+                entry.update(status='failed', reason='draw count, source frame or pixels changed during pause')
                 return
-            if not matches(row) or row['bridge_visible'] is not (overlay is None):
+            if not matches(row) or row['bridge_visible'] is not (not hidden):
                 entry.update(status='failed', reason='lost requested UI or renderer state during measurement')
                 return
-            if overlay and len(samples) >= 3 and elapsed >= .25:
+            if modal:
+                if row['modal_mapped']:
+                    modal_mapped = True
+                    entry.setdefault('modal_mapped_s_after_signal', elapsed)
+                elif modal_mapped or elapsed >= 1.2:
+                    entry.update(status='failed', reason='AI settings modal did not remain mapped')
+                    return
+            if hidden and len(samples) >= 3 and elapsed >= .25:
                 entry.setdefault('quiet_confirmed_s_after_signal', elapsed)
             if elapsed >= 1.5:
                 break
@@ -155,25 +179,47 @@ def measure(session, view, counter):
         for key in ('draws', 'bridge_draws'):
             counts = [item[key] for item in samples]
             entry[key + '_delta'] = counts[-1] - counts[0]
-            if counts != sorted(counts) or (counts[-1] == counts[0]) != bool(overlay or rest):
+            if counts != sorted(counts) or (counts[-1] == counts[0]) != bool(hidden or rest):
                 entry.update(status='failed', reason='unexpected ' + key + ' progression')
                 return
-        if (len({r['frame'] for r in samples}) == 1) != bool(overlay or rest):
-            entry.update(status='failed', reason='unexpected original frame progression')
+        if (len({r['pixels'] for r in samples}) == 1) != bool(hidden or rest):
+            entry.update(status='failed', reason='unexpected character canvas pixel progression')
             return
         entry['status'] = 'passed'
 
     phase('visible_idle')
-    phase('menu_hidden', overlay='menu', action=session.display.touch_ui.open_settings)
-    phase('menu_resumed', action=session.display.touch_ui.dismiss)
-    phase('chat_hidden', overlay='chat', action=session.display.open_chat)
+    ui = session.display.touch_ui
+    if ui.active:
+        for sheet in ('settings', 'characters', 'reactions'):
+            phase(f'{sheet}_panel_visible', sheet=sheet, action=ui.primary[sheet].invoke)
+            ui.dismiss()
+            session.pump(.2)
+    else:
+        session.result['phases'].append({'name': 'right_panels', 'status': 'unverified',
+                                         'reason': 'window is too small for the native panels'})
+    phase('side_chat_visible', chat=True, action=session.display.open_chat)
     dialog = session.display.chat_dialog
     if dialog is not None and not dialog.closed:
-        phase('chat_resumed', action=dialog.close)
+        phase('side_chat_folded', action=dialog.close)
     else:
-        session.result['phases'].append({'name': 'chat_resumed', 'status': 'unverified',
+        session.result['phases'].append({'name': 'side_chat_folded', 'status': 'unverified',
                                          'reason': 'no open chat dialog to close'})
-    phase('animation_off_rest', rest=True, action=lambda: session.app.settings.update(animation=False))
+    phase('ai_settings_modal_hidden', modal=True, action=session.display.open_ai_settings)
+    settings = session.display.ai_settings_dialog
+    if settings is not None and not settings.closed:
+        phase('ai_settings_modal_resumed', action=settings.close)
+    else:
+        session.result['phases'].append({'name': 'ai_settings_modal_resumed', 'status': 'unverified',
+                                         'reason': 'no open AI settings dialog to close'})
+    phase('screen_clean_hidden', cleaning=True, action=lambda: session.display.dispatch_app_event('clean'))
+    phase('screen_clean_resumed', action=lambda: session.display.dispatch_app_event('cancel'))
+    if ui.active:
+        ui.primary['settings'].invoke()
+        if not session.pump(3, lambda: session.side_panel('settings') and 'animation' in ui.buttons):
+            raise Mismatch('animation setting control unavailable in right panel')
+        phase('animation_off_rest', sheet='settings', rest=True, action=ui.buttons['animation'].invoke)
+    else:
+        phase('animation_off_rest', rest=True, action=lambda: session.app.settings.update(animation=False))
 
 
 def main():
@@ -190,7 +236,7 @@ def main():
     args.no_capture = False  # Enables the harness-owned loopback CDP endpoint.
     args.output.mkdir(parents=True, exist_ok=False, mode=0o700)
     result = {'status': 'unverified', 'phase': 'setup', 'character': args.character,
-              'protocol': 'hidden-counter-v3', 'bridge_hidden_deadline_s': 1.2,
+              'protocol': 'right-panel-counter-v1', 'bridge_hidden_deadline_s': 1.2,
               'hidden_quiet_s': .25, 'measurement_s': 1.5,
               'harness_sha256': digest(Path(__file__).read_bytes()), 'phases': [], 'checks': [], 'frames': []}
     try:

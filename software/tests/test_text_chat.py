@@ -39,21 +39,21 @@ class TextChatTests(unittest.TestCase):
 
     def test_success_context_and_no_audio(self):
         app=self.app;character=app.state.character
-        with patch('pocket_pi.app.LocalLLM') as llm,patch('pocket_pi.app.CommandRunner') as audio,patch('pocket_pi.app.CommandTTS') as tts,patch('pocket_pi.app.WhisperASR') as asr:
+        with patch('pocket_pi.dialogue.LocalLLM') as llm,patch('pocket_pi.app.CommandRunner') as audio,patch('pocket_pi.app.CommandTTS') as tts,patch('pocket_pi.app.WhisperASR') as asr:
             llm.return_value.reply.return_value='반가워!'
-            self.assertTrue(app.submit_text(' 안녕 '))
+            self.assertTrue(app.submit_text(' 왔어 '))
             app.thread.join(2)
             self.assertEqual(app.chat_status,'thinking')  # worker cannot write UI/memory
             self.assertEqual(app.memories[character].snapshot(),())
             app.tick()
-            self.assertEqual((app.chat_status,app.chat_prompt,app.chat_reply),('ready','안녕','반가워!'))
+            self.assertEqual((app.chat_status,app.chat_prompt,app.chat_reply),('ready','왔어','반가워!'))
             self.assertEqual(llm.call_args.kwargs['history'],())
             self.assertEqual(llm.call_args.kwargs['system_prompt'],character)
             gen=app.generation
             app.emit('text_completed',(character,'duplicate','no'),gen);app.tick()
             self.assertEqual(len(app.memories[character].snapshot()),2)
             self.assertTrue(app.submit_text('기억해?'));self.finish()
-            self.assertEqual(llm.call_args.kwargs['history'],(('user','안녕'),('assistant','반가워!')))
+            self.assertEqual(llm.call_args.kwargs['history'],(('user','왔어'),('assistant','반가워!')))
             self.assertEqual(llm.call_args.kwargs['timeout'],20)
             self.assertEqual(llm.call_args.kwargs['max_tokens'],96)
             audio.assert_not_called();tts.assert_not_called();asr.assert_not_called()
@@ -62,7 +62,7 @@ class TextChatTests(unittest.TestCase):
         entered=threading.Event();release=threading.Event()
         def reply(*_):
             entered.set();release.wait(2);return '완료'
-        with patch('pocket_pi.app.LocalLLM') as llm:
+        with patch('pocket_pi.dialogue.LocalLLM') as llm:
             llm.return_value.reply.side_effect=reply
             try:
                 self.assertTrue(self.app.submit_text('첫 요청'));self.assertTrue(entered.wait(1))
@@ -73,7 +73,7 @@ class TextChatTests(unittest.TestCase):
             finally:release.set();self.finish()
 
     def test_immediate_next_request_uses_completion_before_ui_tick(self):
-        with patch('pocket_pi.app.LocalLLM') as llm:
+        with patch('pocket_pi.dialogue.LocalLLM') as llm:
             llm.return_value.reply.return_value='답변'
             self.app.submit_text('첫 질문');self.app.thread.join(2)
             self.assertTrue(self.app.submit_text('두 번째 질문'));self.finish()
@@ -86,7 +86,7 @@ class TextChatTests(unittest.TestCase):
         app=self.app;character=app.state.character
         app.memories[character].remember('이전','기억')
         app.event('next')
-        with patch('pocket_pi.app.LocalLLM') as llm:
+        with patch('pocket_pi.dialogue.LocalLLM') as llm:
             llm.return_value.reply.return_value='새 답'
             app.submit_text('새 캐릭터');self.finish()
             self.assertEqual(llm.call_args.kwargs['history'],())
@@ -119,7 +119,7 @@ class TextChatTests(unittest.TestCase):
     def test_active_cancellation_blocks_uncooperative_reply(self):
         entered=threading.Event();release=threading.Event()
         def reply(*_):entered.set();release.wait(2);return 'late'
-        with patch('pocket_pi.app.LocalLLM') as llm:
+        with patch('pocket_pi.dialogue.LocalLLM') as llm:
             llm.return_value.reply.side_effect=reply
             try:
                 self.app.submit_text('취소');self.assertTrue(entered.wait(1));self.app.cancel()
@@ -128,11 +128,11 @@ class TextChatTests(unittest.TestCase):
         self.assertFalse(self.app.memories[self.app.state.character].snapshot())
 
     def test_offline_error_visible_no_memory_and_retry(self):
-        with patch('pocket_pi.app.LocalLLM') as llm:
+        with patch('pocket_pi.dialogue.LocalLLM') as llm:
             llm.return_value.reply.side_effect=RuntimeError('Local LLM connection failed')
-            self.assertTrue(self.app.submit_text('안녕'));self.finish()
+            self.assertTrue(self.app.submit_text('얘기하자'));self.finish()
             self.assertEqual(self.app.chat_status,'error')
-            self.assertIn('connection failed',self.app.chat_error)
+            self.assertIn('연결',self.app.chat_error)
             self.assertFalse(self.app.memories[self.app.state.character].snapshot())
             llm.return_value.reply.side_effect=None;llm.return_value.reply.return_value='복구'
             self.assertTrue(self.app.submit_text('다시'));self.finish()

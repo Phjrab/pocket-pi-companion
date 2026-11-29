@@ -7,13 +7,13 @@ const SHORTCUTS = new Map([
   ['t', 'tilt_demo'], ['d', 'dark_demo'], ['l', 'light_demo'],
 ]);
 
-export function createReferenceBridge(canvas, {character, onState} = {}) {
+export function createReferenceBridge(canvas, {character, onState, onClose} = {}) {
   const lifecycle = new AbortController();
   const signal = lifecycle.signal;
   const diagnostics = {ready:false, frames:0, frameTiming:null, visible:false};
   window.pocketPiReference = diagnostics;
   let state = null, stateSignature = '', timer = null, starting = null, polling = false, failing = false;
-  let pointer = null, eventInFlight = false;
+  let pointer = null, eventInFlight = false, firstReport = null;
   const events = [];
   const gaps = new Float64Array(GAP_LIMIT);
   let previous = null, count = 0, cursor = 0, reportAt = null;
@@ -32,12 +32,13 @@ export function createReferenceBridge(canvas, {character, onState} = {}) {
     });
   }
   function resetTiming() {
-    previous = reportAt = null;
+    previous = reportAt = firstReport = null;
     count = cursor = 0;
     diagnostics.frameTiming = null;
     diagnostics.visible = false;
   }
   function close() {
+    if (signal.aborted) return;
     clearTimeout(timer);
     closePointer();
     lifecycle.abort();
@@ -45,6 +46,7 @@ export function createReferenceBridge(canvas, {character, onState} = {}) {
     diagnostics.ready = false;
     resetTiming();
     window.removeEventListener('pagehide', close);
+    onClose?.();
   }
   function fail() {
     if (signal.aborted || failing) return;
@@ -62,7 +64,7 @@ export function createReferenceBridge(canvas, {character, onState} = {}) {
   async function refresh() {
     const next = await request('state').then(response => response.json());
     // The browser can launch before the first Tk poll.
-    if (next.character !== character || typeof next.generation !== 'string') return;
+    if (signal.aborted || next.character !== character || typeof next.generation !== 'string') return;
     if (state?.inputEpoch !== next.inputEpoch) {
       events.length = 0;
       closePointer();
@@ -79,7 +81,12 @@ export function createReferenceBridge(canvas, {character, onState} = {}) {
     }
     if (!diagnostics.ready && !signal.aborted) {
       await request('status', {status:'ready'});
+      if (signal.aborted) return;
       diagnostics.ready = true;
+      if (firstReport) {
+        request('status', firstReport).catch(() => {});
+        firstReport = null;
+      }
     }
   }
   async function pollState() {
@@ -197,7 +204,7 @@ export function createReferenceBridge(canvas, {character, onState} = {}) {
   // Call after the actual canvas draw. Intervals are draw-completion cadence.
   function rendered({animationTime} = {}) {
     const at = performance.now();
-    if (!diagnostics.ready || !state?.active || document.hidden ||
+    if (signal.aborted || !state?.active || document.hidden ||
         !Number.isFinite(animationTime) || animationTime < 0) return;
     const size = [canvas.width, canvas.height];
     if (diagnostics.renderSize?.some((value, i) => value !== size[i])) resetTiming();
@@ -222,11 +229,13 @@ export function createReferenceBridge(canvas, {character, onState} = {}) {
     diagnostics.frameTiming = frameTiming;
     reportAt = at;
     count = cursor = 0;
-    request('status', {status:'ready', diagnostics:{
+    const payload = {status:'ready', diagnostics:{
       character, presentation, mood, animation, animationTime, renderSize:size,
       visible:true, frames:diagnostics.frames, frameTiming,
-    }}).catch(() => {});
+    }};
+    if (diagnostics.ready) request('status', payload).catch(() => {});
+    else firstReport = payload; // Readiness is acknowledged only after onState finishes.
   }
 
-  return {start, rendered, fail, close};
+  return {start, rendered, fail, close, get visible() { return diagnostics.visible; }};
 }

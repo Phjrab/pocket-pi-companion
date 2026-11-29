@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 import time
 from PIL import Image
+from .motions import EMOTION_LABELS, SPRITE_EMOTIONS
 
 REFERENCE_FALLBACK = '기본 표시로 돌아갔어요.'
 REFERENCE_LOADING = '원본 ASCII를 준비하고 있어요…'
@@ -44,7 +45,8 @@ class TkDisplay:
             self.root.minsize(320, 240)
             self.root.attributes('-fullscreen', fullscreen)
             self.canvas = tk.Canvas(self.root, background='black', highlightthickness=0)
-            self.canvas.pack(fill='both', expand=True)
+            self.canvas.place(x=0, y=0, relwidth=1, relheight=1)
+            self.compact_inset = 0
             self.image_id = self.canvas.create_image(0, 0, anchor='nw')
             self.notice_background = self.canvas.create_rectangle(0, 0, 1, 1, fill='#192a40', outline='', state='hidden')
             self.notice_id = self.canvas.create_text(12, 12, anchor='nw', fill='white', text='', width=300)
@@ -55,6 +57,9 @@ class TkDisplay:
             self.error = None
             self.touch_ui = None
             self.chat_dialog = None
+            self.chat_drafts = {}
+            self.session_keyboard = None
+            self.app.chat_panel_open = False
             self.ai_settings_dialog = None
             self.animation_dialog_open = False
             self.three_d_assets = three_d_assets
@@ -70,6 +75,7 @@ class TkDisplay:
             self.mapped_toplevels = set()
             self.visual_notice = ''
             self.start = time.monotonic()
+            self.hidden_since = None
             for key, event in (('<space>', 'listen'), ('<Tab>', 'next'), ('m', 'menu'),
                                ('f', 'favorite'), ('c', 'clean')):
                 self.root.bind(key, lambda e, name=event: self.shortcut(lambda: self.dispatch_app_event(name), e))
@@ -119,6 +125,17 @@ class TkDisplay:
         return 'break'
 
     def escape(self, event=None):
+        dialog = getattr(self, 'chat_dialog', None)
+        if dialog is not None and not dialog.closed and event is not None:
+            widget = event.widget
+            while widget is not None:
+                if widget is dialog.window:
+                    dialog.close()
+                    return 'break'
+                widget = widget.master
+        if self.native_sheet_open():
+            self.touch_ui.dismiss()
+            return 'break'
         self.dragging = False
         self.app.event('cancel')
         ui = getattr(self, 'touch_ui', None)
@@ -141,7 +158,7 @@ class TkDisplay:
         else:
             self.app.event(name, value)
         self.retire_outdated_reference()
-        if self.app.menu or self.app.clean_until:
+        if self.browser_occluded() or self.app.clean_until:
             self.pause_browser_display()
 
     def pointer(self, name, event):
@@ -171,15 +188,22 @@ class TkDisplay:
             self.open_ai_settings()
             return
         from .chat_ui import ChatDialog
-        self.pause_browser_display()
-        if self.chat_dialog is not None and not self.chat_dialog.closed:
-            self.chat_dialog.window.lift()
-            self.chat_dialog.input.focus_set()
+        if self.ai_settings_dialog is not None and not self.ai_settings_dialog.closed:
+            self.ai_settings_dialog.window.lift()
+            self.ai_settings_dialog.input.focus_set()
             return
-        self.chat_dialog = ChatDialog(self)
+        if self.touch_ui is not None:
+            self.touch_ui.dismiss()
+        self.app.menu = False
+        if self.chat_dialog is None:
+            self.chat_dialog = ChatDialog(self)
+        else:
+            self.chat_dialog.open()
 
     def open_ai_settings(self):
         from .chat_ui import AISettingsDialog
+        if self.chat_dialog is not None and not self.chat_dialog.closed:
+            self.chat_dialog.close()
         self.pause_browser_display()
         if self.ai_settings_dialog is not None and not self.ai_settings_dialog.closed:
             self.ai_settings_dialog.window.lift()
@@ -253,14 +277,12 @@ class TkDisplay:
         return True
 
     def browser_occluded(self):
-        if (self.app.menu or self.native_sheet_open() or getattr(self, 'animation_dialog_open', False)
+        if ((self.app.menu and not (self.touch_ui is not None and self.touch_ui.active))
+                or getattr(self, 'animation_dialog_open', False)
                 or getattr(self, 'mapped_toplevels', None)):
             return True
-        for name in ('chat_dialog', 'ai_settings_dialog'):
-            dialog = getattr(self, name, None)
-            if dialog is not None and not dialog.closed:
-                return True
-        return False
+        settings = getattr(self, 'ai_settings_dialog', None)
+        return settings is not None and not settings.closed
 
     def toplevel_mapped(self, event):
         widget = event.widget
@@ -354,7 +376,7 @@ class TkDisplay:
             self.app.event(event, value)
         elif name in ('next', 'menu', 'favorite', 'listen', 'clean'):
             self.dispatch_app_event(name)
-        elif name in ('pointer_down', 'pointer_move', 'pointer_up'):
+        elif name in ('pointer_down', 'pointer_move', 'pointer_up') and not self.native_sheet_open():
             self.app.event(name, value)
 
     def defer_browser_request(self, callback):
@@ -392,7 +414,8 @@ class TkDisplay:
             action = selected if selected in ('wave', 'hop') else None
             self.poll_browser(self.three_d, {
                 'character': self.app.state.character,
-                'mood': self.app.state.mood.value,
+                'mood': self.character_mood(),
+                'theme': self.app.settings.values['theme'],
                 'action': action,
                 'action_id': self.app.state.emotion_start if action is not None else None,
                 'sleeping': self.app.sleeping,
@@ -411,6 +434,23 @@ class TkDisplay:
             self.app.settings.update(visual_mode='2d')
             self.visual_notice = '3D를 시작하지 못해 2D로 돌아왔어요. ' + str(exc)[:140]
             return False
+
+    def character_mood(self):
+        state = self.app.state
+        mood = state.mood.value
+        if self.app.sleeping:
+            return 'sleep'
+        if mood in ('listen', 'think', 'speak', 'error'):
+            return mood
+        if state.intensity > 0 and not state.selected_motion:
+            if state.emotion in EMOTION_LABELS or state.emotion in ('listen', 'reply'):
+                return state.emotion
+            return SPRITE_EMOTIONS.get(state.emotion, mood)
+        return mood
+
+    def reference_mood(self):
+        mood = self.character_mood()
+        return 'surprise' if mood == 'tilt' else mood
 
     def update_reference(self, size, large):
         character = self.app.state.character
@@ -443,7 +483,8 @@ class TkDisplay:
             self.poll_browser(self.original_ascii, {
                 'character': character,
                 'presentation': 'companion',
-                'mood': self.app.state.mood.value,
+                'mood': self.reference_mood(),
+                'theme': self.app.settings.values['theme'],
                 'sleeping': self.app.sleeping,
                 'action': action,
                 'action_id': self.app.state.emotion_start if action is not None else None,
@@ -499,13 +540,26 @@ class TkDisplay:
         if self.closed:
             return
         self.app.tick()
+        if self.root.state() in ('iconic', 'withdrawn'):
+            if self.hidden_since is None:
+                self.hidden_since = time.monotonic()
+                self.pause_browser_display()
+            self.after_id = self.root.after(100, self.update)
+            return
+        if self.hidden_since is not None:
+            self.start += time.monotonic() - self.hidden_since
+            self.hidden_since = None
         if self.browser_occluded() or self.app.clean_until:
             self.pause_browser_display()
         if getattr(self.app, 'text_chat_enabled', False):
             self.app.display_actions['local_chat'] = self.open_chat
         large = self.touch_ui is not None and self.touch_ui.refresh(self.root.winfo_width(), self.root.winfo_height())
-        if self.touch_ui is not None:
-            self.touch_ui.compact_reference_controls(not large and self.reference_target() and not self.app.menu)
+        if self.touch_ui is None:
+            from .hdmi_ui import chat_width
+            inset = chat_width(self.root.winfo_width()) if self.app.chat_panel_open else 0
+            if inset != self.compact_inset:
+                self.canvas.place_configure(width=-inset)
+                self.compact_inset = inset
         size = self.touch_ui.scene_size if large else (self.canvas.winfo_width(), self.canvas.winfo_height())
         viewport = Viewport.fit(*size)
         self.viewport = viewport
@@ -552,6 +606,7 @@ class TkDisplay:
         if self.closed:
             return
         self.closed = True
+        self.app.control_panel_open = False
         try:
             self.stop_three_d()
             self.stop_reference()
@@ -559,6 +614,8 @@ class TkDisplay:
                 self.chat_dialog.close()
             if getattr(self, 'ai_settings_dialog', None) is not None:
                 self.ai_settings_dialog.close()
+            if getattr(self, 'session_keyboard', None) is not None:
+                self.session_keyboard.shutdown()
             if self.after_id is not None:
                 self.root.after_cancel(self.after_id)
             self.app.close()

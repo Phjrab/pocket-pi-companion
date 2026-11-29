@@ -116,14 +116,14 @@ class SoakMeasurementsTests(unittest.TestCase):
             self.assertFalse(ready())
             if app.generation == 1:
                 app.chat_status, app.chat_error = 'error', 'Usagi format error'
-                rendered = '요청 실패\nUsagi format error'
+                rendered = widget['text']
             else:
-                app.chat_status, app.chat_reply = 'ready', '야하! (완료했어!)'
+                app.chat_status, app.chat_reply = 'ready', '야하!'
                 rendered = app.chat_prompt + '\n' + app.chat_reply
             self.assertFalse(ready(), 'a terminal worker state is not widget feedback')
             widget['state'] = 'normal'
             self.assertFalse(ready(), 'an enabled button alone does not reflect this request')
-            widget.update(text=rendered, notice='대화')
+            widget.update(text=rendered, notice=app.chat_error or '대화')
             return ready()
 
         dialog.send_button.invoke.side_effect = invoke
@@ -141,8 +141,10 @@ class SoakMeasurementsTests(unittest.TestCase):
         app = SimpleNamespace(chat_status='cancelled')
         dialog = Mock(closed=False)
         dialog.send_button.cget.return_value = 'normal'
-        self.assertFalse(terminal_visible(app, dialog, '사용자: 취소 뒤 답변을 보여 줘'))
-        self.assertTrue(terminal_visible(app, dialog, '요청을 취소했습니다.'))
+        dialog.notice.cget.return_value = '응답을 기다리는 중'
+        self.assertFalse(terminal_visible(app, dialog, '요청을 취소했습니다.'))
+        dialog.notice.cget.return_value = '요청을 취소했습니다.'
+        self.assertTrue(terminal_visible(app, dialog, '이전 대화'))
         dialog.send_button.cget.return_value = 'disabled'
         self.assertFalse(terminal_visible(app, dialog, '요청을 취소했습니다.'))
 

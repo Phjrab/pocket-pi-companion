@@ -32,6 +32,14 @@ class LauncherTests(unittest.TestCase):
         self.args = argparse.Namespace(server=server, model=model, config=config, assets=root,
                                        settings=root / 'settings.json', fullscreen=True, window_size='1280x800')
 
+    def test_sensor_log_is_forwarded_with_its_speed(self):
+        self.args.sensor_replay = self.args.assets / 'sensors.jsonl'
+        self.args.sensor_replay.write_text('')
+        self.args.replay_speed = 2.0
+        args = self.lifecycle()
+        self.assertEqual(args[args.index('--sensor-replay')+1], str(self.args.sensor_replay))
+        self.assertEqual(args[args.index('--replay-speed')+1], '2.0')
+
     def test_release_specific_cache(self):
         self.args.ascii_cache = self.args.assets / 'release cache'
         self.lifecycle()
@@ -55,6 +63,7 @@ class LauncherTests(unittest.TestCase):
             self.assertIs(spawn.call_args.kwargs['stderr'], subprocess.DEVNULL)
             if ready_error:
                 app.assert_not_called()
+            return app.call_args.args[0] if app.called else None
 
     def test_success(self):
         self.lifecycle()

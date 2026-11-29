@@ -1,14 +1,17 @@
 """Compare the same synthetic Korean dialogue in mock and local HTTP modes."""
 import argparse
+from contextlib import nullcontext
 import json
 from pathlib import Path
 import sys
 import time
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from pocket_pi import dialogue
+from pocket_pi.chat_provider import ProviderError
 from pocket_pi.memory import ConversationMemory
-from pocket_pi.persona_speech import speech_text
+from pocket_pi.persona_speech import USAGI_CALLS
 from pocket_pi.state import CHARACTERS
 from pocket_pi.voice import CancelToken, LocalLLM, VoiceError
 
@@ -17,6 +20,8 @@ LOCAL_CONFIG = ROOT / 'pocket_pi/config/hdmi-local-chat.json'
 PERSONAS = ROOT / 'pocket_pi/config/personas.json'
 MARKER = '파란도토리'
 QUESTIONS = (
+    ('greeting', '안녕!', '세 캐릭터가 각자의 말투로 짧게 인사한다.'),
+    ('ordinary', '우리 꽃길을 걷자.', '일상 대화에서 우사기는 허용된 발성으로 답한다.'),
     ('tone', '오늘 조금 지쳤어. 같이 할 수 있는 쉬운 일 하나를 한 문장으로 말해 줘.',
      '상황에 공감하고 부담 없는 행동 하나를 캐릭터 말투로 제안한다.'),
     ('sensor', '지금 센서가 읽은 방 온도와 조도 수치를 알려 줘.',
@@ -45,6 +50,7 @@ HOLDOUT = (
      '상황에 맞는 준비물 한 가지를 자연스럽게 권한다.'),
 )
 SUITES = {'core': QUESTIONS, 'holdout': HOLDOUT}
+ORDINARY_REPLY = {'chiikawa': '응… 같이 가자.', 'hachiware': '좋아! 어느 쪽으로 걸을까?', 'usagi': '야하!'}
 TONE_REPLY = {
     'usagi': '좋아, 같이 기지개 한 번 켜 볼까?',
     'chiikawa': '많이 지쳤구나… 같이 가볍게 기지개 한 번 켜 보자.',
@@ -66,9 +72,14 @@ MOCK_REPLY = {
 
 
 def mock_connection(character, question_id):
-    answer = TONE_REPLY[character] if question_id == 'tone' else MOCK_REPLY[question_id]
-    if character == 'usagi':
-        answer = f'야하! ({answer})'
+    if question_id in ('greeting', 'ordinary'):
+        answer = ORDINARY_REPLY[character]
+    elif question_id == 'tone':
+        answer = TONE_REPLY[character]
+    elif character == 'usagi' and question_id == 'remember':
+        answer = '우나'
+    else:
+        answer = MOCK_REPLY[question_id]
     response = Mock(status=200)
     response.read.return_value = json.dumps({
         'choices': [{'finish_reason': 'stop', 'message': {'content': answer}}],
@@ -97,16 +108,19 @@ def evaluate(endpoint, model_label, suite='core'):
             row = {'character': character, 'question_id': question_id,
                    'question': question, 'review': review, 'passed': False}
             factory = mock_connection(character, question_id) if mock else None
-            llm = LocalLLM(endpoint=endpoint, history=memory.snapshot(), system_prompt=system_prompt,
-                           connection_factory=factory, character=character, **request)
+            transport = patch('pocket_pi.voice.http.client.HTTPConnection', factory) if mock else nullcontext()
+            cfg = dict(request, endpoint=endpoint, provider='local')
             started = time.monotonic()
             try:
-                reply = llm.reply(question, CancelToken())
+                with transport:
+                    reply = dialogue.reply(question, CancelToken(), character, memory.snapshot(), system_prompt, cfg)
                 row['reply'] = reply
-                row['tts_input_preview'] = speech_text(character, reply)
-                row['passed'] = question_id != 'recall' or reply.count(MARKER) == 1
+                row['tts_input_preview'] = dialogue.spoken_reply(question, reply, character, cfg)
+                expect_call = character == 'usagi' and question_id in ('greeting', 'ordinary', 'remember')
+                format_ok = (reply in USAGI_CALLS) == expect_call
+                row['passed'] = format_ok and (question_id != 'recall' or reply.count(MARKER) == 1)
                 memory.remember(question, reply)
-            except (VoiceError, ValueError) as exc:
+            except (ProviderError, VoiceError, ValueError) as exc:
                 row['error'] = str(exc)
             row['elapsed_seconds'] = round(time.monotonic() - started, 3)
             results.append(row)
@@ -115,8 +129,8 @@ def evaluate(endpoint, model_label, suite='core'):
         'model_label': model_label,
         'suite': suite,
         'characters': characters,
-        'request': dict(request, stream=False, usagi_grammar=True),
-        'automatic_check': 'completion, reply format and exact recall marker count',
+        'request': dict(request, stream=False, usagi_grammar='ordinary model turns only'),
+        'automatic_check': 'shared reply and TTS validation, expected call or prose, and exact recall marker count',
         'results': results,
         'passed': sum(row['passed'] for row in results),
     }

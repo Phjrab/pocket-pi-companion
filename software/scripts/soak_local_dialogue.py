@@ -98,8 +98,8 @@ def backend(args, personas):
                 self.send_error(400)
                 return
             request = json.loads(self.rfile.read(length))
-            usagi = request['messages'][0]['content'] == personas['usagi']['system_prompt']
-            reply = '야하! (가볍게 기지개를 켜 보자!)' if usagi else '가볍게 기지개를 켜 봐요!'
+            usagi = bool(request.get('grammar'))
+            reply = '야하!' if usagi else '가볍게 기지개를 켜 봐요!'
             if stopping.wait(.5):
                 return
             body = json.dumps({'choices': [{'finish_reason': 'stop', 'message': {'content': reply}}]}).encode()
@@ -263,9 +263,9 @@ def terminal_visible(app, dialog, output):
     if app.chat_status == 'ready':
         return bool(app.chat_reply) and app.chat_prompt in output and output.endswith(app.chat_reply)
     if app.chat_status == 'error':
-        return output.endswith('요청 실패\n' + app.chat_error)
+        return bool(app.chat_error) and dialog.notice.cget('text') == app.chat_error
     if app.chat_status == 'cancelled':
-        return output.endswith('요청을 취소했습니다.')
+        return dialog.notice.cget('text') == '요청을 취소했습니다.'
     return False
 
 

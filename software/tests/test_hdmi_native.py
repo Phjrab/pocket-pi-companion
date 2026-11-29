@@ -23,7 +23,7 @@ class NativeTouchTests(unittest.TestCase):
             result.winfo_children.return_value = []
             result.winfo_reqheight.return_value = 24
             return result
-        for name in ('Frame', 'Label', 'Button'):
+        for name in ('Frame', 'Label', 'Button', 'Canvas', 'Scrollbar'):
             p = patch('pocket_pi.hdmi_ui.tk.'+name, side_effect=widget)
             setattr(self, name, p.start())
             self.addCleanup(p.stop)
@@ -44,7 +44,8 @@ class NativeTouchTests(unittest.TestCase):
                 self.assertTrue(self.app.native_scene)
         self.assertFalse(self.ui.refresh(640,480))
         self.assertFalse(self.app.native_scene)
-        self.display.canvas.pack.assert_called_with(fill='both',expand=True)
+        self.display.canvas.place.assert_called_with(x=0,y=0,relwidth=0,relheight=0,width=640,height=480)
+        self.display.canvas.place_forget.assert_not_called()
         self.assertIsNone(layout(1280,338))
         self.assertTrue(all(c.kwargs['height']>=56 for c in self.Frame.call_args_list if 'height' in c.kwargs))
 
@@ -53,7 +54,7 @@ class NativeTouchTests(unittest.TestCase):
         self.assertEqual(tuple(self.ui.primary), ('chat','reactions','characters','settings'))
         self.assertFalse(self.ui.buttons)
         self.assertFalse(self.ui.context_visible)
-        self.assertEqual([c.kwargs['text'] for c in self.Button.call_args_list][-4:],
+        self.assertEqual([c.kwargs['text'] for c in self.Button.call_args_list if c.kwargs['text'] != '접기'][-4:],
                          ['대화','반응','캐릭터','설정'])
         self.ui.conversation()
         self.ui.refresh(1280,800)
@@ -69,7 +70,53 @@ class NativeTouchTests(unittest.TestCase):
         self.assertIn('favorite_select',self.ui.buttons)
         self.ui.run_reaction('emotion_demo')
         self.assertEqual(self.app.state.emotion,'happy')
-        self.assertIsNone(self.ui.current_sheet())
+        self.assertEqual(self.ui.current_sheet(), 'reactions')
+
+    def test_side_navigation_keeps_request_and_reserves_right_hand_space(self):
+        self.app.chat_status = 'thinking'
+        self.app.chat_panel_open = True
+        self.display.chat_dialog.close.side_effect = lambda: setattr(self.app, 'chat_panel_open', False)
+        generation = self.app.generation
+        for sheet in ('reactions', 'characters', 'settings', 'connections'):
+            if sheet == 'settings':
+                self.ui.open_settings()
+            else:
+                self.ui.show(sheet)
+            for width, height in ((1280,800), (800,600), (640,480), (320,240)):
+                self.assertTrue(self.ui.refresh(width, height))
+                self.assertTrue(self.app.control_panel_open)
+                self.assertEqual(self.ui.current_sheet(), sheet)
+                x, _, w, _ = self.ui.geometry['scene']
+                dx, dy, dw, dh = self.ui.drawer_box
+                self.assertLessEqual(x+w, dx)
+                self.assertLessEqual(dx+dw, width)
+                self.assertLessEqual(dy+dh, height)
+                self.assertIn('dismiss', self.ui.buttons)
+        self.display.chat_dialog.close.assert_called_once()
+        self.assertEqual(self.app.chat_status, 'thinking')
+        self.assertEqual(self.app.generation, generation)
+        self.display.pause_browser_display.assert_not_called()
+        self.ui.dismiss()
+        self.assertFalse(self.app.control_panel_open)
+        self.assertFalse(self.ui.refresh(640,480))
+        self.ui.open_settings()
+        self.assertTrue(self.ui.refresh(640,480))
+        self.assertEqual(self.ui.current_sheet(), 'settings')
+
+    def test_reaction_play_and_settings_access_do_not_cancel_or_repeat(self):
+        self.ui.refresh(800,600)
+        self.ui.show('reactions')
+        self.ui.refresh(800,600)
+        with patch.object(self.app, 'cancel') as cancel, patch.object(self.app, 'play_favorite') as play:
+            self.ui.run_reaction('favorite_play')
+            self.ui.refresh(800,600)
+            self.ui.refresh(800,600)
+            play.assert_called_once()
+            self.assertEqual(self.ui.current_sheet(),'reactions')
+            self.ui.open_settings()
+            self.ui.setting('emotion_demo')
+            self.assertEqual(self.ui.current_sheet(),'settings')
+            cancel.assert_not_called()
 
     def test_reference_names_source_without_claiming_loop_and_keeps_favorites(self):
         self.display.reference_target.return_value = True

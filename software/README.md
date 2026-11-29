@@ -19,13 +19,14 @@ Open **캐릭터** to select a character and **설정 → 캐릭터 표시** to 
 | Display | Source and requirements | What the stage shows |
 |---|---|---|
 | **2D** | Supported character folders under `--assets` | Local image and animation manifests. This mode works without Chromium. |
-| **ASCII** | Verified creator archive installed with `--original-ascii-assets`, Linux Chromium, and an X11/XWayland desktop session | Original JavaScript renderer in the Tk stage. Idle plays the creator's loop. Favorites select `blink`, `hop` or `turn`. Conversation status stays in the app UI, and animation off holds the finished pose. |
+| **ASCII** | Verified creator archive installed with `--original-ascii-assets`, Linux Chromium, and an X11/XWayland desktop session | Original JavaScript renderer in the Tk stage. Idle varies breathing, gaze, blinks and small gestures using the creator's renderer. Favorites select `blink`, `hop` or `turn`. Conversation status stays in the app UI, and animation off holds the finished pose. |
 | **3D** | Private `--three-d-assets` directory plus Chromium/X11 or XWayland | Local GLBs for Chiikawa, Hachiware and Usagi, with the clips available in each model. [3D clips and timing](docs/THREE_D_ANIMATION.md) |
 
 The expanded stage handles the 1280×800, 960×720 and 800×600 layouts.
 Smaller windows can also show original ASCII, with a **설정** button above
-the compact stage. The original stage pauses and hides while a native
-menu, chat, settings dialog or screen wipe is active. While preparing or
+the compact stage. **대화** opens a side panel beside the moving character.
+**접기** keeps the current draft and pending reply. Native menus, settings
+dialogs and screen wipes temporarily hide the original stage. While preparing or
 pausing, the app keeps the stage clear and shows a status notice. If the
 original bundle is missing, invalid or fails to start, the app explains the
 failure and uses the regular display for that character. The regular display
@@ -38,6 +39,8 @@ saved favorite from the stage. When no supported favorite is saved, the
 app chooses `blink`. From the stage, `Shift+Enter` opens the native quick
 actions dialog. It accepts **즐겨찾기**, **화면 닦기** or **설정**. Use
 **취소** to stop an active conversation. [Touch layout](docs/HDMI_TOUCH_UI_20261125.md)
+
+[Sensor-free input replay](docs/SENSOR_INPUT.md) · [Software refresh and Pi test results](../docs/software_refresh/FINAL_REPORT.md)
 
 [Current character, mode and motion matrix](docs/CHARACTER_MOTION_SUPPORT.md)
 
@@ -113,13 +116,6 @@ For an existing Pi installation, the opt-in `--side-by-side` flag on
 launcher and icon. Pass the new release's asset paths and a separate copy of
 the existing settings file with `--settings`. On that Pi, open **Pocket Pi
 (후보)**, select **캐릭터**, then choose **ASCII** in **설정**.
-
-On the existing Pi Korean touchscreen setup, pass `--input-method ibus` to
-the installer. The shortcut can restart the configured Pocket Pi IBus panel
-when the daemon has exited and restore the user's Hangul engine selection.
-The launcher recognizes the existing Pocket Pi autostart entry and uses the
-panel script shipped with the candidate. An active input method keeps its
-current engine. [Korean input and Pi verification](docs/verification/THREE_ORIGINAL_FINAL_20261126.md)
 
 ## Quick start (desktop or VM)
 

@@ -48,7 +48,7 @@ class VoiceMotionTests(unittest.TestCase):
         with (
             patch('pocket_pi.app.CommandRunner.run', side_effect=run) as command,
             patch('pocket_pi.app.WhisperASR.transcribe', return_value=transcript) as asr,
-            patch('pocket_pi.app.LocalLLM') as llm,
+            patch('pocket_pi.dialogue.LocalLLM') as llm,
             patch('pocket_pi.app.CommandTTS.synthesize', side_effect=synthesize) as tts,
             patch.object(self.app, 'emit', side_effect=emit),
         ):
@@ -71,7 +71,7 @@ class VoiceMotionTests(unittest.TestCase):
         with (
             patch('pocket_pi.app.CommandRunner.run') as command,
             patch('pocket_pi.app.WhisperASR.transcribe', side_effect=ValueError('ASR failed')) as asr,
-            patch('pocket_pi.app.LocalLLM') as llm,
+            patch('pocket_pi.dialogue.LocalLLM') as llm,
         ):
             self.app.voice_turn(self.app.generation, CancelToken(), 'chiikawa')
             asr.assert_called_once()

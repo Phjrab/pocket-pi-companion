@@ -4,10 +4,11 @@ import json
 from collections import OrderedDict
 from functools import lru_cache
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
 from .state import CHARACTERS, Mood
+from .themes import THEME_DIR, THEME_LABELS, draw_christmas_tree
 from .ascii_cache import AsciiCache, DEFAULT_CACHE, VOLUME_BACKGROUND
-from .motions import names as motion_names, select as select_motion, offset as motion_offset
+from .motions import expression_pose, names as motion_names, select as select_motion, offset as motion_offset
 
 @lru_cache(maxsize=16)
 def font(size):
@@ -32,6 +33,64 @@ def bounded_size(size):
     return max(1, round(w*scale)), max(1, round(h*scale))
 
 
+@lru_cache(maxsize=2)
+def _theme_source(theme):
+    if theme == 'classic' or theme not in THEME_LABELS:
+        return None
+    path = THEME_DIR / (theme + '.webp')
+    try:
+        with Image.open(path) as source:
+            return source.convert('RGB')
+    except (OSError, ValueError):
+        return None
+
+
+@lru_cache(maxsize=2)
+def _backdrop(theme, size):
+    return ImageOps.fit(_theme_source(theme), size, Image.Resampling.LANCZOS)
+
+
+def _scene_background(theme, size, seconds):
+    image = _backdrop(theme, size).copy()
+    if theme == 'christmas':
+        draw_christmas_tree(image, seconds)
+    return image
+
+
+def _remove_ascii_matte(art, color):
+    # PNGs baked before themes have antialiased ink blended into an opaque
+    # matte. Recover premultiplied ink before rotation or resizing.
+    matte = Image.new('RGB', art.size, color)
+    red, green, blue = ImageChops.difference(art, matte).split()
+    delta = ImageChops.lighter(ImageChops.lighter(red, green), blue)
+    alpha = delta.point(lambda value: min(255, value * 4))
+    ink = [ImageChops.subtract(channel, alpha.point(lambda a: round(bg*(255-a)/255)))
+           for channel, bg in zip(art.split(), color)]
+    strokes = Image.merge('RGBa', (*ink, alpha)).convert('RGBA')
+
+    # Restore contrast inside the character's outline. Bridge the small gaps
+    # between printed glyphs on a coarse grid, then exclude exterior space.
+    cells = alpha.resize((90, 90), Image.Resampling.BOX).point(lambda a: 255 if a >= 8 else 0)
+    joined = cells.filter(ImageFilter.MaxFilter(3))
+    exterior = ImageOps.expand(joined, border=1)
+    ImageDraw.floodfill(exterior, (0, 0), 128)
+    holes = exterior.crop((1, 1, 91, 91)).point(lambda a: 255 if a == 0 else 0)
+    full_scene = exterior.histogram()[128] <= cells.width*cells.height*.12
+    if not full_scene:
+        support = ImageChops.lighter(joined, holes).filter(ImageFilter.MinFilter(3))
+    else:
+        # Full-scene legacy art can have glyphs all the way into its corners.
+        # Tint its enclosed white areas, leaving the spaces between strokes open.
+        support = holes.filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.MinFilter(5))
+    support = support.resize(art.size, Image.Resampling.BILINEAR).point(lambda a: round(a*.87))
+    halo_strength = .12 if full_scene else .48
+    halo = alpha.filter(ImageFilter.MaxFilter(3)).point(lambda a: round(a*halo_strength))
+    backing = matte.convert('RGBA')
+    backing.putalpha(ImageChops.lighter(support, halo))
+    backing.alpha_composite(strokes)
+    return backing
+
+
 def decode_dimensions(width, height, limit, pixel_budget):
     scale = min(1, limit[0]/width, limit[1]/height)
     if round(width*scale)*round(height*scale) <= pixel_budget:
@@ -50,6 +109,7 @@ class Renderer:
         self.cache={};self.expression_fallback=False
         self.frame_cache=OrderedDict();self.cache_bytes=cache_bytes;self.cached_bytes=0
         self.current_bounds=None;self.animation_bounds={}
+        self.ascii_cutout = None
     def supported_ascii_motions(self, character):
         return self._get_ascii_cache().supported_motions(character)
 
@@ -72,6 +132,9 @@ class Renderer:
             states=self.cache[manifest].get('states',{})
             # Procedural presets reuse idle pixels; explicit manifest art wins.
             spec=states.get(emotion) if emotion and emotion!='neutral' else None
+            pose = expression_pose(emotion)
+            if spec is None and pose:
+                spec = states.get(pose.source) or states.get('idle')
             if spec is None and emotion in motion_names(character):
                 spec=states.get('idle');self.procedural_fallback=bool(spec)
             self.expression_fallback=bool(emotion and emotion!='neutral' and not spec)
@@ -153,15 +216,14 @@ class Renderer:
             if position<duration:return frame.copy()
             position-=duration
         return frames[-1].copy()
-    def draw(self, state, elapsed=0, bottom_reserved=0, scene_only=False, *, ascii_mode=False, output_size=None):
+    def draw(self, state, elapsed=0, bottom_reserved=0, scene_only=False, *, ascii_mode=False, output_size=None, theme='classic', scene_time=0):
         self.expression_fallback=False;self.current_bounds=None
         self.missing_asset=False
         art, ascii_motion, volume = None, False, False
+        pose = None if state.selected_motion else expression_pose(state.emotion)
         if ascii_mode:
             art, ascii_motion, volume = self._get_ascii_cache().sample(
-                state.character, state.mood.value, state.emotion, elapsed)
-        im = Image.new('RGB', (320,240), VOLUME_BACKGROUND if volume else '#152235')
-        d = ImageDraw.Draw(im)
+                state.character, pose.source if pose else state.mood.value, state.emotion, elapsed)
         native = bounded_size(output_size) if output_size and scene_only and not (ascii_mode or self.pixel) else None
         sx, sy = (native[0]/320, native[1]/240) if native else (1, 1)
         sprite=None
@@ -171,29 +233,42 @@ class Renderer:
             decode_size = max(1,round(304*sx)), max(1,round(216*sy))
             try:sprite=self.sprite(state.character,state.mood,elapsed,state.emotion,decode_size=decode_size)
             except FileNotFoundError:self.missing_asset=True
+        themed = theme != 'classic' and _theme_source(theme) is not None
+        base_size = native if sprite and native else (320, 240)
+        if themed and art is not None:
+            im = Image.new('RGBA', base_size)  # Logical overlay for menu and captions.
+        elif themed:
+            im = _scene_background(theme, base_size, scene_time)
+        else:
+            im = Image.new('RGB', base_size, VOLUME_BACKGROUND if volume else '#152235')
+        d = ImageDraw.Draw(im)
         # Fixed union of alpha bounds over the entire animation, never per-frame zoom.
         subtitle=not scene_only and state.mood in (Mood.LISTEN,Mood.THINK,Mood.SPEAK,Mood.ERROR) and bool(state.message.strip())
         area=(8,8,312,min(194 if subtitle else 232,240-bottom_reserved))
         if sprite:
             if self.current_bounds:sprite=sprite.crop(self.current_bounds)
+            if pose and pose.lean:
+                sprite = sprite.rotate(pose.lean, Image.Resampling.NEAREST if self.pixel else Image.Resampling.BICUBIC,
+                                       expand=True)
             w,h=sprite.size;available_w=area[2]-area[0];available_h=area[3]-area[1]-8
             motion, motion_time=select_motion(state.character,state.mood.value,state.emotion,elapsed)
-            if state.emotion in motion_names(state.character) and not self.procedural_fallback:motion=None
+            if pose:
+                motion, motion_time = pose.motion, elapsed
+            elif state.emotion in motion_names(state.character) and not self.procedural_fallback:
+                motion = None
             # Reserve room for a full preset even at its zero-displacement frame.
-            explicit=state.emotion in motion_names(state.character)
+            explicit=bool(pose) or state.emotion in motion_names(state.character)
             mx=motion.x if motion and explicit else 0; my=motion.y if motion and explicit else 0
             scale=min(max(1,available_w-2*mx)/w,max(1,available_h-2*my)/h)
             logical_w, logical_h = max(1,round(w*scale)), max(1,round(h*scale))
             sprite=sprite.resize((max(1,round(logical_w*sx)),max(1,round(logical_h*sy))),
                                  Image.Resampling.NEAREST if self.pixel else Image.Resampling.LANCZOS)
-            bob=round(math.sin(elapsed*3)*3)
+            bob = 0 if motion and explicit else round(math.sin(elapsed*3)*3)
             x=(320-logical_w)//2;y=area[1]+(area[3]-area[1]-logical_h)//2+bob
             if motion:
                 dx,dy=motion_offset(motion,motion_time);x+=round(dx);y+=round(dy)
             x=max(area[0],min(x,area[2]-logical_w))
             y=max(area[1],min(y,area[3]-logical_h))
-            if native:
-                im = Image.new('RGB', native, '#152235')
             im.paste(sprite,(round(x*sx),round(y*sy)),sprite)
         elif art is None:
             d.text((85,108),'캐릭터 파일 누락' if self.missing_asset else '캐릭터 이미지 없음',font=font(15),fill='#d9e8ee')
@@ -216,13 +291,26 @@ class Renderer:
             # Paint at viewport resolution instead of shrinking the 90-column
             # art into the low-resolution 2D canvas then enlarging it in Tk.
             w,h = bounded_size(output_size or im.size)
-            im=im.resize((w,h),Image.Resampling.LANCZOS)
+            if themed:
+                background = _scene_background(theme, (w,h), scene_time)
+                if not scene_only:
+                    overlay = im.resize((w,h),Image.Resampling.LANCZOS)
+                    background.paste(overlay, (0,0), overlay)
+                im = background
+                if self.ascii_cutout is None or self.ascii_cutout[0] is not art or self.ascii_cutout[1] != volume:
+                    matte = VOLUME_BACKGROUND if volume else (255, 255, 255)
+                    self.ascii_cutout = art, volume, _remove_ascii_matte(art, matte)
+                art = self.ascii_cutout[2]
+            else:
+                im=im.resize((w,h),Image.Resampling.LANCZOS)
             x1,y1,x2,y2=area
             # Avoid the top-right compact menu affordance.
             top=max(y1,30) if not scene_only else y1
             motion, motion_time = (select_motion(state.character, state.mood.value, state.emotion, elapsed)
                                    if ascii_motion else (None, 0))
-            explicit = motion and state.emotion in motion_names(state.character)
+            if pose:
+                motion, motion_time = pose.motion, elapsed
+            explicit = pose is not None or (motion and state.emotion in motion_names(state.character))
             mx = math.ceil(motion.x*w/320) if explicit else 0
             my = math.ceil(motion.y*h/240) if explicit else 0
             edge=max(1, min(int((x2-x1)*w/320)-2*mx, int((y2-top)*h/240)-2*my))
@@ -232,13 +320,19 @@ class Renderer:
                 dx, dy = motion_offset(motion, motion_time)
                 x += round(dx*w/320)
                 y += round(dy*h/240)
+            if pose and pose.lean:
+                # The precomputed square also contains its opaque backing.
+                # Expanding before fitting keeps corner glyphs in the viewport.
+                art = art.rotate(pose.lean, Image.Resampling.BICUBIC, expand=True,
+                                 fillcolor=None if themed else (VOLUME_BACKGROUND if volume else 'white'))
             art = art.resize((edge,edge),Image.Resampling.LANCZOS)
             # Idle translations can move the edge of the white backing. Keep
             # the compact menu and subtitle outside the paint region.
             first = max(y, math.ceil(top*h/240))
             last = min(y+edge, math.floor(y2*h/240))
             if first < last:
-                im.paste(art.crop((0,first-y,edge,last-y)),(x,first))
+                part = art.crop((0,first-y,edge,last-y))
+                im.paste(part, (x,first), part if themed else None)
         elif self.pixel:
             im=im.resize((160,120),Image.Resampling.NEAREST).resize((320,240),Image.Resampling.NEAREST)
         return im

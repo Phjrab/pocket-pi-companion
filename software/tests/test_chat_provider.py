@@ -143,6 +143,15 @@ class ProviderTests(unittest.TestCase):
         with self.assertRaises(ProviderError):client.reply('안녕',CancelToken())
         response.read.assert_called_once_with(65537)
 
+    def test_incomplete_message_and_mixed_refusal_cannot_publish_partial_text(self):
+        partial = {'type': 'output_text', 'text': '아직 완성되지 않은 본문'}
+        for status, content in (('incomplete', [partial]),
+                                ('completed', [partial, {'type': 'refusal', 'refusal': 'fixture'}])):
+            message = {'type': 'message', 'role': 'assistant', 'status': status, 'content': content}
+            client, _, _, _ = self.client(body={'status': 'completed', 'output': [message]})
+            with self.subTest(status=status), self.assertRaises(ProviderError):
+                client.reply('계속 이야기하자', CancelToken())
+
     def app(self):
         app=App(Settings(self.root/'settings.json'),{},
                 {c:{'system_prompt':c} for c in CHARACTERS},Renderer(),chat_store=self.store)
@@ -150,7 +159,7 @@ class ProviderTests(unittest.TestCase):
 
     def test_app_opt_in_missing_key_persistence_and_removal(self):
         app=self.app();self.assertEqual(app.chat_provider,'local');self.assertFalse(app.text_chat_enabled)
-        with patch('pocket_pi.app.OpenAIResponses') as cloud:
+        with patch('pocket_pi.dialogue.OpenAIResponses') as cloud:
             self.assertTrue(app.configure_chat('openai',MODEL))
             self.assertTrue(app.text_chat_enabled);self.assertFalse(app.api_key_registered)
             self.assertFalse(app.submit_text('안녕'));cloud.assert_not_called()
@@ -160,8 +169,8 @@ class ProviderTests(unittest.TestCase):
             self.assertTrue(app.configure_chat('openai',MODEL,api_key=KEY));cloud.assert_not_called()
             self.assertTrue(app.api_key_registered)
             restarted=self.app();self.assertEqual(restarted.chat_provider,'openai')
-            cloud.return_value.reply.return_value='야하! (반가워요)'
-            self.assertTrue(app.submit_text('안녕'));app.thread.join(2);app.tick()
+            cloud.return_value.reply.return_value='야하!'
+            self.assertTrue(app.submit_text('오늘 신나'));app.thread.join(2);app.tick()
             self.assertEqual(app.chat_status,'ready')
             self.assertEqual(cloud.call_args.kwargs['history'],())
             self.assertTrue(app.configure_chat('local','local',remove_key=True))
@@ -172,7 +181,7 @@ class ProviderTests(unittest.TestCase):
         app=self.app();app.configure_chat('openai',MODEL,KEY)
         entered=threading.Event();release=threading.Event()
         def reply(*_):entered.set();release.wait(2);return 'late'
-        with patch('pocket_pi.app.OpenAIResponses') as cloud:
+        with patch('pocket_pi.dialogue.OpenAIResponses') as cloud:
             cloud.return_value.reply.side_effect=reply
             try:
                 app.submit_text('test');self.assertTrue(entered.wait(1))

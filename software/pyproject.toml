@@ -17,4 +17,4 @@ pocket-pi = "pocket_pi.app:main"
 include = ["pocket_pi*"]
 
 [tool.setuptools.package-data]
-pocket_pi = ["config/*.json", "three_d_web/*.html", "three_d_web/*.js"]
+pocket_pi = ["config/*.json", "three_d_web/*.html", "three_d_web/*.js", "three_d_web/themes/*.webp"]

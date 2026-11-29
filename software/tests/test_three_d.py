@@ -270,6 +270,25 @@ class ThreeDTests(unittest.TestCase):
         attrs[8388611].map_state=0;attrs[10485761].map_state=0
         self.assertIsNone(x._find(39989))
 
+    def test_refocus_after_resize_requires_unclaimed_pointer_root(self):
+        x = X11.__new__(X11)
+        x.d, x.root, x.x = 10, 20, Mock()
+        x._property = Mock(return_value=None)
+        x._tree = Mock(return_value=(200, []))
+        def focused(window):
+            def get_focus(display, focus, revert):
+                focus._obj.value = window
+            x.x.XGetInputFocus.side_effect = get_focus
+        focused(1)
+        self.assertTrue(x._unclaimed_focus(100))
+        x._property.return_value = [200]
+        self.assertTrue(x._unclaimed_focus(100))
+        x._property.return_value = [300]
+        self.assertFalse(x._unclaimed_focus(100))
+        x._property.return_value = None
+        focused(300)
+        self.assertFalse(x._unclaimed_focus(100))
+
     def test_parent_change_during_map_closes_for_fallback(self):
         view=ThreeDView(SimpleNamespace(winfo_id=lambda:4194316),None,lambda *args:None)
         x=Mock(); x.verify_parent.side_effect=[None,RuntimeError('map reparented to root')]

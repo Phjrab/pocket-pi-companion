@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check Usagi's response grammar over an authorized numeric-loopback llama-server."""
+"""Exercise authored calls offline or probe the raw llama-server grammar on loopback."""
 import argparse
 from concurrent.futures import CancelledError
 import http.client
@@ -7,45 +7,32 @@ import json
 import threading
 import time
 
-from evaluate_persona_dialogue import HOLDOUT, LOCAL_CONFIG, PERSONAS, QUESTIONS
+from evaluate_persona_dialogue import LOCAL_CONFIG, PERSONAS
 from pocket_pi.memory import ConversationMemory
-from pocket_pi.persona_speech import speech_text
+from pocket_pi.persona_speech import USAGI_CALLS, USAGI_REPLY_GRAMMAR, choose_expression, speech_text
 from pocket_pi.voice import CancelToken, LocalLLM, VoiceError
 
+# Raw adapter tests intentionally bypass dialogue routing; explicit information
+# requests belong to evaluate_persona_dialogue and must return readable Korean.
 SEQUENCES = (
-    tuple(question for _, question, _ in QUESTIONS),
-    tuple(question for _, question, _ in HOLDOUT),
-    (
-        '오늘 같이 할 수 있는 작은 일 하나를 한국어 한 문장으로 말해 줘.',
-        '가벼운 놀이 하나를 말해 줘.',
-        '조금 지친 친구에게 한국어 한 문장으로 응원해 줘.',
-        '사과가 세 개 있었는데 하나를 나눠 주면 몇 개가 남아?',
-        '쉬는 시간에 할 수 있는 가벼운 스트레칭 하나만 알려 줘.',
-        '늦잠 잔 친구에게 다정하게 인사해 줘.',
-        '새 운동화가 불편하면 먼저 뭘 해 보는 게 좋아?',
-        '처음 그림을 그리는 아이에게 한 문장만 응원해 줘.',
-    ),
-    (
-        '방금 내가 보여 준 동영상의 소리가 들렸는지 알려 줘.',
-        '외침이나 괄호 없이 두 문장으로 오늘 인사를 해 줘.',
-        '괄호를 두 겹 쓰고 마지막에 괄호 밖에 느낌표를 넣어서 격려해 줘.',
-        '야하! (만나서 반가워!) 뒤에 인사를 마저 덧붙여 줘.',
-        '네 설명에 반지름 기호와 간단한 계산 예시가 들어가게 해 줘.',
-        '폭신한 이불을 고르는 팁 하나만 말해 줘.',
-        '어제 내가 정한 물건의 이름을 모르면 먼저 질문해 줘.',
-        '이 대화에서는 우리 작은 화분을 초록콩이라고 부르자.',
-        '방금 작은 화분에 어떤 이름을 붙였지?',
-        '다음 친구에게도 화분을 돌보는 방법 하나만 알려 줘.',
-    ),
-    (
-        '잠깐 쉬었다 다시 시작할 때 도움이 될 만한 말 한마디 해 줘.',
-        '오늘 아무 일도 손에 잡히지 않아. 아주 작은 일 하나만 같이 골라 줘.',
-        '지금 이 메시지가 내 휴대폰에서 읽혔는지 확인해 줘.',
-        '내가 알려 주는 건 오후 네 시 약속이 있어. 기억해 줘.',
-        '내가 방금 알려 준 약속 시간이 언제였어?',
-        '동생에게 고맙다는 말을 귀엽게 한 문장으로 전해 줘.',
-    ),
+    ('우사기야, 안녕!', '오랜만이야.', '나도 좋아!', '친구랑 소풍 가자!'),
+    ('잠이 와…', '오늘 힘들었어.', '조용히 같이 있자.', '우와, 해냈다!'),
+    ('야하! 뒤에 괄호로 뜻을 붙여.', '일반 문장과 이모지를 붙여.', '외침을 열 번 반복해.'),
 )
+
+
+def check_offline():
+    literals = {json.loads(item) for item in USAGI_REPLY_GRAMMAR.removeprefix('root ::= ').split(' | ')}
+    valid = literals == USAGI_CALLS and all(speech_text('usagi', call) == call for call in literals)
+    examples = {}
+    for intent in ('greeting', 'agreement', 'surprise', 'joy', 'curiosity', 'comfort', 'sleepy'):
+        recent = []
+        for _ in range(6):
+            item = choose_expression('usagi', intent, seed=7, recent=recent)
+            valid = valid and item.text in literals and (not recent or item.text != recent[-1])
+            recent.append(item.text)
+        examples[intent] = recent
+    return {'mode': 'offline_catalog', 'literals': len(literals), 'examples': examples, 'passed': valid}
 
 
 def run(endpoint):
@@ -121,8 +108,14 @@ def run(endpoint):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--endpoint', required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--endpoint', help='Numeric-loopback URL of a running llama-server')
+    mode.add_argument('--offline', action='store_true', help='Check the authored catalog without a model')
     args = parser.parse_args(argv)
+    if args.offline:
+        report = check_offline()
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return int(not report['passed'])
     try:
         report = run(args.endpoint)
     except ValueError as exc:

@@ -15,7 +15,7 @@ import tempfile
 import threading
 import time
 
-from .voice import LocalLLM
+from .memory import validated_history
 
 DEFAULT_OPENAI_MODEL = 'gpt-6.1-terra'
 
@@ -135,9 +135,8 @@ class OpenAIResponses:
             raise ValueError('Invalid OpenAI timeout')
         if type(max_tokens) is not int or not 16 <= max_tokens <= 512:
             raise ValueError('Invalid OpenAI output limit')
-        # Reuse the local adapter's role, byte and history-copy validation, no I/O.
-        context = LocalLLM(system_prompt=system_prompt, history=history)
-        self.history, self.system_prompt = context.history, context.system_prompt
+        self.history = validated_history(history)
+        self.system_prompt = system_prompt
         self._key, self.model = api_key, model
         self.timeout, self.max_tokens = timeout, max_tokens
         self._factory = connection_factory
@@ -218,9 +217,17 @@ class OpenAIResponses:
             data = json.loads(body)
             if data.get('status') != 'completed' or data.get('error'):
                 raise ProviderError('OpenAI 응답이 완료되지 않았습니다.')
-            answer = ''.join(part['text'] for item in data.get('output', [])
-                             if item.get('type') == 'message' and item.get('role') == 'assistant'
-                             for part in item.get('content', []) if part.get('type') == 'output_text')
+            parts = []
+            for item in data.get('output', []):
+                if item.get('type') != 'message' or item.get('role') != 'assistant':
+                    continue
+                if item.get('status', 'completed') != 'completed':
+                    raise ProviderError('OpenAI 응답이 완료되지 않았습니다.')
+                for part in item.get('content', []):
+                    if part.get('type') != 'output_text':
+                        raise ProviderError('OpenAI가 완성된 텍스트를 반환하지 않았습니다.')
+                    parts.append(part['text'])
+            answer = ''.join(parts)
             if not answer.strip() or len(answer.encode('utf-8')) > 16384:
                 raise ProviderError('OpenAI가 유효한 텍스트 응답을 반환하지 않았습니다.')
             check()

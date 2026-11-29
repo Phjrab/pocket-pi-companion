@@ -1,0 +1,51 @@
+{
+  "greeting": {
+    "utterances": ["안녕", "안녕?", "안녕하세요", "안녕하십니까", "반가워", "반가워요", "좋은 아침", "좋은아침"],
+    "cooldown_turns": 2,
+    "chiikawa": {"duration": 1.8, "choices": [["아… 안녕.", 4, "shy"], ["반가워.", 3, "happy"], ["왔구나.", 2, "curious"], ["", 2, "shy"]]},
+    "hachiware": {"duration": 2.4, "choices": [["왔구나! 오늘은 뭐 하고 놀까?", 4, "playful"], ["안녕, 이쪽에 앉을래?", 3, "affectionate"], ["반가워! 같이 걷자.", 2, "happy"]]},
+    "usagi": {"duration": 1.4, "choices": [["야하!", 5, "excited"], ["우나", 3, "curious"], ["야하, 우라!", 2, "playful"], ["", 1, "shy"]]}
+  },
+  "agreement": {
+    "utterances": ["나도 그래", "맞아", "응", "나도 좋아"],
+    "cooldown_turns": 1,
+    "chiikawa": {"duration": 1.8, "choices": [["응.", 4, "calm"], ["나도 좋아.", 2, "affectionate"], ["", 2, "shy"]]},
+    "hachiware": {"duration": 2.0, "choices": [["응, 같이 해 보자.", 4, "relieved"], ["그거 좋겠다!", 2, "grateful"]]},
+    "usagi": {"duration": 1.2, "choices": [["우나", 5, "calm"], ["야하", 3, "happy"], ["우나, 우나.", 1, "affectionate"]]}
+  },
+  "surprise": {
+    "utterances": ["깜짝이야", "깜짝 놀랐어", "어머"],
+    "cooldown_turns": 2,
+    "chiikawa": {"duration": 1.4, "choices": [["앗!", 4, "surprised"], ["어…?", 3, "worried"], ["", 2, "shy"]]},
+    "hachiware": {"duration": 1.8, "choices": [["어라? 깜짝 놀랐어.", 3, "surprised"], ["앗, 잠깐만!", 2, "worried"]]},
+    "usagi": {"duration": 1.1, "choices": [["우라!", 4, "surprised"], ["우라?", 3, "curious"], ["우라! 야하!", 2, "excited"]]}
+  },
+  "joy": {
+    "utterances": ["해냈어", "신난다", "너무 기뻐", "성공했어"],
+    "cooldown_turns": 2,
+    "chiikawa": {"duration": 2.0, "choices": [["해냈어…!", 4, "proud"], ["헤헤.", 3, "shy"], ["좋아!", 2, "excited"]]},
+    "hachiware": {"duration": 2.7, "choices": [["해냈네! 우리 한 번 더 해 볼까?", 4, "proud"], ["같이 하니까 더 재밌다!", 3, "playful"]]},
+    "usagi": {"duration": 1.7, "choices": [["야하!", 5, "happy"], ["푸르르르!", 3, "proud"], ["야하, 우라!", 3, "excited"], ["야하! 우라! 푸르르르!", 1, "playful"]]}
+  },
+  "curiosity": {
+    "utterances": ["궁금해", "궁금하다", "신기하다"],
+    "cooldown_turns": 2,
+    "chiikawa": {"duration": 2.1, "choices": [["뭘까…?", 3, "curious"], ["조금 더 볼래.", 2, "curious"], ["", 1, "shy"]]},
+    "hachiware": {"duration": 2.5, "choices": [["어떤 점이 제일 궁금해?", 4, "curious"], ["같이 하나씩 살펴볼까?", 3, "playful"]]},
+    "usagi": {"duration": 1.6, "choices": [["우나?", 5, "curious"], ["우라?", 3, "surprised"], ["우나… 우라?", 2, "curious"]]}
+  },
+  "comfort": {
+    "utterances": ["지쳤어", "오늘 힘들었어", "속상해", "조금 지쳤어"],
+    "cooldown_turns": 2,
+    "chiikawa": {"duration": 2.8, "choices": [["곁에 있을게.", 4, "affectionate"], ["잠깐 쉬자.", 3, "calm"], ["", 3, "worried"]]},
+    "hachiware": {"duration": 3.0, "choices": [["여기서 같이 쉬자. 얘기하고 싶을 때 들려줘.", 4, "affectionate"], ["천천히 해도 돼. 곁에 있을게.", 3, "relieved"]]},
+    "usagi": {"duration": 2.6, "choices": [["우나…", 4, "affectionate"], ["우나", 3, "relieved"], ["푸르르르", 1, "calm"], ["", 4, "worried"]]}
+  },
+  "sleepy": {
+    "utterances": ["졸려", "잘 자", "잠이 와", "잘자"],
+    "cooldown_turns": 2,
+    "chiikawa": {"duration": 3.0, "choices": [["졸려…", 3, "sleepy"], ["잠깐만…", 2, "calm"], ["", 4, "sleepy"]]},
+    "hachiware": {"duration": 3.2, "choices": [["하암… 슬슬 눈을 감아 볼까?", 3, "sleepy"], ["잘 자. 내일 또 놀자.", 2, "affectionate"], ["", 2, "sleepy"]]},
+    "usagi": {"duration": 3.2, "choices": [["우나…", 3, "sleepy"], ["푸르르르…", 2, "calm"], ["", 5, "sleepy"]]}
+  }
+}

@@ -54,6 +54,27 @@ class ReferenceDisplayTests(unittest.TestCase):
                                     'active': True, 'cleaning': False})
         self.assertEqual((width, height), self.size)
 
+    def test_original_mood_preserves_dialogue_priority_and_reply_has_a_lifetime(self):
+        from pocket_pi.state import Mood
+        state = self.app.state
+        state.react('surprised', 10)
+        self.assertEqual(self.display.reference_mood(), 'surprise')
+        state.mood = Mood.THINK
+        self.assertEqual(self.display.reference_mood(), 'think')
+        state.mood = Mood.IDLE
+        self.app.chat_status = 'ready'
+        state.message = self.app.chat_reply = '답변'
+        state.react('happy', 14)
+        self.assertEqual(self.display.reference_mood(), 'reply')
+        state.message = '사용자 반응'
+        self.assertEqual(self.display.reference_mood(), 'touch')
+        state.tick(20)
+        self.assertEqual(self.display.reference_mood(), 'idle')
+        state.mood = Mood.TILT
+        self.assertEqual(self.display.reference_mood(), 'surprise')
+        self.app.sleeping = True
+        self.assertEqual(self.display.reference_mood(), 'sleep')
+
     def test_retains_cached_ascii_after_reference_failure_without_relaunch_loop(self):
         self.reference.error = 'launch failed'
         self.assertFalse(self.update())
@@ -79,7 +100,7 @@ class ReferenceDisplayTests(unittest.TestCase):
             self.reference.ready = True
             self.display.update()
             self.assertEqual(self.app.original_ascii_character, 'chiikawa')
-            self.display.chat_dialog = Mock(closed=False)
+            self.display.ai_settings_dialog = Mock(closed=False)
             self.display.update()
             self.assertIn('잠시', self.display.visual_notice)
             self.assertIsNone(self.app.original_ascii_character)
@@ -119,12 +140,12 @@ class ReferenceDisplayTests(unittest.TestCase):
             self.constructor.assert_called_once()
             frame.assert_not_called()
 
-    def test_hidden_reference_does_not_rewrite_unsupported_saved_favorite(self):
+    def test_side_settings_keep_original_and_preserve_unsupported_saved_favorite(self):
         favorites = {'chiikawa': 'cached_motion', 'hachiware': 'hop', 'usagi': 'turn'}
         self.app.settings.update(ascii_favorites=favorites)
         self.assertTrue(self.update())
         self.display.dispatch_app_event('menu')
-        self.assertIsNone(self.app.original_ascii_character)
+        self.assertEqual(self.app.original_ascii_character, 'chiikawa')
         with patch.object(self.app.renderer, 'supported_ascii_motions') as cache:
             self.assertEqual(self.app.available_motions(), ['blink', 'hop', 'turn'])
             self.app.event('favorite')
@@ -134,15 +155,15 @@ class ReferenceDisplayTests(unittest.TestCase):
         self.assertEqual(self.app.settings.values['ascii_favorites'], favorites)
         self.assertEqual(Settings(self.app.settings.path).values['ascii_favorites'], favorites)
 
-    def test_chat_actions_and_compact_canvas_temporarily_hide_reference(self):
+    def test_chat_actions_and_compact_canvas_keep_reference_active(self):
         self.assertTrue(self.update())
         self.display.chat_dialog = Mock(closed=False, keyboard_visible=True)
-        self.assertFalse(self.update())
-        self.assertIsNone(self.app.original_ascii_character)
-        self.assertFalse(self.reference.poll.call_args.args[0]['active'])
+        self.assertTrue(self.update())
+        self.assertEqual(self.app.original_ascii_character, 'chiikawa')
+        self.assertTrue(self.reference.poll.call_args.args[0]['active'])
         with patch.object(self.app, 'event') as event:
             self.display.reference_event('pointer_down', (100, 90))
-            event.assert_not_called()
+            event.assert_called_once_with('pointer_down', (100, 90))
         self.display.chat_dialog.closed = True
         self.assertTrue(self.update(large=False))
         self.app.state.selected_motion = 'blink'
@@ -205,9 +226,10 @@ class ReferenceDisplayTests(unittest.TestCase):
 
         self.app._text_chat_enabled = True
         self.assertTrue(self.update())
-        with patch('pocket_pi.chat_ui.ChatDialog', side_effect=verify_paused):
+        with patch('pocket_pi.chat_ui.ChatDialog', return_value=Mock(closed=False)):
             self.display.open_chat()
-        self.assertFalse(self.update())
+        self.assertTrue(self.update())
+        self.assertTrue(all(call.args[0]['active'] for call in self.reference.poll.call_args_list))
         self.display.chat_dialog.closed = True
         self.assertTrue(self.update())
         with patch('pocket_pi.chat_ui.AISettingsDialog', side_effect=verify_paused):
@@ -220,7 +242,7 @@ class ReferenceDisplayTests(unittest.TestCase):
         with patch('tkinter.simpledialog.askstring', side_effect=verify_simple_dialog):
             self.display.animation_request()
 
-    def test_mapped_auxiliary_window_and_menu_synchronously_pause_view(self):
+    def test_auxiliary_window_and_compact_menu_pause_view_while_side_settings_play(self):
         self.assertTrue(self.update())
         modal = Mock()
         modal.winfo_toplevel.return_value = modal
@@ -230,7 +252,9 @@ class ReferenceDisplayTests(unittest.TestCase):
         self.display.toplevel_unmapped(SimpleNamespace(widget=modal))
         self.assertTrue(self.update())
         self.display.dispatch_app_event('menu')
-        self.assertFalse(self.reference.poll.call_args.args[0]['active'])
+        self.assertTrue(self.update())
+        self.display.touch_ui.active = False
+        self.assertFalse(self.update())
 
     def test_quick_action_dialog_replays_original_favorite_then_keeps_screen_clean(self):
         self.app.settings.update(ascii_favorites={'chiikawa': 'turn'})

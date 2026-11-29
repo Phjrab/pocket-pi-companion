@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import queue
+import re
 import selectors
 import signal
 import socket
@@ -22,6 +23,7 @@ import time
 from urllib.parse import urlsplit
 import wave
 
+from .memory import validated_history
 from .persona_speech import USAGI_REPLY_GRAMMAR
 
 
@@ -93,6 +95,8 @@ def validate_voice_config(voice, audio):
 
     for key in ("whisper_executable", "whisper_model", "tts_voice"):
         text(voice.get(key), f"voice.{key}")
+    if "whisper_vad_model" in voice:
+        text(voice["whisper_vad_model"], "voice.whisper_vad_model")
     command = voice.get("tts_command")
     if not isinstance(command, list) or not command:
         raise ValueError("voice.tts_command must be a nonempty JSON argument array")
@@ -112,6 +116,26 @@ def validate_voice_config(voice, audio):
     for key in ("capture_device", "playback_device"):
         text(audio.get(key, "default"), f"audio.{key}")
     return True
+
+
+def playback_device(configured, asound=Path('/proc/asound')):
+    """Resolve the Pi HDMI jack at playback time, including a newly attached TV."""
+    if configured != 'auto-hdmi':
+        return configured
+    for card in sorted(asound.glob('card[0-9]*')):
+        try:
+            name = (card / 'id').read_text().strip()
+            if name not in ('vc4hdmi0', 'vc4hdmi1'):
+                continue
+            for eld in card.glob('eld*'):
+                fields = dict(line.split(None, 1) for line in eld.read_text().splitlines()
+                              if len(line.split(None, 1)) == 2)
+                if int(fields.get('sad_count', '0')) > 0:
+                    return 'default:CARD=' + name
+        except (ValueError, OSError):
+            continue
+    raise VoiceError('HDMI 오디오 출력을 찾지 못했어요.')
+
 
 
 class CancelToken:
@@ -242,7 +266,7 @@ def _bounded_text(path, limit=16384):
         raise VoiceError("Text output exceeded limit")
     text = content.decode("utf-8").strip()
     if not text:
-        raise VoiceError("Backend returned empty text")
+        raise VoiceError("말소리를 듣지 못했어요. 마이크를 누른 뒤 다시 말해 주세요.")
     return text
 
 
@@ -266,7 +290,8 @@ def _validate_wav(path, max_bytes=16_000_000, asr=False):
 
 
 class WhisperASR:
-    def __init__(self, executable, model, runner=None, language="ko", timeout=90):
+    def __init__(self, executable, model, runner=None, language="ko", timeout=90, *, vad_model=None):
+        self.vad_model = vad_model
         self.executable, self.model = str(executable), str(model)
         self.runner = runner or CommandRunner()
         self.language, self.timeout = language, timeout
@@ -276,11 +301,27 @@ class WhisperASR:
         with tempfile.TemporaryDirectory(prefix="pocket-asr-") as temp:
             prefix = Path(temp) / "transcript"
             text_path = prefix.with_suffix(".txt")
-            self.runner.run([self.executable, "-m", self.model, "-f", str(Path(wav).resolve()),
-                             "-l", self.language, "-otxt", "-of", str(prefix)], token,
-                            timeout=self.timeout, watched_files=[(text_path, 16384)])
+            command = [self.executable, "-m", self.model, "-f", str(Path(wav).resolve()),
+                       "-l", self.language, "-otxt", "-of", str(prefix)]
+            if self.vad_model:
+                with wave.open(str(wav), "rb") as stream:
+                    duration = stream.getnframes() / stream.getframerate()
+                # Whisper encoder positions are 20 ms apart. Retain a margin for
+                # the speech boundaries without encoding 30 seconds for a short turn.
+                context = min(1500, max(320, int(duration * 50) + 20))
+                # Keep quiet word onsets. On the C920, the VAD boundary can
+                # fall half a second inside the first spoken Korean word.
+                command.extend(["--vad", "-vm", str(self.vad_model), "-vt", "0.30",
+                                "-vp", "700", "-vsd", "400", "-nf", "-bs", "2",
+                                "-bo", "2", "-sns", "-nt", "-ac", str(context)])
+            self.runner.run(command, token, timeout=self.timeout, watched_files=[(text_path, 16384)])
             token.check()
-            return _bounded_text(text_path)
+            if not text_path.is_file():
+                raise VoiceError("말소리를 듣지 못했어요. 마이크를 누른 뒤 다시 말해 주세요.")
+            text = _bounded_text(text_path)
+            if text in ("[BLANK_AUDIO]", "[무음]") or re.search(r"(\S)\1{9,}", text):
+                raise VoiceError("말소리가 분명하지 않았어요. 마이크 가까이에서 다시 말해 주세요.")
+            return text
 
 
 class LocalLLM:
@@ -304,19 +345,7 @@ class LocalLLM:
         self.model, self.timeout, self.max_tokens = model, timeout, max_tokens
         self.system_prompt = system_prompt
         self.grammar = USAGI_REPLY_GRAMMAR if character == "usagi" else None
-        self.history = tuple(history)
-        if len(self.history) > 8 or len(self.history) % 2:
-            raise ValueError("History must contain at most four complete turns")
-        history_bytes = 0
-        for index, entry in enumerate(self.history):
-            if (not isinstance(entry, (tuple, list)) or len(entry) != 2
-                    or entry[0] != ("user" if index % 2 == 0 else "assistant")
-                    or not isinstance(entry[1], str) or not entry[1].strip()):
-                raise ValueError("Invalid conversation history")
-            history_bytes += len(entry[1].encode("utf-8"))
-        if history_bytes > 8192:
-            raise ValueError("Conversation history exceeded limit")
-        self.history = tuple((role, content) for role, content in self.history)
+        self.history = validated_history(history)
         self.connection_factory = connection_factory or http.client.HTTPConnection
 
     def reply(self, text, token):

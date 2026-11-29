@@ -11,7 +11,7 @@ class Companion:
     character: str = 'usagi'
     mood: Mood = Mood.IDLE
     message: str = 'Ready for a little conversation'
-    lux: float = 100.0
+    lux: float | None = None
     tilt: float = 0.0
     expires: float = 0.0
     emotion: str = 'neutral'
@@ -39,7 +39,7 @@ class Companion:
             self.mood, self.message, self.expires = Mood.IDLE, 'Cancelled', 0
         elif name == 'light':
             self.lux = max(0,float(value))
-            if self.mood in (Mood.IDLE, Mood.DARK): self.mood = Mood.DARK if self.lux < 10 else Mood.IDLE
+            if self.mood in (Mood.IDLE, Mood.DARK): self.mood = Mood.DARK if self.lux is not None and self.lux < 10 else Mood.IDLE
         elif name == 'tilt':
             self.tilt = float(value)
             if abs(self.tilt) > 25 and self.mood in (Mood.IDLE, Mood.DARK, Mood.TILT):
@@ -54,8 +54,7 @@ class Companion:
             if now>=self.emotion_until:
                 self.selected_motion=None
                 self.emotion='neutral';self.emotion_until=0;self.priority=0
-                if self.mood in (Mood.TOUCH,Mood.TILT):self.mood=Mood.IDLE;self.expires=0
         if self.expires and now >= self.expires:
-            self.mood = Mood.DARK if self.lux < 10 else Mood.IDLE
+            self.mood = Mood.DARK if self.lux is not None and self.lux < 10 else Mood.IDLE
             self.expires = 0
 

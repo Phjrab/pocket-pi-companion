@@ -114,11 +114,16 @@ Messages and replies remain in memory (up to four turns for each character),
 not conversation files. Switching providers clears every character's history
 and cancels any pending reply, so local history is not silently sent to OpenAI.
 Changing characters, cancelling, clearing memory or closing the app also
-rejects late responses. **로컬 AI 대화 / OpenAI 대화** opens the scrollable chat
-window. Enter sends; Shift+Enter adds a line. **화면 키보드** toggles the existing
-session's Squeekboard through its public D-Bus method. No keyboard or display
-server configuration is changed. The existing animation request remains on
-Shift+Enter from the main screen.
+rejects late responses. **대화** opens the right-hand panel. **접기** preserves
+the draft and the active request. **취소** cancels the request. Enter sends
+after composition ends, and Shift+Enter inserts a line. **키보드** shows
+Squeekboard through the session bus. The app can start the installed keyboard
+on an explicit show request when the desktop service is unavailable.
+
+With an enabled voice profile, locally transcribed speech uses the same
+selected provider, character history and device-fact checks as typed text.
+Selecting OpenAI can therefore send the transcript and recent conversation
+to that provider. The stock local-chat profile keeps voice disabled. With a configured voice profile, the panel’s 마이크 button starts one recording. If playback fails after synthesis, the recognized question and reply remain in the panel.
 
 
 ## Desktop shortcut

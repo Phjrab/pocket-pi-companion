@@ -26,6 +26,7 @@ class PersonaTests(unittest.TestCase):
         prompts = []
         for character in CHARACTERS:
             p = self.personas[character]
+            self.assertIs(p['stage_expressions'], True)
             prompts.append(p['system_prompt'])
             self.assertLessEqual(len(p['system_prompt'].encode('utf-8')), 4096)
             self.assertIn('fictional Korean-speaking companion', p['system_prompt'])
@@ -65,8 +66,8 @@ class PersonaTests(unittest.TestCase):
                 app.apply_settings()
                 self.assertEqual(app.state.character, character)
                 with patch('pocket_pi.app.CommandRunner.run'), \
-                     patch('pocket_pi.app.WhisperASR.transcribe', return_value='안녕'), \
-                     patch('pocket_pi.app.LocalLLM') as llm:
+                     patch('pocket_pi.app.WhisperASR.transcribe', return_value='산책길을 상상하며 같이 놀자'), \
+                     patch('pocket_pi.dialogue.LocalLLM') as llm:
                     # Stop after LLM selection; no TTS/audio/device operations.
                     llm.return_value.reply.side_effect = RuntimeError('test stops before TTS')
                     app.voice_turn(app.generation, CancelToken(), character,

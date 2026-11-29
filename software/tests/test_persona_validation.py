@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from pocket_pi.app import App
+from pocket_pi.persona_speech import choose_expression
 from pocket_pi.render import Renderer
 from pocket_pi.settings import Settings
 from pocket_pi.voice import CancelToken
@@ -41,8 +42,8 @@ class PersonaValidationTests(unittest.TestCase):
     def test_all_three_personas_and_memories_in_both_text_providers(self):
         app = self.app
         for provider in ('local', 'openai'):
-            with self.subTest(provider=provider), patch('pocket_pi.app.LocalLLM') as local, \
-                    patch('pocket_pi.app.OpenAIResponses') as cloud, \
+            with self.subTest(provider=provider), patch('pocket_pi.dialogue.LocalLLM') as local, \
+                    patch('pocket_pi.dialogue.OpenAIResponses') as cloud, \
                     patch('pocket_pi.app.CommandTTS') as tts:
                 for memory in app.memories.values(): memory.clear()
                 app.chat_provider = provider
@@ -53,15 +54,16 @@ class PersonaValidationTests(unittest.TestCase):
                     for character in CHARACTERS:
                         app.settings.update(character=character); app.apply_settings()
                         before = expected.get(character, ())
-                        reply = '야하! (확인하지 못했어.)' if character == 'usagi' else character+' 답변'
+                        question = character + (' 친구랑 같이 걷자', ' 작은 나무를 심자')[cycle]
+                        reply = '야하!' if character == 'usagi' else character+' 답변'
                         selected.return_value.reply.return_value = reply
-                        self.assertTrue(app.submit_text(character+' 질문'))
+                        self.assertTrue(app.submit_text(question))
                         self.finish()
                         self.assertEqual(selected.call_args.kwargs['history'], before)
                         self.assertEqual(selected.call_args.kwargs['system_prompt'],
                                          self.personas[character]['system_prompt'])
                         self.assertEqual(app.chat_reply, reply)
-                        expected[character] = before + (('user',character+' 질문'),('assistant',reply))
+                        expected[character] = before + (('user',question),('assistant',reply))
                         self.assertEqual(app.memories[character].snapshot(), expected[character])
                 tts.assert_not_called()
                 (cloud if provider == 'local' else local).assert_not_called()
@@ -72,19 +74,19 @@ class PersonaValidationTests(unittest.TestCase):
             for reply in ('평범한 답변', '야하! (뜻) 후문', '야하! ((뜻))', '야하! （뜻）',
                           '야하! ()', '야하! (뜻', '좋아! (뜻)', None):
                 with self.subTest(provider=provider, reply=reply), \
-                        patch('pocket_pi.app.LocalLLM') as local, \
-                        patch('pocket_pi.app.OpenAIResponses') as cloud:
+                        patch('pocket_pi.dialogue.LocalLLM') as local, \
+                        patch('pocket_pi.dialogue.OpenAIResponses') as cloud:
                     app.chat_provider = provider
                     selected = local if provider == 'local' else cloud
                     selected.return_value.reply.return_value = reply
-                    self.assertTrue(app.submit_text('질문')); self.finish()
+                    self.assertTrue(app.submit_text('같이 걷자')); self.finish()
                     self.assertEqual(app.chat_status, 'error')
                     self.assertEqual(app.chat_reply, '')
                     self.assertFalse(app.memories['usagi'].snapshot())
 
     def test_incomplete_model_reply_never_reaches_memory_display_or_playback(self):
         app = self.app
-        partial = '야하! (이 문장만 보면 완료된 것 같아.)'
+        partial = '푸르르르!'
         app.memories['usagi'].remember('이전 질문', '야하! (이전 답변)')
         history = app.memories['usagi'].snapshot()
         for completion in ({}, {'finish_reason': None}, {'finish_reason': 'length'},
@@ -92,7 +94,7 @@ class PersonaValidationTests(unittest.TestCase):
             with self.subTest(completion=completion), \
                     patch('pocket_pi.voice.http.client.HTTPConnection') as http, \
                     patch('pocket_pi.app.CommandRunner.run') as command, \
-                    patch('pocket_pi.app.WhisperASR.transcribe', return_value='안녕'), \
+                    patch('pocket_pi.app.WhisperASR.transcribe', return_value='산책길을 상상하며 같이 놀자'), \
                     patch('pocket_pi.app.CommandTTS') as tts:
                 response = Mock(status=200)
                 response.read.return_value = json.dumps({
@@ -117,16 +119,30 @@ class PersonaValidationTests(unittest.TestCase):
         token = CancelToken()
         def late_reply(*_):
             token.cancel()
-            return '야하! (늦은 답변)'
+            return '야하!'
         with patch('pocket_pi.app.CommandRunner.run'), \
-                patch('pocket_pi.app.WhisperASR.transcribe', return_value='안녕'), \
-                patch('pocket_pi.app.LocalLLM') as llm, \
+                patch('pocket_pi.app.WhisperASR.transcribe', return_value='산책길을 상상하며 같이 놀자'), \
+                patch('pocket_pi.dialogue.LocalLLM') as llm, \
                 patch('pocket_pi.app.CommandTTS') as tts:
             llm.return_value.reply.side_effect = late_reply
             self.app.voice_turn(self.app.generation, token, 'usagi')
             tts.assert_not_called()
             self.app.tick()
             self.assertFalse(self.app.memories['usagi'].snapshot())
+
+    def test_builtin_silent_stage_reaction_stays_out_of_audio_and_conversation(self):
+        reaction = choose_expression('usagi', 'sleepy', allow_silent=True, seed=0)
+        self.assertEqual(reaction.text, '')
+        with patch('pocket_pi.app.choose_expression', return_value=reaction) as choose, \
+                patch('pocket_pi.app.CommandTTS') as tts:
+            self.assertTrue(self.app.react('dark', 100))
+            self.assertFalse(self.app.react('dark', 100.1))
+            self.assertEqual(choose.call_count, 1)
+            self.assertTrue(choose.call_args.kwargs['allow_silent'])
+            self.assertEqual(self.app.state.emotion, reaction.emotion)
+            self.assertEqual(self.app.state.message, '')
+            self.assertEqual(self.app.memories['usagi'].snapshot(), ())
+            tts.assert_not_called()
 
     def test_late_events_cannot_cross_any_character_or_generation(self):
         app = self.app
@@ -152,7 +168,7 @@ class PersonaValidationTests(unittest.TestCase):
         app = self.app
         for character in CHARACTERS:
             app.settings.update(character=character); app.apply_settings()
-            reply = '야하, 우라! (천천히 한 바퀴 걸어 보자.)' if character == 'usagi' else '같이 걸어 보자 (천천히 가도 돼).'
+            reply = '야하, 우라!' if character == 'usagi' else '같이 걸어 보자 (천천히 가도 돼).'
             spoken = '야하, 우라!' if character == 'usagi' else reply
             original_emit = app.emit
             def emit(event, value, gen):
@@ -166,15 +182,15 @@ class PersonaValidationTests(unittest.TestCase):
                     on_started()
             with self.subTest(character=character), patch.object(app, 'emit', side_effect=emit), \
                     patch('pocket_pi.app.CommandRunner.run', side_effect=command), \
-                    patch('pocket_pi.app.WhisperASR.transcribe', return_value='가벼운 산책을 제안해 줘.'), \
-                    patch('pocket_pi.app.LocalLLM') as llm, \
+                    patch('pocket_pi.app.WhisperASR.transcribe', return_value='우리 같이 걸으며 놀자.'), \
+                    patch('pocket_pi.dialogue.LocalLLM') as llm, \
                     patch('pocket_pi.app.CommandTTS.synthesize', side_effect=synthesize):
                 llm.return_value.reply.return_value = reply
                 app.voice_turn(app.generation, CancelToken(), character)
                 app.tick()
                 self.assertEqual(app.state.message, reply)
                 self.assertEqual(app.memories[character].snapshot(),
-                                 (('user','가벼운 산책을 제안해 줘.'),('assistant',reply)))
+                                 (('user','우리 같이 걸으며 놀자.'),('assistant',reply)))
                 self.assertEqual(llm.call_args.kwargs['system_prompt'], self.personas[character]['system_prompt'])
 
     def test_every_prompt_rejects_unprovided_sensor_action_and_memory_claims(self):
@@ -186,5 +202,5 @@ class PersonaValidationTests(unittest.TestCase):
                                  'only what the user actually shared earlier'):
                     self.assertIn(required, prompt)
         usagi = self.personas['usagi']['system_prompt']
-        self.assertIn('made from 야하 or 우라', usagi)
-        self.assertIn('one pair of parentheses', usagi)
+        self.assertIn('우나?', usagi)
+        self.assertIn('Never add parentheses', usagi)

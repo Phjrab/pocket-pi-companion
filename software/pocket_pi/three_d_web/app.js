@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {loadTreeAtlas, treeRect, treeFrame} from './scene-tree.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 const report = (status, message='', diagnostics=null) => fetch('./status', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(diagnostics ? {status,diagnostics} : {status,message})}).catch(()=>{});
 window.pocketPi3D = {ready:false,character:null,requestedClip:null,clip:null,fps:0,frames:0,animationTime:0,animation:false,visible:false,renderSize:[0,0],frameTiming:null,error:null};
@@ -7,7 +8,103 @@ const FADE_SECONDS = 0.18;
 const ONE_SHOTS = new Set(['Wave', 'Hop']);
 let blend = null, currentClip = null, playedAction = null, playingAction = null;
 let pendingEvent=Promise.resolve(), lastFrame=0, lastFps=0, frames=0, lastState=0, lastDiagnostic=0;
+const themeNames = new Set(['attic', 'christmas', 'garden', 'seaside']);
+const classicBackground = new THREE.Color('#e1e8eb');
+const themeTextures = new Map();
+let requestedTheme = 'classic';
+
+function fitBackground(width, height) {
+  const texture = scene.background;
+  if (!texture?.isTexture || !width || !height) return;
+  const aspect = texture.image.width / texture.image.height;
+  const viewAspect = width / height;
+  const x = Math.min(1, viewAspect / aspect);
+  const y = Math.min(1, aspect / viewAspect);
+  texture.repeat.set(x, y);
+  texture.offset.set((1-x)/2, (1-y)/2);
+}
+
+async function chooseTheme(key) {
+  const theme = themeNames.has(key) ? key : 'classic';
+  if (theme === requestedTheme) return;
+  requestedTheme = theme;
+  if (theme === 'classic') {
+    scene.background = classicBackground;
+    return;
+  }
+  if (!themeTextures.has(theme)) {
+    const loading = new THREE.TextureLoader().loadAsync('./themes/' + theme + '.webp')
+      .then(texture => {
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.name = theme;
+        return texture;
+      });
+    themeTextures.set(theme, loading);
+  }
+  try {
+    const texture = await themeTextures.get(theme);
+    if (stopped || theme !== requestedTheme) return;
+    scene.background = texture;
+    fitBackground(innerWidth, innerHeight);
+  } catch {
+    themeTextures.delete(theme);
+    if (theme === requestedTheme) scene.background = classicBackground;
+  }
+}
+
 function fail(error) {if(stopped)return; stopped=true; window.pocketPi3D.ready=false; window.pocketPi3D.error=String(error); report('error',String(error));}
+// Share the transparent atlas across all 96 poses. Changing a frame only
+// updates UV coordinates; the fixed room and character keep their own textures.
+let treeSprite = null, treeAtlasPending = false, treeAtlasFailed = false;
+
+async function prepareTreeSprite() {
+  treeAtlasPending = true;
+  try {
+    const atlas = await loadTreeAtlas();
+    if (stopped) return;
+    const texture = new THREE.Texture(atlas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.generateMipmaps = false;
+    texture.minFilter = THREE.LinearFilter;
+    texture.repeat.set(1/12, 1/8);
+    texture.needsUpdate = true;
+    treeSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+      map:texture, transparent:true, depthWrite:false, toneMapped:false,
+    }));
+    treeSprite.renderOrder = -1;
+    treeSprite.visible = false;
+    scene.add(treeSprite);
+  } catch {
+    treeAtlasFailed = true;
+  } finally {
+    treeAtlasPending = false;
+  }
+}
+
+function updateTree(theme, seconds, width, height) {
+  if (theme !== 'christmas' || scene.background.name !== 'christmas') {
+    if (treeSprite) treeSprite.visible = false;
+    if (theme !== 'christmas') treeAtlasFailed = false;
+    return;
+  }
+  if (!treeSprite) {
+    if (!treeAtlasPending && !treeAtlasFailed) prepareTreeSprite();
+    return;
+  }
+  const frameIndex = treeFrame(seconds);
+  treeSprite.material.map.offset.set((frameIndex % 12)/12, (7-Math.floor(frameIndex/12))/8);
+  const rect = treeRect(width, height);
+  // Project the shared screen rectangle onto a plane beyond the character.
+  // Opaque character pixels occlude it; translucent model parts draw over it.
+  const depth = camera.far*.9;
+  const worldPerPixel = 2*depth*Math.tan(camera.fov*Math.PI/360)/height;
+  treeSprite.position.set((rect.x + rect.width/2 - width/2)*worldPerPixel,
+                          (height/2 - rect.y - rect.height/2)*worldPerPixel,
+                          camera.position.z - depth);
+  treeSprite.scale.set(rect.width*worldPerPixel, rect.height*worldPerPixel, 1);
+  treeSprite.visible = true;
+}
+
 function dispose(root, mx) {
   if (!root) return;
   mx?.stopAllAction(); mx?.uncacheRoot(root); scene.remove(root.userData.pocketPiGroup || root);
@@ -22,12 +119,27 @@ async function load(name) {
     const mx=new THREE.AnimationMixer(g.scene);
     if(generation!==token || stopped){dispose(g.scene,mx);return;}
     resetFrameTiming();
-    dispose(model,mixer); model=g.scene; mixer=mx; scene.add(model);
+    dispose(model,mixer); model=g.scene; mixer=mx;
     const bounds=new THREE.Box3().setFromObject(model), size=bounds.getSize(new THREE.Vector3()), center=bounds.getCenter(new THREE.Vector3());
-    // Translate a parent, preserving tracks that animate the GLB root.
-    scene.remove(model); const group=new THREE.Group();group.position.copy(center).multiplyScalar(-1);group.add(model);scene.add(group);
-    // Dispose the entire previous group with the model on next replacement.
-    model.userData.pocketPiGroup=group;
+    // Center first so the expression pivots around the body. The mixer still
+    // owns the entire GLB subtree, including authored root and face tracks.
+    const centerGroup = new THREE.Group();
+    centerGroup.position.copy(center).multiplyScalar(-1);
+    centerGroup.add(model);
+    const poseGroup = new THREE.Group();
+    poseGroup.add(centerGroup);
+    scene.add(poseGroup);
+    model.userData.pocketPiGroup = poseGroup;
+    model.userData.bodyHeight = size.y;
+    model.userData.faceChannels = [];
+    model.traverse(mesh => {
+      for (const [name, field] of [['Smile','smile'], ['Blink','blink'], ['Talk','mouth']]) {
+        const index = mesh.morphTargetDictionary?.[name];
+        if (index !== undefined) {
+          model.userData.faceChannels.push({field, index, weights:mesh.morphTargetInfluences, original:0});
+        }
+      }
+    });
     camera.position.set(0,0,Math.max(size.x,size.y)*2.4);camera.lookAt(0,0,0);
     model.userData.pocketPiClips = new Map(g.animations.map(clip => [clip.name, clip]));
     currentClip = currentAction = blend = playedAction = playingAction = null;
@@ -40,6 +152,64 @@ async function load(name) {
     if (!stopped && !window.pocketPi3D.ready) {window.pocketPi3D.ready=true;report('ready');}
   } catch(e){if(generation===token)fail(e);}
 }
+// Add a body pose and the model's existing facial blend shapes over its clip.
+const emotionPoses = {
+  happy:        {smile:.85, bounce:.022, rate:1.2},
+  excited:      {smile:1, mouth:.35, bounce:.065, sway:.07, rate:2},
+  proud:        {smile:.62, pitch:-.15, yaw:.12},
+  grateful:     {smile:.72, blink:.24, nod:.19, rate:.85},
+  affectionate: {smile:.97, roll:.14, sway:.05, rate:.6},
+  curious:      {roll:-.17, yaw:.24, mouth:.16, sway:.035, rate:.65},
+  playful:      {smile:.9, yaw:-.22, sway:.15, bounce:.031, rate:1.4},
+  shy:          {smile:.32, blink:.42, pitch:.15, yaw:-.29, roll:.09},
+  surprised:    {mouth:.83, pitch:-.12, bounce:.054, rate:1.55},
+  worried:      {mouth:.18, pitch:.09, roll:-.08, sway:.055, rate:1.8},
+  sad:          {blink:.33, pitch:.22, roll:-.045},
+  disappointed: {blink:.5, pitch:.16, yaw:.17, nod:.065, rate:.55},
+  frustrated:   {mouth:.38, pitch:-.06, yaw:-.12, sway:.085, rate:2.65},
+  relieved:     {smile:.46, blink:.58, pitch:-.055, nod:.06, rate:.47},
+  calm:         {smile:.18, blink:.16, sway:.022, rate:.36},
+  sleepy:       {blink:.86, pitch:.19, roll:.13, nod:.085, rate:.31},
+};
+
+const conversationPoses = {
+  think: {yaw:.14, roll:-.09, blink:.19, nod:.055, rate:.41},
+  error: {pitch:.09, roll:.055, mouth:.18, sway:.027, rate:.82},
+  reply: {smile:.76, mouth:.16, nod:.105, rate:.92},
+};
+
+function restoreFace() {
+  for (const channel of model?.userData.faceChannels || []) {
+    if (channel.applied) {
+      channel.weights[channel.index] = channel.original;
+      channel.applied = false;
+    }
+  }
+}
+
+function applyEmotion(mood, seconds) {
+  if (!model) return;
+  const data = model.userData;
+  const group = data.pocketPiGroup;
+  const pose = emotionPoses[mood] || conversationPoses[mood];
+  if (!pose) {
+    group.rotation.set(0, 0, 0);
+    group.position.y = 0;
+    return;
+  }
+  const wave = Math.sin(seconds * Math.PI * 2 * (pose.rate || 1));
+  group.rotation.set((pose.pitch || 0) + (pose.nod || 0) * (.5 + .5 * wave),
+                     pose.yaw || 0, (pose.roll || 0) + (pose.sway || 0) * wave);
+  group.position.y = data.bodyHeight * (pose.bounce || 0) * Math.abs(wave);
+  for (const channel of data.faceChannels) {
+    const amount = pose[channel.field];
+    if (!amount) continue;
+    channel.original = channel.weights[channel.index];
+    channel.weights[channel.index] = channel.original + (1 - channel.original) * amount;
+    channel.applied = true;
+  }
+}
+
 function startClip(name, clip, immediate) {
   const action = mixer.clipAction(clip);
   // Preserve current weights when a new state interrupts an unfinished fade.
@@ -65,6 +235,8 @@ function startClip(name, clip, immediate) {
 }
 function chooseClip() {
   if (!model) return;
+  // A newly activated mixer track must capture the GLB's underlying weight.
+  restoreFace();
   const clips = model.userData.pocketPiClips;
   const idle = clips.get('Idle');
   if (!idle) { fail('Missing required clip: Idle'); return; }
@@ -119,6 +291,7 @@ function postEvent(type,e) {
 async function updateState(now) {
   if(now-lastState<200 || updateState.pending)return;lastState=now;updateState.pending=true;
   try {const r=await fetch('./state',{cache:'no-store'});if(!r.ok)throw Error('State '+r.status);const s=await r.json();snapshot=s;
+    chooseTheme(s.theme);
     if(s.character && s.character!==window.pocketPi3D.character && s.character!==updateState.loading){updateState.loading=s.character;await load(s.character);updateState.loading=null;}
     chooseClip();
   } catch(e){fail(e);} finally {updateState.pending=false;}
@@ -152,12 +325,21 @@ function reportFrameTiming() {
   gapCount = gapCursor = 0;
   return timing;
 }
+let treeSeconds = 0, lastTreeTick = null;
+function treeTime(now, playing) {
+  if (!playing) treeSeconds = 0;
+  else if (lastTreeTick !== null) treeSeconds += (now-lastTreeTick)/1000;
+  lastTreeTick = playing ? now : null;
+  return treeSeconds;
+}
+
 function frame(now) {
   requestAnimationFrame(frame);
   if (stopped) return;
   updateState(now);
   if (!snapshot.active || snapshot.cleaning || document.visibilityState !== 'visible') {
     window.pocketPi3D.visible = false;
+    lastTreeTick = null;
     resetFrameTiming();
     return;
   }
@@ -171,12 +353,16 @@ function frame(now) {
     if (renderer.domElement.width !== w || renderer.domElement.height !== h) {
       resetFrameTiming();
       renderer.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix();
+      fitBackground(w,h);
     }
     const d = window.pocketPi3D;
     const measure = model && d.ready && !updateState.loading &&
                     snapshot.character === d.character && currentAction;
     if (!measure) resetFrameTiming();
+    restoreFace();
     if (snapshot.animation) advanceAnimation(dt);
+    applyEmotion(snapshot.animation ? snapshot.mood : null, now / 1000);
+    updateTree(snapshot.theme, treeTime(now, snapshot.animation && snapshot.theme === 'christmas'), w, h);
     renderer.render(scene,camera);
     const completedAt = performance.now();
     frames++;
@@ -197,20 +383,30 @@ function frame(now) {
 
 try {
  renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'});renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
- scene=new THREE.Scene();scene.background=new THREE.Color('#e1e8eb');scene.add(new THREE.HemisphereLight(0xffffff,0x788590,2.5));const light=new THREE.DirectionalLight(0xffffff,3);light.position.set(3,5,4);scene.add(light);
+ scene=new THREE.Scene();scene.background=classicBackground;scene.add(new THREE.HemisphereLight(0xffffff,0x788590,2.5));const light=new THREE.DirectionalLight(0xffffff,3);light.position.set(3,5,4);scene.add(light);
  camera=new THREE.PerspectiveCamera(32,1,.01,100);camera.position.set(0,0,6);camera.lookAt(0,0,0);
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('WebGL context lost');});
  renderer.domElement.onpointerdown=e=>{renderer.domElement.setPointerCapture(e.pointerId);postEvent('pointer_down',e)};
  renderer.domElement.onpointermove=e=>{if(e.buttons)postEvent('pointer_move',e)};
  renderer.domElement.onpointerup=e=>postEvent('pointer_up',e);
  renderer.domElement.onpointercancel=()=>postEvent('cancel');
- document.addEventListener('visibilitychange',()=>{if(document.hidden){window.pocketPi3D.visible=false;resetFrameTiming();}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){window.pocketPi3D.visible=false;lastTreeTick=null;resetFrameTiming();}});
  window.addEventListener('keydown',e=>{
    const type=e.ctrlKey&&e.key.toLowerCase()==='q'?'quit_app':
      e.shiftKey&&e.key==='Enter'?'animation_request':
      ({Escape:'escape',F11:'fullscreen',Enter:'chat',Tab:'next',' ':'listen',m:'menu',f:'favorite',c:'clean',t:'tilt_demo',d:'dark_demo',l:'light_demo'})[e.key];
    if(type){e.preventDefault();if(!e.repeat)postEvent(type);}
  });
- window.addEventListener('pagehide',()=>{stopped=true;token++;dispose(model,mixer);renderer.dispose();});
+ window.addEventListener('pagehide',()=>{
+   stopped=true;token++;dispose(model,mixer);
+   for (const loading of themeTextures.values()) loading.then(texture=>texture.dispose(),()=>{});
+   themeTextures.clear();
+   if (treeSprite) {
+     treeSprite.material.map.dispose();
+     treeSprite.material.dispose();
+     scene.remove(treeSprite);
+   }
+   renderer.dispose();
+ });
  requestAnimationFrame(frame);
 }catch(e){fail(e);}

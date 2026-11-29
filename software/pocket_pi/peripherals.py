@@ -85,6 +85,7 @@ class BreadboardHardware:
         self._stop = threading.Event()
         self._readers = {}
         self._samples = {}
+        self._observations = {}
         self._sample_lock = threading.Lock()
         self.closed = False
         for name, spec in config.items():
@@ -156,6 +157,11 @@ class BreadboardHardware:
                 pass
         self._release(name)
 
+    def observation_snapshot(self):
+        """Copy measurements at their original read time for a dialogue request."""
+        with self._sample_lock:
+            return {} if self.closed else dict(self._observations)
+
     def poll(self, now):
         if self.closed:
             return []
@@ -200,11 +206,13 @@ class BreadboardHardware:
                 with self._sample_lock:
                     if not self._stop.is_set():
                         self._samples[name] = sample
+                        self._observations[sample[0]] = (name, sample[1], time.monotonic())
                 if self._stop.wait(.25):
                     break
         except Exception as exc:
             with self._sample_lock:
                 self._samples.pop(name, None)
+                self._observations.pop('tilt' if name == 'adxl345' else 'light', None)
             self._disable(name, exc)
         finally:
             self._release(name)

@@ -1,7 +1,10 @@
 import json, os, tempfile
 from pathlib import Path
 from .state import CHARACTERS
+from .themes import DEFAULT_THEME, THEME_LABELS
 DEFAULTS={'character':'usagi','volume':60,'brightness':70,'animation':True,'dialogue':True,'pixel':False,'reaction':70,'sleep_seconds':120,'favorites':{},'visual_mode':'2d','three_d_favorites':{},'ascii_favorites':{}}
+
+DEFAULTS['theme'] = DEFAULT_THEME
 
 _RETIRED = ('kurimanju', 'speaki')
 _FAVORITES = ('favorites', 'three_d_favorites', 'ascii_favorites')
@@ -26,6 +29,8 @@ def validate(data):
     for k,v in data.items():
         if k not in out:raise ValueError('Unknown setting:'+k)
         if k=='character' and v not in CHARACTERS:raise ValueError('Unknown character')
+        if k == 'theme' and (not isinstance(v, str) or v not in THEME_LABELS):
+            raise ValueError('Unknown background theme')
         if k=='visual_mode' and v not in ('2d','ascii','3d'):raise ValueError('Unknown visual mode')
         if k in ('volume','brightness','reaction') and (type(v) is not int or not 0<=v<=100):raise ValueError('Level must be0..100 integer')
         if k in ('animation','dialogue','pixel') and type(v) is not bool:raise ValueError('Toggle must be boolean')

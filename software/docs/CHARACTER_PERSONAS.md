@@ -1,45 +1,34 @@
-# Character personas and dialogue
+# 캐릭터의 말과 움직임
 
-Chiikawa, Hachiware and Usagi have source-informed, unofficial Korean-language
-personas. Their prompts give them distinct ways to respond.
+치이카와에게 “오늘 힘들었어”라고 하면 곁에 있겠다는 짧은 말을 건넬 수 있다. 하치와레는 잠깐 같이 쉬자고 제안하고, 우사기는 낮고 짧은 발성으로 호응한다. 세 반응 모두 이 기기를 위해 쓴 한국어 표현이다.
 
-- **Chiikawa** speaks gently and with a little shyness. The prompt encourages
-  kindness and one small step when it helps.
-- **Hachiware** speaks in warm, optimistic, casual Korean and can suggest a
-  concrete next step.
-- **Usagi** responds playfully with a short call and the full Korean meaning
-  in parentheses.
+## 공식 자료에서 확인한 성격
 
-Both persona config files contain the same three presets. The model receives
-the selected character's `system_prompt`. The app uses `emotion_map` and
-`reactions` for stage reactions and captions. Trait references are recorded
-in the presets. [Packaged presets](../pocket_pi/config/personas.json) ·
-[Editable defaults](../config/personas.json) · [Stage reactions](INTERACTIONS.md)
+- **치이카와**는 다정하고 조심스러우며 긴장하면 눈물을 보인다. 영화 소개는 서툴러도 노력하는 모습을 덧붙인다. 작은 반응에도 기쁨이나 용기를 표현할 여지를 뒀다. [공식 캐릭터 소개](https://www.chiikawaofficial.com/characters) · [TOHO 영화 소개](https://chiikawa.toho-movie.jp/atm/characters.html)
+- **하치와레**는 낙천적이고 친구를 안심시켜 준다. 영화 소개에 나오는 사진 찍기와 요리처럼 구체적인 관심사를 이야기할 수 있는 성격이다. 대화에서는 사용자 말을 받아 짧은 질문이나 제안 한 가지를 건넨다. [공식 캐릭터 소개](https://www.chiikawaofficial.com/characters) · [TOHO 영화 소개](https://chiikawa.toho-movie.jp/atm/characters.html)
+- **우사기**는 겁이 없고 활달하다. 영문 공식 소개에는 대표 외침으로 “Yaha!”와 “Ura!”가 나온다. BANDAI는 자사 인형에 여러 목소리와 대답·먹는 소리 모드가 있다고 소개한다. 그 제품의 음원은 프로젝트에 포함하지 않았다. [공식 캐릭터 소개](https://www.chiikawaofficial.com/characters) · [TOHO 영화 소개](https://chiikawa.toho-movie.jp/atm/characters.html) · [BANDAI 상품 설명](https://toy.bandai.co.jp/ja/item/01_4650/)
 
-## Local and optional OpenAI dialogue
+한국어 표기 ‘야하’와 ‘우라’는 위 외침을 읽기 쉽게 옮긴 선택이다. ‘우나’, ‘푸르르르’, 소리의 조합과 늘임, 아래의 대사·발성 빈도·감정·시간은 프로젝트에서 정했다. 공식 한국어 대사 및 발음은 확인하지 않았다.
 
-Local text chat and configured local voice both use the character's prompt.
-Voice uses local recognition and the configured local TTS. With voice disabled,
-the voice demo uses scripted status changes. Text chat uses the local provider
-by default. To use the optional OpenAI text provider, select it in AI settings
-and register an API key. [Voice setup](VOICE_BACKENDS.md) ·
-[Conversation memory and provider data](CONVERSATION_MEMORY.md)
+## 같은 상황에서의 실제 선택 예
 
-On the local paths, the app recognizes some direct questions about sensor
-readings, audio status, visible scenes and device actions. Its reply explains
-that it cannot verify the requested observation or action in chat. General
-questions and requests about information the user supplied go to the model.
-[Three-persona dialogue verification](verification/THREE_PERSONA_DIALOGUE_20261125.md)
+아래 값은 초기 기록이 비어 있을 때 각 상황에 `seed=7, allow_silent=True`로 선택한 텍스트다.
 
-## Usagi reply format
+| 상황 | 치이카와 | 하치와레 | 우사기 |
+|---|---|---|---|
+| 인사 | 아… 안녕. | 왔구나! 오늘은 뭐 하고 놀까? | 야하! |
+| 동의 | 응. | 응, 같이 해 보자. | 우나 |
+| 당황 | 앗! | 어라? 깜짝 놀랐어. | 우라! |
+| 기쁨 | 해냈어…! | 해냈네! 우리 한 번 더 해 볼까? | 야하! |
+| 호기심 | 뭘까…? | 어떤 점이 제일 궁금해? | 우나? |
+| 위로 | 곁에 있을게. | 여기서 같이 쉬자. 얘기하고 싶을 때 들려줘. | 우나… |
+| 졸림 | 졸려… | 하암… 슬슬 눈을 감아 볼까? | 푸르르르… |
 
-For the authored example `야하! (좋아, 같이 해보자!)`, the display and
-conversation memory use the entire validated reply. Local TTS receives only
-`야하!`. Chiikawa and Hachiware use their full replies for TTS.
+**치이카와**의 인사는 1.8초, 작은 놀람은 1.4초다. 잠깐 고개를 내밀거나 작게 움찔하는 동작이 어울린다. 모든 답을 감탄사로 채우면 위로와 망설임의 차이가 사라진다. **하치와레**는 인사에 2.4초를 두고 손짓이나 미소를, 위로에 3초를 두고 듣는 자세를 선택한다. 짧은 대화에 일반 비서식 서론을 붙이지 않는다. **우사기**의 인사는 1.4초, 위로는 2.6초다. 기쁜 상황에만 세 소리를 이어 낼 수 있다. 위로와 졸림에서는 외침표가 붙은 후보를 제외하고 가만히 기다리는 동작도 선택한다. 각 시간은 화면 동작 유지 시간이며 음성 재생 시간과 독립적이다. [상황별 가중치·시간·감정](../pocket_pi/config/expressions.json)
 
-Usagi's reply must start with a short call using `야하` or `우라` and put
-the complete Korean meaning inside one non-empty, balanced pair of parentheses.
-A compatible local llama.cpp server receives the Usagi grammar with model
-requests. Both text providers and the local voice path validate the reply in
-the app. A malformed reply produces an error before speech synthesis or history
-commit.
+## 대화·기기 연결
+
+- 패키지와 편집용 설정에는 같은 프롬프트를 둔다. 한국어 문장의 길이, 표현 습관, 관측·실행을 지어내지 않는 규칙을 담는다. 상황별 창작 대사와 무언 후보는 패키지 데이터 한 곳에서 읽는다. [패키지 설정](../pocket_pi/config/personas.json) · [편집용 설정](../config/personas.json)
+- 일반 우사기 응답은 허용 목록에 든 완전한 발성 하나다. 로컬 문법과 앱 검사가 같은 목록을 사용한다. 예를 들어 `야하, 우라!`는 그대로 표시·기억·합성하고, `우나(좋아)`나 후문이 붙은 출력은 전체를 거절한다. 실패한 턴은 기록하지 않는다. 장치 사실·명시적 설명은 대화 엔진이 요청에서 먼저 구분해 읽을 수 있는 한국어로 제공한다. [발성 선택과 검증](../pocket_pi/persona_speech.py) · [공통 대화·TTS 분기](../pocket_pi/dialogue.py)
+- 인사 등 짧은 입력에는 상황에 맞는 가중 선택을 쓴다. 최근 반응은 캐릭터별로 전달하며, 기본 대화는 항상 텍스트를 반환한다. 센서·제스처 반응은 무언 후보를 허용한다. 이때 결과의 감정과 시간을 사용하고 TTS와 대화 기록은 생략한다. 입력 재생과 실제 관측을 구분하는 책임은 앱에 있다. [입력 연결](../pocket_pi/app.py)
+- 음성 입력과 출력은 명시적으로 구성한 로컬 인식기·한국어 TTS 래퍼를 사용한다. 기본 HDMI 프로필은 음성을 끈다. 모의 검사에서 확인한 것은 합성기에 전달되는 문자열까지다. ‘푸르르르’의 실제 음색, 발음, 녹음·재생은 실물에서 따로 확인해야 한다. [음성 설정과 WAV 규약](VOICE_BACKENDS.md)

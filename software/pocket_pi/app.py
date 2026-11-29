@@ -2,33 +2,24 @@
 import argparse, json, queue, tempfile, threading, time, wave, array, sys
 from pathlib import Path
 from PIL import Image, ImageDraw
-from .device_facts import device_fact_reply, model_history
+from . import dialogue
+from .persona_speech import choose_expression
+from collections import deque
 from .memory import ConversationMemory
-from .persona_speech import speech_text
-from .motions import names as motion_names
-from .chat_provider import ChatProviderStore, OpenAIResponses, ProviderError, validate_selection, validate_key
+from .motions import EMOTION_LABELS, names as motion_names
+from .chat_provider import ChatProviderStore, ProviderError, validate_selection, validate_key
 from .gestures import Gestures
 from .state import Companion, Mood, CHARACTERS
 from .settings import Settings
+from .themes import THEME_LABELS
 from .render import Renderer, font
-from .voice import CancelToken, CommandRunner, WhisperASR, LocalLLM, CommandTTS, validate_voice_config, validate_text_chat_config
+from .voice import CancelToken, CommandRunner, VoiceError, WhisperASR, CommandTTS, playback_device, validate_voice_config, validate_text_chat_config
 
 MENU_KEYS=('character','volume','brightness','animation','dialogue','pixel','reaction','emotion_demo','sleep_seconds','favorite_select','favorite_play','screen_clean','clear_memory')
 MENU_NEXT_RECT=(272,4,316,32)
 # These three tracks are sliced from the creator's JavaScript animation.
 ORIGINAL_ASCII_MOTIONS = ('blink', 'hop', 'turn')
 ROOT=Path(__file__).resolve().parent
-
-
-def _local_dialogue_reply(text, token, character, history, system_prompt, **options):
-    """Route a local turn while the worker holds only an immutable history snapshot."""
-    token.check()
-    fact = device_fact_reply(text, character)
-    if fact is not None:
-        return fact.text
-    llm = LocalLLM(system_prompt=system_prompt, history=model_history(history, character),
-                   character=character, **options)
-    return llm.reply(text, token)
 
 
 class App:
@@ -38,6 +29,11 @@ class App:
         self.events=queue.Queue(maxsize=32);self.token=None;self.thread=None;self.generation=0;self.closed=False
         self.memories={character:ConversationMemory() for character in CHARACTERS}
         self.memory_generation=-1
+        self.chat_panel_open = False
+        self.control_panel_open = False
+        self.sensor_replay = None
+        self.replay_light_source = None
+        self.expression_history = {character: deque(maxlen=4) for character in CHARACTERS}
         self._text_chat_enabled=validate_text_chat_config(config.get('text_chat',{}))
         self.chat_status='idle';self.chat_prompt='';self.chat_reply='';self.chat_error=''
         self.chat_store=chat_store if chat_store is not None else ChatProviderStore()
@@ -62,7 +58,7 @@ class App:
         except queue.Full:pass
     def cancel(self):
         self.generation+=1
-        self.clear_chat('cancelled' if self.chat_status in ('thinking', 'cancelled') else 'idle')
+        self.clear_chat('cancelled' if self.chat_status in ('listening', 'transcribing', 'thinking', 'speaking', 'cancelled') else 'idle')
         self.gestures.clear();self.last_reaction.clear()
         if self.token:self.token.cancel()
         if self.hw:self.hw.speaker(False)
@@ -94,6 +90,32 @@ class App:
             self.chat_status='error';return False
     def clear_chat(self,status='idle'):
         self.chat_status=status;self.chat_prompt='';self.chat_reply='';self.chat_error=''
+    def observed_readings(self):
+        """Copy stamped readings from the collector without touching a device."""
+        sensors = getattr(self.hw, 'sensors', self.hw)
+        snapshot = getattr(sensors, 'observation_snapshot', None)
+        observations = snapshot() if callable(snapshot) else {}
+        return observations if isinstance(observations, dict) else {}
+
+    def dialogue_config(self, *, voice=False):
+        """Snapshot the selected provider before recording or starting a worker."""
+        observations = self.observed_readings()
+        if self.chat_provider == 'openai':
+            key = self.chat_store.key()
+            if not key:
+                raise ProviderError('OpenAI API 키를 먼저 등록해 주세요.')
+            return dict(provider='openai', model=self.chat_model, api_key=key,
+                        timeout=20, max_tokens=512, observations=observations)
+        text_config = self.config.get('text_chat', {})
+        if validate_text_chat_config(text_config):
+            return dict(text_config, provider='local', model='local', observations=observations)
+        if not voice:
+            raise ValueError('텍스트 대화가 비활성화되어 있습니다.')
+        cfg = self.config.get('voice', {})
+        return dict(provider='local', model=cfg.get('llm_model', 'local'),
+                    endpoint=cfg.get('llm_endpoint', 'http://127.0.0.1:8080/v1/chat/completions'),
+                    timeout=90, max_tokens=160, observations=observations)
+
     def submit_text(self,text):
         """Main-thread entry: one shared voice/text worker, no pending queue."""
         busy=bool(self.thread and self.thread.is_alive())
@@ -116,14 +138,7 @@ class App:
             if not busy:self.chat_status='error'
             return False
         try:
-            if self.chat_provider=='openai':
-                key=self.chat_store.key()
-                if not key:raise ProviderError('OpenAI API 키를 먼저 등록해 주세요.')
-                cfg={'provider':'openai','model':self.chat_model,'api_key':key}
-            else:
-                cfg=dict(self.config.get('text_chat',{}))
-                if not validate_text_chat_config(cfg):raise ValueError('Text chat is disabled')
-                cfg['provider']='local'
+            cfg = self.dialogue_config()
         except (ValueError,TypeError,ProviderError) as exc:
             self.chat_error=str(exc)[:160];self.chat_status='error';return False
         # Commit any just-completed event before taking the next immutable history.
@@ -143,21 +158,13 @@ class App:
         """Worker only emits events; UI fields and memory belong to main thread."""
         try:
             token.check()
-            if cfg.get('provider')=='openai':
-                llm=OpenAIResponses(api_key=cfg['api_key'],model=cfg['model'],timeout=20,
-                                    max_tokens=512,system_prompt=system_prompt,history=history)
-                reply=llm.reply(text,token)
-            else:
-                reply = _local_dialogue_reply(text, token, character, history, system_prompt,
-                                              endpoint=cfg['endpoint'], model='local', timeout=cfg['timeout'],
-                                              max_tokens=cfg['max_tokens'])
+            reply = dialogue.reply(text, token, character, history, system_prompt, cfg)
             token.check()
-            # Text and voice share persona format validation; retain full display meaning.
-            speech_text(character,reply)
             self.emit('text_completed',(character,text,reply),gen)
-        except Exception as exc:
-            error='OpenAI 요청을 완료하지 못했습니다. 키·연결·사용 한도를 확인해 주세요.' if cfg.get('provider')=='openai' else str(exc)[:160] or '요청이 취소되었습니다.'
-            self.emit('text_error',(character,error),gen)
+        except ProviderError as exc:
+            self.emit('text_error', (character, str(exc)[:160]), gen)
+        except Exception:
+            self.emit('text_error', (character, '요청을 완료하지 못했어요. 연결과 설정을 확인해 주세요.'), gen)
     def talk(self):
         if self.closed:return
         if not self.settings.values['dialogue']:
@@ -168,8 +175,19 @@ class App:
         self.generation+=1;gen=self.generation;self.token=CancelToken()
         self.clear_chat()
         self.state.event('think', time.monotonic(), '음성 연결 확인 중' if self.config.get('voice', {}).get('enabled') else '대화 데모 · 마이크 미사용')
-        self.thread=threading.Thread(target=self.voice_turn,args=(gen,self.token,self.state.character,self.memories[self.state.character].snapshot()),daemon=True);self.thread.start()
-    def voice_turn(self,gen,token,character,history=()):
+        try:
+            provider_cfg = self.dialogue_config(voice=True) if self.config.get('voice', {}).get('enabled') else None
+        except (ValueError, TypeError, ProviderError) as exc:
+            self.chat_error = str(exc)[:160]
+            self.chat_status = 'error'
+            self.state.event('error', time.monotonic(), self.chat_error)
+            return
+        character = self.state.character
+        self.thread = threading.Thread(target=self.voice_turn,
+            args=(gen, self.token, character, self.memories[character].snapshot(), provider_cfg), daemon=True)
+        self.thread.start()
+
+    def voice_turn(self,gen,token,character,history=(),provider_cfg=None):
         try:
             cfg=self.config.get('voice',{})
             acfg=self.config.get('audio',{})
@@ -185,16 +203,21 @@ class App:
                 seconds=acfg.get('record_seconds',5)
                 runner.run(['arecord','-q','-D',acfg.get('capture_device','default'),'-t','wav','-f','S16_LE','-r','16000','-c','1','-d',str(seconds),str(wav)],token,timeout=seconds+5,watched_files=[(wav,1_000_000)],
                            on_started=lambda: self.emit('listen', '듣는 중', gen))
-                self.emit('think','Transcribing locally...',gen)
-                asr=WhisperASR(cfg['whisper_executable'],cfg['whisper_model'])
+                self.emit('transcribe','음성을 글로 옮기는 중이에요…',gen)
+                asr=WhisperASR(cfg['whisper_executable'],cfg['whisper_model'],
+                               vad_model=cfg.get('whisper_vad_model'))
                 text=asr.transcribe(wav,token)
-                reply = _local_dialogue_reply(
-                    text, token, character, history, self.personas[character]['system_prompt'],
-                    endpoint=cfg.get('llm_endpoint', 'http://127.0.0.1:8080/v1/chat/completions'),
-                    model=cfg.get('llm_model', 'local'),
-                )
                 token.check()
-                spoken=speech_text(character,reply)
+                self.emit('voice_thinking', text, gen)
+                if provider_cfg is None:
+                    provider_cfg = self.dialogue_config(voice=True)
+                else:
+                    # Recording and transcription may outlast a sensor sample.
+                    provider_cfg = dict(provider_cfg, observations=self.observed_readings())
+                reply = dialogue.reply(text, token, character, history,
+                                       self.personas[character]['system_prompt'], provider_cfg)
+                token.check()
+                spoken = dialogue.spoken_reply(text, reply, character, provider_cfg)
                 tts=CommandTTS(cfg['tts_command'],cfg['tts_voice']);tts.synthesize(spoken,out,token)
                 token.check()
                 # Software PCM gain applies the persisted volume without guessing ALSA mixer names.
@@ -217,8 +240,15 @@ class App:
                     token.check()
                     if time.monotonic()>deadline:raise TimeoutError('Playback enable acknowledgement timed out')
                 token.check()
-                runner.run(['aplay','-q','-D',acfg.get('playback_device','default'),str(scaled)],
-                           token, timeout=90, on_started=(lambda: self.emit('speak', reply, gen)) if gain > 0 else None)
+                try:
+                    device = playback_device(acfg.get('playback_device', 'default'))
+                    runner.run(['aplay','-q','-D',device,str(scaled)],
+                               token, timeout=90, on_started=(lambda: self.emit('speak', reply, gen)) if gain > 0 else None)
+                except (OSError, VoiceError):
+                    token.check()
+                    self.emit('completed_turn', (character, text, reply), gen)
+                    self.emit('error', '답변을 글로 표시했어요. 스피커 연결과 소리 출력을 확인해 주세요.', gen)
+                    return
                 token.check();self.emit('completed_turn',(character,text,reply),gen)
                 self.emit('idle',reply,gen)
         except Exception as e:
@@ -227,7 +257,7 @@ class App:
     def event(self,name,value=None):
         now=time.monotonic()
         touch_event=name in ('pointer_down','pointer_move','pointer_up','tap','touch','doubletap','longpress','pet')
-        explicit=touch_event or name in ('menu','next','cancel','listen','favorite','clean')
+        explicit=touch_event or name in ('menu','next','previous','cancel','listen','favorite','clean')
         if self.clean_until:
             if name=='cancel':self.clean_until=0;self.gestures.clear();self.last_input=now;self.state.event('cancel',now)
             return
@@ -273,9 +303,14 @@ class App:
             elif y<35 and not self.native_scene:self.menu=True
             else:self.event('touch','Hello!')
             return
-        if name=='next':
-            if self.menu:self.selected=(self.selected+1)%len(self.menu_keys)
-            else:self.settings.update(character=CHARACTERS[(CHARACTERS.index(self.state.character)+1)%len(CHARACTERS)]);self.apply_settings()
+        if name in ('next', 'previous'):
+            direction = 1 if name == 'next' else -1
+            if self.menu:
+                self.selected = (self.selected + direction) % len(self.menu_keys)
+            else:
+                index = (CHARACTERS.index(self.state.character) + direction) % len(CHARACTERS)
+                self.settings.update(character=CHARACTERS[index])
+                self.apply_settings()
             return
         if name=='cancel':
             self.menu_pointer=None
@@ -296,11 +331,28 @@ class App:
         elif name=='light' and self.state.mood==Mood.DARK and previous_mood!=Mood.DARK:self.react('dark',now)
     def react(self,gesture,now):
         if now-self.last_reaction.get(gesture,-1e9)<1:return False
-        defaults={'tap':'happy','doubletap':'surprised','longpress':'calm','pet':'happy','tilt':'surprised','dark':'sleepy'}
-        mapping=self.personas.get(self.state.character,{}).get('emotion_map',{})
-        emotion=mapping.get(gesture,defaults.get(gesture,'curious'))
-        accepted=self.state.react(emotion,now,self.settings.values['reaction']/100,priority=2 if gesture in ('doubletap','pet','longpress') else 1,duration=4)
-        if accepted:self.last_reaction[gesture]=now
+        character = self.state.character
+        persona = self.personas.get(character, {})
+        duration = 4
+        reaction = None
+        if persona.get('stage_expressions') is True:
+            intent = {'tap':'greeting','doubletap':'joy','longpress':'agreement',
+                      'pet':'comfort','tilt':'surprise','dark':'sleepy'}[gesture]
+            reaction = choose_expression(character, intent, recent=self.expression_history[character],
+                                         allow_silent=True)
+            emotion, duration = reaction.emotion, reaction.duration
+        else:
+            defaults = {'tap':'happy','doubletap':'surprised','longpress':'calm',
+                        'pet':'happy','tilt':'surprised','dark':'sleepy'}
+            emotion = persona.get('emotion_map', {}).get(gesture, defaults[gesture])
+        accepted = self.state.react(emotion, now, self.settings.values['reaction']/100,
+                                    priority=2 if gesture in ('doubletap','pet','longpress') else 1,
+                                    duration=duration)
+        if accepted:
+            self.last_reaction[gesture] = now
+            if reaction is not None:
+                self.expression_history[character].append(reaction.text)
+                self.state.message = reaction.text
         return accepted
     def available_motions(self,character=None,visual_mode=None):
         mode = visual_mode or self.settings.values['visual_mode']
@@ -324,6 +376,33 @@ class App:
             if 'idle' in result:result.extend(n for n in motion_names(character or self.state.character) if n not in result)
             return sorted(result)
         except (OSError,ValueError,TypeError,AttributeError):return []
+    @property
+    def can_preview_emotion(self):
+        if self.closed or self.clean_until or self.state.mood in (Mood.LISTEN, Mood.THINK, Mood.SPEAK):
+            return False
+        return self.state.mood != Mood.ERROR or not (self.thread and self.thread.is_alive())
+
+    def preview_emotion(self, emotion):
+        if emotion not in EMOTION_LABELS or not self.can_preview_emotion:
+            return False
+        now = time.monotonic()
+        if self.sleeping:
+            self.event('cancel')
+        if self.state.mood == Mood.ERROR:
+            # A finished turn's error remains in chat. A manual preview can take the stage.
+            self.state.mood = Mood.IDLE
+        self.last_input = now
+        return self.state.react(emotion, now, self.settings.values['reaction']/100,
+                                priority=3, duration=5)
+
+    def set_theme(self, theme):
+        if not isinstance(theme, str) or theme not in THEME_LABELS or self.closed or self.clean_until:
+            return False
+        if self.settings.values['theme'] != theme:
+            self.settings.update(theme=theme)
+        self.last_input = time.monotonic()
+        return True
+
     def play_favorite(self,now):
         motions=self.available_motions();favorite=self.settings.values[self.favorite_key].get(self.state.character)
         if favorite not in motions:favorite='idle' if 'idle' in motions else (motions[0] if motions else None)
@@ -368,8 +447,11 @@ class App:
         if key=='sleep_seconds':
             values=(0,30,60,120,300);self.settings.update(sleep_seconds=values[(values.index(self.settings.values[key])+1)%len(values)]);return
         if key=='emotion_demo':
-            moods=('happy','surprised','calm','sleepy','curious');self.menu=False
-            self.state.react(moods[self.demo_index%5],time.monotonic(),self.settings.values['reaction']/100,priority=3,duration=5);self.demo_index+=1;return
+            moods = tuple(EMOTION_LABELS)
+            self.menu = False
+            if self.preview_emotion(moods[self.demo_index % len(moods)]):
+                self.demo_index += 1
+            return
         if key=='brightness' and getattr(self.hw,'hdmi',False):return
         old=self.settings.values[key]
         if key=='character':new=CHARACTERS[(CHARACTERS.index(old)+1)%len(CHARACTERS)]
@@ -390,6 +472,8 @@ class App:
                     self.memory_generation=gen;self.memories[character].remember(text,reply)
                     self.chat_reply=reply;self.chat_error='';self.chat_status='ready'
                     self.state.mood=Mood.IDLE;self.state.message=reply
+                    emotion = dialogue.reply_emotion(text, reply) or 'reply'
+                    self.state.react(emotion, now, .75, priority=2, duration=3.2)
                 else:
                     self.chat_error=value[1];self.chat_status='error'
                     self.state.event('error',now,self.chat_error)
@@ -398,28 +482,76 @@ class App:
                 if not self.closed and character==self.state.character and self.memory_generation!=gen:
                     self.memory_generation=gen
                     self.memories[character].remember(text,reply)
+                    self.chat_status = 'ready'
+                    self.chat_prompt, self.chat_reply = text, reply
             elif event=='audio_on':
                 if self.hw:self.hw.speaker(True)
                 if value is not None:value.set()
             elif event in ('audio_off','idle'):
                 if self.hw:self.hw.speaker(False)
-                if event=='idle':self.state.mood=Mood.IDLE;self.state.message=value
-            else:self.state.event(event,now,value)
+                if event == 'idle':
+                    self.state.mood = Mood.IDLE
+                    self.state.message = value
+                    if self.chat_status == 'ready' and self.memory_generation == gen:
+                        emotion = dialogue.reply_emotion(self.chat_prompt, self.chat_reply)
+                        if emotion:
+                            self.state.react(emotion, now, .75, priority=2, duration=3.2)
+            elif event == 'transcribe':
+                self.chat_status = 'transcribing'
+                self.state.event('think', now, value)
+            elif event == 'voice_thinking':
+                self.chat_status, self.chat_prompt = 'thinking', value
+                self.state.event('think', now, '답변을 준비하고 있어요…')
+            else:
+                if event == 'listen':
+                    self.chat_status = 'listening'
+                elif event == 'speak':
+                    self.chat_status, self.chat_reply = 'speaking', value
+                elif event == 'error':
+                    self.chat_status, self.chat_error = 'error', value
+                self.state.event(event, now, value)
     def tick(self):
         now=time.monotonic()
         self.drain_voice_events(now)
         if self.hw:
             for e,v in self.hw.poll(now):self.event(e,v)
+        panel_open = self.chat_panel_open or self.control_panel_open
+        if self.sensor_replay is not None:
+            events = self.sensor_replay.poll(now)
+            observations = self.sensor_replay.observations
+            for name, value in events:
+                if (self.menu or self.clean_until or panel_open
+                        or self.state.mood in (Mood.LISTEN, Mood.THINK, Mood.SPEAK, Mood.ERROR)):
+                    continue
+                self.event(name, value)
+                if name == 'light' and not self.sleeping:
+                    device = self.sensor_replay.last_light_device
+                    reading = observations.get(device)
+                    if reading is not None:
+                        self.replay_light_source = (device, reading.session_id, reading.origin_session_id)
+            if self.replay_light_source is not None:
+                device, session, origin = self.replay_light_source
+                reading = observations.get(device)
+                if (reading is None or reading.kind != 'light' or reading.session_id != session
+                        or reading.origin_session_id != origin):
+                    self.replay_light_source = None
+                    self.state.lux = None
+                    if self.state.mood == Mood.DARK:
+                        self.state.mood = Mood.IDLE
+                        self.state.message = ''
         for e,p in self.gestures.tick(now):self.event(e,p)
         if self.clean_until and now>=self.clean_until:
             self.clean_until=0;self.gestures.clear();self.state.event('cancel',now);self.last_input=now
         timeout=self.settings.values['sleep_seconds']
-        if timeout and not self.sleeping and not self.clean_until and not self.menu and self.state.mood not in (Mood.LISTEN,Mood.THINK,Mood.SPEAK,Mood.ERROR) and now-self.last_input>=timeout:
+        if timeout and not panel_open and not self.sleeping and not self.clean_until and not self.menu and self.state.mood not in (Mood.LISTEN,Mood.THINK,Mood.SPEAK,Mood.ERROR) and now-self.last_input>=timeout:
             self.sleeping=True;self.gestures.clear();self.state.react('sleepy',now,.4,priority=4,duration=10**9)
         self.state.tick(now)
     def frame(self,elapsed,scene_only=False,output_size=None,neutral_scene=False):
         animation_time=max(0,time.monotonic()-self.state.emotion_start) if self.state.emotion!='neutral' else elapsed
-        draw_options={'scene_only':True} if scene_only else {}
+        draw_options = {'theme': self.settings.values['theme'],
+                        'scene_time': elapsed if self.settings.values['animation'] else 0}
+        if scene_only:
+            draw_options['scene_only'] = True
         if self.settings.values['visual_mode']=='ascii' and not (self.menu and not scene_only) and not self.clean_until:
             draw_options.update(ascii_mode=True, output_size=output_size)
         if scene_only and output_size:
@@ -463,6 +595,8 @@ def load_json(path):return json.loads(Path(path).read_text(encoding='utf-8'))
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--mode',choices=['desktop','demo','pi','hdmi'],default='desktop')
+    p.add_argument('--sensor-replay', type=Path, help='Replay a JSONL v1 input log in desktop/HDMI mode')
+    p.add_argument('--replay-speed', type=float, default=1.0, help='Sensor replay speed multiplier')
     p.add_argument('--config',default=str(ROOT/'config/example.json'))
     p.add_argument('--personas',default=str(ROOT/'config/personas.json'))
     p.add_argument('--settings',default='~/.config/pocket-pi/settings.json')
@@ -493,6 +627,17 @@ def main(argv=None):
     if enabled and not args.hardware_confirmed:p.error('Enabled peripherals require --hardware-confirmed after physical checks')
     if args.mode in ('demo','pi') and (args.fullscreen or args.window_size!='640x480'):
         p.error('Window options require desktop or hdmi mode')
+    replay = None
+    if args.sensor_replay:
+        if args.mode not in ('desktop','hdmi') or enabled:
+            p.error('Sensor replay requires desktop or HDMI mode with hardware peripherals disabled')
+        from .sensor_input import make_replay
+        try:
+            replay = make_replay(args.sensor_replay, speed=args.replay_speed)
+        except (OSError, ValueError) as exc:
+            p.error(str(exc))
+    elif args.replay_speed != 1.0:
+        p.error('--replay-speed requires --sensor-replay')
     hw=None;app=None
     try:
         if args.mode=='pi':
@@ -502,6 +647,7 @@ def main(argv=None):
             from .peripherals import BreadboardHardware
             hw=BreadboardHardware(peripheral_cfg)
         app=App(Settings(args.settings),cfg,personas,Renderer(args.assets, ascii_cache=args.ascii_cache),hw)
+        app.sensor_replay = replay
         if args.mode=='demo':
             output=Path(args.output);output.mkdir(parents=True,exist_ok=True);frames=[]
             for character in CHARACTERS:

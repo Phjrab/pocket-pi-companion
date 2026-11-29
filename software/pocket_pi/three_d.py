@@ -17,6 +17,8 @@ import tempfile
 import threading
 import time
 from urllib.parse import urlsplit
+from .motions import EMOTION_LABELS
+from .themes import snapshot_theme, theme_routes
 
 CHARACTERS = ('chiikawa', 'hachiware', 'usagi')
 VENDOR = ('three.module.js', 'GLTFLoader.js', 'BufferGeometryUtils.js')
@@ -30,7 +32,7 @@ KEY_EVENTS = ('escape', 'fullscreen', 'quit_app', 'chat', 'animation_request', '
 def assets(root):
     root = Path(root).resolve(strict=True)
     web = Path(__file__).with_name('three_d_web').resolve()
-    routes = {}
+    routes = theme_routes()
     def add(url, path, boundary, mime):
         path = path.resolve(strict=True)
         if not path.is_relative_to(boundary) or not path.is_file() or path.stat().st_size > 64 * 1024 * 1024:
@@ -49,7 +51,7 @@ def visual_snapshot(snapshot):
     """Translate application state into a clip request, independent of GLB data."""
     character = snapshot.get('character')
     mood = snapshot.get('mood')
-    if mood not in (*ACTION_MOODS, *MOOD_CLIPS, 'think', 'sleep', 'error'):
+    if mood not in (*ACTION_MOODS, *MOOD_CLIPS, *EMOTION_LABELS, 'think', 'sleep', 'error', 'reply'):
         mood = 'idle'
     animation = bool(snapshot.get('animation'))
     clip = 'Idle'
@@ -69,6 +71,7 @@ def visual_snapshot(snapshot):
     return {
         'character': character if character in CHARACTERS else 'chiikawa',
         'mood': mood, 'requestedClip': clip, 'actionId': action_id,
+        'theme': snapshot_theme(snapshot.get('theme')),
         'animation': animation, 'active': bool(snapshot.get('active')),
         'cleaning': bool(snapshot.get('cleaning')),
     }
@@ -229,6 +232,7 @@ class X11:
                  'XGetWindowProperty': ([ctypes.c_void_p, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_long, ctypes.c_long, ctypes.c_int, ctypes.c_ulong, ctypes.POINTER(ctypes.c_ulong), ctypes.POINTER(ctypes.c_int), ctypes.POINTER(ctypes.c_ulong), ctypes.POINTER(ctypes.c_ulong), ctypes.POINTER(ctypes.POINTER(ctypes.c_ubyte))], ctypes.c_int),
                  'XFree': ([ctypes.c_void_p], ctypes.c_int), 'XReparentWindow': ([ctypes.c_void_p, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_int, ctypes.c_int], ctypes.c_int),
                  'XMoveResizeWindow': ([ctypes.c_void_p, ctypes.c_ulong, ctypes.c_int, ctypes.c_int, ctypes.c_uint, ctypes.c_uint], ctypes.c_int),
+                 'XGetInputFocus': ([ctypes.c_void_p, ctypes.POINTER(ctypes.c_ulong), ctypes.POINTER(ctypes.c_int)], ctypes.c_int),
                  'XMapWindow': ([ctypes.c_void_p, ctypes.c_ulong], ctypes.c_int), 'XUnmapWindow': ([ctypes.c_void_p, ctypes.c_ulong], ctypes.c_int),
                  'XFlush': ([ctypes.c_void_p], ctypes.c_int), 'XSync': ([ctypes.c_void_p, ctypes.c_int], ctypes.c_int), 'XSetErrorHandler': ([ctypes.c_void_p], ctypes.c_void_p), 'XCloseDisplay': ([ctypes.c_void_p], ctypes.c_int)}
         for name, (args, result) in specs.items():
@@ -295,6 +299,14 @@ class X11:
     def _show(self, window, width, height):
         self.x.XMoveResizeWindow(self.d, window, 0, 0, max(1,width), max(1,height)); self.x.XMapWindow(self.d, window); self.x.XFlush(self.d)
     def _hide(self, window): self.x.XUnmapWindow(self.d,window); self.x.XFlush(self.d)
+    def _unclaimed_focus(self, target):
+        focus, revert = ctypes.c_ulong(), ctypes.c_int()
+        self.x.XGetInputFocus(self.d, ctypes.byref(focus), ctypes.byref(revert))
+        if focus.value != 1:  # A particular X window owns focus.
+            return False
+        active = self._property(self.root, b'_NET_ACTIVE_WINDOW')
+        return not active or active[0] in (0, target, self._tree(target)[0])
+
     def _guard(self, fn, *args, discovery=False):
         # Xlib's default asynchronous error handler terminates the process on
         # BadWindow. Temporarily catch errors on this main-thread operation.
@@ -329,6 +341,9 @@ class X11:
             self.x.XSetErrorHandler(previous)
     def find(self, pid): return self._guard(self._find, pid, discovery=True)
     def embed(self, window, parent): return self._guard(self._embed, window, parent)
+    def unclaimed_focus(self, target):
+        return self._guard(self._unclaimed_focus, target)
+
     def verify_parent(self, window, parent): return self._guard(self._verify_parent, window, parent)
     def show(self, window, width, height): return self._guard(self._show, window, width, height)
     def hide(self, window): return self._guard(self._hide, window)
@@ -390,10 +405,15 @@ class EmbeddedBrowserView:
             if result.get('frameTiming') is not None:
                 result['frameTiming'] = dict(result['frameTiming'])
             return result
+
+    def can_restore_editor_focus(self):
+        return bool(self._visible and self._x and
+                    self._x.unclaimed_focus(self.parent.winfo_toplevel().winfo_id()))
+
     def start(self):
         if self._started or self._cancel.is_set(): return
         self._started = True; self._deadline = time.monotonic() + 10
-        threading.Thread(target=self._launch, daemon=True).start()
+        threading.Thread(target=self._launch, daemon=False).start()
     def _launch(self):
         server = process = profile = None
         try:
@@ -491,7 +511,9 @@ class EmbeddedBrowserView:
             if server: server.shutdown()
             self._dispose(server, process, profile, signal_process=False)
             self._cleanup_done.set()
-        threading.Thread(target=cleanup, daemon=True).start()
+        # The Tk close callback returns immediately. Let process/profile cleanup
+        # finish before interpreter shutdown runs TemporaryDirectory finalizers.
+        threading.Thread(target=cleanup, daemon=False).start()
 
 
 class ThreeDView(EmbeddedBrowserView):

@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 from concurrent.futures import CancelledError
 
 from pocket_pi.app import App, MENU_KEYS
-from pocket_pi.memory import ConversationMemory
+from pocket_pi.memory import ConversationMemory, recall_field, recall_reply
 from pocket_pi.render import Renderer
 from pocket_pi.settings import Settings
 from pocket_pi.voice import CancelToken, LocalLLM
@@ -14,6 +14,21 @@ from test_voice import make_wav
 
 
 class MemoryTests(unittest.TestCase):
+    def test_recall_requires_user_declaration_and_honors_replacement_and_withdrawal(self):
+        memory = ConversationMemory()
+        field = recall_field('내가 알려 준 암호가 뭐라고 했지?')
+        self.assertEqual(field, '암호')
+        memory.remember('암호는 바다가 아니라 “물결 8@Q”이야.', '암호는 달이야.')
+        for request in ('내 암호는 달이야?', '친구의 암호는 달이야.', '암호는 뭐야'):
+            memory.remember(request, '암호는 달이야.')
+        self.assertIn('물결 8@Q', recall_reply(field, memory.snapshot()))
+        memory.remember('내 암호를 K9-XY로 바꿀게.', '암호는 달이야.')
+        self.assertIn('K9-XY', recall_reply(field, memory.snapshot()))
+        memory.remember('내 암호를 잊어 줘.', '암호는 달이야.')
+        self.assertIn('찾을 수 없어요', recall_reply(field, memory.snapshot()))
+        self.assertIsNone(recall_field('컴퓨터가 암호를 저장하는 원리를 설명해 줘.'))
+        self.assertIsNone(recall_field('친구에게 새 별명을 추천해 줘.'))
+
     def test_utf8_budget_and_atomic_turn_eviction(self):
         memory = ConversationMemory(max_turns=2, max_bytes=12)
         self.assertTrue(memory.remember('가', '나'))
@@ -87,15 +102,15 @@ class AppMemoryTests(unittest.TestCase):
             app.events.put_nowait((gen,event,value))
         def synthesize(text,path,token):
             if fail=='tts':raise RuntimeError('TTS failed')
-            self.assertEqual(text, '야하!')  # Meaning stays in display/history, not TTS.
+            self.assertEqual(text, '야하!')
             make_wav(path)
         def command(argv,token,**kwargs):
             if argv[0]=='aplay':
                 if cancel_at_playback:app.cancel();token.check()
                 if kwargs.get('on_started'):kwargs['on_started']()
                 if fail=='playback':raise RuntimeError('playback failed')
-        with patch.object(app,'emit',side_effect=emit),patch('pocket_pi.app.CommandRunner.run',side_effect=command),patch('pocket_pi.app.WhisperASR.transcribe',return_value='오늘은 어때?',side_effect=RuntimeError('ASR failed') if fail=='asr' else None),patch('pocket_pi.app.LocalLLM') as llm,patch('pocket_pi.app.CommandTTS.synthesize',side_effect=synthesize):
-            llm.return_value.reply.return_value='야하! (좋아!)'
+        with patch.object(app,'emit',side_effect=emit),patch('pocket_pi.app.CommandRunner.run',side_effect=command),patch('pocket_pi.app.WhisperASR.transcribe',return_value='오늘은 어때?',side_effect=RuntimeError('ASR failed') if fail=='asr' else None),patch('pocket_pi.dialogue.LocalLLM') as llm,patch('pocket_pi.app.CommandTTS.synthesize',side_effect=synthesize):
+            llm.return_value.reply.return_value='야하!'
             if fail=='llm':llm.return_value.reply.side_effect=RuntimeError('LLM failed')
             app.voice_turn(app.generation,app.token or CancelToken(),char,app.memories[char].snapshot())
             app.tick()
@@ -104,11 +119,12 @@ class AppMemoryTests(unittest.TestCase):
     def test_completed_audio_turn_is_used_by_next_turn(self):
         app=self.app;char=app.state.character
         self.run_turn()
-        self.assertEqual(app.memories[char].snapshot(),(('user','오늘은 어때?'),('assistant','야하! (좋아!)')))
+        self.assertEqual(app.memories[char].snapshot(),(('user','오늘은 어때?'),('assistant','야하!')))
         app.generation+=1
         llm=self.run_turn()
-        self.assertEqual(llm.call_args.kwargs['history'],(('user','오늘은 어때?'),('assistant','야하! (좋아!)')))
-        self.assertEqual(llm.call_args.kwargs['system_prompt'],char)
+        self.assertEqual(llm.call_args.kwargs['history'],(('user','오늘은 어때?'),('assistant','야하!')))
+        self.assertTrue(llm.call_args.kwargs['system_prompt'].startswith(char))
+        self.assertIn('같은 질문',llm.call_args.kwargs['system_prompt'])
         self.assertEqual(len(app.memories[char].snapshot()),4)
         # No transcript/history file is written to the settings directory.
         self.assertEqual(list(Path(self.temp.name).iterdir()),[])

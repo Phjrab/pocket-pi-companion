@@ -186,6 +186,27 @@ while not pathlib.Path(sys.argv[2]).exists():
             make_wav(path)
             self.assertEqual(WhisperASR("whisper-cli", "/model.bin", runner).transcribe(path, CancelToken()), "안녕")
 
+    def test_whisper_vad_short_turn_rejects_noise_transcript(self):
+        runner = Mock()
+        result = [' ', 'PNNNNNNNNNNNNN', '비 오는 날 학교에 뭘 가져갈까?']
+
+        def transcribe(argv, token, **options):
+            self.assertEqual(argv[argv.index('-vm') + 1], 'silero.bin')
+            self.assertEqual(argv[argv.index('-ac') + 1], '320')
+            self.assertEqual(argv[argv.index('-vp') + 1], '700')
+            self.assertEqual(argv[argv.index('-bs') + 1], '2')
+            Path(argv[argv.index('-of') + 1] + '.txt').write_text(result.pop(0))
+
+        runner.run.side_effect = transcribe
+        asr = WhisperASR('whisper-cli', 'base.bin', runner, vad_model='silero.bin')
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / 'microphone.wav'
+            make_wav(path)
+            for _ in range(2):
+                with self.assertRaisesRegex(VoiceError, '말소리'):
+                    asr.transcribe(path, CancelToken())
+            self.assertIn('학교', asr.transcribe(path, CancelToken()))
+
     def test_whisper_rejects_wrong_audio(self):
         runner = Mock()
         with tempfile.TemporaryDirectory() as temp:
@@ -215,7 +236,7 @@ while not pathlib.Path(sys.argv[2]).exists():
         connection.close.assert_called_once()
 
     def test_only_explicit_local_usagi_gets_response_grammar(self):
-        reply = "야하! (백엔드가 생성한 답변이야.)"
+        reply = "야하! 우라! 푸르르르!"
         for character in (None, "chiikawa", "hachiware", "usagi"):
             with self.subTest(character=character):
                 response = Mock(status=200)

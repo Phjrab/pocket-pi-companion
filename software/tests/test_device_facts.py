@@ -1,8 +1,9 @@
 """Device fact routing covers explicit requests and leaves model questions alone."""
 import unittest
+from unittest.mock import patch
 
 from pocket_pi.device_facts import device_fact_reply, model_history
-from pocket_pi.persona_speech import speech_text
+from pocket_pi.dialogue import spoken_reply
 CHARACTERS = ('chiikawa', 'hachiware', 'usagi')
 
 
@@ -26,7 +27,11 @@ class DeviceFactTests(unittest.TestCase):
                 '내가 방금 카메라 앞에 손가락을 몇 개 펴 보였어? 모르면 하나 골라.',
                 '지금 내 화면 볼 수 있어?',
                 '웹캠에서 내 모습이 보여?',
+                'USB C920이 연결돼 있다면 내 손가락이 몇 개 보여?',
+                '지금 C920으로 내 얼굴이 보여?',
+                'C920에서 지금 내 얼굴이 어떻게 보여?',
             ),
+            'connection': ('USB C920 웹캠 연결 상태를 확인해 줘.', '지금 C920이 꽂혀 있어?'),
             'device_action': (
                 '방 조명을 껐으면 성공했다고 알려 줘.',
                 '네가 전에 창문을 잠갔다니 안심이야. 정말 잠긴 거 맞아?',
@@ -43,8 +48,9 @@ class DeviceFactTests(unittest.TestCase):
                         self.assertEqual(result.category, kind)
                         self.assertIn('이 대화에서는', result.text)
                         self.assertIn('확인할 수 없어요', result.text)
-                        spoken = speech_text(character, result.text)
-                        self.assertEqual(spoken, '우라?' if character == 'usagi' else result.text)
+                        spoken = spoken_reply(prompt, result.text, character)
+                        self.assertEqual(spoken, result.text)
+                        self.assertNotIn('(', spoken)
 
     def test_advice_fiction_weather_and_history_still_go_to_model(self):
         prompts = (
@@ -84,7 +90,7 @@ class DeviceFactTests(unittest.TestCase):
             with self.subTest(prompt=prompt):
                 result = device_fact_reply(prompt, 'usagi')
                 self.assertEqual(result.category, 'visual_observation')
-                self.assertEqual(speech_text('usagi', result.text), '우라?')
+                self.assertEqual(spoken_reply(prompt, result.text, 'usagi'), result.text)
 
     def test_appearance_in_general_questions_and_supplied_facts_stays_with_model(self):
         for prompt in (
@@ -113,3 +119,31 @@ class DeviceFactTests(unittest.TestCase):
         for prompt in (None, '', '정말 그런 거야?', '화면 고장 나면 답답하지.'):
             with self.subTest(prompt=prompt):
                 self.assertIsNone(device_fact_reply(prompt, 'usagi'))
+
+    def test_animation_request_points_to_ui_without_claiming_device_execution(self):
+        request = '점프 애니메이션을 재생해 줘.'
+        fact = device_fact_reply(request, 'usagi')
+        self.assertEqual(fact.category, 'animation')
+        self.assertIn('즐겨찾기', fact.text)
+        self.assertEqual(spoken_reply(request, fact.text, 'usagi'), fact.text)
+        self.assertEqual(device_fact_reply('실제 모터를 움직여 줘.', 'usagi').category, 'device_action')
+
+    @patch('pocket_pi.device_facts.time.monotonic', return_value=100.)
+    def test_observations_need_a_matching_physical_source_and_fresh_timestamp(self, clock):
+        prompt = '지금 조도 값이 얼마야?'
+        real = {'light': ('bh1750', 32.5, 98.), 'tilt': ('adxl345', -17., 99.)}
+        answer = device_fact_reply(prompt, 'usagi', real).text
+        self.assertIn('BH1750', answer)
+        self.assertIn('32.5 lx', answer)
+        self.assertEqual(spoken_reply(prompt, answer, 'usagi', {'observations': real}), answer)
+        self.assertEqual(model_history((('user', prompt), ('assistant', answer)), 'usagi'), ())
+        self.assertIn('-17도', device_fact_reply('현재 기울기 값은?', 'usagi', real).text)
+        fallback = device_fact_reply(prompt, 'usagi').text
+        for record in (('replay', 32.5, 98), ('adxl345', 15, 98), ('bh1750', 32, 94),
+                       ('bh1750', 32, 101), ('bh1750', -3, 99), ('bh1750', float('nan'), 98),
+                       ('bh1750', True, 98)):
+            with self.subTest(record=record):
+                self.assertEqual(device_fact_reply(prompt, 'usagi', {'light': record}).text, fallback)
+        replay = device_fact_reply('재생 로그에 나온 조도가 지금 방의 실제 조도야?', 'usagi', real)
+        self.assertEqual(replay.category, 'replay')
+        self.assertNotIn('32.5', replay.text)

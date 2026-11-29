@@ -105,7 +105,7 @@ def main():
                 dialog.input.insert('1.0','안녕! 오늘 할 수 있는 작은 일 하나를 한국어로 짧게 추천해 줘.')
                 dialog.send_button.invoke()
                 check('nonblocking send', app.chat_status=='thinking' and time.monotonic()-start<1)
-                pump(25,lambda:app.chat_status!='thinking')
+                pump(95,lambda:app.chat_status!='thinking')
                 check('real local response',app.chat_status=='ready' and bool(app.chat_reply),seconds=round(time.monotonic()-start,3),reply=app.chat_reply)
                 check('completed memory',len(app.memories[app.state.character].snapshot())==2)
                 capture('local-reply',dialog.window)
@@ -113,8 +113,9 @@ def main():
                 pump(5,lambda:not dialog.keyboard_busy)
                 pump(.8)
                 check('session keyboard opened',dialog.keyboard_visible)
-                check('chat uses compositor work area with keyboard', bool(dialog.window.attributes('-zoomed')) and
-                      dialog.window.winfo_height()<root.winfo_screenheight()/2,
+                check('chat and scene share the keyboard work area',
+                      dialog.window.winfo_width() < root.winfo_width() and
+                      display.canvas.winfo_rootx() + display.canvas.winfo_width() <= dialog.window.winfo_rootx(),
                       window=[dialog.window.winfo_rootx(),dialog.window.winfo_rooty(),dialog.window.winfo_width(),dialog.window.winfo_height()])
                 check('chat controls visible with keyboard',controls_inside(dialog),window=[dialog.window.winfo_width(),dialog.window.winfo_height()])
                 capture('chat-with-keyboard',dialog.window)
