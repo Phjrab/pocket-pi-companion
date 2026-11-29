@@ -50,5 +50,15 @@ GPIO·SPI·I²C를 선택한 Pi에서는 같은 가상환경에 `.venv-web/bin/p
 
 파일을 예를 들어 `$HOME/desk-wiring.json`에 저장하고, 장치를 점유하는 프로그램을 정상 종료한 뒤 `pocket-pi-web --devices live --device-profile "$HOME/desk-wiring.json" --camera-device /dev/video0`으로 실행한다. GPIO·I²C·SPI 권한과 해당 프로필의 라이브러리가 필요하다. 기존 Desk Mate나 Tk 후보가 장치를 쓰는 동안에는 장치 없는 모드 또는 replay로 실행한다.
 
+## Pi에서 웹 회귀 검사
+
+저장소 루트에서 아래 명령을 실행한다. 원작자 ZIP을 지정하면 설치한 원본의 무결성 검사도 실행된다. C920 USB 미리보기에는 `ffmpeg`가 필요하고 CSI의 `--camera-device rpicam` 경로에는 `rpicam-vid`가 필요하다. 검증한 Pi 5에는 두 프로그램이 모두 있었고 선택형 OCR 실행 파일 `tesseract`는 설치되어 있지 않았다.
+
+```sh
+cd software
+POCKET_PI_ORIGINAL_ASCII_ZIP="$POCKET_ORIGINALS_ROOT/ascii-meokjakgwi-code.zip" \
+  PYTHONPATH=. ../.venv-web/bin/python -m unittest discover -s tests -p 'test_web*.py'
+```
+
 ## 복구
 웹 후보 터미널에서 Ctrl+C를 누른다. 이 실행을 위해 별도로 띄운 로컬 모델과 SSH 포워딩도 각각 해당 터미널에서 종료한다. 기존 Pocket Pi 바탕화면 아이콘과 Tk 진입점으로 돌아간다. 웹 실행 파일을 서비스·자동 시작 항목에 등록하는 단계는 없다.

@@ -33,23 +33,23 @@ M0는 같은 Pi 5의 헤드리스 Chromium에서 치이카와와 다락방 테�
 
 C920을 명시적으로 열고 JPEG 프레임 141,007바이트를 받아 닫았다. 프레임 파일 저장과 외부 전송은 0건이었다. Pi 실행 프로필의 Piper로 합성 문장을 WAV 106,540바이트로 만들었고 합성에 2.94초가 걸렸다. 그 음원을 16kHz로 변환한 뒤 whisper.cpp가 기대한 문장을 21.03초에 전사했다. C920 마이크 실발화와 실제 스피커 청취는 미실행이다.
 
-M0가 같은 Pi 가상환경에서 기준 414개(실패 11개, 건너뜀 5개)와 첫 통합 전체 470개(실패 11개, 건너뜀 7개)를 비교했다. 실패 목록은 동일했다. 원본 ZIP 경로를 지정한 별도 Pi 신규 웹 검사 56개는 모두 통과했다.
+## 최종 동결본의 Pi 재배포 검증
 
-## 갱신된 Pi 후보의 웹 통합
+M0가 원본 ZIP을 지정해 최종 동결본의 Pi 웹 검사 59개를 모두 통과했다. 같은 Pi 가상환경에서 원본 환경 변수 없이 전체 검사를 비교한 결과 기준은 414개(실패 11개, 건너뜀 5개), 최종 후보는 473개(실패 11개, 건너뜀 7개)였다. 실패한 테스트 이름은 동일했다.
 
-M0가 공부·키패드·전시 모듈까지 올린 Pi 후보에 새 Windows Chrome 컨텍스트로 연결했다. 공부 패널은 선택한 Pocket 원본의 메인 무대를 유지했고, 키패드는 3종 각각 같은 원본의 작은 공연 무대를 띄웠다. 패널을 닫으면 공연 iframe만 제거됐다. 1280×800의 캐릭터별 공부·키패드 6장과 원본 채팅 뷰포트를 캡처했다. 공부 도구는 키가 미설정인 상태에서 설정 안내와 비활성 풀이 버튼을 표시했다. 실제 문제 전송·카메라·마이크·장치 출력 요청 없이 확인했다.
+M6의 앞선 브라우저 검사에서 공부 패널은 선택한 Pocket 원본의 메인 무대를 유지했고, 키패드는 3종 각각 같은 원본의 작은 공연 무대를 띄웠다. 패널을 닫으면 공연 iframe만 제거됐다. 공부 도구는 키가 미설정인 상태에서 설정 안내와 비활성 풀이 버튼을 표시했다. Desk Mate 전시의 로봇·우주인·새싹 캔버스가 그려졌고, 새싹과 스노우볼을 조합해도 메인 우사기 선택을 유지했다.
 
-전시의 로봇·우주인·새싹 선택에서 캔버스가 그려졌다. 새싹과 스노우볼을 조합해도 메인 우사기 선택은 유지됐다. 패널을 닫으면 전시 iframe이 제거됐다. 브라우저 오류 및 외부 origin 요청 시도는 0건이었다. 브라우저가 실행된 Pi 후보와 이후 Windows 작업 파일을 바이트 비교한 결과 `desk.mjs`, `desk.css`의 반응 문구·초소형 뷰포트 처리, `stage.mjs`의 프레임 리스너 수명주기, `tools.mjs`의 음악 중지 keepalive 변경에는 버전 차이가 있었다. 이 후속 파일이 포함된 공유본은 Windows 합성 브라우저와 웹 Python 검사에서 확인했다.
+M0는 최종 동결본을 Pi에 재배포한 뒤 Windows Chrome `--candidate-tools` 검사를 다시 통과했다. 기본 뷰포트 3개와 4개 흐름에서 원본 캐릭터·사이드 채팅, 공부·키패드, 전시 및 페이지 재개를 확인했다. `/api/companion/text` 요청은 1건이었고, 브라우저 예외·외부 origin 차단·장치 동작 차단은 각각 0건이었다.
 
 ## 수용 검사
 
 | ID | 판정과 증거 |
 |---|---|
 | A1 | `aecfe463b0dd134b538b49c9c3f9d2aece903bb6`이 공유 HEAD의 조상임을 확인했다. Windows 검증 시 공용 조립 HEAD `cee46418dd043b6a9fbd890fc912ba6b5427fa13` 위의 통합 파일을 실행했다. |
-| A2 | 기준 이후 `software/pocket_pi/three_d_web` 및 `software/assets`의 tracked diff가 비었다. M0의 Pi 원본 검증기 통과 보고와 첫 Pi 후보에 대한 M6 브라우저의 3캐릭터 readiness·화면을 확인했다. |
-| U1 | 첫 Pi 후보의 3캐릭터와 열린 사이드 채팅을 3개 해상도에서 확인했다. 합성 구동에서도 화면 경계를 재확인했다. |
+| A2 | 기준 이후 `software/pocket_pi/three_d_web` 및 `software/assets`의 tracked diff가 비었다. 최종 Pi 웹 검사에 원본 ZIP을 지정했고 3캐릭터의 readiness·화면을 최종 후보에서도 확인했다. |
+| U1 | 최종 Pi 후보의 3캐릭터와 열린 사이드 채팅을 3개 해상도에서 확인했다. 합성 구동에서도 화면 경계를 재확인했다. |
 | U2 | Chrome에서 합성 한글 조합 Enter, Space, Tab, Shift+Enter, 반복 Enter, 초안 복원, 진행 중 접기, 축소된 키보드 높이를 검사했다. 실제 OS IME와 MPI107 터치 입력은 미실행이다. |
-| R1 | 갱신된 Pi 후보에서 원본 3캐릭터를 메인·공부·키패드에 차례로 확인했다. 공부는 메인 무대를 유지했고 키패드의 작은 무대가 선택과 일치했다. |
+| R1 | 최종 Pi 후보에서 원본 3캐릭터를 메인·공부·키패드에 차례로 확인했다. 공부는 메인 무대를 유지했고 키패드의 작은 무대가 선택과 일치했다. |
 | R2 | 오래된 세대와 입력 epoch를 거부했다. 취소·전환·세션 종료 뒤 음성 완료·합성·메모리 적용이 0건이었다. 페이지 전환 모사에서 메인 무대를 제거하고 상태 폴링을 멈췄다가 복구했다. |
 | L1 | 일반 텍스트·설명·음성·센서 질문 및 모의 센서 경로의 외부 생성 호출은 0건이었다. 일반 대화는 loopback `LocalLLM` 경계를 통과했다. |
 | L2 | 예전 OpenAI 선택·키가 있는 상태를 모사했다. 로컬 모델에 장애를 주입하면 오류가 반환됐고 외부 생성과 기억 저장은 0건이었다. |
@@ -78,7 +78,7 @@ $env:POCKET_PI_DESK_MATE_CHECKOUT = 'D:/1/desk-mate'
 Pop-Location
 ./.venv/Scripts/python.exe software/scripts/verify_web_integration_wheel.py
 ./.venv/Scripts/python.exe software/scripts/verify_web_integration_browser.py --output "$env:TEMP/pocket-pi-m6-browser"
-./.venv/Scripts/python.exe software/scripts/verify_web_integration_browser.py --candidate-url http://127.0.0.1:18802 --output "$env:TEMP/pocket-pi-m6-pi-browser"
+./.venv/Scripts/python.exe software/scripts/verify_web_integration_browser.py --candidate-url http://127.0.0.1:18802 --candidate-tools --output "$env:TEMP/pocket-pi-m6-pi-browser"
 ```
 
-마지막 명령은 M0가 배정한 후보 터널에서 합성 텍스트 한 건을 보내고 원본 화면을 확인한다. 통합 후보에 공부·키패드·전시가 준비된 경우 `--candidate-tools`를 추가한다. 후보 모드는 브라우저의 음성, 풀이 제출, 카메라, 출력 제어 요청을 차단한다. JSON은 상태·경로·횟수와 해상도를 기록한다. Pi 갱신 후보를 확인한 Windows 캡처와 결과는 `$env:TEMP/pocket-pi-m6-pi-final/`, 최신 공유본의 모의 통합 브라우저 로그는 `$env:TEMP/pocket-pi-m6-browser-latest/browser-result.json`에 있다.
+마지막 명령은 M0가 배정한 후보 터널에서 합성 텍스트 한 건을 보내고 원본 화면, 공부·키패드·전시를 확인한다. 후보 모드는 브라우저의 음성, 풀이 제출, 카메라, 출력 제어 요청을 차단한다. JSON은 상태·경로·횟수와 해상도를 기록한다. 최종 Pi 재배포본을 확인한 Windows 캡처와 결과는 `$env:TEMP/pocket-pi-m0-frozen-browser/`, M6의 모의 통합 브라우저 로그는 `$env:TEMP/pocket-pi-m6-browser-latest/browser-result.json`에 있다.
