@@ -77,8 +77,20 @@ $env:POCKET_PI_DESK_MATE_CHECKOUT = 'D:/1/desk-mate'
 ../.venv/Scripts/python.exe -m unittest discover -s tests -p 'test_web*.py'
 Pop-Location
 ./.venv/Scripts/python.exe software/scripts/verify_web_integration_wheel.py
-./.venv/Scripts/python.exe software/scripts/verify_web_integration_browser.py --output "$env:TEMP/pocket-pi-m6-browser"
-./.venv/Scripts/python.exe software/scripts/verify_web_integration_browser.py --candidate-url http://127.0.0.1:18802 --candidate-tools --output "$env:TEMP/pocket-pi-m6-pi-browser"
+./.venv/Scripts/python.exe software/scripts/verify_web_integration_browser.py --originals-root D:/1/output/pocket-pi-validation/m2-originals/reference --output "$env:TEMP/pocket-pi-m6-browser"
+./.venv/Scripts/python.exe software/scripts/verify_web_integration_browser.py --candidate-url http://127.0.0.1:18803 --candidate-tools --output "$env:TEMP/pocket-pi-m6-pi-browser"
 ```
 
-마지막 명령은 M0가 배정한 후보 터널에서 합성 텍스트 한 건을 보내고 원본 화면, 공부·키패드·전시를 확인한다. 후보 모드는 브라우저의 음성, 풀이 제출, 카메라, 출력 제어 요청을 차단한다. JSON은 상태·경로·횟수와 해상도를 기록한다. 최종 Pi 재배포본을 확인한 Windows 캡처와 결과는 `$env:TEMP/pocket-pi-m0-frozen-browser/`, M6의 모의 통합 브라우저 로그는 `$env:TEMP/pocket-pi-m6-browser-latest/browser-result.json`에 있다.
+마지막 명령은 M0가 배정한 모의 장치 후보 터널에서 합성 텍스트 한 건을 보내고 공용 무대, 공부·키패드를 확인한다. 후보 모드는 브라우저의 음성, 풀이 제출, 카메라, 출력 제어 요청을 차단한다. JSON은 상태·경로·횟수와 해상도를 기록한다. 앞선 동결본의 Pi 재배포 캡처는 `$env:TEMP/pocket-pi-m0-frozen-browser/`에 있다.
+
+## 후속 전체 화면 데스크와 공용 캐릭터 무대
+
+이번 수용 검사는 뷰포트를 채우는 배경, 실제 포인터가 닿는 도크와 메뉴, 메뉴를 열기 전에 작동하는 주요 바로가기, 채팅·문제 모드가 열린 동안 보이는 원본 픽셀의 터치 요청을 확인한다. 공용 캐릭터 선택기의 Desk Mate 7종과 Pocket 3종, 같은 배경 선택기의 방·자동 시간대·두 겨울 장면을 검사한다. 두 겨울 장면에서 Pocket 원본은 지정된 트리 옆 또는 스노우볼 안에 투명하게 합성된다. 합성 조도에서는 경고나 출력 요청이 생기면 실패한다.
+
+- Windows에서 검증된 원작자 ZIP을 지정한 웹 Python 검사 **69개 통과**. M0의 시간대 검사와 M5의 `LightAdvice` 단위 검사가 포함된다. 새 하드웨어 조도 샘플이 15초간 지속되는 조건, 출처가 모의·재생·미연결인 경우, 오래된 샘플을 자동 안내에서 제외하는 조건을 시험했다.
+- Windows Chrome의 조립 앱 검사에서 1280×800, 800×600, 390×700의 배경과 도크를 확인했고, 문제 모드·피아노·게임·집중 시간·센서 바로가기 5종이 각 뷰포트에서 메뉴 없이 열렸다. 390×420과 390×254에서도 채팅 입력과 전송 버튼이 화면 안에 있었다. 다락방의 채팅·공부 화면에서 원본 픽셀을 겨냥한 터치 10건이 모두 HTTP 200이었다. 겨울 합성층은 장면에 포인터 입력을 넘기므로 터치 집계는 다락방에 한정한다.
+- 같은 브라우저에서 Desk Mate의 애니메이션 3종과 정적 ASCII 4종이 홈에 표시됐고, 채팅·메뉴를 오간 뒤 Pocket 원본으로 복귀했다. Pocket 3종 × 겨울 배경 2종 × 기본 뷰포트 3개의 **18가지** 배치·투명 합성을 검사하고 캡처했다. 합성 시계에서 자동 배경이 아침·낮·저녁으로 바뀌고 다락방 수동 선택은 고정됐다. 카메라·OCR 후 모의 외부 생성은 명시적 풀이와 후속 질문 각 1건이었다. 음악·LED 출력 시작, 브라우저 예외, 외부 origin 요청 시도는 각 0건이었다. [브라우저 JSON과 캡처](D:/1/output/pocket-pi-validation/m6-fullbleed-verified/browser-result.json)
+- Windows 기본 CP949에서 새 wheel을 설치해 Tk 없이 시작했다. 웹 파일 28개와 실제 GET 경로 12개를 확인했다. 공용 무대 HTML, 겨울 배치 모듈, 겨울 렌더러 경로가 포함된다.
+- M0가 Pi 5에서 새 후보의 웹 Python 검사 **69개 모두 통과**, 전체 483개 중 실패 11개·건너뜀 7개를 관측했다. 비교 기준은 전체 414개였으며 실패 테스트 이름은 동일했다. 1280×800 HDMI에서 우사기, 자동 저녁 배경과 전체 도크를 확인했고 실 ADC 원시값 487/1023을 관측했다. Chrome에서는 원본 3종과 겨울 배경 두 가지의 조합 및 자동 저녁을 확인했다. 겨울 장면에 합성한 원본 주변은 투명하게 표시됐다.
+
+후속 UI의 실제 Pi 브라우저를 다시 검증할 때는 M0가 별도로 띄운 모의 장치 터널 `http://127.0.0.1:18803`에만 `--candidate-tools`를 지정한다. 로컬 수용 검사에는 `--originals-root D:/1/output/pocket-pi-validation/m2-originals/reference`를 추가한다.

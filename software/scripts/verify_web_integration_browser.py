@@ -2,12 +2,15 @@
 """Run real Chromium against the assembled app with synthetic local providers."""
 
 import argparse
+from datetime import datetime
 import json
 from pathlib import Path
 import subprocess
 import sys
 from threading import Thread
+from unittest.mock import patch
 
+from flask import request
 from werkzeug.serving import WSGIRequestHandler, make_server
 
 
@@ -15,6 +18,7 @@ SOFTWARE = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(SOFTWARE), str(SOFTWARE / 'tests')]
 
 from web_integration_fixture import Fixture, LOCAL_REPLY  # noqa: E402
+from pocket_pi.web import state as web_state  # noqa: E402
 
 
 class QuietHandler(WSGIRequestHandler):
@@ -27,7 +31,7 @@ def main():
     parser.add_argument('--output', type=Path, required=True, help='Directory for screenshots and JSON')
     parser.add_argument('--originals-root', type=Path, help='Local verified original exports')
     parser.add_argument('--candidate-url', help='Loopback URL of an existing candidate with verified originals')
-    parser.add_argument('--candidate-tools', action='store_true', help='Open Study, keypad, and the Desk Mate exhibit')
+    parser.add_argument('--candidate-tools', action='store_true', help='Open Study and keypad on the unified desk')
     parser.add_argument('--channel', default='chrome', help='Playwright channel, or chromium for its bundled build')
     args = parser.parse_args()
     if args.candidate_tools and not args.candidate_url:
@@ -44,14 +48,31 @@ def main():
     original_root = str(args.originals_root.resolve(strict=True)) if args.originals_root else None
     with Fixture(DEVICE_MODE='fake', ORIGINALS_ROOT=original_root) as fixture:
         fixture.delay_question = '합성 브라우저 접기 검사입니다. 산책하자.'
+        clock_hour = None
+
+        @fixture.app.post('/__m6/clock')
+        def set_clock_hour():
+            nonlocal clock_hour
+            hour = request.json.get('hour')
+            if type(hour) is not int or not 0 <= hour < 24:
+                return {'error': 'invalid synthetic hour'}, 400
+            clock_hour = hour
+            return {'hour': clock_hour}
+
+        def fixture_time():
+            now = datetime.now()
+            return now if clock_hour is None else now.replace(hour=clock_hour)
+
         server = make_server('127.0.0.1', 0, fixture.app, threaded=True, request_handler=QuietHandler)
         thread = Thread(target=server.serve_forever, name='m6-browser-server', daemon=True)
         thread.start()
         report = args.output / 'browser-result.json'
         try:
-            run_browser({**options, 'origin': f'http://127.0.0.1:{server.server_port}',
-                         'withOriginals': bool(original_root), 'delayedPrompt': fixture.delay_question,
-                         'localReply': LOCAL_REPLY})
+            with patch.object(web_state, 'datetime') as local_clock:
+                local_clock.now.side_effect = fixture_time
+                run_browser({**options, 'origin': f'http://127.0.0.1:{server.server_port}',
+                             'withOriginals': bool(original_root), 'delayedPrompt': fixture.delay_question,
+                             'localReply': LOCAL_REPLY})
         finally:
             server.shutdown()
             thread.join(5)
@@ -77,7 +98,7 @@ def run_browser(options):
     report = Path(options['output']) / 'browser-result.json'
     report.write_text(json.dumps({'passed': False, 'failure': 'Browser run did not finish'}) + '\n',
                       encoding='utf-8')
-    subprocess.run(['node', str(script), json.dumps(options)], check=True, timeout=180)
+    subprocess.run(['node', str(script), json.dumps(options)], check=True, timeout=360)
 
 
 if __name__ == '__main__':

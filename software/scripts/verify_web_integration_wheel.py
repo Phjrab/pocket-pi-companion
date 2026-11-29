@@ -39,7 +39,8 @@ try:
     client = app.test_client()
     routes = ['/', '/api/state', '/api/devices/status',
               '/static/characters/stage.mjs', '/static/study/study.mjs',
-              '/static/tools/tools.mjs', *sys.argv[2:]]
+              '/static/tools/tools.mjs', '/desk-mate-exhibit/index.html',
+              '/desk-mate-exhibit/season-layout.mjs', '/desk-mate-exhibit/season-renderer.mjs', *sys.argv[2:]]
     for route in routes:
         response = client.get(route)
         if response.status_code != 200 or not response.get_data():

@@ -10,6 +10,14 @@ const viewports = [
     { width: 1280, height: 800 }, { width: 800, height: 600 }, { width: 390, height: 700 },
 ];
 const characters = ['chiikawa', 'hachiware', 'usagi'];
+const homeCharacters = ['robot', 'astronaut', 'sprout', 'cat', 'rabbit', 'bear', 'penguin'];
+const shortcuts = {
+    study: '#study-slot [data-study="setup"]',
+    keypad: '#tools-slot [data-keys] button',
+    games: '#tools-slot [data-keys] button',
+    timer: '#tools-slot [data-view="timer"]',
+    sensors: '#tools-slot [data-view="sensors"]',
+};
 const report = { withOriginals: options.withOriginals, browser: null, viewports: [], flows: [],
     requestCounts: {}, blockedOrigins: [], blockedActions: [], pageErrors: [] };
 
@@ -24,7 +32,7 @@ async function waitText(locator, text) {
 async function verifyStage(page, character, mark = 0) {
     const status = options.withOriginals ? 'ready' : 'unavailable';
     await page.waitForFunction(({ character, status, mark }) => {
-        const stage = document.querySelector('#character-stage [data-stage-status]');
+        const stage = document.querySelector('#character-stage .pocket-render-layer [data-stage-status]');
         const last = window.m6StageEvents.slice(mark).at(-1);
         if (last?.character_id !== character || last?.status !== status || stage?.dataset.stageStatus !== status) return false;
         const frame = stage.querySelector('iframe');
@@ -34,7 +42,7 @@ async function verifyStage(page, character, mark = 0) {
             renderer?.diagnostics().frames >= 2;
     },
     { character, status, mark }, { timeout: 22000 });
-    const main = page.locator('#character-stage iframe');
+    const main = page.locator('#character-stage .pocket-render-layer iframe');
     assert.equal(await main.count(), options.withOriginals ? 1 : 0);
     if (options.withOriginals) {
         assert.equal(await main.getAttribute('data-character'), character);
@@ -42,25 +50,83 @@ async function verifyStage(page, character, mark = 0) {
     }
 }
 
-async function bounds(page, panel) {
-    const { stage, side, width, height } = await page.evaluate(selector => {
+async function verifyLayout(page, panel = null) {
+    const geometry = await page.evaluate(selector => {
         function box(node) {
             const { x, y, width, height } = node.getBoundingClientRect();
             return { x, y, width, height };
         }
-        return { stage: box(document.querySelector('#character-stage')), side: box(document.querySelector(selector)),
-            width: innerWidth, height: innerHeight };
+        const scene = document.querySelector('.scene');
+        const slot = document.querySelector('#character-stage');
+        const dock = document.querySelector('.desk-dock');
+        const room = slot.querySelector('.pocket-render-layer iframe')?.contentDocument?.querySelector('#reference-room img');
+        return { background: box(scene), stage: box(slot), dock: box(dock),
+            panel: selector ? box(document.querySelector(selector)) : null,
+            hasRoom: Boolean(room?.complete && room.naturalWidth),
+            viewport: { width: innerWidth, height: innerHeight } };
     }, panel);
-    assert.ok(stage.height >= 80 && stage.width >= 120, 'Character area is too small');
-    assert.ok(side.height >= 60 && side.width >= 120, 'Side panel is too small');
-    for (const box of [stage, side]) {
-        assert.ok(box.x >= -1 && box.y >= -1 && box.x + box.width <= width + 1 &&
-            box.y + box.height <= height + 1, 'Stage or panel extends outside the viewport');
+    const { width, height } = geometry.viewport;
+    const coversViewport = box => Math.abs(box.x) <= 1 && Math.abs(box.y) <= 1 &&
+        Math.abs(box.width - width) <= 1 && Math.abs(box.height - height) <= 1;
+    const insideViewport = box => box.width > 0 && box.height > 0 && box.x >= -1 && box.y >= -1 &&
+        box.x + box.width <= width + 1 && box.y + box.height <= height + 1;
+    assert.ok(coversViewport(geometry.background), `Scene background does not cover ${width}×${height}`);
+    if (!panel) assert.ok(coversViewport(geometry.stage), 'Home stage does not fill the viewport');
+    assert.ok(insideViewport(geometry.dock), 'Dock is clipped by the viewport');
+    if (panel) {
+        assert.ok(insideViewport(geometry.panel), 'Open panel is clipped by the viewport');
+        assert.ok(insideViewport(geometry.stage), 'Character stage is clipped by the viewport');
     }
-    const overlapX = Math.min(stage.x + stage.width, side.x + side.width) - Math.max(stage.x, side.x);
-    const overlapY = Math.min(stage.y + stage.height, side.y + side.height) - Math.max(stage.y, side.y);
-    assert.ok(overlapX <= 1 || overlapY <= 1, `Panel overlaps the stage in ${width}x${height}`);
-    return { stage, panel: side };
+    return geometry;
+}
+
+async function requireHitTarget(locator) {
+    await locator.scrollIntoViewIfNeeded();
+    const hit = await locator.evaluate(node => {
+        const box = node.getBoundingClientRect();
+        return node.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+    });
+    assert.ok(hit, `Control is covered: ${locator}`);
+}
+
+async function verifyCharacterTouch(page, character) {
+    if (!options.withOriginals) return null;
+    const found = await page.waitForFunction(() => {
+        const frame = document.querySelector('#character-stage .pocket-render-layer iframe');
+        const inner = frame?.contentDocument;
+        const canvas = inner?.querySelector('#reference-art');
+        // With the Pocket room image up, the original renderer paints transparent
+        // pixels behind the character. Choose a visible, opaque pixel of its art.
+        if (!canvas || !inner.querySelector('#reference-room img')?.naturalWidth) return null;
+        const frameBox = frame.getBoundingClientRect(), canvasBox = canvas.getBoundingClientRect();
+        const scale = Math.min(canvasBox.width / canvas.width, canvasBox.height / canvas.height);
+        const left = canvasBox.left + (canvasBox.width - canvas.width * scale) / 2;
+        const top = canvasBox.top + (canvasBox.height - canvas.height * scale) / 2;
+        const rendered = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+        for (let y = Math.ceil(canvas.height / 4); y < canvas.height * .85; y += 19) {
+            for (let x = Math.ceil(canvas.width / 4); x < canvas.width * .75; x += 19) {
+                const pixel = (y * canvas.width + x) * 4;
+                if (rendered[pixel + 3] < 240 || Math.max(...rendered.subarray(pixel, pixel + 3)) < 65) continue;
+                const innerX = left + x * scale, innerY = top + y * scale;
+                const pageX = frameBox.left + innerX, pageY = frameBox.top + innerY;
+                if (inner.elementFromPoint(innerX, innerY) === canvas && document.elementFromPoint(pageX, pageY) === frame) {
+                    return { x: pageX, y: pageY };
+                }
+            }
+        }
+        return null;
+    }, null, { timeout: 9000 });
+    const point = await found.jsonValue();
+    const result = page.waitForResponse(response => {
+        const { pathname } = new URL(response.url());
+        return pathname === '/api/characters/event' && response.request().method() === 'POST';
+    }, { timeout: 8000 });
+    if (page.viewportSize().width < 500) await page.touchscreen.tap(point.x, point.y);
+    else await page.mouse.click(point.x, point.y);
+    const response = await result;
+    assert.equal(response.request().postDataJSON().character_id, character);
+    assert.equal(response.status(), 200, `Visible character did not accept touch in ${page.viewportSize().width}px viewport`);
+    return point;
 }
 
 async function capture(page, label) {
@@ -71,6 +137,116 @@ async function capture(page, label) {
 async function openPanel(page, button) {
     if (page.viewportSize().width < 500) await page.locator(button).tap();
     else await page.locator(button).click();
+}
+
+async function verifyDock(page) {
+    const menu = page.locator('#tools-panel');
+    await requireHitTarget(page.locator('#open-tools'));
+    await requireHitTarget(page.locator('#open-chat'));
+    const opened = [];
+    for (const [name, content] of Object.entries(shortcuts)) {
+        // The games shortcut selects a keypad mode with a device POST when opened.
+        if (name === 'games' && options.layoutOnly) continue;
+        await menu.waitFor({ state: 'hidden' });
+        const shortcut = `[data-dock-tool="${name}"]`;
+        await requireHitTarget(page.locator(shortcut));
+        await openPanel(page, shortcut);
+        await page.locator(content).first().waitFor();
+        await verifyLayout(page, '#tools-panel');
+        await openPanel(page, '#open-tools');
+        await menu.waitFor({ state: 'hidden' });
+        opened.push(name);
+    }
+    await openPanel(page, '#open-tools');
+    for (const name of ['study', 'timer', 'calculator', 'keypad', 'games', 'drawing', 'music', 'sensors']) {
+        await requireHitTarget(page.locator(`#tools-list [data-tool="${name}"]`));
+    }
+    await openPanel(page, '#open-tools');
+    await menu.waitFor({ state: 'hidden' });
+    return opened;
+}
+
+async function verifyStudyTouch(page, character) {
+    await openPanel(page, '#open-tools');
+    await page.locator('#tools-list [data-tool="study"]').click();
+    await page.locator('#study-slot [data-study="setup"]').waitFor();
+    const geometry = await verifyLayout(page, '#tools-panel');
+    const touch = await verifyCharacterTouch(page, character);
+    await openPanel(page, '#open-tools');
+    return { geometry, touch };
+}
+
+async function verifyAutomaticTheme(page) {
+    const chooser = page.locator('#theme-choice');
+    const deck = page.locator('#desk');
+    const initial = await page.evaluate(() => fetch('/api/state').then(response => response.json()));
+    const periods = ['morning', 'day', 'evening'];
+    assert.ok(periods.includes(initial.local_period), 'Invalid local background period');
+    if (!options.layoutOnly) {
+        assert.equal(initial.theme, 'auto', 'Fresh session does not default to automatic background');
+        assert.equal(await chooser.inputValue(), 'auto');
+    }
+    if (initial.theme === 'auto') await page.locator(`#desk[data-theme="${initial.local_period}"]`).waitFor();
+    const simulate = !options.layoutOnly && page.viewportSize().width === 1280;
+    const poll = () => page.waitForResponse(response => new URL(response.url()).pathname === '/api/state' &&
+        response.request().method() === 'GET');
+    async function setHour(hour) {
+        const set = await page.evaluate(hour => fetch('/__m6/clock', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hour }),
+        }).then(response => response.ok), hour);
+        assert.ok(set, 'Fixture clock rejected the simulated hour');
+    }
+    if (simulate) {
+        for (const [period, hour] of [['morning', 7], ['day', 13], ['evening', 20]]) {
+            await setHour(hour);
+            await page.locator(`#desk[data-theme="${period}"]`).waitFor();
+        }
+    }
+    if (await chooser.inputValue() !== 'attic') await chooser.selectOption('attic');
+    await page.locator('#desk[data-theme="attic"]').waitFor();
+    if (simulate) await setHour(7);
+    const fresh = await (await poll()).json();
+    assert.equal(fresh.theme, 'attic');
+    if (simulate) assert.equal(fresh.local_period, 'morning');
+    assert.equal(await chooser.inputValue(), 'attic');
+    assert.equal(await deck.getAttribute('data-theme'), 'attic', 'Automatic period overrode a fixed background');
+    return initial.local_period;
+}
+
+async function verifyRoomImage(page) {
+    if (!options.withOriginals) return;
+    await page.waitForFunction(() => {
+        const frame = document.querySelector('#character-stage .pocket-render-layer iframe');
+        const image = frame?.contentDocument?.querySelector('#reference-room img[data-theme="attic"]');
+        if (!image?.complete || !image.naturalWidth) return false;
+        const box = image.getBoundingClientRect();
+        return Math.abs(box.x) <= 1 && Math.abs(box.y) <= 1 &&
+            Math.abs(box.width - innerWidth) <= 1 && Math.abs(box.height - innerHeight) <= 1;
+    });
+}
+
+async function verifyNoSimulationLightAdvice(page) {
+    const notice = page.locator('#light-advice');
+    assert.equal(await notice.count(), 1);
+    assert.equal(await notice.isVisible(), false, 'An absent sensor triggered the lighting warning');
+    if (options.layoutOnly) return;
+    const modes = await page.evaluate(async () => {
+        for (let index = 0; index < 4; index += 1) {
+            const response = await fetch('/api/devices/fake', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ device_id: 'adc', type: 'light_relative', data: { percent: 2, raw: 20 } }),
+            });
+            if (!response.ok) throw new Error('Simulated dim sample was rejected');
+            await new Promise(resolve => setTimeout(resolve, 420));
+        }
+        const response = await fetch('/api/devices/status');
+        const data = await response.json();
+        return [data.mode, data.readings.adc?.source];
+    });
+    assert.deepEqual(modes, ['fake', 'simulation']);
+    assert.equal(await notice.isVisible(), false, 'Simulated dim samples triggered the lighting warning');
+    assert.equal(count('/api/devices/led'), 0, 'Lighting advice activated LED output');
+    report.flows.push('absent-and-simulated-light-do-not-trigger-advice');
 }
 
 async function verifyChatInput(page) {
@@ -127,7 +303,7 @@ async function verifyTools(page) {
     });
     await study('camera').waitFor();
     await verifyStage(page, 'usagi');
-    await bounds(page, '#tools-panel');
+    await verifyLayout(page, '#tools-panel');
     await capture(page, 'study-usagi');
     await study('source').selectOption('server');
     await study('auto').check();
@@ -146,10 +322,10 @@ async function verifyTools(page) {
     await waitText(study('answers'), '합성 후속 질문');
     assert.equal(count('/api/study/follow-up'), 1);
     await page.locator('#back-tools').click();
-    await page.locator('[data-tool="keypad"]').click();
+    await page.locator('#tools-list [data-tool="keypad"]').click();
     await page.locator('#tools-slot [data-keys] button').first().waitFor();
     await verifyStage(page, 'usagi');
-    await bounds(page, '#tools-panel');
+    await verifyLayout(page, '#tools-panel');
     if (options.withOriginals) {
         const extra = page.locator('#tools-slot iframe[data-character]');
         if (await page.locator('#tools-slot .pocket-character-stage').count()) {
@@ -205,54 +381,138 @@ async function verifyCandidateTools(page) {
         const choice = page.locator('#character-choice');
         if (await choice.inputValue() !== character) await choice.selectOption(character);
         await verifyStage(page, character);
-        await page.evaluate(() => { window.m6MainFrame = document.querySelector('#character-stage iframe'); });
+        await page.evaluate(() => {
+            window.m6MainFrame = document.querySelector('#character-stage .pocket-render-layer iframe');
+        });
         await page.locator('#open-tools').click();
-        await page.locator('[data-tool="study"]').click();
+        await page.locator('#tools-list [data-tool="study"]').click();
         await page.locator('#study-slot [data-study="setup"]').waitFor();
         await verifyStage(page, character);
-        await bounds(page, '#tools-panel');
+        await verifyLayout(page, '#tools-panel');
         await capture(page, `study-${character}`);
         await page.locator('#back-tools').click();
-        await page.locator('[data-tool="keypad"]').click();
+        await page.locator('#tools-list [data-tool="keypad"]').click();
         await page.locator('#tools-slot [data-keys] button').first().waitFor();
         const performer = page.locator(`#tools-slot [data-stage-status="ready"] iframe[data-character="${character}"]`);
         await performer.waitFor({ timeout: 22000 });
         await verifyStage(page, character);
-        await bounds(page, '#tools-panel');
+        await verifyLayout(page, '#tools-panel');
         await capture(page, `keypad-${character}`);
         await page.locator('#collapse-tools').click();
         assert.equal(await page.locator('#tools-slot iframe').count(), 0, 'Closing keypad kept an old frame');
         await verifyStage(page, character);
-        assert.ok(await page.evaluate(() => window.m6MainFrame === document.querySelector('#character-stage iframe')),
+        assert.ok(await page.evaluate(() => window.m6MainFrame ===
+            document.querySelector('#character-stage .pocket-render-layer iframe')),
             'Opening the tools replaced the main frame');
     }
     report.flows.push('candidate-original-character-preserved-in-study-and-keypad');
 }
 
-async function verifyCandidateExhibit(page) {
-    await page.locator('#open-tools').click();
-    await page.locator('[data-tool="exhibit"]').click();
-    const exhibit = page.frameLocator('#exhibit-slot iframe');
-    const pet = exhibit.locator('#pet');
-    const canvas = exhibit.locator('#companion');
-    await pet.waitFor();
-    for (const [character, label] of [['robot', '로봇'], ['astronaut', '우주인'], ['sprout', '새싹']]) {
-        await pet.selectOption(character);
-        await exhibit.locator(`#companion[aria-label="${label}"]`).waitFor();
-        assert.ok(await canvas.evaluate(node => {
-            const context = node.getContext('2d');
-            return context.getImageData(0, 0, node.width, node.height).data.some(value => value !== 0);
-        }), `Exhibit canvas is empty for ${character}`);
+async function verifyHomeCharacters(page) {
+    const choice = page.locator('#character-choice');
+    const toolsBefore = count('/api/devices/music');
+    for (const character of homeCharacters) {
+        const changed = page.waitForResponse(response => new URL(response.url()).pathname === '/api/state' &&
+            response.request().method() === 'POST');
+        await choice.selectOption(character);
+        const response = await changed;
+        assert.equal(response.status(), 200);
+        const state = await response.json();
+        assert.equal(state.stage_character, character);
+        assert.equal(state.character_id, 'usagi');
+        await verifyHomeArt(page, character);
     }
-    await exhibit.locator('#scene').selectOption('tree');
-    await exhibit.locator('#surface[data-winter][data-scene="tree"]').waitFor();
+    await openPanel(page, '#open-chat');
+    await page.locator('#chat-input').waitFor();
+    await verifyHomeArt(page, 'penguin');
+    await openPanel(page, '#open-tools');
+    await page.locator('#tools-list [data-tool="study"]').waitFor();
+    await verifyHomeArt(page, 'penguin');
+    await openPanel(page, '#open-tools');
+    for (const action of ['tree-mode', 'tree-event', 'snow-globe', 'rebuild']) {
+        await requireHitTarget(page.locator(`[data-dock-action="${action}"]`));
+    }
+    assert.equal(await page.locator('[data-tool="exhibit"], #exhibit-slot').count(), 0);
+    assert.equal(count('/api/devices/music'), toolsBefore, 'Home character selection started device output');
+    await choice.selectOption('usagi');
     await verifyStage(page, 'usagi');
-    assert.equal(await page.locator('#character-choice').inputValue(), 'usagi');
-    await capture(page, 'desk-mate-exhibit-sprout-tree');
-    await page.locator('#collapse-tools').click();
-    assert.equal(await page.locator('#exhibit-slot iframe').count(), 0);
+    report.flows.push('home-stage-seven-desk-mate-characters-and-pocket-return');
+}
+
+async function verifyHomeArt(page, character) {
+    const stage = page.locator('#character-stage');
+    await page.waitForFunction(expected => {
+        const room = document.querySelector('#character-stage iframe[src*="desk-mate-exhibit"]')?.contentDocument;
+        const surface = room?.querySelector('#surface');
+        if (!surface || surface.hidden || surface.dataset.pet !== expected) return false;
+        const canvas = room.querySelector('#companion'), text = room.querySelector('#text-art');
+        if (['robot', 'astronaut', 'sprout'].includes(expected)) {
+            return !canvas.hidden && text.hidden && canvas.getContext('2d')
+                .getImageData(0, 0, canvas.width, canvas.height).data.some((value, index) => index % 4 === 3 && value > 0);
+        }
+        return canvas.hidden && !text.hidden && text.textContent.trim().length > 0;
+    }, character);
+    assert.equal(await stage.locator('.pocket-render-layer iframe').count(), 0,
+        'Pocket iframe remained behind the Desk Mate character');
+}
+
+async function verifyWinterScenes(page, viewport) {
+    if (!options.withOriginals) return [];
+    const choice = page.locator('#character-choice');
+    const theme = page.locator('#theme-choice');
+    const measurements = [];
+    for (const character of characters) {
+        if (await choice.inputValue() !== character) await choice.selectOption(character);
+        for (const background of ['evergreen', 'tree']) {
+            await theme.selectOption(background);
+            await verifyStage(page, character);
+            const found = await page.waitForFunction(({ character, background }) => {
+                const slot = document.querySelector('#character-stage');
+                const frame = slot.querySelector(`.pocket-render-layer iframe[data-character="${character}"]`);
+                const scene = slot.querySelector('iframe[src*="desk-mate-exhibit"]');
+                const room = scene?.contentDocument;
+                const surface = room?.querySelector(`#surface[data-scene="${background}"][data-winter]`);
+                if (!surface || surface.hidden || room.querySelector('#winter').hidden ||
+                    !frame?.closest('[data-season-seat]')) return null;
+                const original = frame.contentDocument;
+                const art = original?.querySelector('#reference-art');
+                if (!original?.documentElement.hasAttribute('data-composite') ||
+                    !original.querySelector('#reference-room img')?.naturalWidth || !art) return null;
+                const box = frame.getBoundingClientRect(), sceneBox = scene.getBoundingClientRect();
+                const grid = room.querySelector('#grid').getBoundingClientRect();
+                const gridX = sceneBox.left + grid.left, gridY = sceneBox.top + grid.top;
+                return { frame: [box.x, box.y, box.width, box.height],
+                    grid: [grid.width, grid.height],
+                    seat: [(box.left + box.width / 2 - gridX) * 96 / grid.width,
+                        (box.bottom - gridY) * 62 / grid.height, box.width * 96 / grid.width],
+                    canvas: [art.width, art.height],
+                    canvasCornerAlpha: art.getContext('2d').getImageData(0, 0, 1, 1).data[3],
+                    originalBackground: frame.contentWindow.getComputedStyle(original.body).backgroundColor,
+                    deskMateActorVisible: !room.querySelector('#companion').hidden || !room.querySelector('#text-art').hidden,
+                    originalCount: slot.querySelectorAll('.pocket-render-layer iframe').length };
+            }, { character, background });
+            const measured = await found.jsonValue();
+            assert.equal(measured.originalCount, 1, 'Winter stage mounted multiple original characters');
+            assert.equal(measured.deskMateActorVisible, false, 'A Desk Mate character overlaps the Pocket original');
+            assert.deepEqual(measured.canvas, [1080, 1152]);
+            assert.equal(measured.canvasCornerAlpha, 0, 'Original winter canvas has an opaque backing card');
+            assert.equal(measured.originalBackground, 'rgba(0, 0, 0, 0)', 'Original winter frame has a solid backdrop');
+            const [x, y, width] = measured.seat;
+            // Desk Mate's scene cells. The globe has a fixed center seat. The evergreen
+            // seat is to the right of the trunk and moves slightly with its rotation.
+            const seated = background === 'tree'
+                ? Math.abs(x - 48) <= .5 && Math.abs(y - 49) <= .5 && Math.abs(width - 32) <= .5
+                : x >= 67 && x <= 79 && y >= 51 && y <= 53 && width >= 29 && width <= 33;
+            assert.ok(seated, `Original renderer is displaced from ${background} anchor for ${character}: ${JSON.stringify(measured)}`);
+            measurements.push({ character, background, ...measured });
+            await capture(page, `${viewport.width}x${viewport.height}-winter-${background}-${character}`);
+        }
+    }
+    await theme.selectOption('attic');
+    await page.locator('#desk[data-theme="attic"]').waitFor();
     await verifyStage(page, 'usagi');
-    report.flows.push('candidate-independent-desk-mate-exhibit');
+    await verifyRoomImage(page);
+    return measurements;
 }
 
 async function run() {
@@ -281,7 +541,9 @@ async function run() {
                 });
                 await context.addInitScript(() => {
                     window.m6StageEvents = [];
-                    document.addEventListener('pocket:stage-status', event => window.m6StageEvents.push(event.detail));
+                    document.addEventListener('pocket:stage-status', event => {
+                        if (event.target.closest('#character-stage')) window.m6StageEvents.push(event.detail);
+                    });
                 });
                 const page = await context.newPage();
                 page.setDefaultTimeout(8500);
@@ -294,25 +556,49 @@ async function run() {
                 });
                 await page.goto(options.origin, { waitUntil: 'domcontentloaded' });
                 await page.waitForFunction(() => !document.querySelector('#character-choice').disabled);
+                const start = await page.locator('#character-choice').inputValue();
+                const canOpenTools = !options.layoutOnly || options.candidateTools;
+                await verifyStage(page, start);
+                const metrics = { viewport, home: await verifyLayout(page), characters: {} };
+                metrics.localPeriod = await verifyAutomaticTheme(page);
+                await verifyRoomImage(page);
+                await capture(page, `${viewport.width}x${viewport.height}-home`);
+                if (viewport.width === 1280) await verifyNoSimulationLightAdvice(page);
+                if (canOpenTools) metrics.shortcuts = await verifyDock(page);
                 await openPanel(page, '#open-chat');
-                const metrics = { viewport, characters: {} };
                 for (const character of characters) {
                     const choice = page.locator('#character-choice');
                     if (await choice.inputValue() !== character) await choice.selectOption(character);
                     await verifyStage(page, character);
-                    metrics.characters[character] = await bounds(page, '#chat-panel');
+                    metrics.characters[character] = await verifyLayout(page, '#chat-panel');
                     await capture(page, `${viewport.width}x${viewport.height}-chat-${character}`);
                 }
+                metrics.chatTouch = await verifyCharacterTouch(page, 'usagi');
+                if (canOpenTools) {
+                    metrics.study = await verifyStudyTouch(page, 'usagi');
+                    await openPanel(page, '#open-chat');
+                }
                 if (viewport.width === 390) {
-                    await page.setViewportSize({ width: 390, height: 420 });
-                    await page.locator('#desk[data-short]').waitFor();
-                    metrics.keyboardHeightEmulation = await bounds(page, '#chat-panel');
-                    const controls = await page.locator('#chat-input, #chat-send').evaluateAll(nodes => nodes.map(node => {
-                        const rectangle = node.getBoundingClientRect();
-                        return rectangle.width > 0 && rectangle.height > 0 && rectangle.bottom <= innerHeight;
-                    }));
-                    assert.deepEqual(controls, [true, true], 'Keyboard-height viewport obscures the composer');
-                    await capture(page, '390x420-keyboard-viewport');
+                    metrics.keyboardHeightEmulation = {};
+                    for (const height of [420, 254]) {
+                        await page.setViewportSize({ width: 390, height });
+                        await page.locator(height < 300 ? '#desk[data-tiny]' : '#desk[data-short]').waitFor();
+                        const compact = { chat: await verifyLayout(page, '#chat-panel') };
+                        const controls = await page.locator('#chat-input, #chat-send').evaluateAll(nodes => nodes.map(node => {
+                            const rectangle = node.getBoundingClientRect();
+                            return rectangle.width > 0 && rectangle.height > 0 && rectangle.bottom <= innerHeight;
+                        }));
+                        assert.deepEqual(controls, [true, true], 'Keyboard-height viewport obscures the composer');
+                        await capture(page, `390x${height}-keyboard-viewport`);
+                        compact.chatTouch = await verifyCharacterTouch(page, 'usagi');
+                        if (canOpenTools) {
+                            compact.study = await verifyStudyTouch(page, 'usagi');
+                            await openPanel(page, '#open-chat');
+                        }
+                        metrics.keyboardHeightEmulation[height] = compact;
+                    }
+                    await page.setViewportSize(viewport);
+                    await page.locator('#desk[data-short]').waitFor({ state: 'detached' });
                 }
                 report.viewports.push(metrics);
                 if (viewport.width === 1280) {
@@ -324,10 +610,13 @@ async function run() {
                     await verifyStage(page, 'usagi');
                     if (options.candidateTools) {
                         await verifyCandidateTools(page);
-                        await verifyCandidateExhibit(page);
                     } else if (!options.layoutOnly) await verifyTools(page);
-                    await verifyPageLifecycle(page);
+                    else await openPanel(page, '#open-chat');
+                    await verifyHomeCharacters(page);
                 }
+                if (await page.locator('#chat-panel').isVisible()) await openPanel(page, '#open-chat');
+                metrics.winter = await verifyWinterScenes(page, viewport);
+                if (viewport.width === 1280) await verifyPageLifecycle(page);
             } finally {
                 await context.close();
             }
@@ -335,6 +624,8 @@ async function run() {
         assert.deepEqual(report.blockedOrigins, [], 'Browser attempted a cross-origin request');
         assert.deepEqual(report.blockedActions, [], 'Browser attempted an active-device action on the candidate');
         assert.deepEqual(report.pageErrors, [], 'Uncaught page exception');
+        assert.equal(count('/api/devices/music') + count('/api/devices/led'), 0,
+            'Home selection or navigation started device output');
         report.passed = true;
     } finally {
         await browser.close();
