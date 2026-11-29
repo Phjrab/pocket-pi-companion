@@ -2,6 +2,10 @@
 Python 3.11+, Flask application factory pocket_pi.web.application.create_app(config=None). 설정은 Flask 대문자 키다. M0가 app.config를 구성한다. 네 모듈 characters, companion, study, devices는 register(app, desk) 함수를 각각 제공한다. 이 순서 중 devices를 먼저 초기화한다. 서버 하나당 장치 소유자는 하나다. 장치 기본은 none, 명시적으로 fake/replay/live를 선택한다. import에는 장치 점유나 네트워크 호출이 없다.
 
 ## 세션과 상태
+메인 무대는 `stage_character` 한 개와 `theme` 한 개를 선택한다. Pocket 3종을 선택하면 `character_id`도 함께 바뀐다. Desk Mate 7종은 직전 Pocket 캐릭터의 대화·음성·기억을 사용한다. 어느 무대 캐릭터로든 전환하면 이전 세대의 요청·장치 이벤트가 무효화된다. 기존 호출자가 `character_id`만 보내도 그 Pocket 캐릭터로 무대가 전환된다.
+
+새 웹 세션의 기본 배경은 `auto`다. 상태 응답의 `local_period`는 Pi 현지 시계 기준 06:00–10:59 `morning`, 11:00–17:59 `day`, 그 밖의 시간 `evening`이다. 고정 배경으로 `classic`, `attic`, `garden`, `seaside`, `christmas`, `neutral`, `morning`, `evening`, `evergreen`(Desk Mate 트리), `tree`(스노우볼)를 지원한다. 시간대와 배경 변경은 대화 세대를 바꾸지 않는다.
+
 M0의 desk는 프로세스당 한 객체다. Flask 요청 중 desk.session_id()는 서버 서명 cookie에 연결된 session_id 문자열을 돌려준다. GET /api/state → JSON {session_id,character_id,generation,theme,animation,activity,emotion,actionId,inputEpoch}. POST /api/state JSON은 character_id/theme/animation의 부분 변경이다. 캐릭터 교체 시 generation 증가, activity는 idle. 세션 닫기는 POST /api/session/close. POST는 같은 origin JSON이다. 일반 선택은 chiikawa/hachiware/usagi. 메인과 도구는 같은 세션. 요청 중 얻은 sid와 generation을 백그라운드 작업에 명시 전달한다.
 - desk.snapshot(sid) → dict 복사. desk.apply(sid, generation, **fields) → bool, 허용 필드 activity/emotion/actionId. 원자적 부수효과에는 desk.when_current(sid,generation,callback) → bool. callback은 빨리 끝나야 한다. lock 안에서 외부 호출 금지.
 - desk.on_invalidate(callback)에서 callback(sid, old_generation)은 캐릭터 전환/세션 종료시 호출. desk.on_close(callback)에서 callback()은 서버 종료시 호출. 모듈은 자기 작업 제거/취소를 담당. 같은 캐릭터 내 개별 요청 취소는 모듈 자체 token으로 무효화. 세션 전환과 별도로 역할별 제한된 요청 캐시 사용.

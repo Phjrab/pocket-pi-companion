@@ -1,9 +1,21 @@
 import random
 from collections import deque
+from dataclasses import dataclass
 
 from .frames import draw_tree_star, reveal_tree, snow_frame, tree_background
 from .keypad import mole_frame
 from .music import TREE_STAR_BEAT, articulated_frames, buzzer_arrangement, buzzer_notes, tree_event_frames
+
+
+@dataclass
+class TreeEffect:
+    owner: tuple
+    started: float
+    duration: float
+    star_at: float
+    lights_led: bool
+    background: bytearray | None
+    flakes: list
 
 
 class Outputs:
@@ -29,28 +41,35 @@ class Outputs:
         self.queue.append((owner, kind, frames, mono))
         return True
 
-    def cancel(self, owner=None):
-        self.queue = deque((item for item in self.queue if owner is not None and item[0] != owner), maxlen=5)
-        if self.playing and (owner is None or self.playing[0] == owner):
+    def cancel(self, owner=None, kind=None):
+        def matches(item_owner, item_kind):
+            return (owner is None or item_owner == owner) and (kind is None or item_kind == kind)
+
+        self.queue = deque((item for item in self.queue if not matches(*item[:2])), maxlen=5)
+        if self.playing and matches(*self.playing[:2]):
             self.playing = (*self.playing[:2], iter(()))
             self.frame_due = 0
-        if self.tree and (owner is None or self.tree[0] == owner):
+        if self.tree and matches(self.tree.owner, "tree"):
             self.tree = None
-        if owner is None or self.led_owner == owner:
+        if kind is None and (owner is None or self.led_owner == owner):
             self.led_until, self.led_owner = 0, None
 
     def start_tree(self, owner, now, melody, hardware):
+        if self.tree and now - self.tree.started < self.tree.duration:
+            return False
         notes = buzzer_notes(melody)
         mono = articulated_frames(((pitch,), duration) for pitch, duration in notes)
         active = hardware["buzzer"]["state"] == "ready"
         if active and not self.enqueue(owner, "tree", tree_event_frames(notes), mono):
             return False
-        if hardware["oled"]["state"] == "ready":
+        oled = hardware["oled"]["state"] == "ready"
+        led = hardware["led"]["state"] == "ready"
+        if oled or led:
             rng = random.Random()
-            flakes = [(rng.randrange(128), rng.randrange(64), rng.randrange(1, 4)) for _ in range(22)]
+            flakes = [(rng.randrange(128), rng.randrange(64), rng.randrange(1, 4)) for _ in range(22)] if oled else []
             star_at = sum(duration for _, duration in notes[:TREE_STAR_BEAT])
             duration = sum(duration for _, duration in notes)
-            self.tree = (owner, now, duration, star_at, tree_background(), flakes)
+            self.tree = TreeEffect(owner, now, duration, star_at, led, tree_background() if oled else None, flakes)
         return True
 
     def music(self, owner, kind, melody):
@@ -102,8 +121,13 @@ class Outputs:
                     live.fail("buzzer", now, exc)
                     self._audio_done(live, now)
 
+        tree = self.tree
+        elapsed = now - tree.started if tree else 0
+        if tree and elapsed >= tree.duration:
+            self.tree = tree = None
         led = live.output("led")
-        led_on = now < self.led_until or self.playing is not None and self.playing[1] in ("tree", "music")
+        led_on = (now < self.led_until or bool(tree and tree.lights_led)
+                  or self.playing is not None and self.playing[1] == "music")
         if led is None:
             self.led_on = False
         elif self.led_on != led_on:
@@ -119,16 +143,11 @@ class Outputs:
         frame = self.drawing or bytes(1024)
         if self.mole is not None:
             frame = mole_frame(self.mole)
-        if self.tree:
-            _, start, duration, star_at, background, flakes = self.tree
-            elapsed = now - start
-            if elapsed >= duration:
-                self.tree = None
-            else:
-                visible = reveal_tree(background, elapsed / max(.1, star_at))
-                if elapsed >= star_at:
-                    draw_tree_star(visible)
-                frame = bytes(snow_frame(visible, flakes, int(elapsed * 12)))
+        if tree and tree.background is not None:
+            visible = reveal_tree(tree.background, elapsed / max(.1, tree.star_at))
+            if elapsed >= tree.star_at:
+                draw_tree_star(visible)
+            frame = bytes(snow_frame(visible, tree.flakes, int(elapsed * 12)))
         return frame if frame != self.shown else None
 
     def show(self, live, frame, now):

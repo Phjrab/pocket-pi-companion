@@ -3,52 +3,62 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Desk Mate 전시</title>
+  <title>Desk Mate 무대</title>
   <style>
-    :root { color-scheme: dark; font: 15px system-ui, sans-serif; background: #111c24; color: #e6eef1; }
+    :root { color-scheme: dark; color: #e6eef1; font: 15px system-ui, sans-serif; background: transparent; }
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; }
-    fieldset { display: flex; flex-wrap: wrap; gap: 10px 20px; border: 0; margin: 0; padding: 10px 14px; }
-    label { display: inline-flex; align-items: center; gap: 8px; }
-    select { border: 1px solid #69818a; border-radius: 6px; background: #20313b; color: inherit;
-             min-height: 36px; max-width: min(48vw, 14rem); padding-inline: 7px; font: inherit; }
-    #surface { flex: 1; min-height: 210px; position: relative; overflow: hidden;
-               background: radial-gradient(ellipse at 50% 82%, #29474d, #15222b 68%); }
-    #surface[data-scene="morning"] { background: radial-gradient(ellipse at 42% 70%, #69513e, #282a37 75%); }
-    #surface[data-scene="evening"] { background: radial-gradient(ellipse at 65% 66%, #354970, #141d33 75%); }
-    #surface[data-winter] { background: radial-gradient(ellipse at 50% 80%, #304a4e, #172532 75%); }
-    canvas { position: absolute; width: 100%; height: 100%; object-fit: contain; }
-    #companion { inset: 0; touch-action: none; }
-    #surface[data-winter] #companion { width: 73%; left: auto; right: -3%; }
-    #winter { pointer-events: none; inset: 0 auto 0 -4%; width: 65%; }
-    #status { margin: auto; padding: 14px; }
-    [hidden] { display: none; }
+    body { margin: 0; overflow: hidden; background: transparent; }
+    #surface { position: absolute; inset: 0; overflow: hidden; display: grid; place-items: center; }
+    #surface[data-winter] { background: radial-gradient(ellipse at 50% 80%, #233843, #101923 75%); }
+    #room { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    #grid { position: relative; container-type: inline-size; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+    #winter { cursor: grab; }
+    #winter:active { cursor: grabbing; }
+    #companion { transform-origin: 50% 87.9032258%; }
+    #surface[data-winter] #companion { pointer-events: none; }
+    #text-art { position: absolute; inset: 0 0 12.0967742%; display: grid; place-items: end center;
+                transform-origin: 50% 100%; pointer-events: none; }
+    .sprite {
+      --shade: #b86b45; --fur: #ef9b63; --light: #ffc681; --cream: #ffe5b8;
+      --pink: #ff8297; --ink: #272329; --spark: #ffe594; --accent: #8ed2ab;
+      --sky: #79aa92; --leaf: #5bbc89; --wood: #e0a478; --berry: #ff7999;
+      white-space: pre; color: var(--sky); margin: 0; font: 750 3.2cqw/.91 'Cascadia Mono', Consolas, monospace;
+      font-variant-ligatures: none;
+    }
+    [data-pet-lighting="evening"] .sprite { --shade: #8c72c5; --fur: #ae90e2; --light: #d2b9ff; --cream: #e5d7fa;
+                                     --accent: #6574bd; --sky: #869be1; }
+    [data-pet="rabbit"] .sprite { --cream: #ffe1da; --pink: #fe83a8; }
+    [data-pet="bear"] .sprite { --fur: #d9965f; --accent: #92cfab; }
+    [data-pet="penguin"] .sprite { --accent: #75a4d9; --cream: #e2edf9; --light: #ffbf63; }
+    .shade { color: var(--shade); } .fur { color: var(--fur); } .light { color: var(--light); }
+    .cream { color: var(--cream); } .pink { color: var(--pink); } .ink { color: var(--ink); }
+    .spark { color: var(--spark); text-shadow: 0 0 .5em var(--spark); }
+    .accent { color: var(--accent); } .sky { color: var(--sky); } .leaf { color: var(--leaf); }
+    .wood { color: var(--wood); } .berry { color: var(--berry); }
+    .sprite-row { display: block; height: .91em; }
+    .build-row { animation: build-row .58s cubic-bezier(.55,.03,.94,.55) backwards; }
+    @keyframes build-row {
+      0% { opacity: 0; transform: translateY(-24vh); } 18% { opacity: 1; }
+      82% { transform: translateY(0); } 91% { transform: translateY(-.24em); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) { .build-row { animation-name: reveal-row; } }
+    @keyframes reveal-row { from { opacity: 0; } to { opacity: 1; } }
+    #status { position: fixed; inset: 45% 0 auto; padding: 14px; text-align: center; }
+    [hidden] { display: none !important; }
   </style>
   <script type="module" src="exhibit-frame.mjs"></script>
 </head>
 <body>
-  <p id="status" role="status">Desk Mate 전시를 불러오는 중입니다.</p>
-  <fieldset id="choices" hidden>
-    <label>캐릭터
-      <select id="pet">
-        <option value="robot">로봇</option>
-        <option value="astronaut">우주인</option>
-        <option value="sprout">새싹</option>
-      </select>
-    </label>
-    <label>배경
-      <select id="scene">
-        <option value="neutral">기본</option>
-        <option value="morning">아침</option>
-        <option value="evening">저녁</option>
-        <option value="evergreen">크리스마스 트리</option>
-        <option value="tree">스노우볼</option>
-      </select>
-    </label>
-  </fieldset>
+  <p id="status" role="status">Desk Mate 무대를 불러오는 중입니다.</p>
   <div id="surface" hidden>
-    <canvas id="winter" width="672" height="620" aria-hidden="true"></canvas>
-    <canvas id="companion" width="672" height="620"></canvas>
+    <img id="room" alt="" hidden>
+    <div id="grid">
+      <canvas id="winter" width="672" height="620" aria-hidden="true" hidden></canvas>
+      <canvas id="companion" width="672" height="620" role="img" hidden></canvas>
+      <div id="text-art" role="img" hidden><pre class="sprite"></pre></div>
+    </div>
   </div>
 </body>
 </html>

@@ -13,6 +13,8 @@ def validate_sample(device, kind, data):
     if kind == "light_relative":
         if not 0 <= number(data["percent"]) <= 100:
             raise ValueError("Relative light outside 0..100%")
+        if "raw" in data and (type(data["raw"]) is not int or not 0 <= data["raw"] <= 1023):
+            raise ValueError("Expected an unscaled MCP3008 sample in 0..1023")
     elif kind == "climate":
         number(data["temperature_c"])
         if not 0 <= number(data["humidity_percent"]) <= 100:

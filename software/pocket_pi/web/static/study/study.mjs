@@ -5,6 +5,14 @@ import { readStudyStream } from "./stream.mjs";
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const DISCONNECTED = "공부 도구에 연결할 수 없어요.";
+const EXAMPLE_SOLUTION = [
+    "문제  $2x + 6 = 14$를 풀어 보세요.",
+    "",
+    "1. 양변에서 6을 빼면 $2x = 8$입니다.",
+    "2. 양변을 2로 나누면 $x = 4$입니다.",
+    "",
+    "답  $x = 4$",
+].join("\n");
 
 function requestId() {
     return [...crypto.getRandomValues(new Uint8Array(16))].map(value =>
@@ -31,29 +39,37 @@ export function mountStudy(element, context) {
     root.hidden = true;
     root.innerHTML = /* html */ `
         <p data-study='setup' class='study-status' role='status'>풀이 설정 확인 중</p>
+        <button class='desk-button study-start' type='button' data-study='example'
+            aria-expanded='false'>예시 풀이 보기</button>
+        <section data-study='examplePanel' class='study-example' aria-label='예시 문제 풀이' hidden>
+            <h3>예시 문제 풀이</h3>
+            <div data-study='exampleAnswer' class='study-answer'></div>
+        </section>
         <div data-study='prepare'>
             <div class='study-camera-controls'>
                 <label>카메라
-                    <select data-study='source'>
+                    <select class='desk-button' data-study='source'>
                         <option value='browser'>이 기기의 웹캠</option>
                         <option value='server' disabled>Pi 서버 카메라</option>
                     </select>
                 </label>
-                <button type='button' data-study='camera'>카메라 켜기</button>
-                <label class='study-check'><input type='checkbox' data-study='auto'> 자동 촬영</label>
-                <button type='button' data-study='snap' disabled>지금 촬영</button>
+                <button class='desk-button' type='button' data-study='camera'>카메라 켜기</button>
             </div>
             <p data-study='cameraStatus' class='study-status' role='status'>카메라 꺼짐</p>
             <video data-study='video' muted playsinline hidden aria-label='이 기기의 웹캠 미리보기'></video>
             <img data-study='serverImage' hidden alt='Pi 서버 카메라 미리보기'>
-            <label class='study-file'>문제 사진 선택
-                <input type='file' data-study='file' accept='image/jpeg,image/png,image/webp'>
-            </label>
+            <div class='study-actions'>
+                <label class='study-check'><input type='checkbox' data-study='auto'> 자동 촬영</label>
+                <button class='desk-button desk-primary' type='button' data-study='snap' disabled>지금 촬영</button>
+                <label class='desk-button study-file'>문제 사진 선택
+                    <input type='file' data-study='file' accept='image/jpeg,image/png,image/webp'>
+                </label>
+            </div>
         </div>
         <img data-study='photo' alt='선택한 문제 사진' hidden>
         <div data-study='photoActions' class='study-actions' hidden>
-            <button type='button' data-study='remove'>사진 지우기</button>
-            <button type='button' data-study='ocr' disabled>사진 글자 읽기</button>
+            <button class='desk-button' type='button' data-study='remove'>사진 지우기</button>
+            <button class='desk-button' type='button' data-study='ocr' disabled>사진 글자 읽기</button>
             <span data-study='ocrHint' class='study-status'></span>
         </div>
         <form data-study='problemForm'>
@@ -61,10 +77,10 @@ export function mountStudy(element, context) {
                 <textarea data-study='problemText' rows='3' maxlength='3000'
                     placeholder='문제를 적거나 사진을 추가하세요'></textarea>
             </label>
-            <button type='submit' data-study='solve' disabled>풀이 요청</button>
+            <button class='desk-button desk-primary study-start' type='submit' data-study='solve' disabled>풀이 요청</button>
         </form>
         <p data-study='status' class='study-status' role='status'></p>
-        <button type='button' data-study='cancel' hidden>풀이 취소</button>
+        <button class='desk-button study-start' type='button' data-study='cancel' hidden>풀이 취소</button>
         <p data-study='partial' class='study-answer' hidden></p>
         <section data-study='answers' aria-label='문제 풀이와 후속 답변' hidden></section>
         <form data-study='followForm' hidden>
@@ -72,8 +88,8 @@ export function mountStudy(element, context) {
                 <textarea data-study='followText' rows='2' maxlength='3000'></textarea>
             </label>
             <div class='study-actions'>
-                <button type='submit' data-study='follow' disabled>후속 질문 보내기</button>
-                <button type='button' data-study='reset'>새 문제</button>
+                <button class='desk-button desk-primary' type='submit' data-study='follow' disabled>후속 질문 보내기</button>
+                <button class='desk-button' type='button' data-study='reset'>새 문제</button>
             </div>
         </form>
     `;
@@ -83,6 +99,8 @@ export function mountStudy(element, context) {
     element.replaceChildren(stylesheet, root);
 
     const ui = Object.fromEntries([...root.querySelectorAll("[data-study]")].map(node => [node.dataset.study, node]));
+    ui.examplePanel.id = "study-example-" + requestId();
+    ui.example.setAttribute("aria-controls", ui.examplePanel.id);
     let opened = false;
     let destroyed = false;
     let ready = false;
@@ -295,6 +313,15 @@ export function mountStudy(element, context) {
         }
     }
 
+    ui.example.addEventListener("click", () => {
+        const show = ui.examplePanel.hidden;
+        ui.examplePanel.hidden = !show;
+        ui.example.setAttribute("aria-expanded", String(show));
+        ui.example.textContent = show ? "예시 풀이 접기" : "예시 풀이 보기";
+        if (show && !ui.exampleAnswer.hasChildNodes()) {
+            showStudyMath(ui.exampleAnswer, EXAMPLE_SOLUTION);
+        }
+    });
     ui.problemForm.addEventListener("submit", event => { event.preventDefault(); void submit(false); });
     ui.followForm.addEventListener("submit", event => { event.preventDefault(); void submit(true); });
     ui.problemText.addEventListener("input", syncControls);

@@ -1,8 +1,10 @@
 """Probe the three reviewed exports in Chromium through the Flask stage routes."""
 import argparse
+from io import BytesIO
 from threading import Thread
 
 from flask import jsonify, request
+from PIL import Image
 from playwright.sync_api import sync_playwright
 from werkzeug.serving import make_server
 
@@ -19,10 +21,12 @@ PAGE = """<!doctype html><html lang="ko"><meta charset="utf-8">
 <main><section id="main"></section><section id="secondary"></section></main>
 <script type="module">
   import {mountStage} from '/static/characters/stage.mjs';
-  import {mountDeskExhibit} from '/static/characters/exhibit.mjs';
-  const main = mountStage(document.querySelector('#main'));
+  const main = mountStage(document.querySelector('#main'), {context: {getState: () => state}});
   const slot = document.querySelector('#secondary');
-  let exhibition, secondary, state;
+  let secondary, state;
+  document.querySelector('#main').addEventListener('pocket:desk-controls', event => {
+    window.qa.controls = event.detail;
+  });
   window.qa = {
     apply(next) {
       state = next;
@@ -40,14 +44,13 @@ PAGE = """<!doctype html><html lang="ko"><meta charset="utf-8">
       secondary.update(state);
     },
     close() { secondary.destroy(); secondary = null; },
-    openExhibit() { exhibition = mountDeskExhibit(slot); },
-    pauseExhibit(value) { exhibition.pause(value); },
-    closeExhibit() { exhibition.destroy(); exhibition = null; },
+    period(local_period) { qa.apply({...state, local_period}); },
+    deskAction(action) { return main.deskAction(action); },
     play(action) { return secondary.play(action); },
     pause(value) { main.pause(value); },
     demo() { main.update({...state, presentation: 'demo'}); },
     diagnostics(id) {
-      const frame = document.querySelector('#' + id + ' iframe')?.contentWindow;
+      const frame = document.querySelector('#' + id + ' iframe[data-character]:not([data-character=""])')?.contentWindow;
       return {...frame?.pocketPiReference, ...frame?.pocketReferenceStage?.diagnostics()};
     },
   };
@@ -61,9 +64,12 @@ def browser_check(browser, url, app, release):
     page_errors = []
     outgoing = []
     touches = []
+    device_commands = []
     page.on("pageerror", lambda error: page_errors.append(str(error)))
     page.on("request", lambda req: touches.append(req.post_data_json)
             if req.url.endswith("/api/characters/event") else None)
+    page.on("request", lambda req: device_commands.append((req.url.rsplit("/", 1)[-1], req.post_data_json))
+            if "/api/devices/" in req.url and req.method == "POST" else None)
 
     def local_requests(route):
         if route.request.url.startswith(url + "/"):
@@ -89,6 +95,14 @@ def browser_check(browser, url, app, release):
 
     def main_draws():
         return page.evaluate("qa.diagnostics('main').frames")
+
+    def no_white_composite(box):
+        image = Image.open(BytesIO(page.screenshot())).convert("RGB")
+        for fraction in (.03, .97):
+            x = int(box["x"] + box["width"] * fraction)
+            y = int(box["y"] + box["height"] * .05)
+            pixel = image.getpixel((x, y))
+            assert min(pixel) < 200, (x, y, pixel)
 
     ready("chiikawa")
     for character in ("hachiware", "usagi", "chiikawa"):
@@ -180,16 +194,17 @@ def browser_check(browser, url, app, release):
     page.get_by_role("button", name="다시 시도").click()
     ready("hachiware")
 
-    blocked_module = "**/desk-mate-exhibit/character-stage.mjs"
+    blocked_module = "**/desk-mate-exhibit/season-renderer.mjs"
     page.route(blocked_module, lambda route: route.fulfill(status=503))
-    page.evaluate("qa.openExhibit()")
-    exhibit = page.frame_locator("#secondary iframe")
-    exhibit.get_by_text("검증된 Desk Mate 전시 원본을 확인할 수 없습니다.").wait_for()
-    page.evaluate("qa.closeExhibit()")
+    change(stage_character="robot")
+    exhibit = page.frame_locator("#main .desk-render-layer iframe")
+    exhibit.get_by_text("검증된 Desk Mate 무대 원본을 확인할 수 없습니다.").wait_for()
     page.unroute(blocked_module)
-    page.evaluate("qa.openExhibit()")
+    change(stage_character="hachiware")
+    ready("hachiware")
+    change(stage_character="robot")
     for value, name in (("robot", "로봇"), ("astronaut", "우주인"), ("sprout", "새싹")):
-        exhibit.get_by_label("캐릭터").select_option(value)
+        change(stage_character=value)
         canvas = exhibit.locator(f"canvas[aria-label={name}]")
         canvas.wait_for()
         canvas.evaluate("""async canvas => {
@@ -200,23 +215,95 @@ def browser_check(browser, url, app, release):
             }
             throw Error("Desk Mate character canvas stayed empty");
         }""")
-    for value in ("morning", "evening", "evergreen", "tree"):
-        exhibit.get_by_label("배경").select_option(value)
-        exhibit.locator(f"#surface[data-scene={value}]").wait_for()
-    assert exhibit.locator("#winter").is_visible()
-    page.evaluate("qa.pauseExhibit(true)")
-    exhibit.locator("#winter").wait_for(state="hidden")
-    page.evaluate("qa.pauseExhibit(false)")
+    for value, name in (("cat", "살구 고양이"), ("rabbit", "딸기 토끼"), ("bear", "꿀밤 곰"), ("penguin", "빙하 펭귄")):
+        change(stage_character=value)
+        ascii_pet = exhibit.locator(f'#text-art[aria-label="{name}"]')
+        ascii_pet.locator(".sprite-row").first.wait_for(state="attached")
+        assert ascii_pet.locator(".sprite-row").count() > 10
+        assert not exhibit.locator("#companion").is_visible()
+    text = exhibit.locator("#text-art")
+    text.evaluate("node => node.previous = node.querySelector('.sprite-row')")
+    assert page.evaluate("qa.deskAction('rebuild')")
+    exhibit.locator("#text-art .build-row").first.wait_for(state="attached")
+    assert text.evaluate("node => !node.previous.isConnected")
+    for value in ("attic", "garden", "seaside", "christmas"):
+        change(theme=value)
+        exhibit.locator(f"#room[data-theme={value}]").wait_for()
+        assert exhibit.locator("#room").evaluate("image => getComputedStyle(image).objectFit") == "cover"
+
+    slot = page.locator("#main")
+    for character in ("chiikawa", "hachiware", "usagi"):
+        change(stage_character=character, theme="auto")
+        ready(character)
+        slot.evaluate("slot => slot.original = slot.querySelector('.pocket-render-layer iframe')")
+        styles = []
+        for period in ("morning", "day", "evening"):
+            page.evaluate("period => qa.period(period)", period)
+            styles.append(slot.locator(".pocket-shared-stage").evaluate("node => node.style.background"))
+        assert len(set(styles)) == 3
+        assert slot.evaluate("slot => slot.original === slot.querySelector('.pocket-render-layer iframe')")
+        night_frame = page.frame_locator("#main .pocket-render-layer iframe")
+        night_frame.locator("#reference-art").wait_for()
+        assert night_frame.locator("html").evaluate("node => getComputedStyle(node).colorScheme") == "dark"
+        no_white_composite(slot.bounding_box())
+        for theme in ("evergreen", "tree"):
+            change(theme=theme)
+            exhibit.locator(f"#surface[data-scene={theme}] #winter").wait_for()
+            portrait = page.frame_locator("#main .pocket-render-layer iframe").locator("#reference-art")
+            portrait.wait_for()
+            assert not exhibit.locator("#companion").is_visible() and not exhibit.locator("#text-art").is_visible()
+            assert slot.locator(f'.pocket-render-layer iframe[data-character="{character}"]').count() == 1
+            seat = slot.locator(".pocket-render-layer").bounding_box()
+            no_white_composite(seat)
+            scene_box = exhibit.locator("#grid").bounding_box()
+            x = (seat["x"] + seat["width"] / 2 - scene_box["x"]) / scene_box["width"]
+            y = (seat["y"] + seat["height"] - scene_box["y"]) / scene_box["height"]
+            width = seat["width"] / scene_box["width"]
+            assert .30 < width < .35 and .32 < x < .82
+            if theme == "tree":
+                assert abs(x - .5) < .01 and abs(y - 49 / 62) < .01
+            else:
+                assert .70 < x < .82 and .81 < y < .86
+            print(f"{character} {theme}: seat ({x:.4f}, {y:.4f}), width {width:.4f}")
+    change(theme="evergreen", animation=False)
     exhibit.locator("#winter").wait_for()
-    page.evaluate("qa.closeExhibit()")
-    assert page.locator("#secondary iframe").count() == 0
-    ready("hachiware")
+    page.wait_for_timeout(150)
+    before_drag = slot.locator(".pocket-render-layer").bounding_box()["x"]
+    grid = exhibit.locator("#winter").bounding_box()
+    page.mouse.move(grid["x"] + .2 * grid["width"], grid["y"] + .55 * grid["height"])
+    page.mouse.down()
+    page.mouse.move(grid["x"] + .55 * grid["width"], grid["y"] + .55 * grid["height"], steps=5)
+    page.mouse.up()
+    page.wait_for_timeout(150)
+    assert abs(slot.locator(".pocket-render-layer").bounding_box()["x"] - before_drag) > 2
+    assert not device_commands, device_commands
+
+    change(theme="classic", animation=True)
+    assert page.evaluate("qa.deskAction('tree-mode')")
+    exhibit.locator("#surface[data-scene=evergreen]").wait_for()
+    assert page.evaluate("qa.deskAction('tree-mode')")
+    slot.locator(".desk-render-layer iframe").wait_for(state="detached")
+    assert page.evaluate("qa.deskAction('tree-event')")
+    exhibit.locator("#surface[data-scene=evergreen]").wait_for()
+    assert page.evaluate("qa.controls.event") == "tree"
+    assert page.evaluate("qa.deskAction('tree-stop')")
+    slot.locator(".desk-render-layer iframe").wait_for(state="detached")
+    assert [name for name, _ in device_commands] == ["music", "stop"]
+    assert device_commands[0][1]["preset"] == "tree"
+    assert device_commands[1][1]["target"] == "tree"
+    assert device_commands[0][1]["playback_id"] == device_commands[1][1]["playback_id"]
+    assert device_commands[0][1]["generation"] == device_commands[1][1]["generation"]
+    assert page.evaluate("qa.deskAction('snow-globe')")
+    exhibit.locator("#surface[data-scene=tree]").wait_for()
+    assert page.evaluate("qa.controls.event") == "snow"
+    assert page.evaluate("qa.deskAction('tree-stop')")
+    slot.locator(".desk-render-layer iframe").wait_for(state="detached")
 
     assert not page_errors, page_errors
     assert not outgoing, outgoing
     context.close()
     print("PASS reviewed ASCII renders, touch, pause, tool slots, themes, demo and recovery")
-    print("PASS separate Desk Mate exhibit, all character and background options, pause and close")
+    print("PASS unified stage: seven Desk Mate models, winter placement, automatic periods, and event cleanup")
 
 
 def main():
@@ -240,6 +327,14 @@ def main():
         if pose:
             desk.apply(sid, state["generation"], **pose)
         return jsonify(desk.snapshot(sid))
+
+    @app.post("/api/devices/music")
+    def music():
+        return jsonify(buzzer=True, oled=True)
+
+    @app.post("/api/devices/stop")
+    def stop():
+        return jsonify(stopped=True)
 
     server = make_server("127.0.0.1", 0, app, threaded=True)
     thread = Thread(target=server.serve_forever, daemon=True)

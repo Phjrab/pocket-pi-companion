@@ -9,8 +9,9 @@ from flask import Flask
 
 from pocket_pi.persona_speech import Expression, choose_expression
 from pocket_pi.sensor_input import make_replay
-from pocket_pi.web.devices import register
+from pocket_pi.web.devices import TREE_MELODY, register
 from pocket_pi.web.hardware.input import Inputs, LogReplay, Matrix
+from pocket_pi.web.hardware.light_advice import COOLDOWN_SECONDS, DARK_SECONDS, MESSAGE, RECOVERY_SECONDS, LightAdvice
 from pocket_pi.web.hardware.live import LiveDevices, ghosted, normalize
 from pocket_pi.web.hardware.outputs import Outputs
 from pocket_pi.web.hardware.profile import load_profile
@@ -229,6 +230,156 @@ class DeviceRouteTests(unittest.TestCase):
         self.assertFalse(ghosted({0, 1, 4}))
         self.assertEqual(-1, normalize(0, 500, False))
         self.assertEqual(-1, normalize(1023, 500, True))
+
+    def test_display_calibration_reports_inverted_defaults_and_keeps_raw(self):
+        client, _, _ = self.make_service("live", DEVICE_PROFILE={"adc": {"invert_light": True}})
+        self.assertEqual({"dark": 1023, "bright": 0}, self.status(client)["light_calibration"])
+        fake, _, _ = self.make_service()
+        self.assertEqual(400, self.fake(fake, "ldr", "light_relative", percent=12, raw=True).status_code)
+        self.assertEqual(400, self.fake(fake, "ldr", "light_relative", percent=12, raw=1024).status_code)
+        self.assertEqual(200, self.fake(fake, "ldr", "light_relative", percent=49, raw=501).status_code)
+        self.assertEqual({"percent": 49, "raw": 501}, self.status(fake)["readings"]["ldr"]["data"])
+
+    def test_light_advice_requires_continuity_and_is_delivered_once_per_episode(self):
+        client, service, _ = self.make_service("live", DEVICE_PROFILE={"adc": True})
+
+        def sample(raw=None, reason=""):
+            now = service.clock()
+            if raw is None:
+                data = ("status", {"state": "error", "reason": reason})
+            else:
+                data = ("light_relative", {"percent": raw / 1023 * 100, "raw": raw})
+            with patch.object(service.live, "tick", return_value=[("light_relative", *data, now)]):
+                service.tick()
+            service.clock.advance(1)
+
+        def events(browser=client, token="one"):
+            return [event["value"] for event in self.status(browser, token)["events"]
+                    if event["type"] == "light-advice"]
+
+        for _ in range(DARK_SECONDS - 2):
+            sample(40)
+        sample(reason="disconnected")
+        for _ in range(DARK_SECONDS):
+            sample(40)
+        self.assertEqual([], events())
+        sample(40)
+        self.assertEqual([], client.get("/api/devices/status").json["events"])
+        self.assertEqual([MESSAGE], events())
+        self.assertEqual([], events())
+        self.assertEqual([], events(token="same-cookie-reload"))
+        sample(reason="reconnect")
+        for _ in range(DARK_SECONDS + 1):
+            sample(40)
+        self.assertEqual([], events(client, "same-cookie-reload"))
+        for _ in range(RECOVERY_SECONDS + 1):
+            sample(320)  # Between the entry and recovery thresholds.
+        for _ in range(DARK_SECONDS + 1):
+            sample(40)
+        self.assertEqual([], events(client, "same-cookie-reload"))
+        for _ in range(RECOVERY_SECONDS + 1):
+            sample(500)
+        for _ in range(DARK_SECONDS + 1):
+            sample(40)
+        self.assertEqual([], events(client, "same-cookie-reload"))
+        service.clock.advance(COOLDOWN_SECONDS)
+        self.assertEqual([], events(client, "same-cookie-reload"))  # Last sample expired.
+        for _ in range(DARK_SECONDS + 1):
+            sample(40)
+        self.assertEqual([MESSAGE], events(client, "same-cookie-reload"))
+
+    def test_light_advice_uses_applied_endpoint_direction_not_original_percent(self):
+        client, service, _ = self.make_service("live", DEVICE_PROFILE={"adc": True})
+        path = "/api/devices/light-calibration"
+        self.assertEqual(400, client.post(path, json={"dark": 700, "bright": 700}).status_code)
+        self.assertEqual(400, client.post(path, json={"dark": False, "bright": 800}).status_code)
+        response = client.post(path, json={"dark": 900, "bright": 100})
+        self.assertEqual({"dark": 900, "bright": 100}, response.json["light_calibration"])
+        for _ in range(DARK_SECONDS + 1):
+            captured = service.clock()
+            frame = ("light_relative", "light_relative", {"percent": 82, "raw": 840}, captured)
+            with patch.object(service.live, "tick", return_value=[frame]):
+                service.tick()
+            service.clock.advance(1)
+        result = self.status(client)
+        self.assertEqual([MESSAGE], [event["value"] for event in result["events"] if event["type"] == "light-advice"])
+        self.assertEqual({"raw": 840, "percent": 82}, result["readings"]["light_relative"]["data"])
+        self.assertEqual({"dark": 0, "bright": 1023}, client.post(path, json={"reset": True}).json["light_calibration"])
+
+    def test_light_advice_rejects_missing_simulated_replayed_and_stale_input(self):
+        for source, state, lag, raw in (
+            ("simulation", "ready", 0, 12), ("replay", "ready", 0, 12),
+            ("hardware", "unavailable", 0, 12), ("hardware", "ready", 2, 12),
+            ("hardware", "ready", 0, None),
+        ):
+            with self.subTest(source=source, state=state, lag=lag, raw=raw):
+                tracker = LightAdvice()
+                for now in range(50):
+                    reading = dict(source=source, state=state, type="light_relative",
+                                   data={"raw": raw}, sample_at=now - lag)
+                    tracker.observe(reading, now, 0, 1023)
+                    self.assertIsNone(tracker.take(now))
+        fake, _, _ = self.make_service()
+        self.assertEqual(409, fake.post("/api/devices/light-calibration", json={"dark": 100, "bright": 500}).status_code)
+
+    def test_light_advice_ignores_a_brief_shadow_and_near_threshold_flicker(self):
+        tracker = LightAdvice()
+        frames = [50] * 8 + [300] + [50] * DARK_SECONDS
+        for now, raw in enumerate(frames):
+            reading = dict(source="hardware", state="ready", type="light_relative", data={"raw": raw}, sample_at=now)
+            tracker.observe(reading, now, 0, 1023)
+            self.assertIsNone(tracker.take(now))
+        now = len(frames)
+        tracker.observe(dict(source="hardware", state="ready", type="light_relative",
+                             data={"raw": 50}, sample_at=now), now, 0, 1023)
+        self.assertEqual(MESSAGE, tracker.take(now))
+
+    def test_preview_and_clear_are_independent_of_hardware_drawing(self):
+        client, service, _ = self.make_service("none")
+        missing = client.post("/api/devices/drawing", json={"preset": "cat", "display": "both"})
+        self.assertEqual(409, missing.status_code)
+        service.hardware["oled"]["state"] = "ready"
+
+        def draw(display):
+            return client.post("/api/devices/drawing", json={"preset": "cat", "display": display})
+
+        self.assertFalse(draw("web").json["oled"])
+        self.assertIsNone(service.outputs.drawing)
+        self.assertTrue(draw("both").json["oled"])
+        self.assertEqual(1024, len(service.outputs.drawing))
+        self.assertTrue(client.post("/api/devices/drawing", json={"clear": True}).json["cleared"])
+        self.assertIsNone(service.outputs.drawing)
+
+    def test_tree_contract_and_led_only_start_stop_and_expiry(self):
+        client, service, _ = self.make_service("none")
+        service.hardware["led"]["state"] = "ready"
+        started = client.post("/api/devices/music", json={"preset": "tree", "playback_id": "first"}).json
+        self.assertFalse(started["buzzer"])
+        self.assertFalse(started["oled"])
+        self.assertTrue(started["led"])
+        self.assertEqual(sum(ms for _, ms in TREE_MELODY) / 1000, started["duration"])
+        self.assertGreater(started["starAt"], 0)
+        self.assertEqual(3, len(started["chime"]))
+        self.assertEqual(409, client.post("/api/devices/music", json={"preset": "tree"}).status_code)
+        device, led = Mock(), Mock()
+        device.output.side_effect = lambda output: led if output == "led" else None
+        service.outputs.advance(device, service.clock())
+        self.assertIs(led.value, True)
+        self.assertFalse(client.post("/api/devices/stop", json={"target": "tree", "playback_id": "old"}).json["stopped"])
+        self.assertIsNotNone(service.outputs.tree)
+        owner = service.outputs.tree.owner
+        self.assertTrue(service.outputs.enqueue(owner, "piano", [((440,), .1)], [((440,), .1)]))
+        self.assertTrue(client.post("/api/devices/stop", json={"target": "tree", "playback_id": "first"}).json["stopped"])
+        self.assertEqual("piano", service.outputs.queue[0][1])
+        service.outputs.advance(device, service.clock())
+        self.assertIs(led.value, False)
+        self.assertEqual(200, client.post("/api/devices/music", json={"preset": "tree"}).status_code)
+        service.outputs.advance(device, service.clock())
+        self.assertIs(led.value, True)
+        service.clock.advance(started["duration"] + .1)
+        service.outputs.advance(device, service.clock())
+        self.assertIs(led.value, False)
+        self.assertIsNone(service.outputs.tree)
 
     def test_legacy_replay_actions_match_existing_sample(self):
         legacy = make_replay(DEMO)

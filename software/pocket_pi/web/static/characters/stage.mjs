@@ -1,3 +1,6 @@
+import {mountDeskExhibit} from "./exhibit.mjs";
+import {companionSeat, fitScene, isSeason, lightingBackdrops} from "./season-layout.mjs";
+
 const protocol = "pocket-pi-character";
 const characters = new Map([
     ["chiikawa", "치이카와"], ["hachiware", "하치와레"], ["usagi", "우사기"],
@@ -29,7 +32,8 @@ function scene(state, active, interactive, cue) {
         character: state.character_id,
         generation: state.generation,
         inputEpoch: state.inputEpoch,
-        theme: state.theme,
+        theme: state.composite ? "attic" : state.theme,
+        composite: state.composite === true,
         animation: state.animation === true,
         presentation: state.presentation === "demo" ? "demo" : "companion",
         mood: cue?.action === "touch" ? "touch" : activity === "idle" ? emotion : activity,
@@ -39,7 +43,7 @@ function scene(state, active, interactive, cue) {
     };
 }
 
-export function mountStage(element, {interactive = true} = {}) {
+function mountPocketStage(element, {interactive = true} = {}) {
     const doc = element.ownerDocument;
     const host = doc.defaultView;
     const listeners = new AbortController();
@@ -138,6 +142,7 @@ export function mountStage(element, {interactive = true} = {}) {
         }
         Object.assign(instance.style, {
             display: "block", width: "100%", height: "100%", border: "0", opacity: "0",
+            colorScheme: "dark", background: "transparent",
         });
         instance.addEventListener("load", () => {
             if (instance !== frame) return;
@@ -249,7 +254,175 @@ export function mountStage(element, {interactive = true} = {}) {
     return {
         update,
         pause(value) { paused = Boolean(value); send(); },
-        destroy, play,
+        destroy, play, rebuild: replaceFrame,
         get diagnostics() { return diagnostics; },
+    };
+}
+
+const deskPets = new Set(["robot", "astronaut", "sprout", "cat", "rabbit", "bear", "penguin"]);
+
+export function mountStage(element, {interactive = true, context} = {}) {
+    if (!interactive) return mountPocketStage(element, {interactive});
+    const doc = element.ownerDocument;
+    const host = doc.defaultView;
+    const shell = doc.createElement("div");
+    const deskLayer = doc.createElement("div");
+    const pocketLayer = doc.createElement("div");
+    shell.className = "pocket-shared-stage";
+    deskLayer.className = "desk-render-layer";
+    pocketLayer.className = "pocket-render-layer";
+    Object.assign(shell.style, {
+        position: "relative", width: "100%", height: "100%", overflow: "hidden", colorScheme: "dark",
+    });
+    for (const plane of [deskLayer, pocketLayer]) {
+        Object.assign(plane.style, {position: "absolute", inset: "0"});
+        shell.append(plane);
+    }
+    element.append(shell);
+    const life = new AbortController();
+    let state, pocket, desk, deskStatus, activeTheme, layout, replay = 0, paused = false;
+    let controls = {treeMode: false, event: null, pending: false, message: ""};
+
+    function baseTheme() {
+        if (state.theme !== "auto") return state.theme;
+        return Object.hasOwn(lightingBackdrops, state.local_period) ? state.local_period : "day";
+    }
+
+    function displayId() {
+        return state.stage_character ?? state.character_id;
+    }
+
+    function reportDesk(status) {
+        deskStatus = status;
+        if (!state || !deskPets.has(displayId())) return;
+        deskLayer.dataset.stageStatus = status;
+        element.dispatchEvent(new host.CustomEvent("pocket:stage-status", {bubbles: true, detail: {
+            status, character_id: displayId(), generation: state.generation,
+            message: status === "error" ? "Desk Mate 캐릭터를 표시할 수 없습니다." : "",
+        }}));
+    }
+
+    function align() {
+        const seasonal = isSeason(activeTheme) && Boolean(pocket);
+        shell.dataset.scene = activeTheme || "";
+        pocketLayer.toggleAttribute("data-season-seat", seasonal);
+        pocketLayer.style.pointerEvents = seasonal || !pocket ? "none" : "";
+        if (!seasonal) {
+            Object.assign(pocketLayer.style, {inset: "0", width: "", height: "", transform: ""});
+            return;
+        }
+        const anchor = layout ?? companionSeat(activeTheme, 0);
+        const box = fitScene(shell.clientWidth, shell.clientHeight);
+        const width = anchor.width * box.scale;
+        const height = width * 1152 / 1080;
+        Object.assign(pocketLayer.style, {
+            inset: "auto", left: box.left + anchor.x * box.scale - width / 2 + "px",
+            top: box.top + anchor.y * box.scale - height + "px", width: width + "px", height: height + "px",
+        });
+    }
+
+    function showControls(next) {
+        controls = next;
+        render();
+        element.dispatchEvent(new host.CustomEvent("pocket:desk-controls", {bubbles: true, detail: next}));
+    }
+
+    function ensureDesk() {
+        if (desk) return;
+        desk = mountDeskExhibit(deskLayer, context ?? {getState: () => state}, {
+            onControls: showControls, onStatus: reportDesk,
+            onLayout(seat) { layout = seat; align(); },
+        });
+        desk.pause(paused);
+        deskStatus = "loading";
+    }
+
+    function render() {
+        if (!state || life.signal.aborted) return;
+        const id = displayId();
+        const deskPet = deskPets.has(id);
+        const background = baseTheme();
+        const needsDesk = deskPet || isSeason(background) || controls.treeMode || controls.event;
+        shell.style.background = lightingBackdrops[background] ?? lightingBackdrops.neutral;
+        if (deskPet && pocket) {
+            pocket.destroy();
+            pocket = null;
+        }
+        if (needsDesk) {
+            ensureDesk();
+            desk.update({pet: deskPet ? id : null, theme: background, preference: state.theme,
+                         animation: state.animation, replay});
+        } else if (desk) {
+            desk.destroy();
+            desk = null;
+            delete deskLayer.dataset.stageStatus;
+        }
+        const theme = desk?.theme() || background;
+        if (activeTheme !== theme) layout = null;
+        activeTheme = theme;
+        if (characters.has(id)) {
+            delete deskLayer.dataset.stageStatus;
+            if (!pocket) {
+                pocket = mountPocketStage(pocketLayer);
+                pocket.pause(paused);
+            }
+            pocket.update({
+                ...state, character_id: id, theme,
+                composite: isSeason(theme) || Object.hasOwn(lightingBackdrops, theme),
+            });
+        } else if (deskPet && deskLayer.dataset.stageStatus !== deskStatus) {
+            reportDesk(deskStatus);
+        }
+        align();
+    }
+
+    function update(next) {
+        if (life.signal.aborted || !Number.isSafeInteger(next?.generation)) return;
+        const id = next.stage_character ?? next.character_id;
+        if (!characters.has(id) && !deskPets.has(id)) return;
+        if (state && state.session_id === next.session_id && next.generation < state.generation) return;
+        if (state && (state.session_id !== next.session_id || state.theme !== next.theme)) {
+            controls = {...controls, treeMode: false};
+        }
+        state = {...next};
+        render();
+    }
+
+    function deskAction(action) {
+        if (!state || life.signal.aborted || paused) return false;
+        if (action === "rebuild") {
+            if (pocket) pocket.rebuild();
+            else { replay++; render(); }
+            return true;
+        }
+        if (action === "tree-stop" && !desk) return true;
+        if (!["tree-mode", "tree-event", "tree-stop", "snow-globe"].includes(action)) return false;
+        ensureDesk();
+        desk.update({pet: deskPets.has(displayId()) ? displayId() : null, theme: baseTheme(), preference: state.theme,
+                     animation: state.animation, replay});
+        return desk.action(action);
+    }
+
+    function destroy() {
+        if (life.signal.aborted) return;
+        life.abort();
+        resize?.disconnect();
+        pocket?.destroy();
+        desk?.destroy();
+        shell.remove();
+    }
+
+    const resize = host.ResizeObserver ? new host.ResizeObserver(align) : null;
+    resize?.observe(shell);
+    host.addEventListener("pagehide", destroy, {signal: life.signal});
+    return {
+        update, deskAction, destroy,
+        pause(value) {
+            paused = Boolean(value);
+            pocket?.pause(paused);
+            desk?.pause(paused);
+        },
+        play(action) { return pocket?.play(action) ?? false; },
+        get diagnostics() { return pocket?.diagnostics; },
     };
 }

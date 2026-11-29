@@ -5,7 +5,7 @@
 | Desk Mate 원본 | 통합 대상 | 적용 내용 |
 |---|---|---|
 | templates/index.html, static/desk.css, static/desk.mjs | templates/index.html, static/ui/ | 도구 메뉴·입력·공부 흐름을 캐릭터 무대와 비모달 사이드 패널로 구성. 기존 Pocket 대화의 접기, 초안, 취소를 연결 |
-| static/character-stage.mjs, static/character-model.mjs, static/winter-tree.mjs | static/characters/desk-mate/, exhibit.mjs, exhibit-frame.mjs, characters.py | 원본 세 모듈을 패키지에 넣어 독립 전시에서 로봇·우주인·새싹과 계절 장면을 제공. 체크아웃의 고정 SHA 및 파일별 검사는 전시 자산의 SOURCE.md에 기록 |
+| static/character-stage.mjs, static/character-model.mjs, static/winter-tree.mjs, static/character.mjs | static/characters/desk-mate/, stage.mjs, season-layout.mjs, exhibit-frame.mjs, characters.py | 같은 홈에서 원본 애니메이션 3종과 텍스트 ASCII 4종, Pocket 3종을 선택한다. 원본의 겨울 함수가 그리는 풍경 위에 공통 캐릭터 위치를 정의했다. 스노우볼은 유리 안쪽, 크리스마스 트리는 오른쪽 지면에서 움직이는 투영을 사용한다. |
 | app.py, hardware.py, static/question-auto.mjs, static/question-ocr.mjs, static/math.mjs | study.py, study_provider.py, camera.py, static/study/ | 문제별 문맥, NDJSON 종료 판정, 로컬 미리보기·OCR, 별도의 명시적 제출. 카메라 핸들에 수명과 소유자를 지정 |
 | static/vendor/katex-0.19.1.min.js, static/vendor/katex-LICENSE | static/study/vendor/ | 오프라인 수식 렌더링을 위해 JS와 라이선스를 함께 포함 |
 | hardware.py, dht_reader.py | devices.py, hardware/profile.py, hardware/input.py, hardware/live.py, hardware/dht_worker.py | 핀·채널, 단위와 시각, 폴링, 장애와 해제를 공통 장치 서비스에 연결 |

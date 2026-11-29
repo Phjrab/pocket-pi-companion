@@ -11,8 +11,9 @@ from flask import jsonify, request
 from ..persona_speech import Expression, choose_expression
 from .hardware.input import Inputs, LogReplay, validate_sample
 from .hardware.keypad import KEYPAD_FACE, MODES, VOICES, KeypadConsole, piano_notes
+from .hardware.light_advice import LightAdvice
 from .hardware.live import LiveDevices
-from .hardware.music import PRESETS, parse_melody
+from .hardware.music import PRESETS, TREE_STAR_BEAT, parse_melody, tree_star_notes
 from .hardware.oled_art import prepare_geometry, preset_drawing, render_oled_drawing
 from .hardware.outputs import Outputs
 from .hardware.profile import DEFAULTS, load_profile
@@ -49,6 +50,9 @@ class DeviceService:
         self.inputs = Inputs()
         self.outputs = Outputs(desk.audio_lock)
         self.live = None
+        self.light_calibration = None
+        self.light_calibration_default = None
+        self.light_advice = LightAdvice()
         self.replay = None
         self.hardware = {name: dict(state="disabled", reason="") for name in DEFAULTS}
         self.lock = threading.RLock()
@@ -61,6 +65,7 @@ class DeviceService:
         self.lease_floor = 0
         self.consoles = {}
         self.stopped_music = {}
+        self.tree_playback = None
         self.events = deque(maxlen=32)
         self.event_id = self.sample_seq = 0
         self.sample_session = uuid4().hex
@@ -71,7 +76,12 @@ class DeviceService:
         self.manual = app.config.get("DEVICE_AUTOSTART", True) is False
         try:
             if self.mode == "live":
-                self.live = LiveDevices(load_profile(app.config.get("DEVICE_PROFILE")))
+                profile = load_profile(app.config.get("DEVICE_PROFILE"))
+                adc = profile.get("adc")
+                if adc and adc["light_channel"] is not None:
+                    dark, bright = (1023, 0) if adc["invert_light"] else (0, 1023)
+                    self.light_calibration_default = self.light_calibration = dict(dark=dark, bright=bright)
+                self.live = LiveDevices(profile)
                 self.hardware = self.live.status()
             elif self.mode == "replay":
                 path = app.config.get("REPLAY_PATH")
@@ -102,6 +112,8 @@ class DeviceService:
                 self.expression_history.pop(sid, None)
             self.consoles.pop(key, None)
             self.stopped_music.pop(key, None)
+            if self.tree_playback and self.tree_playback[0] == key:
+                self.tree_playback = None
             self.outputs.cancel(key)
             self.cooldowns = {ident: at for ident, at in self.cooldowns.items() if ident[0] != key}
             if self.lease == key:
@@ -150,6 +162,10 @@ class DeviceService:
                 if self.replay and (owner or self.replay.start is not None):
                     actions.extend(self.replay.poll(now, self.inputs))
                 self.inputs.expire(now)
+                if self.light_calibration:
+                    sample = self.inputs.readings.get("light_relative", {})
+                    state = self.inputs.states.get("light_relative", {})
+                    self.light_advice.observe({**sample, **state}, now, **self.light_calibration)
                 if self.live:
                     self.hardware = self.live.status()
             self._react(owner, actions, now)
@@ -288,6 +304,13 @@ class DeviceService:
                 self.lease_client = client
             owns_input = bool(client and self._owner(now) == owner and self.lease_client == client)
             reading = self.inputs.snapshot(now)
+            events = [event for key, event in self.events if key == owner and owns_input
+                      and event["seq"] > max(since, self.lease_floor)]
+            if self.light_calibration:
+                self.light_advice.observe(reading.get("light_relative", {}), now, **self.light_calibration)
+                if owns_input and (message := self.light_advice.take(now)):
+                    self.event_id += 1
+                    events.append(dict(seq=self.event_id, type="light-advice", value=message))
             for device, hardware in self.hardware.items():
                 if hardware["state"] != "disabled" and device not in reading and device in (
                     "bh1750", "adxl345", "question_button", "joystick_button", "keypad",
@@ -296,10 +319,10 @@ class DeviceService:
             return dict(mode=self.mode, error=self.error or None, hardware=self.hardware.copy(),
                         readings=reading, input_session=self.inputs.matrix.session,
                         owns_input=owns_input,
-                        events=[event for key, event in self.events if key == owner and owns_input
-                                and event["seq"] > max(since, self.lease_floor)],
+                        events=events,
                         cursor=self.event_id, keypad=self._console(owner).snapshot(),
-                        keypad_face=KEYPAD_FACE, output_feedback=self.outputs.feedback)
+                        keypad_face=KEYPAD_FACE, light_calibration=self.light_calibration,
+                        output_feedback=self.outputs.feedback)
 
     def inject(self, owner, data):
         if self.mode != "fake":
@@ -321,6 +344,23 @@ class DeviceService:
 
     def command(self, owner, path, data):
         with self.lock:
+            if path == "light-calibration":
+                if self.light_calibration_default is None:
+                    raise PermissionError("실제 LDR을 사용할 수 없어요.")
+                if data == {"reset": True}:
+                    calibration = self.light_calibration_default
+                elif data.keys() == {"dark", "bright"}:
+                    dark, bright = data["dark"], data["bright"]
+                    if (type(dark) is not int or type(bright) is not int
+                            or not 0 <= dark <= 1023 or not 0 <= bright <= 1023 or dark == bright):
+                        raise ValueError("Invalid ADC calibration")
+                    calibration = dict(dark=dark, bright=bright)
+                else:
+                    raise ValueError("Invalid ADC calibration")
+                if calibration != self.light_calibration:
+                    self.light_calibration = calibration
+                    self.light_advice.calibration_changed(self.clock())
+                return dict(light_calibration=self.light_calibration)
             if path == "keypad":
                 console = self._console(owner)
                 if "key" in data:
@@ -334,13 +374,24 @@ class DeviceService:
                     raise ValueError("키패드 설정을 확인해 주세요.")
                 return console.update(mode=mode, voice=voice, retry=retry)
             if path == "drawing":
+                oled = self.hardware["oled"]["state"] == "ready"
+                if data.get("clear") is True:
+                    if not oled:
+                        raise PermissionError("OLED를 사용할 수 없어요.")
+                    self.outputs.drawing = None
+                    return dict(cleared=True, oled=True)
+                display = data.get("display", "both")
+                if display not in ("web", "both"):
+                    raise ValueError("Invalid drawing display")
+                if data.get("display") == "both" and not oled:
+                    raise PermissionError("OLED를 사용할 수 없어요.")
                 subject = data.get("preset")
                 if not isinstance(subject, str) or not (preset := preset_drawing(subject)):
                     raise ValueError("그림을 선택해 주세요.")
                 geometry = prepare_geometry(preset)
-                if self.hardware["oled"]["state"] == "ready":
+                if oled and display == "both":
                     self.outputs.drawing = render_oled_drawing(geometry)
-                return dict(geometry=geometry, oled=self.hardware["oled"]["state"] == "ready")
+                return dict(geometry=geometry, oled=oled and display == "both")
             if path == "music":
                 playback_id = data.get("playback_id")
                 if playback_id is not None and (not isinstance(playback_id, str) or not 1 <= len(playback_id) <= 64):
@@ -363,13 +414,27 @@ class DeviceService:
                     accepted = not active or self.outputs.music(owner, preset, melody)
                 if not accepted:
                     raise BlockingIOError("다른 소리가 재생 중이에요.")
-                return dict(label=label, notes=melody, buzzer=active,
-                            oled=preset == "tree" and self.hardware["oled"]["state"] == "ready")
+                result = dict(label=label, notes=melody, buzzer=active,
+                              duration=sum(length for _, length in melody) / 1000,
+                              oled=preset == "tree" and self.hardware["oled"]["state"] == "ready")
+                if preset == "tree":
+                    self.tree_playback = (owner, playback_id)
+                    result.update(starAt=sum(length for _, length in melody[:TREE_STAR_BEAT]) / 1000,
+                                  chime=tree_star_notes(melody[TREE_STAR_BEAT][1] / 1000),
+                                  led=self.hardware["led"]["state"] == "ready")
+                return result
             if path == "stop":
+                target = data.get("target")
+                if target not in (None, "tree"):
+                    raise ValueError("Invalid stop target")
                 playback_id = data.get("playback_id")
                 if isinstance(playback_id, str) and 1 <= len(playback_id) <= 64:
                     self.stopped_music.setdefault(owner, deque(maxlen=16)).append(playback_id)
-                self.outputs.cancel(owner)
+                    if target == "tree" and self.tree_playback != (owner, playback_id):
+                        return dict(stopped=False)
+                if self.tree_playback and self.tree_playback[0] == owner:
+                    self.tree_playback = None
+                self.outputs.cancel(owner, kind=target)
                 return dict(stopped=True)
             if path == "led":
                 if self.hardware["led"]["state"] != "ready":
@@ -406,7 +471,7 @@ def register(app, desk):
             return jsonify(error="모의 입력의 형식을 확인해 주세요."), 400
         return jsonify(accepted=True)
 
-    @app.post("/api/devices/<any(keypad,drawing,music,stop,led):path>")
+    @app.post('/api/devices/<any(keypad,drawing,music,stop,led,"light-calibration"):path>')
     def command(path):
         data = request.get_json()
         if not isinstance(data, dict):

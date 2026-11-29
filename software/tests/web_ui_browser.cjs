@@ -14,7 +14,8 @@ const stageModule = `export function mountStage(slot) {
     const frame = document.createElement('div');
     frame.style.cssText = 'width:100%;height:100%;display:grid;place-items:center';
     slot.append(frame);
-    return { update(state) { frame.dataset.character = state.character_id; frame.textContent = state.character_id; },
+    return { update(state) { frame.dataset.character = state.stage_character; frame.textContent = state.stage_character; },
+        deskAction(action) { frame.dataset.action = action; return true; },
         pause() {}, destroy() { frame.remove(); } };
 }`;
 const toolModule = `function mount(slot, context) {
@@ -22,12 +23,36 @@ const toolModule = `function mount(slot, context) {
         close() { slot.replaceChildren(); }, destroy() { this.close(); } };
 } export {mount as mountStudy, mount as mountTools};`;
 
+const dockTools = ["study", "keypad", "games", "timer", "sensors"];
+const dockActions = ["tree-mode", "tree-event", "snow-globe", "rebuild"];
+const toolTargets = {timer: "focus", keypad: "piano"};
+
+async function checkInitialDock(page) {
+    assert.equal(await page.locator("#tools-panel").isVisible(), false);
+    assert.deepEqual(await page.locator(".scene").boundingBox(), {x: 0, y: 0, width: 1280, height: 800});
+    assert.deepEqual(await page.locator("#character-stage").boundingBox(), {x: 0, y: 0, width: 1280, height: 800});
+    for (const [attribute, items] of [["data-dock-tool", dockTools], ["data-dock-action", dockActions]]) {
+        for (const name of items) {
+            const button = page.locator(`[${attribute}='${name}']`);
+            assert.ok((await button.textContent()).trim());
+            assert.ok(await button.evaluate((node) => {
+                const own = node.getBoundingClientRect();
+                const clip = node.parentElement.getBoundingClientRect();
+                return own.width > 0 && own.height >= 44 && own.left >= clip.left - 1 && own.right <= clip.right + 1;
+            }), `${name} fits in the dock at first paint`);
+        }
+    }
+    for (const name of [...dockTools, "calculator", "drawing", "music", "lighting"]) {
+        assert.equal(await page.locator(`[data-tool='${name}']`).count(), 1);
+    }
+}
+
 async function check(browser) {
     const context = await browser.newContext({viewport: {width: 1280, height: 800}, hasTouch: true});
     const page = await context.newPage();
     const pageErrors = [];
     page.on("pageerror", (error) => pageErrors.push(error.message));
-    const state = {session_id: "fixture", generation: 1, character_id: "chiikawa", theme: "attic",
+    const state = {session_id: "fixture", generation: 1, character_id: "chiikawa", stage_character: "chiikawa", theme: "auto", local_period: "morning",
         animation: true, activity: "idle", actionId: 0, inputEpoch: 0};
     const histories = {chiikawa: [], hachiware: [], usagi: []};
     const chats = [], cancels = [], waiters = new Map();
@@ -42,17 +67,14 @@ async function check(browser) {
             return route.fulfill({contentType: endpoint.endsWith(".css") ? "text/css" : "text/javascript", body});
         }
         if (endpoint === "/static/characters/stage.mjs") return route.fulfill({contentType: "text/javascript", body: stageModule});
-        if (endpoint === "/static/characters/exhibit.mjs") return route.fulfill({contentType: "text/javascript", body:
-            `export function mountDeskExhibit(slot) {
-                slot.textContent = '전시 화면'; return {destroy() { slot.replaceChildren(); }};
-            }`});
         if (["/static/study/study.mjs", "/static/tools/tools.mjs"].includes(endpoint)) {
             return route.fulfill({contentType: "text/javascript", body: toolModule});
         }
         if (endpoint === "/api/state") {
             if (route.request().method() === "POST") {
                 const changes = route.request().postDataJSON();
-                if (changes.character_id && state.character_id !== changes.character_id) {
+                if (changes.stage_character in histories) changes.character_id = changes.stage_character;
+                if (changes.stage_character && state.stage_character !== changes.stage_character) {
                     state.generation++;
                     state.activity = "idle";
                 }
@@ -112,10 +134,56 @@ async function check(browser) {
     try {
         await page.goto(base);
         await page.locator("#character-stage [data-character='chiikawa']").waitFor();
+        await checkInitialDock(page);
+        assert.equal(await page.locator("#theme-choice").inputValue(), "auto");
+        assert.equal(await page.locator("#desk").getAttribute("data-theme"), "morning");
+        for (const name of dockTools) {
+            await page.locator(`[data-dock-tool='${name}']`).tap();
+            await page.getByText(`${toolTargets[name] || name}:chiikawa`, {exact: true}).waitFor();
+            await page.locator("#collapse-tools").tap();
+        }
+        for (const [action, theme] of [["tree-mode", "evergreen"], ["snow-globe", "tree"]]) {
+            const button = page.locator(`[data-dock-action='${action}']`);
+            await button.tap();
+            await page.locator(`[data-dock-action='${action}'][aria-pressed='true']`).waitFor();
+            assert.equal(await page.locator("#theme-choice").inputValue(), theme);
+        }
+        for (const action of ["tree-event", "rebuild"]) {
+            await page.locator(`[data-dock-action='${action}']`).tap();
+            await stage.locator(`[data-action='${action}']`).waitFor();
+        }
+        await page.locator("#open-tools").tap();
+        await page.getByRole("heading", {name: "공부 비서"}).waitFor();
+        await page.locator("[data-stage-action='tree-stop']").tap();
+        await stage.locator("[data-action='tree-stop']").waitFor();
+        assert.equal(await page.locator("#tools-panel").isVisible(), false);
+        const dispatchAdvice = () => page.evaluate(() => window.dispatchEvent(new CustomEvent("pocket-pi:light-advice", {
+            detail: {message: "주변이 어두워요. 조명을 확인해 주세요."},
+        })));
+        const advice = page.locator("#light-advice");
+        await dispatchAdvice();
+        await advice.waitFor();
+        assert.equal(await advice.locator("[aria-live]").getAttribute("aria-live"), "polite");
+        await advice.getByRole("button", {name: "닫기"}).tap();
+        await advice.waitFor({state: "hidden"});
+        await dispatchAdvice();
+        await advice.getByRole("button", {name: "조명 조절"}).tap();
+        await page.getByText("lighting:chiikawa", {exact: true}).waitFor();
+        await advice.waitFor({state: "hidden"});
+        await page.locator("#collapse-tools").tap();
+        await page.locator("#character-choice").selectOption("robot");
+        await stage.locator("[data-character='robot']").waitFor();
         await page.locator("#open-chat").tap();
         await chat.waitFor();
+        assert.equal(await page.locator("#chat-title").textContent(), "대화 · 치이카와");
+        await dispatchAdvice();
+        assert.equal(await advice.isVisible(), false);
+        assert.equal(await page.locator("#theme-choice").inputValue(), "tree");
+        await page.locator("#character-choice").selectOption("chiikawa");
+        await stage.locator("[data-character='chiikawa']").waitFor();
         const [desktopStage, desktopPanel] = await Promise.all([stage.boundingBox(), chat.boundingBox()]);
-        assert.ok(desktopStage.width > desktopPanel.width && desktopStage.x + desktopStage.width < desktopPanel.x);
+        assert.ok(desktopStage.width > desktopPanel.width && desktopStage.x + desktopStage.width <= desktopPanel.x + 1);
+        assert.deepEqual(await page.locator(".scene").boundingBox(), {x: 0, y: 0, width: 1280, height: 800});
         assert.equal(await page.locator("dialog").count(), 0);
         const reaction = page.locator("#character-reaction");
         state.reaction = "<b>센서 반응</b>";
@@ -200,18 +268,13 @@ async function check(browser) {
 
         await page.locator("#open-tools").tap();
         await page.locator("[data-tool='keypad']").tap();
-        await page.getByText("keypad:chiikawa", {exact: true}).waitFor();
+        await page.getByText("piano:chiikawa", {exact: true}).waitFor();
         await page.evaluate(() => window.dispatchEvent(new CustomEvent("pocket-pi:open-study")));
         await page.getByText("study:chiikawa", {exact: true}).waitFor();
         assert.equal(await chat.isVisible(), false);
         assert.equal(await stage.isVisible(), true);
-        await page.locator("#back-tools").tap();
-        await page.locator("[data-tool='exhibit']").tap();
-        await page.getByText("전시 화면", {exact: true}).waitFor();
-        assert.equal(await stage.isVisible(), true);
         await page.locator("#open-chat").tap();
         assert.equal(await page.getByText("study:chiikawa", {exact: true}).count(), 0);
-        assert.equal(await page.getByText("전시 화면", {exact: true}).count(), 0);
 
         for (const [width, height] of [[1024, 600], [390, 720], [390, 254], [640, 300], [320, 210]]) {
             await page.setViewportSize({width, height});
@@ -238,7 +301,7 @@ async function check(browser) {
         await waitForStatus(synthesisWarning);
         assert.equal(await page.locator("#chat-turns").getByText("합성 없이 보이는 답변", {exact: true}).count(), 1);
         assert.deepEqual(pageErrors, []);
-        console.log("PASS web shell Chromium fixture: 3 characters, chat, voice, IME, stale reply, tools, 6 viewports");
+        console.log("PASS web shell Chromium fixture: full-bleed dock, common themes, light advice, stage actions, chat, voice, IME, 6 viewports");
     } finally {
         for (const resolve of waiters.values()) resolve({reply: "테스트 종료"});
         await context.close();
@@ -258,6 +321,16 @@ async function checkCandidate(browser) {
         await page.goto(candidate);
         const chat = page.locator("#chat-panel");
         const stage = page.locator("#character-stage .pocket-character-stage");
+        await checkInitialDock(page);
+        await page.locator("#character-stage [data-stage-status='ready']").waitFor();
+        await capture("desktop-home-1280x800");
+        await page.locator("#character-choice").selectOption("chiikawa");
+        const readyPocket = "#character-stage [data-stage-status='ready'] iframe[data-character='chiikawa']";
+        const startingFrame = await page.locator(readyPocket).elementHandle();
+        await page.locator("[data-dock-action='rebuild']").tap();
+        await page.waitForFunction((previous) => !previous.isConnected, startingFrame);
+        await page.locator(readyPocket).waitFor();
+        await startingFrame.dispose();
         await page.locator("#open-chat").tap();
         for (const character of ["chiikawa", "hachiware", "usagi"]) {
             await page.locator("#character-choice").selectOption(character);
@@ -267,7 +340,7 @@ async function checkCandidate(browser) {
             const canvas = iframe.contentFrame().locator("#reference-art");
             await canvas.waitFor();
             const [art, panel] = await Promise.all([iframe.boundingBox(), chat.boundingBox()]);
-            assert.ok(art.width > panel.width && art.x + art.width < panel.x);
+            assert.ok(art.width > panel.width && art.x + art.width <= panel.x + 1);
             if (character === "usagi") {
                 const [touch] = await Promise.all([
                     page.waitForResponse((res) => new URL(res.url()).pathname === "/api/characters/event"), canvas.tap(),
@@ -283,25 +356,59 @@ async function checkCandidate(browser) {
             await page.locator("#chat-turns [data-role='assistant']").waitFor();
             await capture(`chat-${character}-1280x800`);
         }
-        await page.locator("#open-tools").tap();
-        await page.locator("[data-tool='study']").tap();
+        await page.locator("[data-dock-tool='study']").tap();
         await page.locator("#study-slot textarea").first().waitFor();
         assert.ok(await stage.isVisible());
         await capture("study-usagi-1280x800");
-        await page.locator("#back-tools").tap();
-        await page.locator("[data-tool='keypad']").tap();
+        await page.locator("#collapse-tools").tap();
+        await page.locator("[data-dock-tool='keypad']").tap();
         await page.locator("#tools-slot [data-view='keypad']").waitFor();
         await page.locator("#tools-slot [data-stage-status='ready'] iframe[data-character='usagi']").waitFor();
         assert.ok(await stage.isVisible());
         await capture("keypad-usagi-1280x800");
-        await page.locator("#back-tools").tap();
-        await page.locator("[data-tool='exhibit']").tap();
-        const exhibit = page.locator("#exhibit-slot iframe");
-        await exhibit.contentFrame().locator("#surface").waitFor();
-        assert.equal(await page.locator("#character-choice").inputValue(), "usagi");
-        await capture("exhibit-usagi-1280x800");
+        await page.locator("#collapse-tools").tap();
+        for (const [name, view] of [["games", "keypad"], ["keypad", "keypad"], ["timer", "timer"], ["sensors", "sensors"]]) {
+            await page.locator(`[data-dock-tool='${name}']`).tap();
+            await page.locator(`#tools-slot [data-view='${view}']`).waitFor();
+            if (name === "games") await page.locator("#tools-slot button[data-mode='mole'][aria-pressed='true']").waitFor();
+            if (name === "keypad") await page.locator("#tools-slot button[data-mode='piano'][aria-pressed='true']").waitFor();
+            if (name === "timer") await page.locator("#tools-slot [data-focus-start]").waitFor();
+            await page.locator("#collapse-tools").tap();
+        }
+        await page.evaluate(() => window.dispatchEvent(new CustomEvent("pocket-pi:light-advice", {
+            detail: {message: "주변이 어두워요. 조명을 확인해 주세요."},
+        })));
+        await page.locator("#light-advice-adjust").tap();
+        await page.locator("#tools-slot details[data-calibration][open]").waitFor();
+        await page.locator("#collapse-tools").tap();
+        const [treeEvent] = await Promise.all([
+            page.waitForResponse(response => new URL(response.url()).pathname === "/api/devices/music"),
+            page.locator("[data-dock-action='tree-event']").tap(),
+        ]);
+        assert.ok(treeEvent.ok());
+        await page.locator("#open-tools").tap();
+        const [treeStop] = await Promise.all([
+            page.waitForResponse(response => new URL(response.url()).pathname === "/api/devices/stop"),
+            page.locator("[data-stage-action='tree-stop']").tap(),
+        ]);
+        assert.ok(treeStop.ok());
+        await page.locator("[data-dock-action='tree-mode']").tap();
+        await page.locator("[data-dock-action='tree-mode'][aria-pressed='true']").waitFor();
+        assert.equal(await page.locator("#theme-choice").inputValue(), "evergreen");
+        await page.locator("[data-dock-action='snow-globe']").tap();
+        await page.locator("[data-dock-action='snow-globe'][aria-pressed='true']").waitFor();
+        assert.equal(await page.locator("#theme-choice").inputValue(), "tree");
+        await page.locator("#character-choice").selectOption("robot");
+        await page.locator("#character-stage iframe[data-character='robot']").waitFor();
+        await page.locator("#character-stage [data-stage-status='ready']").waitFor();
+        assert.equal(await page.locator("#theme-choice").inputValue(), "tree");
         await page.locator("#open-chat").tap();
-        assert.equal(await exhibit.count(), 0);
+        assert.equal(await page.locator("#chat-title").textContent(), "대화 · 우사기");
+        await capture("chat-robot-1280x800");
+        await page.locator("#character-choice").selectOption("usagi");
+        await page.locator("#theme-choice").selectOption("auto");
+        await stage.locator("iframe[data-character='usagi']").waitFor();
+        await page.locator("#character-stage [data-stage-status='ready']").waitFor();
         for (const [width, height] of [[390, 720], [390, 254]]) {
             await page.setViewportSize({width, height});
             await page.waitForFunction((target) => document.getElementById("desk").getBoundingClientRect().height === target, height);
@@ -310,7 +417,7 @@ async function checkCandidate(browser) {
             await capture(`chat-usagi-${width}x${height}`);
         }
         assert.deepEqual(errors, []);
-        console.log("PASS real candidate Chromium: 3 original stages and local greeting, touch, study, keypad, exhibit, portrait/short layout");
+        console.log("PASS real candidate Chromium: full-bleed home, dock tools, shared background and main stage, local chat, touch, portrait/short layout");
     } finally {
         await context.close();
     }

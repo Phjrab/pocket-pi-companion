@@ -6,17 +6,27 @@ const stageSlot = element("character-stage");
 const stageNotice = element("stage-notice");
 const stageReaction = element("character-reaction");
 const toolsList = element("tools-list");
+const shortcuts = element("dock-shortcuts");
 const toolNotice = element("tool-notice");
-const slots = {study: element("study-slot"), tools: element("tools-slot"), exhibit: element("exhibit-slot")};
+const slots = {study: element("study-slot"), tools: element("tools-slot")};
 const chatPanel = element("chat-panel"), toolsPanel = element("tools-panel");
 const chatButton = element("open-chat"), toolsButton = element("open-tools");
+const chatTitle = element("chat-title");
+const dockChatTarget = element("dock-chat-target");
 const toolsTitle = element("tools-title"), backButton = element("back-tools");
+const menuTitle = toolsTitle.textContent;
 const characterChoice = element("character-choice"), themeChoice = element("theme-choice");
 const animationChoice = element("animation-choice"), deskError = element("desk-error");
+const lightAdvice = element("light-advice"), lightMessage = element("light-advice-message");
 const settings = [characterChoice, themeChoice, animationChoice];
 const characterNames = Object.fromEntries(Array.from(characterChoice.options, ({value, textContent}) => [value, textContent]));
+const pocketCharacters = new Set(Array.from(element("pocket-characters").children, ({value}) => value));
+const backdropImages = new Set(["attic", "christmas", "garden", "seaside"]);
+const actionThemes = {"tree-mode": "evergreen", "snow-globe": "tree"};
+const themeButtons = Array.from(desk.querySelectorAll("[aria-pressed][data-stage-action], [aria-pressed][data-dock-action]"));
 const toolNames = new Map(Array.from(toolsList.querySelectorAll("[data-tool]"),
     (button) => [button.dataset.tool, button.textContent]));
+const toolTargets = {timer: "focus", keypad: "piano"};
 const activityLabels = {
     idle: "대기 중", listening: "듣는 중", transcribing: "음성을 글로 옮기는 중", thinking: "생각 중",
     speaking: "말하는 중", sleep: "쉬는 중", sleeping: "쉬는 중", touch: "반응 중", error: "연결 확인",
@@ -62,12 +72,20 @@ function showError(message) {
     deskError.hidden = !message;
 }
 
+function syncLightAdvice() {
+    lightAdvice.hidden = panel !== "none" || !lightMessage.textContent;
+}
+
 function syncSettings() {
     for (const control of settings) control.disabled = !online || Boolean(stateWrite);
     if (!state) return;
-    characterChoice.value = state.character_id;
+    characterChoice.value = state.stage_character || state.character_id;
     themeChoice.value = state.theme;
     animationChoice.setAttribute("aria-pressed", String(state.animation));
+    for (const button of themeButtons) {
+        const action = button.dataset.stageAction || button.dataset.dockAction;
+        button.setAttribute("aria-pressed", String(state.theme === actionThemes[action]));
+    }
 }
 
 function applyState(next) {
@@ -76,7 +94,21 @@ function applyState(next) {
     online = true;
     syncSettings();
     const name = element("character-name"), activity = element("character-activity");
-    if (previous?.character_id !== next.character_id) name.textContent = characterNames[next.character_id] || "캐릭터";
+    const stageCharacter = next.stage_character || next.character_id;
+    if ((previous?.stage_character || previous?.character_id) !== stageCharacter) {
+        name.textContent = characterNames[stageCharacter] || "캐릭터";
+    }
+    const chatTarget = stageCharacter === next.character_id ? "" : ` · ${characterNames[next.character_id] || "캐릭터"}`;
+    const chatName = `대화${chatTarget}`;
+    if (chatTitle.textContent !== chatName) chatTitle.textContent = chatName;
+    if (dockChatTarget.textContent !== chatTarget) dockChatTarget.textContent = chatTarget;
+    dockChatTarget.hidden = !chatTarget;
+    if (previous?.theme !== next.theme || previous?.character_id !== next.character_id || previous?.local_period !== next.local_period) {
+        const backdrop = backdropImages.has(next.theme) && pocketCharacters.has(next.character_id)
+            ? `url('/characters/${next.character_id}/reference-stage/themes/${next.theme}.webp')` : "none";
+        desk.dataset.theme = next.theme === "auto" ? (next.local_period || "day") : next.theme;
+        desk.style.setProperty("--desk-scene-image", backdrop);
+    }
     if (previous?.activity !== next.activity) activity.textContent = activityLabels[next.activity] || "대기 중";
     const reaction = next.activity === "idle" && typeof next.reaction === "string" ? next.reaction.trim() : "";
     if (stageReaction.textContent !== reaction) stageReaction.textContent = reaction;
@@ -129,7 +161,7 @@ function changeSettings(changes) {
 }
 
 function toolType(name) {
-    return name === "study" || name === "exhibit" ? name : "tools";
+    return name === "study" ? name : "tools";
 }
 
 function closeTool() {
@@ -139,7 +171,7 @@ function closeTool() {
     activeTool = null;
     toolNotice.hidden = true;
     toolsList.hidden = false;
-    toolsTitle.textContent = "도구";
+    toolsTitle.textContent = menuTitle;
     backButton.hidden = true;
 }
 
@@ -151,11 +183,12 @@ function showPanel(next, moveFocus = true) {
     desk.dataset.panel = next;
     chatPanel.hidden = next !== "chat";
     toolsPanel.hidden = next !== "tools";
+    syncLightAdvice();
     chatButton.setAttribute("aria-expanded", String(next === "chat"));
     toolsButton.setAttribute("aria-expanded", String(next === "tools"));
     chat.show(next === "chat");
     if (!moveFocus) return;
-    const focus = next === "chat" ? element("chat-title") : next === "tools" ? toolsTitle :
+    const focus = next === "chat" ? chatTitle : next === "tools" ? toolsTitle :
         previous === "chat" ? chatButton : toolsButton;
     if (focus.getClientRects().length) focus.focus({preventScroll: true});
 }
@@ -164,21 +197,11 @@ function loadTool(type) {
     if (modules[type]) return modules[type].ready;
     const entry = {};
     modules[type] = entry;
-    const source = {
-        study: () => import("../study/study.mjs"),
-        tools: () => import("../tools/tools.mjs"),
-        exhibit: () => import("../characters/exhibit.mjs"),
-    }[type]();
+    const source = type === "study" ? import("../study/study.mjs") : import("../tools/tools.mjs");
     entry.ready = source.then((module) => {
         if (ended) return null;
-        if (type === "exhibit") {
-            let exhibit;
-            const close = () => { exhibit?.destroy(); exhibit = null; };
-            entry.instance = {open() { exhibit = module.mountDeskExhibit(slots.exhibit); }, close, destroy: close};
-        } else {
-            const mount = type === "study" ? module.mountStudy : module.mountTools;
-            entry.instance = mount(slots[type], context);
-        }
+        const mount = type === "study" ? module.mountStudy : module.mountTools;
+        entry.instance = mount(slots[type], context);
         return entry.instance;
     }).catch(() => {
         delete modules[type];
@@ -209,7 +232,7 @@ async function openTool(name) {
     if (!tool) { reportTool("도구를 열지 못했습니다."); return; }
     slots[type].hidden = false;
     try {
-        await tool.open(name);
+        await tool.open(toolTargets[name] || name);
         if (version === toolVersion) reportTool("");
     } catch {
         if (version === toolVersion) reportTool("도구를 열지 못했습니다.");
@@ -231,24 +254,63 @@ function pauseStage() {
 
 function startStage() {
     if (!mountStage || stage || ended || suspended) return;
-    stage = mountStage(stageSlot);
+    stage = mountStage(stageSlot, {interactive: true, context});
     if (state) stage.update(state);
     pauseStage();
 }
 
-characterChoice.addEventListener("change", () => changeSettings({character_id: characterChoice.value}));
+async function runStageAction(action) {
+    if (panel === "tools") showPanel("none");
+    if (Object.hasOwn(actionThemes, action)) {
+        changeSettings({theme: actionThemes[action]});
+        return;
+    }
+    try {
+        if (!stage?.deskAction || await stage.deskAction(action) === false) throw new Error("Stage unavailable");
+        showError("");
+    } catch {
+        showError("무대에서 이 동작을 실행하지 못했습니다.");
+    }
+}
+
+characterChoice.addEventListener("change", () => {
+    const id = characterChoice.value;
+    const field = state?.stage_character === undefined && pocketCharacters.has(id) ? "character_id" : "stage_character";
+    changeSettings({[field]: id});
+});
 themeChoice.addEventListener("change", () => changeSettings({theme: themeChoice.value}));
 animationChoice.addEventListener("click", () => changeSettings({animation: !state.animation}));
 chatButton.addEventListener("click", () => showPanel(panel === "chat" ? "none" : "chat"));
 toolsButton.addEventListener("click", () => showPanel(panel === "tools" ? "none" : "tools"));
 element("collapse-chat").addEventListener("click", () => showPanel("none"));
 element("collapse-tools").addEventListener("click", () => showPanel("none"));
+element("light-advice-adjust").addEventListener("click", () => {
+    lightMessage.textContent = "";
+    void openTool("lighting");
+});
+element("light-advice-dismiss").addEventListener("click", () => {
+    lightMessage.textContent = "";
+    syncLightAdvice();
+    toolsButton.focus({preventScroll: true});
+});
 backButton.addEventListener("click", () => { closeTool(); toolsTitle.focus({preventScroll: true}); });
 toolsList.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-tool]");
-    if (button) void openTool(button.dataset.tool);
+    const button = event.target.closest("button");
+    if (button?.dataset.tool) void openTool(button.dataset.tool);
+    if (button?.dataset.stageAction) void runStageAction(button.dataset.stageAction);
+});
+shortcuts.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (button?.dataset.dockTool) void openTool(button.dataset.dockTool);
+    if (button?.dataset.dockAction) void runStageAction(button.dataset.dockAction);
 });
 window.addEventListener("pocket-pi:open-study", () => { if (!suspended) void openTool("study"); });
+window.addEventListener("pocket-pi:light-advice", (event) => {
+    const message = event.detail?.message;
+    if (typeof message !== "string" || !message.trim()) return;
+    lightMessage.textContent = message.trim().slice(0, 160);
+    syncLightAdvice();
+});
 window.addEventListener("resize", resize);
 window.visualViewport?.addEventListener("resize", resize);
 document.addEventListener("visibilitychange", () => {

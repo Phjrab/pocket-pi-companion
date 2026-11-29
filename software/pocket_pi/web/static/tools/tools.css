@@ -1,4 +1,10 @@
 .pocket-tools {
+    --tool-panel: var(--surface, var(--panel, #151e19));
+    --tool-line: var(--line, var(--border, #33443b));
+    --tool-ink: var(--ink, var(--text, #e6eee7));
+    --tool-muted: var(--muted, #a3b5a8);
+    --tool-accent: var(--accent, var(--green, #b9ee87));
+    --tool-clock: var(--mono, "Cascadia Mono", Consolas, monospace);
     display: grid;
     min-inline-size: 0;
     gap: 10px;
@@ -20,26 +26,40 @@
     gap: 8px;
 }
 
-.pocket-tools label { color: var(--muted, inherit); }
+.pocket-tools label { color: var(--tool-muted); }
 .pocket-tools input,
 .pocket-tools select {
     min-block-size: 44px;
     min-inline-size: 0;
     max-inline-size: 100%;
-    border: 1px solid var(--line, currentColor);
+    border: 1px solid var(--tool-line);
     border-radius: 8px;
-    background: var(--surface, transparent);
-    color: var(--ink, inherit);
+    background: var(--tool-panel);
+    color: var(--tool-ink);
     padding: 6px 9px;
     font: inherit;
 }
 
 .pocket-tools input[type=number] { inline-size: 5rem; }
-.pocket-tools [data-time] {
+.pocket-tools [data-time], .pocket-tools [data-focus-time] {
     font-size: clamp(2rem, 7vw, 3rem);
     line-height: 1.2;
+    font-family: var(--tool-clock);
     font-variant-numeric: tabular-nums;
 }
+
+.tool-timing, .tool-calibration {
+    padding: 10px;
+    border: 1px solid var(--tool-line);
+    border-radius: 10px;
+    background: var(--tool-panel);
+}
+
+div.tool-timing { display: grid; gap: 10px; }
+.pocket-tools summary { cursor: pointer; color: var(--tool-ink); }
+.tool-timing[open] > :not(summary), .tool-calibration[open] > :not(summary) { margin-block-start: 8px; }
+.tool-calibration > label { display: grid; grid-template-columns: 3em 1fr minmax(4em, auto); align-items: center; gap: 8px; }
+.tool-calibration input[type=range] { width: 100%; accent-color: var(--tool-accent); }
 
 .pocket-tools [data-answer] { overflow-wrap: anywhere; }
 .pocket-tools [data-question] { font-size: 1.15rem; }
@@ -72,8 +92,8 @@
 .pocket-tools [data-target],
 .pocket-tools [data-hit],
 .pocket-tools button[data-mode][aria-pressed=true] {
-    background: var(--accent, #e3ecbd);
-    border-color: var(--accent, #e3ecbd);
+    background: var(--tool-accent);
+    border-color: var(--tool-accent);
     color: var(--accent-ink, #1e281c);
 }
 

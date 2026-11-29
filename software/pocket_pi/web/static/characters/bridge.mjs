@@ -65,6 +65,7 @@ export function createReferenceBridge(canvas, {character, onState, onClose}) {
                 if (state?.mood !== next.mood || state?.active !== next.active ||
                     state?.animation !== next.animation || state?.actionId !== next.actionId) resetTiming();
                 state = next;
+                document.documentElement.toggleAttribute("data-composite", next.composite === true);
                 await onState(state);
                 if (signal.aborted) return;
                 if (!diagnostics.ready) {
