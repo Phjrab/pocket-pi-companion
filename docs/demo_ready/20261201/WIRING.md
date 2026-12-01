@@ -1,6 +1,6 @@
 # Pocket Pi 시연 배선과 센서
 
-2026-12-01 KST. 아래 배선은 [통합 실행 문서](../../desk_mate_integration/RUNBOOK.md)의 브레드보드 프로필 예시를 [프로필 코드](../../../software/pocket_pi/web/hardware/profile.py)로 해석한 결과다. 이번에 Raspberry Pi에 접속할 수 없어 실행 중인 JSON, OS 핀 점유, 실물 배선 사진 및 전압은 대조하지 못했다.
+2026-12-01 KST. 아래 배선은 [통합 실행 문서](../../desk_mate_integration/RUNBOOK.md)의 브레드보드 프로필 예시를 [프로필 코드](../../../software/pocket_pi/web/hardware/profile.py)로 해석한 결과다. 표는 초기 Y축 전용 프로필 기준이다. 같은 날 Pi 5에 접속해 실행 프로필에서 CH2를 VRx로 활성화하고 두 축의 움직임을 확인했다. 현재 프로필에서 CH3–CH7은 미배정이다. [Pi 5 실측과 현재 배선](PI5_LIVE.md)
 
 ## 문서상 기준 프로필
 

@@ -2,6 +2,8 @@
 
 이 절차는 Raspberry Pi OS의 비공개 통합 checkout 루트에서 실행한다. 화면은 같은 Pi의 Chromium에서 연다. 설치 및 기존 배포 경로는 [웹 통합 실행 기록](../../desk_mate_integration/RUNBOOK.md)과 [음성 배포 기록](../../software_refresh/VOICE_ON_PI.md)을 따른다.
 
+현재 실물 Pi에서 실행 중인 서비스의 재시작, 재부팅 후 수동 실행과 기존 서비스 복구는 [Pi 5 현장 실행 기록](PI5_LIVE.md)을 따른다.
+
 ## 준비와 시작
 
 ```sh
