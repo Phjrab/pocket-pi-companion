@@ -1,0 +1,10 @@
+{
+  "adc": {"light_channel": 0, "x_channel": null, "y_channel": 1},
+  "question_button": true,
+  "joystick_button": true,
+  "dht11": true,
+  "keypad": true,
+  "led": true,
+  "buzzer": {"pins": [12, 13, 19]},
+  "oled": true
+}

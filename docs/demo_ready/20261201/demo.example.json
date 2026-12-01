@@ -1,0 +1,13 @@
+{
+  "port": 8802,
+  "originals_root": "~/pocket-pi-stage-20261125/three-original",
+  "profile": "~/.local/share/pocket-pi-voice/voice.json",
+  "settings": null,
+  "devices": "live",
+  "device_profile": "./device-profile.json",
+  "camera_device": "/dev/video0",
+  "llama": {
+    "executable": "~/pocket-pi-validation-20261114/local-ai/llama-b12375/llama-server",
+    "model_file": "~/pocket-pi-validation-20261114/local-ai/Qwen3-1.7B-Q4_K_M.gguf"
+  }
+}
