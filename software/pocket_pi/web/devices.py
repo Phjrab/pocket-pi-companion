@@ -11,9 +11,10 @@ from flask import jsonify, request
 from ..persona_speech import Expression, choose_expression
 from .hardware.input import Inputs, LogReplay, validate_sample
 from .hardware.keypad import KEYPAD_FACE, MODES, VOICES, KeypadConsole, piano_notes
-from .hardware.light_advice import LightAdvice
+from .hardware.light_advice import LightAdvice, calibrated_percent
 from .hardware.live import LiveDevices
 from .hardware.music import PRESETS, TREE_STAR_BEAT, parse_melody, tree_star_notes
+from .hardware.observations import hardware_observations
 from .hardware.oled_art import prepare_geometry, preset_drawing, render_oled_drawing
 from .hardware.outputs import Outputs
 from .hardware.profile import DEFAULTS, load_profile
@@ -63,6 +64,7 @@ class DeviceService:
         self.lease_client = None
         self.lease_until = 0
         self.lease_floor = 0
+        self.context_epoch = 0
         self.consoles = {}
         self.stopped_music = {}
         self.tree_playback = None
@@ -119,6 +121,7 @@ class DeviceService:
             if self.lease == key:
                 self.lease = None
                 self.outputs.mole = None
+                self.inputs.rearm_joystick(not_before=self.clock())
                 self.inputs.release("keypad")
                 self.inputs.release("question_button")
             self.reactions.pop(key, None)
@@ -184,15 +187,17 @@ class DeviceService:
         self.sample_seq += 1
         meta = dict(session_id=self.sample_session, seq=self.sample_seq,
                     t_ms=max(0, round((captured - self.started) * 1000)))
-        result = self.inputs.add(device, kind, data, now, source=source, captured=captured, metadata=meta)
-        return result
+        if (device == kind == "light_relative" and source == "hardware"
+                and self.light_calibration and "raw" in data):
+            meta["calibrated_percent"] = calibrated_percent(data["raw"], **self.light_calibration)
+        return self.inputs.add(device, kind, data, now, source=source, captured=captured, metadata=meta)
 
     def _owner(self, now):
         return self.lease if now < self.lease_until else None
 
-    def _emit(self, owner, kind, value=None):
+    def _emit(self, owner, kind, value=None, **fields):
         self.event_id += 1
-        self.events.append((owner, {"seq": self.event_id, "type": kind, "value": value}))
+        self.events.append((owner, {"seq": self.event_id, "type": kind, "value": value, **fields}))
 
     def _react(self, owner, actions, now):
         if owner is None:
@@ -212,12 +217,11 @@ class DeviceService:
                 self.desk.when_current(*owner, deliver)
                 continue
             sid, generation = owner
-            if kind in ("next", "previous"):
-                if (navigate := getattr(self.desk, "navigate", None)):
-                    navigate(sid, generation, 1 if kind == "next" else -1)
-                else:
-                    with self.lock:
-                        self._emit(owner, "character-step", 1 if kind == "next" else -1)
+            if kind == "joystick":
+                with self.lock:
+                    if self._owner(self.clock()) == owner and self.inputs.joystick_current(value):
+                        self._emit(owner, kind, value, session_id=sid, generation=generation,
+                                   context_epoch=self.context_epoch)
                 continue
             if ((kind == "tilt" and abs(value) <= 25)
                     or (kind == "light" and value >= 10)
@@ -270,17 +274,10 @@ class DeviceService:
             self.desk.when_current(*owner, clear)
 
     def observations(self):
-        # Pocket dialogue accepts only fresh, specifically identified hardware tuples.
-        readings = {}
         if self.mode != "live" or self.stop.is_set():
-            return readings
+            return {}
         with self.lock:
-            current = self.inputs.snapshot(self.clock())
-            for device, label, key in (("bh1750", "light", "lux"), ("adxl345", "tilt", "degrees")):
-                record = current.get(device, {})
-                if record.get("state") == "ready" and record.get("source") == "hardware":
-                    readings[label] = (device, record["data"][key], record["sample_at"])
-        return readings
+            return hardware_observations(self.inputs.snapshot(self.clock()), self.light_calibration)
 
     def _console(self, owner):
         if owner not in self.consoles:
@@ -292,7 +289,7 @@ class DeviceService:
             return None
         return lambda frames, mono: self.outputs.enqueue(owner, "piano", frames, mono)
 
-    def status(self, owner, since, client):
+    def status(self, owner, since, client, context_epoch=0):
         with self.lock:
             now = self.clock()
             active = self._owner(now)
@@ -300,12 +297,21 @@ class DeviceService:
                     and (active is None or (active == owner and self.lease_client in (None, client)))):
                 if active is None:
                     self.lease_floor = self.event_id
-                self.lease, self.lease_until = owner, now + LEASE_SECONDS
-                self.lease_client = client
-            owns_input = bool(client and self._owner(now) == owner and self.lease_client == client)
+                new_client = active is None or self.lease_client is None
+                if new_client or context_epoch > self.context_epoch:
+                    self.inputs.rearm_joystick(not_before=now)
+                if new_client or context_epoch >= self.context_epoch:
+                    self.context_epoch = context_epoch
+                    self.lease, self.lease_until = owner, now + LEASE_SECONDS
+                    self.lease_client = client
+            owns_input = bool(client and self._owner(now) == owner and self.lease_client == client
+                              and context_epoch == self.context_epoch)
             reading = self.inputs.snapshot(now)
             events = [event for key, event in self.events if key == owner and owns_input
-                      and event["seq"] > max(since, self.lease_floor)]
+                      and event["seq"] > max(since, self.lease_floor)
+                      and (event["type"] != "joystick" or (
+                          event["context_epoch"] == context_epoch == self.context_epoch
+                          and self.inputs.joystick_current(event["value"])))]
             if self.light_calibration:
                 self.light_advice.observe(reading.get("light_relative", {}), now, **self.light_calibration)
                 if owns_input and (message := self.light_advice.take(now)):
@@ -333,10 +339,14 @@ class DeviceService:
                 if device not in self.inputs.states and len(self.inputs.states) >= 64:
                     raise ValueError("Too many simulated devices")
                 now = self.clock()
-                if self._owner(now) in (None, owner):
-                    if self._owner(now) is None:
-                        self.lease_floor = self.event_id
-                        self.lease_client = None
+                active = self._owner(now)
+                if active is not None and active != owner:
+                    raise PermissionError("다른 세션이 장치 입력을 사용 중이에요.")
+                if active is None:
+                    self.lease_floor = self.event_id
+                    self.lease_client = None
+                    self.context_epoch = 0
+                    self.inputs.rearm_joystick(not_before=now)
                     self.lease, self.lease_until = owner, now + LEASE_SECONDS
                 actions = self._feed(device, kind, sample, now, now, "simulation")
                 target = self._owner(now)
@@ -344,6 +354,15 @@ class DeviceService:
 
     def command(self, owner, path, data):
         with self.lock:
+            if path == "favorite":
+                now = self.clock()
+                if (self._owner(now) != owner or not self.lease_client
+                        or self.lease_client != data.get("client")
+                        or type(data.get("context_epoch")) is not int
+                        or self.context_epoch != data["context_epoch"]):
+                    raise PermissionError("조이스틱 입력 화면이 변경됐어요.")
+                self._show_reaction(owner, None, now)
+                return dict(action="favorite")
             if path == "light-calibration":
                 if self.light_calibration_default is None:
                     raise PermissionError("실제 LDR을 사용할 수 없어요.")
@@ -360,6 +379,7 @@ class DeviceService:
                 if calibration != self.light_calibration:
                     self.light_calibration = calibration
                     self.light_advice.calibration_changed(self.clock())
+                    self.inputs.release("light_relative")
                 return dict(light_calibration=self.light_calibration)
             if path == "keypad":
                 console = self._console(owner)
@@ -459,7 +479,19 @@ def register(app, desk):
         client = request.args.get("client", "")
         if request.args.get("foreground") != "1" or len(client) > 64:
             client = ""
-        return jsonify(service.status(owner(), since if since is not None else service.event_id, client))
+        epoch = request.args.get("context_epoch", "0")
+        if not epoch.isascii() or not epoch.isdecimal() or len(epoch) > 16:
+            return jsonify(error="입력 화면 번호를 확인해 주세요."), 400
+        key = owner()
+        result = None
+
+        def claim():
+            nonlocal result
+            result = service.status(key, since if since is not None else service.event_id, client, int(epoch))
+
+        if not desk.when_current(*key, claim):
+            return jsonify(error="캐릭터가 변경됐어요."), 409
+        return jsonify(result)
 
     @app.post("/api/devices/fake")
     def fake():
@@ -471,14 +503,14 @@ def register(app, desk):
             return jsonify(error="모의 입력의 형식을 확인해 주세요."), 400
         return jsonify(accepted=True)
 
-    @app.post('/api/devices/<any(keypad,drawing,music,stop,led,"light-calibration"):path>')
+    @app.post('/api/devices/<any(keypad,drawing,music,stop,led,favorite,"light-calibration"):path>')
     def command(path):
         data = request.get_json()
         if not isinstance(data, dict):
             return jsonify(error="도구 입력을 확인해 주세요."), 400
         key = owner()
-        if "generation" in data:
-            generation = data.pop("generation")
+        if path == "favorite" or "generation" in data:
+            generation = data.pop("generation", None)
             if type(generation) is not int or generation != key[1]:
                 return jsonify(error="캐릭터가 변경됐어요."), 409
         result = None

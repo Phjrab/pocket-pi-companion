@@ -14,7 +14,6 @@ const labels = {
 };
 const statuses = {ready: "준비됨", stale: "오래된 값", disabled: "꺼짐", unavailable: "연결 안 됨", error: "오류"};
 const modeLabels = {none: "장치 꺼짐", fake: "모의 입력", replay: "기록 재생", live: "실제 장치"};
-const characters = ["chiikawa", "hachiware", "usagi"];
 
 export function mountTools(element, context) {
     const doc = element.ownerDocument;
@@ -150,6 +149,7 @@ export function mountTools(element, context) {
     let consoleState, keyLayout, pending = Promise.resolve(), pendingKeys = 0, playbackId, later;
     let audio, preview = new Set(), musicEnds = 0;
     let deadline = 0, remaining = null, timerHandle;
+    let renderedCountdownPhase = "setup";
     let focusStart = null, focusElapsed = 0, focusHandle;
     let calibration, lightAppearance = null, calibrationFields;
 
@@ -315,7 +315,7 @@ export function mountTools(element, context) {
             calibrationFields = fields;
         }
         by("light-scope").textContent = serviceCalibration
-            ? "LDR 상대 밝기 표시와 어두운 환경 안내에 적용됩니다."
+            ? "LDR 상대 밝기 표시, 조명 안내, 캐릭터의 밝기 반응에 적용됩니다."
             : "이 화면의 LDR 상대 밝기에 적용됩니다.";
         by("light-apply").disabled = !light && !serviceCalibration;
         const adjusted = light && endpoints ? lightPercent(light.data.raw, ...endpoints) : null;
@@ -349,15 +349,6 @@ export function mountTools(element, context) {
         by("clear-draw").disabled = !ready;
     }
 
-    async function characterStep(step, state) {
-        if (!characters.includes(state.character_id) || state.activity !== "idle") return;
-        const index = (characters.indexOf(state.character_id) + step + characters.length) % characters.length;
-        const options = {method: "POST", headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({character_id: characters[index]})};
-        const response = await host.fetch("/api/state", options);
-        if (response.ok) await context.refresh();
-    }
-
     async function poll() {
         if (lifetime.signal.aborted) return;
         const state = context.getState();
@@ -365,7 +356,12 @@ export function mountTools(element, context) {
             const controller = new AbortController();
             pollAbort = controller;
             try {
-                const params = new URLSearchParams({foreground: "1", client});
+                const {foreground, contextEpoch} = context.deviceInputContext();
+                const params = new URLSearchParams({context_epoch: contextEpoch});
+                if (foreground) {
+                    params.set("foreground", "1");
+                    params.set("client", client);
+                }
                 if (cursor !== undefined) params.set("since", cursor);
                 const result = await endpoint(`status?${params}`, {
                     signal: AbortSignal.any([controller.signal, AbortSignal.timeout(2500)]),
@@ -380,17 +376,16 @@ export function mountTools(element, context) {
                 if (latest?.session_id !== state.session_id || latest?.generation !== state.generation) return;
                 device = result;
                 cursor = result.cursor;
-                if (!pendingKeys) renderKeypad(result.keypad, {play: Boolean(result.owns_input)});
+                const ownsInput = result.owns_input && foreground && context.deviceInputContext().foreground;
+                if (!pendingKeys) renderKeypad(result.keypad, {play: Boolean(ownsInput)});
                 if (kinds[active] === "sensors") renderSensors(result);
                 if (active === "drawing") renderDrawingControls(result);
                 if (active === "music" && result.output_feedback) by("music-info").textContent = result.output_feedback;
                 if (active && result.error) error(result.error);
+                if (!ownsInput) return;
                 for (const event of result.events) {
                     if (event.type === "open-study") host.dispatchEvent(new host.CustomEvent("pocket-pi:open-study"));
-                    if (event.type === "character-step") {
-                        await characterStep(event.value, latest);
-                        break;
-                    }
+                    if (event.type === "joystick" && event.context_epoch === contextEpoch) context.onJoystick(event, client);
                     if (event.type === "keypad" && kinds[active] !== "keypad") {
                         host.dispatchEvent(new host.CustomEvent("pocket-pi:open-keypad", {detail: {mode: event.value}}));
                     }
@@ -436,6 +431,36 @@ export function mountTools(element, context) {
         return (Number(min.value) * 60 + Number(sec.value)) * 1000;
     }
 
+    function countdownPhase() {
+        return deadline ? "running" : remaining > 0 ? "paused" : "setup";
+    }
+
+    function showCountdown() {
+        by("countdown").open = true;
+        const control = by("timer-start");
+        control.scrollIntoView({block: "nearest", inline: "nearest"});
+        return control;
+    }
+
+    function joystickCountdown(action) {
+        if (kinds[active] !== "timer") return null;
+        renderTimer();
+        if (action === "activate") {
+            by("timer-start").click();
+            return showCountdown();
+        }
+        if (countdownPhase() !== "setup") return null;
+        const seconds = (timerSetting() ?? 0) / 1000;
+        const adjust = action === "previous" ? 60 : -60;
+        const next = Math.max(0, Math.min(999 * 60 + 59, seconds + adjust));
+        by("minutes").value = Math.floor(next / 60);
+        by("seconds").value = next % 60;
+        remaining = null;
+        by("timer-info").textContent = "";
+        renderTimer();
+        return showCountdown();
+    }
+
     function renderTimer() {
         const now = Date.now();
         if (deadline && now >= deadline) {
@@ -449,6 +474,11 @@ export function mountTools(element, context) {
         by("time").textContent = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
         by("timer-start").textContent = deadline ? "일시정지" : remaining > 0 ? "계속" : "시작";
         by("minutes").disabled = by("seconds").disabled = Boolean(deadline);
+        const phase = countdownPhase();
+        if (phase !== renderedCountdownPhase) {
+            renderedCountdownPhase = phase;
+            if (kinds[active] === "timer") context.onCountdownPhase();
+        }
     }
 
     function renderFocus() {
@@ -674,5 +704,5 @@ export function mountTools(element, context) {
         stylesheet.remove();
     }
     void poll();
-    return {open, close, destroy};
+    return {open, close, destroy, countdownPhase, showCountdown, joystickCountdown};
 }

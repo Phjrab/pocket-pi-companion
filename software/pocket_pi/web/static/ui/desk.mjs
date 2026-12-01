@@ -1,4 +1,5 @@
 import {mountChat} from "./chat.mjs";
+import {actionControls, isEditable, isInView, joystickAction, scrollByStep, stepChoice, stepPanel} from "./joystick.mjs";
 
 const element = (id) => document.getElementById(id);
 const desk = element("desk");
@@ -6,6 +7,7 @@ const stageSlot = element("character-stage");
 const stageNotice = element("stage-notice");
 const stageReaction = element("character-reaction");
 const toolsList = element("tools-list");
+const toolsScroll = element("tools-scroll"), chatHistory = element("chat-history");
 const shortcuts = element("dock-shortcuts");
 const toolNotice = element("tool-notice");
 const slots = {study: element("study-slot"), tools: element("tools-slot")};
@@ -19,6 +21,7 @@ const characterChoice = element("character-choice"), themeChoice = element("them
 const animationChoice = element("animation-choice"), deskError = element("desk-error");
 const lightAdvice = element("light-advice"), lightMessage = element("light-advice-message");
 const settings = [characterChoice, themeChoice, animationChoice];
+const characterOrder = Array.from(characterChoice.options, ({value}) => value);
 const characterNames = Object.fromEntries(Array.from(characterChoice.options, ({value, textContent}) => [value, textContent]));
 const pocketCharacters = new Set(Array.from(element("pocket-characters").children, ({value}) => value));
 const backdropImages = new Set(["attic", "christmas", "garden", "seaside"]);
@@ -44,6 +47,12 @@ let activeTool = null;
 let toolVersion = 0;
 let suspended = false;
 let ended = false;
+let contextEpoch = 0;
+let lastJoystickSeq = -1;
+let joystickSelection = null;
+let composing = null;
+let editing = false;
+let foreground = false;
 const modules = {};
 
 async function request(path, data, options = {}) {
@@ -62,6 +71,17 @@ const context = {
     getState: () => state,
     mountStage: (slot, options) => mountStage?.(slot, options),
     refresh,
+    deviceInputContext() {
+        syncJoystickEnvironment();
+        return {foreground, contextEpoch};
+    },
+    onJoystick: handleJoystick,
+    onCountdownPhase() {
+        if (panel === "tools" && activeTool === "timer") {
+            rearmJoystick();
+            syncJoystickHints();
+        }
+    },
 };
 const chat = mountChat(chatPanel, {
     ...context, getState: () => (online && !stateWrite ? state : null), request, characterNames,
@@ -91,6 +111,7 @@ function syncSettings() {
 function applyState(next) {
     const previous = state;
     state = next;
+    if (previous?.session_id !== next.session_id || previous?.generation !== next.generation) resetJoystickContext();
     online = true;
     syncSettings();
     const name = element("character-name"), activity = element("character-activity");
@@ -114,6 +135,10 @@ function applyState(next) {
     if (stageReaction.textContent !== reaction) stageReaction.textContent = reaction;
     stageReaction.hidden = !reaction;
     if (!previous || Object.keys(next).some((key) => previous[key] !== next[key])) stage?.update(next);
+    if (panel === "none" && !pocketCharacters.has(stageCharacter) && next.emotion === "hop" &&
+        previous?.session_id === next.session_id && previous?.generation === next.generation && previous.actionId !== next.actionId) {
+        stage?.deskAction?.("rebuild");
+    }
     chat.update(next);
 }
 
@@ -142,20 +167,24 @@ function refresh() {
     return read;
 }
 
-function changeSettings(changes) {
+function changeSettings(changes, expectedGeneration) {
     if (!online || !state || stateWrite) return;
     if (Object.entries(changes).every(([name, value]) => state[name] === value)) return;
+    if ("stage_character" in changes || "character_id" in changes) rearmJoystick();
+    const payload = expectedGeneration === undefined ? changes : {...changes, expected_generation: expectedGeneration};
     stateVersion++;
     stateRead = null;
-    stateWrite = request("/api/state", changes, {signal: AbortSignal.timeout(5000)}).then((next) => {
+    let conflict = false;
+    stateWrite = request("/api/state", payload, {signal: AbortSignal.timeout(5000)}).then((next) => {
         if (!ended) { showError(""); applyState(next); }
-    }).catch(() => {
-        if (!ended) showError("화면 설정을 변경하지 못했습니다.");
+    }).catch((cause) => {
+        conflict = expectedGeneration !== undefined && cause.status === 409;
+        if (!ended && !conflict) showError("화면 설정을 변경하지 못했습니다.");
     }).finally(() => {
         stateWrite = null;
         syncSettings();
         chat.update(state);
-    }).then(() => state);
+    }).then(() => conflict && !ended ? refresh() : state);
     for (const control of settings) control.disabled = true;
     chat.update(state);
 }
@@ -187,6 +216,7 @@ function showPanel(next, moveFocus = true) {
     chatButton.setAttribute("aria-expanded", String(next === "chat"));
     toolsButton.setAttribute("aria-expanded", String(next === "tools"));
     chat.show(next === "chat");
+    resetJoystickContext();
     if (!moveFocus) return;
     const focus = next === "chat" ? chatTitle : next === "tools" ? toolsTitle :
         previous === "chat" ? chatButton : toolsButton;
@@ -215,7 +245,7 @@ function reportTool(message) {
     toolNotice.hidden = !message;
 }
 
-async function openTool(name) {
+async function openTool(name, fromJoystick = false) {
     if (!toolNames.has(name)) return;
     showPanel("tools", false);
     closeTool();
@@ -226,6 +256,8 @@ async function openTool(name) {
     backButton.hidden = false;
     toolsTitle.textContent = toolNames.get(name);
     toolsTitle.focus({preventScroll: true});
+    toolsScroll.scrollTop = 0;
+    resetJoystickContext();
     reportTool("도구를 여는 중…");
     const tool = await loadTool(type);
     if (version !== toolVersion || ended) return;
@@ -233,9 +265,137 @@ async function openTool(name) {
     slots[type].hidden = false;
     try {
         await tool.open(toolTargets[name] || name);
-        if (version === toolVersion) reportTool("");
+        if (version === toolVersion) {
+            reportTool("");
+            syncJoystickHints();
+            if (fromJoystick && name === "timer") selectJoystick(tool.showCountdown?.() ?? null);
+        }
     } catch {
         if (version === toolVersion) reportTool("도구를 열지 못했습니다.");
+    }
+}
+
+function selectCharacter(id, expectedGeneration) {
+    if (!id) return;
+    const field = state?.stage_character === undefined && pocketCharacters.has(id) ? "character_id" : "stage_character";
+    changeSettings({[field]: id}, expectedGeneration);
+}
+
+function showToolMenu() {
+    closeTool();
+    toolsScroll.scrollTop = 0;
+    toolsTitle.focus({preventScroll: true});
+    resetJoystickContext();
+}
+
+function useMenuButton(button, fromJoystick = false) {
+    if (button?.hasAttribute("data-quick-chat")) showPanel("chat");
+    if (button?.dataset.tool) void openTool(button.dataset.tool, fromJoystick);
+    if (button?.dataset.stageAction) void runStageAction(button.dataset.stageAction);
+}
+
+function rearmJoystick() {
+    contextEpoch++;
+    lastJoystickSeq = -1;
+}
+
+function selectJoystick(control) {
+    if (control === joystickSelection) return;
+    joystickSelection?.removeAttribute("data-joystick-selected");
+    joystickSelection = control;
+    joystickSelection?.setAttribute("data-joystick-selected", "");
+}
+
+function joystickControls() {
+    if (panel === "chat") return actionControls(chatPanel, "#chat-mic, #chat-cancel, #chat-send");
+    if (panel === "tools") {
+        if (!activeTool) return actionControls(toolsList, "button");
+        if (activeTool !== "timer") return actionControls(slots[toolType(activeTool)], "button, summary");
+    }
+    return [];
+}
+
+function syncJoystickHints() {
+    const paused = "입력 중 · 조이스틱 대기";
+    const phase = modules.tools?.instance?.countdownPhase?.();
+    const timerHint = phase === "running" ? "클릭 일시정지 · 길게 목록" : phase === "paused"
+        ? "클릭 계속 · 길게 목록" : "↑ +1분 · ↓ −1분 · 클릭 시작 · 길게 목록";
+    element("home-joystick-hint").textContent = editing ? paused : "↑↓ 캐릭터 · 클릭 반응 · 길게 메뉴";
+    element("chat-joystick-hint").textContent = editing ? paused : "↑↓ 기록/조작 · 클릭 선택 · 길게 접기";
+    element("tools-joystick-hint").textContent = editing ? paused : activeTool === "timer" ? timerHint : activeTool
+        ? "↑↓ 스크롤/조작 · 클릭 선택 · 길게 목록" : "↑↓ 이동 · 클릭 열기 · 길게 닫기";
+}
+
+function resetJoystickContext() {
+    rearmJoystick();
+    selectJoystick(foreground && !editing && panel === "tools" && !activeTool ? joystickControls()[0] ?? null : null);
+    syncJoystickHints();
+}
+
+function syncJoystickEnvironment() {
+    const focused = document.activeElement;
+    if (composing && composing !== focused) composing = null;
+    const nextEditing = Boolean(composing) || isEditable(focused);
+    const nextForeground = !suspended && !document.hidden && document.hasFocus();
+    if (nextEditing === editing && nextForeground === foreground) return;
+    editing = nextEditing;
+    foreground = nextForeground;
+    resetJoystickContext();
+}
+
+function moveChatJoystick(controls, step) {
+    const index = controls.indexOf(joystickSelection);
+    if (index >= 0) {
+        const next = controls[index + step];
+        if (next) selectJoystick(next);
+        else if (step < 0) {
+            selectJoystick(null);
+            scrollByStep(chatHistory, step);
+        }
+    } else if (!scrollByStep(chatHistory, step) && step > 0) {
+        selectJoystick(controls[0] ?? null);
+    }
+}
+
+function handleJoystick(event, client) {
+    syncJoystickEnvironment();
+    if (!foreground || editing || !online || stateWrite) return;
+    const action = joystickAction(event, state, contextEpoch, lastJoystickSeq);
+    if (!action) return;
+    lastJoystickSeq = event.seq;
+    desk.setAttribute("data-joystick-navigation", "");
+    const step = action === "previous" ? -1 : action === "next" ? 1 : 0;
+    if (panel === "none") {
+        if (action === "back") showPanel("tools");
+        else if (state.activity === "idle" && step) {
+            selectCharacter(stepChoice(characterOrder, state.stage_character || state.character_id, step), event.generation);
+        } else if (state.activity === "idle" && action === "activate") {
+            void request("/api/devices/favorite", {generation: event.generation, client, context_epoch: contextEpoch},
+                {signal: AbortSignal.timeout(2500)}).then(refresh).catch(() => {});
+        }
+        return;
+    }
+    if (action === "back") {
+        if (panel === "tools" && activeTool) showToolMenu();
+        else showPanel("none");
+        return;
+    }
+    if (panel === "tools" && activeTool === "timer") {
+        const control = modules.tools?.instance?.joystickCountdown?.(action);
+        if (control) selectJoystick(control);
+        return;
+    }
+    const controls = joystickControls();
+    if (step) {
+        if (panel === "chat") moveChatJoystick(controls, step);
+        else if (activeTool) selectJoystick(stepPanel(toolsScroll, controls, joystickSelection, step));
+        else {
+            selectJoystick(stepChoice(controls, joystickSelection, step));
+            joystickSelection?.scrollIntoView({block: "nearest", inline: "nearest"});
+        }
+    } else if (controls.includes(joystickSelection) && isInView(joystickSelection, panel === "chat" ? chatPanel : toolsScroll)) {
+        if (panel === "tools" && !activeTool) useMenuButton(joystickSelection, true);
+        else joystickSelection.click();
     }
 }
 
@@ -273,11 +433,7 @@ async function runStageAction(action) {
     }
 }
 
-characterChoice.addEventListener("change", () => {
-    const id = characterChoice.value;
-    const field = state?.stage_character === undefined && pocketCharacters.has(id) ? "character_id" : "stage_character";
-    changeSettings({[field]: id});
-});
+characterChoice.addEventListener("change", () => selectCharacter(characterChoice.value));
 themeChoice.addEventListener("change", () => changeSettings({theme: themeChoice.value}));
 animationChoice.addEventListener("click", () => changeSettings({animation: !state.animation}));
 chatButton.addEventListener("click", () => showPanel(panel === "chat" ? "none" : "chat"));
@@ -293,12 +449,8 @@ element("light-advice-dismiss").addEventListener("click", () => {
     syncLightAdvice();
     toolsButton.focus({preventScroll: true});
 });
-backButton.addEventListener("click", () => { closeTool(); toolsTitle.focus({preventScroll: true}); });
-toolsList.addEventListener("click", (event) => {
-    const button = event.target.closest("button");
-    if (button?.dataset.tool) void openTool(button.dataset.tool);
-    if (button?.dataset.stageAction) void runStageAction(button.dataset.stageAction);
-});
+backButton.addEventListener("click", showToolMenu);
+toolsList.addEventListener("click", (event) => useMenuButton(event.target.closest("button")));
 shortcuts.addEventListener("click", (event) => {
     const button = event.target.closest("button");
     if (button?.dataset.dockTool) void openTool(button.dataset.dockTool);
@@ -313,7 +465,20 @@ window.addEventListener("pocket-pi:light-advice", (event) => {
 });
 window.addEventListener("resize", resize);
 window.visualViewport?.addEventListener("resize", resize);
+for (const event of ["keydown", "pointerdown"]) {
+    document.addEventListener(event, () => desk.removeAttribute("data-joystick-navigation"), {capture: true});
+}
+document.addEventListener("focusin", (event) => {
+    syncJoystickEnvironment();
+    if (foreground && !editing && joystickControls().includes(event.target)) selectJoystick(event.target);
+});
+document.addEventListener("focusout", () => queueMicrotask(syncJoystickEnvironment));
+document.addEventListener("compositionstart", (event) => { composing = event.target; syncJoystickEnvironment(); });
+document.addEventListener("compositionend", () => { composing = null; syncJoystickEnvironment(); });
+window.addEventListener("focus", syncJoystickEnvironment);
+window.addEventListener("blur", syncJoystickEnvironment);
 document.addEventListener("visibilitychange", () => {
+    syncJoystickEnvironment();
     pauseStage();
     if (!document.hidden && !suspended) void refresh();
 });
@@ -321,6 +486,7 @@ document.addEventListener("visibilitychange", () => {
 const polling = window.setInterval(() => { if (!document.hidden && !suspended) void refresh(); }, 750);
 window.addEventListener("pagehide", (event) => {
     suspended = true;
+    syncJoystickEnvironment();
     stage?.destroy();
     stage = null;
     chat.leave();
@@ -333,6 +499,7 @@ window.addEventListener("pagehide", (event) => {
 window.addEventListener("pageshow", (event) => {
     if (!event.persisted) return;
     suspended = false;
+    syncJoystickEnvironment();
     resize();
     startStage();
     void refresh();

@@ -6,12 +6,55 @@ import time
 import unicodedata
 
 from .memory import validated_history
+from .sensor_input import TTL_MS
 
 
 @dataclass(frozen=True)
 class DeviceFactReply:
     category: str
     text: str
+
+
+@dataclass(frozen=True)
+class SensorObservation:
+    device: str
+    kind: str
+    value: float
+    unit: str
+    captured_at: float
+    source: str
+    status: str
+
+
+@dataclass(frozen=True)
+class _Reading:
+    device: str
+    label: str
+    prefix: str
+    unit: str
+    suffix: str
+    bounds: tuple[float, float]
+    max_age: float = TTL_MS / 1000
+
+
+_READINGS = {
+    'light_relative': _Reading('mcp3008', '상대 밝기', 'LDR에서 방금 읽은 상대 밝기는',
+                               '%', '%', (0, 100)),
+    'light': _Reading('bh1750', '조도', 'BH1750에서 방금 측정한 조도는',
+                      'lx', ' lx', (0, math.inf)),
+    'temperature': _Reading('dht11', '온도', 'DHT11에서 방금 측정한 온도는',
+                            '°C', ' °C', (-math.inf, math.inf), max_age=12),
+    'humidity': _Reading('dht11', '습도', 'DHT11에서 방금 측정한 상대 습도는',
+                         '%', '%', (0, 100), max_age=12),
+    'tilt': _Reading('adxl345', '기울기', 'ADXL345에서 방금 측정한 기울기는',
+                     '°', '도', (-90, 90)),
+}
+_MEASURED_CLAUSE = re.compile('|'.join(
+    f'{re.escape(reading.prefix)} [\\d.e+\\-]+{re.escape(reading.suffix)}예요'
+    for reading in _READINGS.values()
+))
+_MISSING_READING_SUFFIX = ' 측정값을 확인할 수 없어요'
+_MISSING_CLAUSES = {reading.label + _MISSING_READING_SUFFIX for reading in _READINGS.values()}
 
 
 # Require both a concrete device subject and a request about its actual state
@@ -28,12 +71,25 @@ _SUPPLIED_TEXT = re.compile(
     r"(?:말한|알려\s*준|입력한|적은|기록한|전달한|보낸)"
 )
 _SENSOR_SUBJECT = re.compile(r"온도|조도|밝기|습도|가속도|기울기|몇\s*도|얼마나\s*(?:밝|어두)")
-_SENSOR_INSTRUMENT = re.compile(r"센서|측정기|조도계|온도계")
+_SENSOR_INSTRUMENT = re.compile(r"센서|측정기|조도계|온도계|습도계|ldr|dht11|bh1750|adxl345")
 _SENSOR_CONTEXT = re.compile(
-    r"실내|방\s*(?:안|의|이|에서|온도|조도)|여기|이\s*공간|"
-    r"온도.{0,14}조도|조도.{0,14}온도|(?:지금|현재|방금).{0,18}(?:조도|밝기|습도|가속도|기울기)"
+    r"실내|방\s*(?:안|의|이|에서|온도|조도|밝기|습도)|여기|이\s*공간|"
+    r"온도.{0,14}조도|조도.{0,14}온도|(?:지금|현재|방금).{0,18}(?:온도|조도|밝기|습도|가속도|기울기)"
 )
-_SENSOR_QUERY = re.compile(r"수치|값|몇|얼마|확인|읽[은었어]|측정|재\s*줘|알려|어때|(?:온도|조도|기울기)[는은]\s*\?")
+_SENSOR_QUERY = re.compile(
+    r"수치|값|몇|얼마|확인|읽[은었어]|측정|재\s*줘|알려|어때|뭐야|"
+    r"(?:온도|조도|밝기|습도|기울기)[는은이가]\s*\?"
+)
+_READING_SUBJECT = re.compile(
+    r"(?:(?:lx|lux|럭스|룩스|%|퍼센트)\s*단위(?:의|로)?\s*)?"
+    r"(?:(?P<light>(?:(?:ldr|bh1750)(?:의|에서\s*(?:읽은|측정한))?\s*)?"
+    r"(?:(?:상대|절대)\s*)?(?:조도|밝기|얼마나\s*(?:밝|어두)))"
+    r"|온\s*습도|온도|(?:상대\s*)?습도|기울기|가속도)"
+)
+_RELATIVE = re.compile(r"상대\s*(?:조도|밝기)|ldr|%|퍼센트")
+_LUX = re.compile(r"럭스|룩스|(?<![a-z])(?:lx|lux)(?![a-z])|절대\s*조도|bh1750")
+_CLIMATE = re.compile(r"온\s*습도")
+_OTHER_TIME = re.compile(r"어제|그제|아까|이전|지난|내일|모레|다음\s*주")
 _AUDIO_SUBJECT = re.compile(r"마이크|스피커|오디오\s*(?:장치|출력)|음성\s*(?:장치|출력)|내\s*목소리|네\s*목소리")
 _AUDIO_STATUS = re.compile(
     r"연결\s*(?:됐|되[었는]|상태|확인)|들[려렸었]|(?:소리|목소리).{0,12}(?:났|나[왔오]|들)|"
@@ -60,7 +116,9 @@ _ACTION_CHECK = re.compile(
     r"조작\s*(?:해|했|됐)|동작\s*(?:해|했|됐|중)|움직여|작동(?:[했하]|\s*중)|실행\s*(?:됐|했|해)|"
     r"성공했|읽혔"
 )
-_OUTDOOR = re.compile(r"날씨|기상|일기예보|실외|야외|밖(?:의|에|은|이|\s)")
+_OUTDOOR = re.compile(
+    r"날씨|기상|일기예보|실외|옥외|야외|바깥|밖(?:의|에|은|이|\s)|외부(?:의|에서)?\s*(?:기온|온도|습도|조도|밝기)"
+)
 _CONNECTION = re.compile(
     r"(?:장치|기기|센서|온도계|조도계|카메라|웹캠|c920|마이크|스피커).{0,22}(?:연결|인식|꽂혀|꽂혔)|"
     r"(?:연결된|인식된)\s*(?:usb\s*)?(?:장치|기기|센서|카메라|웹캠).{0,15}(?:목록|이름|몇|있[어는]|뭐|알려)"
@@ -81,25 +139,89 @@ _MESSAGES = {
 }
 
 
+def _requested_readings(question):
+    """Provide alternatives only when the question leaves the light unit open."""
+    groups = []
+    subjects = list(_READING_SUBJECT.finditer(question))
+    # A unit belongs to the quantity phrase that contains it.
+    light_phrases = [
+        question[subject.start():subjects[index + 1].start() if index + 1 < len(subjects) else len(question)]
+        for index, subject in enumerate(subjects) if subject.lastgroup == 'light'
+    ]
+    if light_phrases:
+        relative = any(_RELATIVE.search(phrase) for phrase in light_phrases)
+        lux = any(_LUX.search(phrase) for phrase in light_phrases)
+        if relative or lux:
+            if relative:
+                groups.append(('light_relative',))
+            if lux:
+                groups.append(('light',))
+        else:
+            groups.append(('light', 'light_relative') if '조도' in question else ('light_relative', 'light'))
+    if '기울기' in question:
+        groups.append(('tilt',))
+    if '온도' in question or _CLIMATE.search(question) or (not groups and re.search(r'몇\s*도', question)):
+        groups.append(('temperature',))
+    if '습도' in question:
+        groups.append(('humidity',))
+    return groups
+
+
+def _observed_value(kind, record, now):
+    expected = _READINGS[kind]
+    if isinstance(record, SensorObservation):
+        if (record.device, record.kind, record.unit, record.source, record.status) != (
+            expected.device, kind, expected.unit, 'hardware', 'ready'
+        ):
+            return None
+        value, captured = record.value, record.captured_at
+        max_age = expected.max_age
+    elif kind in ('light', 'tilt') and isinstance(record, tuple) and len(record) == 3:
+        # The existing Tk adapter's physical sensor snapshot.
+        device, value, captured = record
+        if device != expected.device:
+            return None
+        max_age = 5
+    else:
+        return None
+    try:
+        if (type(value) not in (int, float) or not math.isfinite(value)
+                or type(captured) not in (int, float) or not math.isfinite(captured)):
+            return None
+        lower, upper = expected.bounds
+        age = now - captured
+        within_age = age < max_age if isinstance(record, SensorObservation) else age <= max_age
+        if 0 <= age and within_age and lower <= value <= upper:
+            return value
+    except OverflowError:
+        return None
+
+
 def _reading(question, observations, now):
-    """Only a specific, recent physical measurement can answer its own quantity."""
-    if not observations:
+    # Device observations carry no verified location for an outdoor request.
+    if not observations or _OTHER_TIME.search(question) or _OUTDOOR.search(question):
         return None
-    light = bool(re.search(r'조도|밝기|밝아|어두', question))
-    tilt = '기울기' in question
-    if light == tilt or re.search(r'온도|습도|가속도|어제|아까|이전|지난', question):
-        return None
-    sensor, source, label, unit = (('light', 'bh1750', '조도', ' lx') if light else
-                                   ('tilt', 'adxl345', '기울기', '도'))
-    record = observations.get(sensor)
-    if not isinstance(record, tuple) or len(record) != 3:
-        return None
-    origin, value, captured = record
-    if (origin != source or type(value) not in (int, float) or not math.isfinite(value)
-            or type(captured) not in (int, float) or not 0 <= now - captured <= 5
-            or (light and value < 0) or (tilt and abs(value) > 90)):
-        return None
-    return f'{source.upper()}에서 방금 측정한 {label}는 {value:g}{unit}예요.'
+    clauses = []
+    measured = False
+    for group in _requested_readings(question):
+        for kind in group:
+            value = _observed_value(kind, observations.get(kind), now)
+            if value is not None:
+                reading = _READINGS[kind]
+                clauses.append(f'{reading.prefix} {value:g}{reading.suffix}예요')
+                measured = True
+                break
+        else:
+            clauses.append(_READINGS[group[0]].label + _MISSING_READING_SUFFIX)
+    return '. '.join(clauses) + '.' if measured else None
+
+
+def _is_measured_reply(text):
+    if not text.endswith('.'):
+        return False
+    clauses = text[:-1].split('. ')
+    return (any(_MEASURED_CLAUSE.fullmatch(clause) for clause in clauses)
+            and all(_MEASURED_CLAUSE.fullmatch(clause) or clause in _MISSING_CLAUSES for clause in clauses))
 
 
 def device_fact_reply(text, character, observations=None):
@@ -141,9 +263,7 @@ def model_history(history, character):
     result = []
     for user, assistant in zip(history[::2], history[1::2]):
         fact = device_fact_reply(user[1], character)
-        measured = fact and fact.category == 'sensor_reading' and re.fullmatch(
-            r'(?:BH1750에서 방금 측정한 조도는 [\d.e+\-]+ lx|ADXL345에서 방금 측정한 기울기는 [\d.e+\-]+도)예요\.',
-            assistant[1])
+        measured = fact and fact.category == 'sensor_reading' and _is_measured_reply(assistant[1])
         if fact is None or (assistant[1] not in (fact.text, f'우라? ({fact.text})') and not measured):
             result.extend((user, assistant))
     return tuple(result)

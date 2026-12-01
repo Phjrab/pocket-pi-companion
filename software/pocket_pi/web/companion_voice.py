@@ -25,6 +25,10 @@ class LocalVoice:
                               runner=self.runner, vad_model=voice.get("whisper_vad_model"))
         self.tts = CommandTTS(voice["tts_command"], voice["tts_voice"], runner=self.runner)
 
+    @property
+    def output_enabled(self):
+        return bool(self.volume)
+
     def capture(self, target, token, on_started):
         seconds = self.record_seconds
         self.runner.run(
@@ -41,7 +45,7 @@ class LocalVoice:
         self.tts.synthesize(text, target, token)
 
     def play(self, source, token, on_started):
-        if not self.volume:
+        if not self.output_enabled:
             return
         device = playback_device(self.playback_device)
         if self.volume < 100:
@@ -109,27 +113,28 @@ def run_voice(backend, token, audio_lock, stage, respond):
             raise VoiceInputError("음성을 글로 옮기지 못했어요. 마이크 가까이에서 다시 말해 주세요.") from None
         stage("thinking")
         reply, spoken = measure("dialogue", respond, transcript)
-        try:
-            measure("tts", backend.synthesize, spoken, output, token)
-        except _AUDIO_FAILURES:
-            warning = "답변을 글로 표시했어요. 한국어 음성 합성 설정을 확인해 주세요."
-        else:
-            def play():
-                deadline = monotonic() + 3
-                while not audio_lock.acquire(timeout=0.05):
-                    token.check()
-                    if monotonic() >= deadline:
-                        raise VoiceError("Audio output is busy")
-                try:
-                    token.check()
-                    measure("playback", backend.play, output, token, lambda: stage("speaking"))
-                finally:
-                    audio_lock.release()
 
+        def play():
+            deadline = monotonic() + 3
+            while not audio_lock.acquire(timeout=0.05):
+                token.check()
+                if monotonic() >= deadline:
+                    raise VoiceError("Audio output is busy")
             try:
-                play()
+                measure("playback", backend.play, output, token, lambda: stage("speaking"))
+            finally:
+                audio_lock.release()
+
+        if getattr(backend, "output_enabled", True):
+            try:
+                measure("tts", backend.synthesize, spoken, output, token)
             except _AUDIO_FAILURES:
-                warning = "답변을 글로 표시했어요. 스피커 연결과 소리 출력을 확인해 주세요."
+                warning = "답변을 글로 표시했어요. 한국어 음성 합성 설정을 확인해 주세요."
+            else:
+                try:
+                    play()
+                except _AUDIO_FAILURES:
+                    warning = "답변을 글로 표시했어요. 스피커 연결과 소리 출력을 확인해 주세요."
 
     token.check()
     timings["total"] = round(monotonic() - started, 3)

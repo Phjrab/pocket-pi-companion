@@ -1,8 +1,9 @@
 """Device fact routing covers explicit requests and leaves model questions alone."""
+from dataclasses import replace
 import unittest
 from unittest.mock import patch
 
-from pocket_pi.device_facts import device_fact_reply, model_history
+from pocket_pi.device_facts import SensorObservation, device_fact_reply, model_history
 from pocket_pi.dialogue import spoken_reply
 CHARACTERS = ('chiikawa', 'hachiware', 'usagi')
 
@@ -60,6 +61,7 @@ class DeviceFactTests(unittest.TestCase):
             '적정 실내 온도는 몇 도야?',
             '지금 서울 날씨와 온도를 알려줘.',
             '오늘 실외 온도는 얼마야?',
+            '지금 바깥 온도는?',
             '추운 날과 더운 날에 조도가 다른 이유를 설명해 줘.',
             '연결된 마이크의 작동 원리는 뭐야?',
             '스피커 연결 방법 알려 주세요.',
@@ -147,3 +149,91 @@ class DeviceFactTests(unittest.TestCase):
         replay = device_fact_reply('재생 로그에 나온 조도가 지금 방의 실제 조도야?', 'usagi', real)
         self.assertEqual(replay.category, 'replay')
         self.assertNotIn('32.5', replay.text)
+
+    @patch('pocket_pi.device_facts.time.monotonic', return_value=100.)
+    def test_environment_questions_distinguish_relative_light_lux_and_climate(self, clock):
+        readings = {
+            'light_relative': SensorObservation('mcp3008', 'light_relative', 8, '%', 99, 'hardware', 'ready'),
+            'light': SensorObservation('bh1750', 'light', 240, 'lx', 99, 'hardware', 'ready'),
+            'temperature': SensorObservation('dht11', 'temperature', 24.5, '°C', 90, 'hardware', 'ready'),
+            'humidity': SensorObservation('dht11', 'humidity', 52, '%', 90, 'hardware', 'ready'),
+        }
+        prompt = '지금 밝기/온도/습도는?'
+        reply = device_fact_reply(prompt, 'usagi', readings).text
+        for expected in ('LDR', '8%', 'DHT11', '24.5 °C', '52%'):
+            self.assertIn(expected, reply)
+        self.assertNotIn('lx', reply)
+        self.assertEqual(spoken_reply(prompt, reply, 'usagi', {'observations': readings}), reply)
+        self.assertEqual(model_history((('user', prompt), ('assistant', reply)), 'usagi'), ())
+
+        self.assertIn('240 lx', device_fact_reply('현재 조도는?', 'usagi', readings).text)
+        self.assertIn('24.5 °C', device_fact_reply('현재 온도는?', 'usagi', readings).text)
+        self.assertIn('52%', device_fact_reply('지금 습도는?', 'usagi', readings).text)
+        self.assertIn('24.5 °C', device_fact_reply('지금 온습도 알려 줘.', 'usagi', readings).text)
+        self.assertIn('8%', device_fact_reply('지금 조도는?', 'usagi', dict(light_relative=readings['light_relative'])).text)
+        self.assertIn('확인할 수 없어요', device_fact_reply(
+            '현재 조도는 몇 lx야?', 'usagi', dict(light_relative=readings['light_relative'])).text)
+        self.assertIn('확인할 수 없어요', device_fact_reply('내일 실내 온도는?', 'usagi', readings).text)
+        partial_prompt = '현재 온도와 습도 알려줘.'
+        partial = device_fact_reply(partial_prompt, 'usagi', dict(temperature=readings['temperature'])).text
+        self.assertIn('24.5 °C', partial)
+        self.assertIn('습도 측정값을 확인할 수 없어요', partial)
+        self.assertEqual(model_history((('user', partial_prompt), ('assistant', partial)), 'usagi'), ())
+
+        for prompt in ('지금 조도(lx)와 습도(%)는 얼마야?', '지금 습도(%)와 조도(lx)는 얼마야?',
+                       '지금 lx 단위의 조도와 % 단위로 상대 습도는 얼마야?'):
+            with self.subTest(prompt=prompt):
+                lux_and_humidity = device_fact_reply(prompt, 'usagi', readings).text
+                self.assertIn('240 lx', lux_and_humidity)
+                self.assertIn('52%', lux_and_humidity)
+                self.assertNotIn('LDR', lux_and_humidity)
+                without_lux = {key: value for key, value in readings.items() if key != 'light'}
+                partial = device_fact_reply(prompt, 'usagi', without_lux).text
+                self.assertIn('조도 측정값을 확인할 수 없어요', partial)
+                self.assertIn('52%', partial)
+                self.assertNotIn('LDR', partial)
+        relative_and_humidity = device_fact_reply('지금 조도는 몇 %고 습도는 얼마야?', 'usagi', readings).text
+        self.assertIn('8%', relative_and_humidity)
+        self.assertIn('52%', relative_and_humidity)
+        self.assertNotIn('lx', relative_and_humidity)
+        both_units = device_fact_reply('지금 LDR 밝기(%)와 BH1750의 조도(lx)는 얼마야?', 'usagi', readings).text
+        self.assertIn('8%', both_units)
+        self.assertIn('240 lx', both_units)
+
+    @patch('pocket_pi.device_facts.time.monotonic', return_value=100.)
+    def test_outdoor_sensor_questions_do_not_use_the_devices_unlocated_readings(self, clock):
+        readings = {
+            'temperature': SensorObservation('dht11', 'temperature', 24.5, '°C', 99, 'hardware', 'ready'),
+            'humidity': SensorObservation('dht11', 'humidity', 52, '%', 99, 'hardware', 'ready'),
+        }
+        for prompt in ('지금 바깥 온도는 센서로 몇 도야?', '센서가 실제로 읽은 실외 습도는 얼마야?',
+                       'DHT11로 지금 외부 온도를 확인해 줘.'):
+            with self.subTest(prompt=prompt):
+                fact = device_fact_reply(prompt, 'usagi', readings)
+                self.assertEqual(fact, device_fact_reply(prompt, 'usagi'))
+                self.assertEqual(fact.category, 'sensor_reading')
+                self.assertIn('확인할 수 없어요', fact.text)
+                self.assertEqual(spoken_reply(prompt, fact.text, 'usagi', {'observations': readings}), fact.text)
+        self.assertIn('24.5 °C', device_fact_reply('지금 방 안 온도는 센서로 몇 도야?', 'usagi', readings).text)
+
+    @patch('pocket_pi.device_facts.time.monotonic', return_value=100.)
+    def test_typed_observations_require_ready_physical_source_expected_unit_and_sensor_ttl(self, clock):
+        cases = (
+            ('지금 습도 수치를 알려 줘.', SensorObservation('dht11', 'humidity', 55, '%', 88.1, 'hardware', 'ready'),
+             88., '%RH'),
+            ('지금 밝기 수치를 알려 줘.', SensorObservation('mcp3008', 'light_relative', 28, '%', 98.1,
+                                                          'hardware', 'ready'), 98., 'lx'),
+        )
+        for prompt, record, expired, wrong_unit in cases:
+            self.assertIn(f'{record.value}%', device_fact_reply(prompt, 'usagi', {record.kind: record}).text)
+            fallback = device_fact_reply(prompt, 'usagi').text
+            for invalid in (
+                replace(record, captured_at=expired), replace(record, captured_at=101),
+                replace(record, source='replay'), replace(record, source='simulation'),
+                replace(record, status='error'), replace(record, status='stale'),
+                replace(record, unit=wrong_unit), replace(record, device='unexpected'),
+                replace(record, kind='unexpected'), replace(record, value=float('nan')),
+                replace(record, value=True), replace(record, value=101),
+            ):
+                with self.subTest(invalid=invalid):
+                    self.assertEqual(device_fact_reply(prompt, 'usagi', {record.kind: invalid}).text, fallback)

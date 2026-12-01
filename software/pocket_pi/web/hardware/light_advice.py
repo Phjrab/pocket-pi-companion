@@ -12,6 +12,12 @@ COOLDOWN_SECONDS = 300
 FRESH_SECONDS = TTL_MS / 1000
 
 
+def calibrated_percent(raw, dark, bright):
+    """Convert raw MCP3008 counts using ordered dark and bright endpoints."""
+    fraction = (raw - dark) / (bright - dark)
+    return int(100 * max(0, min(1, fraction)) + .5)
+
+
 class LightAdvice:
     def __init__(self):
         self.last_sample = None
@@ -40,7 +46,7 @@ class LightAdvice:
             if captured - self.last_sample >= FRESH_SECONDS:
                 self._break_continuity()
         self.last_sample = captured
-        percent = int(100 * max(0, min(1, (raw - dark) / (bright - dark))) + .5)
+        percent = calibrated_percent(raw, dark, bright)
         if percent >= EXIT_PERCENT:
             self.dark_since = None
             if self.bright_since is None:

@@ -5,6 +5,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from ...sensor_input import Device, SOURCES, TTL_MS, number, reject_constant, validate
+from .joystick import NavigationAxis
 
 
 def validate_sample(device, kind, data):
@@ -101,6 +102,9 @@ class Inputs:
         self.readings = {}
         self.states = {}
         self.gestures = defaultdict(Device)
+        self.joystick_axes = defaultdict(NavigationAxis)
+        self.joystick_streams = defaultdict(lambda: uuid4().hex)
+        self.joystick_not_before = None
         self.question = Switch()
         self.matrix = Matrix()
         self.tilted = False
@@ -109,6 +113,8 @@ class Inputs:
 
     def release(self, device):
         self.gestures.pop(device, None)
+        self.joystick_axes.pop(device, None)
+        self.joystick_streams.pop(device, None)
         self.climate_active.pop(device, None)
         if device == "question_button":
             self.question = Switch()
@@ -118,7 +124,24 @@ class Inputs:
             self.tilted = False
 
     def reset(self):
+        # A new replay origin resets device state within the same owner's boundary.
+        not_before = self.joystick_not_before
         self.__init__()
+        self.joystick_not_before = not_before
+
+    def rearm_joystick(self, *, not_before=None):
+        """Require a new center/release sample without dropping sensor readings."""
+        self.joystick_axes.clear()
+        self.gestures.pop("joystick_button", None)
+        self.joystick_streams.clear()
+        self.joystick_not_before = not_before
+
+    def joystick_current(self, value):
+        return self.joystick_streams.get(value["device_id"]) == value["stream_id"]
+
+    def _joystick_action(self, device, name, seq):
+        return ("joystick", dict(action=name, input_seq=seq, device_id=device,
+                                 stream_id=self.joystick_streams[device]))
 
     @staticmethod
     def lifetime(kind):
@@ -156,6 +179,10 @@ class Inputs:
             return []
         self.states[device] = dict(state="ready", reason="")
         self.readings[device] = dict(type=kind, data=dict(data), sample_at=captured, source=source, **metadata)
+        joystick_button = kind == "button" and device == "joystick_button"
+        if ((kind == "joystick" or joystick_button) and self.joystick_not_before is not None
+                and captured < self.joystick_not_before):
+            return []
         action_time = int(captured * 1000 + 1e-6)
         if kind == "keypad":
             return [("keypad", key) for key in self.matrix.update(data["keys"], captured)]
@@ -164,7 +191,8 @@ class Inputs:
         if kind == "light_relative":
             # Pocket's lux gesture rules stay on lux. LDR thresholds operate in %.
             state = self.gestures[device]
-            dark = data["percent"] < (20 if state.dark else 12)
+            percent = metadata.get("calibrated_percent", data["percent"])
+            dark = percent < (20 if state.dark else 12)
             if dark == state.dark:
                 state.transition_ms = None
             elif state.dark is None and not dark:
@@ -189,8 +217,16 @@ class Inputs:
             self.climate_active[device] = warm_or_humid
             return [("climate", None)] if warm_or_humid and not active else []
         if kind == "joystick":
-            data = {**data, "x": data["x"] or 0, "y": data["y"] or 0}
+            axis = self.joystick_axes[device]
+            previous = axis.axis
+            direction = axis.update(data, action_time)
+            if axis.axis != previous:
+                self.joystick_streams.pop(device, None)
+            return [self._joystick_action(device, direction, metadata["seq"])] if direction else []
         action = self.gestures[device].react(kind, data, action_time)
+        if action and joystick_button:
+            name = "back" if action[0] == "longpress" else "activate"
+            return [self._joystick_action(device, name, metadata["seq"])]
         return [action] if action else []
 
     def snapshot(self, now):
@@ -284,4 +320,4 @@ class LogReplay:
                 if pos - measured < inputs.lifetime(kind) * 1000:
                     actions.append((device, action))
         inputs.expire(now)
-        return [action for _, action in actions]
+        return [action for _, action in actions if action[0] != "joystick" or inputs.joystick_current(action[1])]

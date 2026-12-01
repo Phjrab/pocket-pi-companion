@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 from flask import Flask, abort, jsonify, render_template, request, session
 
 from ..settings import Settings
-from .state import DeskState
+from .state import DeskState, StaleGeneration
 
 
 def create_app(config=None):
@@ -56,6 +56,8 @@ def create_app(config=None):
             return jsonify(desk.snapshot(sid))
         try:
             return jsonify(desk.change(sid, request.get_json()))
+        except StaleGeneration as exc:
+            return jsonify(error=str(exc)), 409
         except ValueError as exc:
             return jsonify(error=str(exc)), 400
 

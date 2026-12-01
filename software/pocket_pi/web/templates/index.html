@@ -60,11 +60,15 @@
                         <button class="desk-button" type="button" id="animation-choice" aria-label="애니메이션" aria-pressed="true" disabled>동작</button>
                     </div>
                 </div>
+                <p class="joystick-hint scene-joystick-hint" id="home-joystick-hint">↑↓ 캐릭터 · 클릭 반응 · 길게 메뉴</p>
             </section>
 
             <aside class="desk-panel chat-panel" id="chat-panel" aria-labelledby="chat-title" hidden>
                 <header class="desk-panel-head">
-                    <h2 id="chat-title" tabindex="-1">대화</h2>
+                    <div class="desk-panel-heading">
+                        <h2 id="chat-title" tabindex="-1">대화</h2>
+                        <p class="joystick-hint" id="chat-joystick-hint">↑↓ 기록 · 클릭 선택 · 길게 접기</p>
+                    </div>
                     <button class="desk-button" type="button" id="collapse-chat">접기</button>
                 </header>
                 <div class="chat-history" id="chat-history" role="region" aria-label="대화 기록" tabindex="0">
@@ -86,14 +90,18 @@
 
             <aside class="desk-panel tools-panel" id="tools-panel" aria-labelledby="tools-title" hidden>
                 <header class="desk-panel-head">
-                    <h2 id="tools-title" tabindex="-1">Desk Mate 메뉴</h2>
+                    <div class="desk-panel-heading">
+                        <h2 id="tools-title" tabindex="-1">Desk Mate 메뉴</h2>
+                        <p class="joystick-hint" id="tools-joystick-hint">↑↓ 이동 · 클릭 열기 · 길게 닫기</p>
+                    </div>
                     <button class="desk-button" type="button" id="back-tools" hidden>목록</button>
                     <button class="desk-button" type="button" id="collapse-tools">접기</button>
                 </header>
-                <div class="tools-scroll">
+                <div class="tools-scroll" id="tools-scroll">
                     <nav class="tools-list" id="tools-list" aria-label="도구 목록">
                         <section class="tool-group" aria-labelledby="study-tools-title">
-                            <h3 id="study-tools-title">공부 비서</h3>
+                            <h3 id="study-tools-title">대화와 공부</h3>
+                            <button class="desk-button" type="button" data-quick-chat aria-controls="chat-panel">대화</button>
                             <button class="desk-button desk-primary" type="button" data-tool="study">문제 모드</button>
                             <button class="desk-button" type="button" data-tool="timer">집중 시간</button>
                             <button class="desk-button" type="button" data-tool="calculator">계산기</button>

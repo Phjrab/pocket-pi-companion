@@ -25,6 +25,10 @@ def local_period():
     return "evening"
 
 
+class StaleGeneration(ValueError):
+    """The selected character changed before a pending control arrived."""
+
+
 class DeskState:
     def __init__(self, preferences=None, *, capacity=64):
         self._preferences = preferences or {}
@@ -79,9 +83,12 @@ class DeskState:
         return self.when_current(sid, generation, lambda: self._sessions[sid].update(fields))
 
     def change(self, sid, changes):
-        if not isinstance(changes, dict) or changes.keys() - {"character_id", "stage_character", "theme", "animation"}:
+        if not isinstance(changes, dict) or changes.keys() - {"character_id", "stage_character", "theme", "animation", "expected_generation"}:
             raise ValueError("지원하지 않는 화면 설정입니다.")
         changes = changes.copy()
+        if "expected_generation" in changes and type(changes["expected_generation"]) is not int:
+            raise ValueError("화면 세대를 확인해 주세요.")
+        expected = changes.pop("expected_generation", None)
         if "character_id" in changes and changes["character_id"] not in CHARACTERS:
             raise ValueError("캐릭터를 확인해 주세요.")
         if "character_id" in changes:
@@ -101,6 +108,8 @@ class DeskState:
         with self._lock:
             current = self._sessions[sid]
             old = current["generation"]
+            if expected is not None and old != expected:
+                raise StaleGeneration("캐릭터가 변경됐어요.")
             switched = any(name in changes and changes[name] != current[name]
                            for name in ("character_id", "stage_character"))
             if switched:

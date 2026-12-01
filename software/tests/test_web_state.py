@@ -3,7 +3,7 @@ from datetime import datetime
 from unittest.mock import patch
 from flask import Flask, session
 
-from pocket_pi.web.state import DeskState
+from pocket_pi.web.state import DeskState, StaleGeneration
 
 
 class WebSessionTests(unittest.TestCase):
@@ -25,6 +25,15 @@ class WebSessionTests(unittest.TestCase):
             self.assertEqual(invalid, [(sid, first["generation"])])
             self.assertFalse(self.desk.when_current(sid, first["generation"], self.fail))
             self.assertEqual(sid, self.desk.session_id())
+
+    def test_delayed_joystick_selection_cannot_replace_a_newer_choice(self):
+        with self.app.test_request_context():
+            sid = self.desk.session_id()
+            generation = self.desk.snapshot(sid)["generation"]
+            chosen = self.desk.change(sid, {"stage_character": "cat", "expected_generation": generation})
+            with self.assertRaises(StaleGeneration):
+                self.desk.change(sid, {"stage_character": "usagi", "expected_generation": generation})
+            self.assertEqual(chosen, self.desk.snapshot(sid))
 
     def test_desk_characters_share_stage_and_preserve_chat_persona(self):
         with self.app.test_request_context():

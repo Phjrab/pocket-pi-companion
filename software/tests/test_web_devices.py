@@ -106,13 +106,14 @@ class DeviceRouteTests(unittest.TestCase):
         self.status(client)
         self.fake(client, "joystick", "joystick", raw_x=None, x=None, raw_y=0, y=-1)
         self.assertEqual([], self.status(client)["events"])
-        self.fake(client, "joystick", "joystick", raw_x=1000, x=.95, raw_y=None, y=None)
-        navigation = self.status(client)["events"]
-        if hasattr(desk, "navigate"):
-            self.assertEqual("hachiware", client.get("/test-state").json["character_id"])
-            self.status(client)
-        else:
-            self.assertEqual("character-step", navigation[0]["type"])
+        self.fake(client, "joystick", "joystick", raw_x=None, x=None, raw_y=512, y=0)
+        self.fake(client, "joystick", "joystick", raw_x=None, x=None, raw_y=0, y=-1)
+        status = self.status(client)
+        [navigation] = status["events"]
+        stick = status["readings"]["joystick"]
+        self.assertEqual(("joystick", "next", stick["seq"]),
+                         (navigation["type"], navigation["value"]["action"], navigation["value"]["input_seq"]))
+        self.assertEqual({"raw_x": None, "x": None, "raw_y": 0, "y": -1}, stick["data"])
         self.fake(client, "ldr", "light_relative", percent=5)
         service.clock.advance(.35)
         self.fake(client, "ldr", "light_relative", percent=6)
@@ -381,13 +382,17 @@ class DeviceRouteTests(unittest.TestCase):
         self.assertIs(led.value, False)
         self.assertIsNone(service.outputs.tree)
 
-    def test_legacy_replay_actions_match_existing_sample(self):
+    def test_web_replay_preserves_other_legacy_actions_and_raw_joystick_axes(self):
         legacy = make_replay(DEMO)
         replay = LogReplay(DEMO)
         inputs = Inputs()
         for ms in sorted({0, 7200, *legacy._times}):
             older, newer = legacy.poll(ms / 1000), replay.poll(ms / 1000, inputs)
-            self.assertEqual(older, newer, f"at {ms}ms")
+            self.assertEqual([action for action in older if action[0] not in ("next", "previous")],
+                             newer, f"at {ms}ms")
+            if ms == 100:
+                stick = inputs.snapshot(.1)["stick"]
+                self.assertEqual({"x": .8, "y": 0, "raw_x": 940, "raw_y": 512}, stick["data"])
         self.assertTrue(all(row["source"] == "replay" for row in inputs.snapshot(7.2).values() if "source" in row))
 
     def test_replay_extension_preserves_origin_and_climate_expiry(self):
