@@ -81,7 +81,7 @@ class VoiceTurn:
 _AUDIO_FAILURES = (OSError, ValueError, VoiceError, wave.Error)
 
 
-def run_voice(backend, token, audio_lock, stage, respond):
+def run_voice(backend, token, audio_lock, stage, respond, await_display=None):
     """Record once, use the shared dialogue, then synthesize and play once."""
     started = monotonic()
     timings = {}
@@ -132,7 +132,10 @@ def run_voice(backend, token, audio_lock, stage, respond):
                 warning = "답변을 글로 표시했어요. 한국어 음성 합성 설정을 확인해 주세요."
             else:
                 try:
-                    play()
+                    if await_display is None or await_display():
+                        play()
+                    else:
+                        warning = "답변은 대화 기록에 남겼어요. 화면 표시를 확인할 수 없어 음성을 건너뛰었어요."
                 except _AUDIO_FAILURES:
                     warning = "답변을 글로 표시했어요. 스피커 연결과 소리 출력을 확인해 주세요."
 

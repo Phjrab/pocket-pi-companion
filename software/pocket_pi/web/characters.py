@@ -105,7 +105,7 @@ def register(app, desk):
                 name = "exhibit.html" if asset == "index.html" else asset
                 return _response(HTML if asset == "index.html" else JS,
                                  (ASSETS / name).read_bytes(), EXHIBIT_POLICY)
-            if asset not in EXHIBIT_SOURCES and asset != "season-renderer.mjs":
+            if asset not in EXHIBIT_SOURCES and asset not in ("season-renderer.mjs", "ambient-winter-tree.mjs"):
                 abort(404)
             if not exhibit:
                 try:
@@ -113,8 +113,15 @@ def register(app, desk):
                 except (OSError, ValueError) as error:
                     app.logger.info("Desk Mate exhibit unavailable (%s)", type(error).__name__)
                     abort(503)
-            body = (_scene_stage(exhibit["character-stage.mjs"])
-                    if asset == "season-renderer.mjs" else exhibit[asset])
+            if asset == "season-renderer.mjs":
+                body = _scene_stage(exhibit["character-stage.mjs"])
+            elif asset == "ambient-winter-tree.mjs":
+                body = (exhibit["winter-tree.mjs"]
+                        .replace(b"snowField(ctx, time)", b"snowField(ctx, time, showMoon)")
+                        .replace(b"drawWinterTree(ctx, time, growth, lit)", b"drawWinterTree(ctx, time, growth, lit, showMoon = true)")
+                        .replace(b"y = -7; y <= 7;", b"y = -7; showMoon && y <= 7;"))
+            else:
+                body = exhibit[asset]
             return _response(JS, body, EXHIBIT_POLICY)
 
     @app.get("/characters/<character>/<path:asset>")

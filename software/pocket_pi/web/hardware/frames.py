@@ -1,5 +1,8 @@
 """Display buffer and winter/tree artwork adapted from Desk Mate oled.py."""
 import random
+from functools import lru_cache
+
+from PIL import Image, ImageDraw
 
 WIDTH = 128
 HEIGHT = 64
@@ -7,6 +10,28 @@ PAGES = HEIGHT // 8
 def pixel(frame, x, y):
     if 0 <= x < WIDTH and 0 <= y < HEIGHT:
         frame[(y // 8) * WIDTH + x] |= 1 << (y % 8)
+
+
+@lru_cache(maxsize=8)
+def climate_frame(temperature, humidity):
+    """Two high-contrast rows in SSD1306 page order, with placeholders until a fresh sample."""
+    image = Image.new("1", (WIDTH, HEIGHT))
+    draw = ImageDraw.Draw(image)
+    rows = (("TEMP", "--" if temperature is None else f"{temperature:.1f}", "C"),
+            ("HUM", "--" if humidity is None else f"{humidity:g}", "%"))
+    for row, (label, value, unit) in enumerate(rows):
+        top = row * 32
+        draw.text((2, top + 9), label, fill=1)
+        number = Image.new("1", (46, 16))
+        ImageDraw.Draw(number).text((0, 0), f"{value} {unit}", fill=1)
+        image.paste(number.resize((92, 32), Image.Resampling.NEAREST), (36, top))
+    draw.line((0, 31, WIDTH - 1, 31), fill=1)
+    frame = bytearray(WIDTH * PAGES)
+    for y in range(HEIGHT):
+        for x in range(WIDTH):
+            if image.getpixel((x, y)):
+                pixel(frame, x, y)
+    return bytes(frame)
 
 
 def winter_background():

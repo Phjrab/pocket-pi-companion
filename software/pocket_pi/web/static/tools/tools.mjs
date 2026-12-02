@@ -364,6 +364,7 @@ export function mountTools(element, context) {
                 if (foreground) {
                     params.set("foreground", "1");
                     params.set("client", client);
+                    params.set("oled_view", active === "drawing" ? "drawing" : kinds[active] === "keypad" ? "keypad" : "idle");
                 }
                 if (cursor !== undefined) params.set("since", cursor);
                 const requestedAt = host.performance.now();

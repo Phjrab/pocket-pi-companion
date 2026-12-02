@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import re
 from threading import Event, Lock, Timer
+from time import monotonic
 
 from flask import jsonify, request, session
 
@@ -77,6 +78,9 @@ class _Turn:
     fingerprint: bytes
     token: CancelToken = field(default_factory=CancelToken)
     finished: Event = field(default_factory=Event)
+
+    preview: dict | None = None
+    displayed: Event = field(default_factory=Event)
 
     @property
     def key(self):
@@ -176,7 +180,21 @@ class _Companion:
             return reply, dialogue.spoken_reply(text, reply, turn.character, cfg)
         return reply
 
-    def run(self, sid, generation, request_id, text, kind):
+    def voice_preview(self, sid, generation):
+        with self.lock:
+            turn = self.active
+            if turn and (turn.sid, turn.generation) == (sid, generation) and not turn.token.is_cancelled():
+                return turn.preview
+
+    def acknowledge(self, sid, generation, request_id):
+        with self.lock:
+            turn = self.active
+            if not turn or turn.sid != sid or turn.key != (generation, request_id) or not turn.preview:
+                return _CANCELLED
+            turn.displayed.set()
+            return {"displayed": True}, 200
+
+    def run(self, sid, generation, request_id, text, kind, display_first=False):
         turn = self._begin(sid, generation, request_id, text, kind)
         if not isinstance(turn, _Turn):
             return turn
@@ -185,9 +203,26 @@ class _Companion:
                 turn.token.check()
                 payload = dict(request_id=request_id, generation=generation)
                 if kind == "voice":
+                    def prepare_reply(transcript):
+                        reply, spoken = self._reply(turn, transcript, for_voice=True)
+                        if display_first:
+                            with self.lock:
+                                turn.token.check()
+                                turn.preview = dict(request_id=request_id, transcript=transcript, reply=reply)
+                        return reply, spoken
+
+                    def await_display():
+                        deadline = monotonic() + 6
+                        while not turn.displayed.wait(.05):
+                            turn.token.check()
+                            if monotonic() >= deadline:
+                                return False
+                        turn.token.check()
+                        return True
+
                     voice = run_voice(self.voice, turn.token, self.desk.audio_lock,
                                       lambda stage: self._stage(turn, stage),
-                                      lambda transcript: self._reply(turn, transcript, for_voice=True))
+                                      prepare_reply, await_display if display_first else None)
                     text, reply = voice.transcript, voice.reply
                     payload.update(transcript=text, timings=voice.timings)
                     if voice.warning:
@@ -313,10 +348,11 @@ def _request_data():
 
 def register(app, desk):
     service = _Companion(desk, app.config)
+    app.extensions["companion"] = service
     desk.on_invalidate(service.invalidate)
     desk.on_close(service.close)
 
-    @app.post("/api/companion/<any(text,voice,cancel):kind>")
+    @app.post("/api/companion/<any(text,voice,cancel,displayed):kind>")
     def companion_request(kind):
         try:
             body, generation, request_id = _request_data()
@@ -339,8 +375,10 @@ def register(app, desk):
             return jsonify(result), status
         if kind == "cancel":
             result, status = service.cancel(sid, generation, request_id)
+        elif kind == "displayed":
+            result, status = service.acknowledge(sid, generation, request_id)
         else:
-            result, status = service.run(sid, generation, request_id, text, kind)
+            result, status = service.run(sid, generation, request_id, text, kind, body.get("display_first") is True)
         return jsonify(result), status
 
     @app.get("/api/companion/history")

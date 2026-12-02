@@ -76,7 +76,13 @@ window.qa = {
             if (g > r + 20 && g > b + 12) { leaves++; green += g; }
             if (r > 240 && g > 170 && r > b + 45) lamps++;
         }
-        return {level: surface().dataset.treeAmbient ?? null, green: leaves ? green / leaves : 0,
+        // Count opaque crescent glyphs in the upper-left sky, away from the tree crown.
+        const sky = view().getImageData(70, 60, 125, 150).data;
+        let moon = 0;
+        for (let i = 0; i < sky.length; i += 4) {
+            if (sky[i + 3] > 90 && sky[i] >= 175 && sky[i + 1] >= 200) moon++;
+        }
+        return {moon, level: surface().dataset.treeAmbient ?? null, green: leaves ? green / leaves : 0,
             lamps, background: getComputedStyle(surface()).backgroundImage};
     },
     save() { baseline = view().getImageData(0, 0, 672, 620).data; return true; },
@@ -124,6 +130,7 @@ def check(js):
     normal = js("qa.sample()")
     assert bright["green"] - normal["green"] > 20 and normal["green"] - dark["green"] > 35, (bright, normal, dark)
     assert dark["lamps"] > normal["lamps"] > bright["lamps"], (bright, normal, dark)
+    assert dark["moon"] == normal["moon"] and dark["moon"] > bright["moon"] + 80, (bright, dark)
     assert len({level["background"] for level in (bright, normal, dark)}) == 3
     js("qa.level('normal')")
     js("qa.settle()")

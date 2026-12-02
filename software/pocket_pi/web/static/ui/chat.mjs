@@ -46,7 +46,10 @@ export function mountChat(root, {getState, refresh, request, characterNames}) {
 
     function render() {
         const previousTop = history.scrollTop;
-        const list = active?.text ? [...messages, {role: "user", content: active.text, pending: true}] : messages;
+        const list = [...messages];
+        const prompt = active?.preview?.transcript || active?.text;
+        if (prompt) list.push({role: "user", content: prompt, pending: true});
+        if (active?.preview) list.push({role: "assistant", content: active.preview.reply, pending: true});
         const character = characterNames[state?.character_id] || "캐릭터";
         const items = list.map(({role, content, pending}) => {
             const item = document.createElement("li");
@@ -66,6 +69,31 @@ export function mountChat(root, {getState, refresh, request, characterNames}) {
         empty.hidden = items.length > 0;
         if (open && !follow) history.scrollTop = previousTop;
         scrollToLatest();
+    }
+
+    function displayVoicePreview() {
+        const job = active, preview = state?.voice_preview;
+        if (!job || job.mode !== "voice" || preview?.request_id !== job.request_id ||
+            typeof preview.reply !== "string" || !open || document.hidden) return;
+        if (!job.preview) {
+            job.preview = preview;
+            follow = true;
+            render();
+        }
+        if (job.acknowledging) return;
+        job.acknowledging = true;
+        // Wait for a paint opportunity with the transcript and reply already in the DOM.
+        requestAnimationFrame(() => requestAnimationFrame(async () => {
+            if (active !== job || !open || document.hidden || cancelling) {
+                job.acknowledging = false;
+                return;
+            }
+            try {
+                await request("/api/companion/displayed", {
+                    request_id: job.request_id, generation: job.generation,
+                }, {signal: AbortSignal.any([job.controller.signal, AbortSignal.timeout(2500)])});
+            } catch { job.acknowledging = false; }
+        }));
     }
 
     async function loadHistory() {
@@ -109,7 +137,7 @@ export function mountChat(root, {getState, refresh, request, characterNames}) {
             request_id: Array.from(crypto.getRandomValues(new Uint8Array(16)),
                 (byte) => byte.toString(16).padStart(2, "0")).join(""),
             generation: current.generation,
-            character: current.character_id,
+            character: current.character_id, mode,
             startActivity: mode === "voice" ? "listening" : "thinking",
             controller: new AbortController(),
             draft,
@@ -128,7 +156,7 @@ export function mountChat(root, {getState, refresh, request, characterNames}) {
         render();
         try {
             const payload = {request_id: job.request_id, generation: job.generation};
-            const response = await request(`/api/companion/${mode}`, text ? {...payload, text} : payload,
+            const response = await request(`/api/companion/${mode}`, text ? {...payload, text} : {...payload, display_first: true},
                 {signal: job.controller.signal});
             if (active !== job) return;
             if (response.request_id !== job.request_id || response.generation !== job.generation ||
@@ -136,7 +164,7 @@ export function mountChat(root, {getState, refresh, request, characterNames}) {
             const said = text || response.transcript;
             if (typeof said === "string" && said.trim()) messages.push({role: "user", content: said});
             messages.push({role: "assistant", content: response.reply});
-            if (open) announcement.textContent = response.reply;
+            job.completedReply = response.reply;
             if (mode === "voice" && response.warning) {
                 notice = publicMessage(response.warning) || "답변을 표시했지만 음성 출력에 문제가 있습니다.";
             }
@@ -152,6 +180,7 @@ export function mountChat(root, {getState, refresh, request, characterNames}) {
                 active = null;
                 controls();
                 render();
+                if (open && job.completedReply) announcement.textContent = job.completedReply;
                 void refresh();
                 if (!error) void loadHistory();
             }
@@ -245,6 +274,7 @@ export function mountChat(root, {getState, refresh, request, characterNames}) {
                 input.value = drafts.get(next?.character_id) || "";
             }
             state = next;
+            displayVoicePreview();
             if (changed) {
                 render();
                 if (open) void loadHistory();
@@ -254,6 +284,7 @@ export function mountChat(root, {getState, refresh, request, characterNames}) {
         show(visible) {
             open = visible;
             if (visible) {
+                displayVoicePreview();
                 scrollToLatest();
                 void loadHistory();
             } else {

@@ -2,7 +2,7 @@ import random
 from collections import deque
 from dataclasses import dataclass
 
-from .frames import draw_tree_star, reveal_tree, snow_frame, tree_background
+from .frames import climate_frame, draw_tree_star, reveal_tree, snow_frame, tree_background
 from .keypad import mole_frame
 from .music import TREE_STAR_BEAT, articulated_frames, buzzer_arrangement, buzzer_notes, tree_event_frames
 
@@ -90,7 +90,7 @@ class Outputs:
                 self.audio_lock.release()
                 self.audio_held = False
 
-    def advance(self, live, now):
+    def advance(self, live, now, climate=None, *, show_drawing=True):
         buzzers = live.output("buzzer")
         if self.playing is None and self.queue:
             owner, kind, frames, mono = self.queue.popleft()
@@ -140,14 +140,18 @@ class Outputs:
         if live.output("oled") is None:
             self.shown = None
             return
-        frame = self.drawing or bytes(1024)
-        if self.mole is not None:
-            frame = mole_frame(self.mole)
         if tree and tree.background is not None:
             visible = reveal_tree(tree.background, elapsed / max(.1, tree.star_at))
             if elapsed >= tree.star_at:
                 draw_tree_star(visible)
             frame = bytes(snow_frame(visible, tree.flakes, int(elapsed * 12)))
+        elif self.mole is not None:
+            frame = mole_frame(self.mole)
+        elif show_drawing and self.drawing is not None:
+            frame = self.drawing
+        else:
+            values = climate or {}
+            frame = climate_frame(values.get("temperature_c"), values.get("humidity_percent"))
         return frame if frame != self.shown else None
 
     def show(self, live, frame, now):

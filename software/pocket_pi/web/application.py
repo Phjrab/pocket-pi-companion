@@ -53,7 +53,11 @@ def create_app(config=None):
     def state():
         sid = desk.session_id()
         if request.method == "GET":
-            return jsonify(desk.snapshot(sid))
+            snapshot = desk.snapshot(sid)
+            preview = app.extensions["companion"].voice_preview(sid, snapshot["generation"])
+            if preview:
+                snapshot["voice_preview"] = preview
+            return jsonify(snapshot)
         try:
             return jsonify(desk.change(sid, request.get_json()))
         except StaleGeneration as exc:

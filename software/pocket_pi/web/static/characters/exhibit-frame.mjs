@@ -72,7 +72,7 @@ function rasterizeWinter(palette) {
     }
 }
 
-function drawSeason(now) {
+function drawSeason(now, updateLayout = true) {
     frame = null;
     if (!isActive() || !isSeason(data.theme)) return;
     const animated = data.animation && !reduced.matches;
@@ -84,12 +84,14 @@ function drawSeason(now) {
         const growth = !animated || !data.event ? 1 : Math.min(1, elapsed /
             (data.starAt ? Math.max(1.15, (data.starAt - data.started) / 1000) : 3));
         raster.clearRect(0, 0, 96, 62);
-        if (data.theme === "evergreen") drawWinterTree(raster, time, growth, lit);
+        if (data.theme === "evergreen") drawWinterTree(raster, time, growth, lit, ambient !== "bright");
         else winter(raster, time, growth);
         rasterizeWinter(data.theme === "evergreen" ? treePalette(ambient) : undefined);
-        const seat = companionSeat(data.theme, time);
-        modelLayout(seat);
-        if (!data.pet) send({type: "layout", theme: data.theme, seat});
+        if (updateLayout) {
+            const seat = companionSeat(data.theme, time);
+            modelLayout(seat);
+            if (!data.pet) send({type: "layout", theme: data.theme, seat});
+        }
         recentDraw = now;
     }
     if (animated) frame = requestAnimationFrame(drawSeason);
@@ -177,8 +179,7 @@ function setAmbient(level) {
     if (level === null) delete surface.dataset.treeAmbient;
     else surface.dataset.treeAmbient = level;
     if (!model || !isActive()) return;
-    // A running or pending frame picks up the palette. A stationary tree can reuse its sample.
-    if (data.theme === "evergreen" && frame == null) rasterizeWinter(treePalette(ambient));
+    if (data.theme === "evergreen" && frame == null) drawSeason(performance.now(), false);
     if (data.pet) drawPet();
 }
 
@@ -219,7 +220,7 @@ for (const type of ["lostpointercapture", "pointercancel", "pointerup"]) {
 
 try {
     const [stageModule, treeModule, staticModule] = await Promise.all([
-        import("./season-renderer.mjs"), import("./winter-tree.mjs"), import("./character.mjs"),
+        import("./season-renderer.mjs"), import("./ambient-winter-tree.mjs"), import("./character.mjs"),
     ]);
     model = stageModule.createCharacterStage(canvas, canvas, () => data?.animation !== false);
     ({winter} = stageModule);

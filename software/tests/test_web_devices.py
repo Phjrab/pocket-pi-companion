@@ -54,6 +54,27 @@ class DeviceRouteTests(unittest.TestCase):
     def status(client, token="one", since=0):
         return client.get(f"/api/devices/status?foreground=1&client={token}&since={since}").json
 
+    def test_idle_oled_returns_to_current_climate_after_drawing(self):
+        _, service, _ = self.make_service("none")
+        live = Mock()
+        oled = Mock()
+        live.output.side_effect = lambda name: oled if name == "oled" else None
+        outputs = service.outputs
+        first = {"temperature_c": 24.5, "humidity_percent": 50}
+        second = {"temperature_c": 26, "humidity_percent": 55}
+        idle = outputs.advance(live, 0, first)
+        outputs.show(live, idle, 0)
+        self.assertIsNone(outputs.advance(live, 1, first))
+        outputs.drawing = bytes([85]) * 1024
+        self.assertEqual(outputs.advance(live, 2, second), outputs.drawing)
+        fresh = outputs.advance(live, 3, second, show_drawing=False)
+        self.assertEqual(outputs.advance(live, 3, second), outputs.drawing)
+        outputs.drawing = None
+        missing = outputs.advance(live, 4)
+        self.assertEqual(len(fresh), 1024)
+        self.assertTrue(any(missing))
+        self.assertEqual(len({idle, fresh, missing}), 3)
+
     def test_hardware_absent_tools_remain_usable(self):
         client, service, _ = self.make_service("none")
         self.assertIsNone(service.worker)

@@ -97,14 +97,14 @@ class WebCompanionTests(unittest.TestCase):
         return (client or self.client).get("/api/companion/history").json["messages"]
 
     @contextmanager
-    def pending(self, mode, request_id, text=None):
+    def pending(self, mode, request_id, text=None, **fields):
         client = self.app.test_client()
         cookie = self.client.get_cookie("session")
         client.set_cookie(cookie.key, cookie.value)
         generation = self.desk.snapshot(self.sid)["generation"]
         responses = []
         thread = Thread(target=lambda: responses.append(self.send(
-            mode, request_id, text, client=client, generation=generation,
+            mode, request_id, text, client=client, generation=generation, **fields,
         )), daemon=True)
         thread.start()
         try:
@@ -112,6 +112,29 @@ class WebCompanionTests(unittest.TestCase):
         finally:
             thread.join(3)
             self.assertFalse(thread.is_alive())
+
+    def test_browser_voice_waits_for_its_display_ack_before_playback(self):
+        synthesized = Event()
+        original = self.fake.synthesize
+        def synthesize(*args):
+            original(*args)
+            synthesized.set()
+        self.fake.synthesize = synthesize
+        service = self.app.extensions["companion"]
+        generation = self.desk.snapshot(self.sid)["generation"]
+        self.fake.transcripts.append("안녕")
+        with self.pending("voice", "paint", display_first=True) as responses:
+            self.assertTrue(synthesized.wait(2))
+            preview = service.voice_preview(self.sid, generation)
+            self.assertEqual(preview["transcript"], "안녕")
+            self.assertTrue(preview["reply"])
+            self.assertIsNone(service.voice_preview("another-session", generation))
+            self.assertEqual(self.send("displayed", "wrong").status_code, 409)
+            self.assertFalse(self.fake.played)
+            self.assertEqual(self.send("displayed", "paint").status_code, 200)
+        self.assertEqual(len(self.fake.played), 1)
+        self.assertEqual(responses[0].json["reply"], preview["reply"])
+        self.assertIsNone(service.voice_preview(self.sid, generation))
 
     def test_three_personas_keep_memory_and_explanation_in_both_modes(self):
         expressions = json.loads(files("pocket_pi").joinpath("config/expressions.json").read_text(encoding="utf-8"))

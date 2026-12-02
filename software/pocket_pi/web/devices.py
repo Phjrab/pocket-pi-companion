@@ -68,6 +68,7 @@ class DeviceService:
         self.consoles = {}
         self.stopped_music = {}
         self.tree_playback = None
+        self.oled_view = "idle"
         self.events = deque(maxlen=32)
         self.event_id = self.sample_seq = 0
         self.sample_session = uuid4().hex
@@ -175,9 +176,15 @@ class DeviceService:
             self._finish_reaction(now)
         if self.live:
             with self.lock:
-                panel = self.consoles.get(self._owner(now))
+                owner = self._owner(now)
+                view = self.oled_view if owner else "idle"
+                panel = self.consoles.get(owner) if view in (None, "keypad") else None
                 self.outputs.mole = panel.snapshot()["target"] if panel else None
-                frame = self.outputs.advance(self.live, now)
+                climate = self.inputs.readings.get("climate", {})
+                current = (climate.get("source") == "hardware"
+                           and self.inputs.states.get("climate", {}).get("state") == "ready")
+                frame = self.outputs.advance(self.live, now, climate.get("data") if current else None,
+                                             show_drawing=view in (None, "drawing"))
             self.outputs.show(self.live, frame, now)
             with self.lock:
                 self.hardware = self.live.status()
@@ -289,7 +296,7 @@ class DeviceService:
             return None
         return lambda frames, mono: self.outputs.enqueue(owner, "piano", frames, mono)
 
-    def status(self, owner, since, client, context_epoch=0):
+    def status(self, owner, since, client, context_epoch=0, oled_view=None):
         with self.lock:
             now = self.clock()
             active = self._owner(now)
@@ -304,6 +311,7 @@ class DeviceService:
                     self.context_epoch = context_epoch
                     self.lease, self.lease_until = owner, now + LEASE_SECONDS
                     self.lease_client = client
+                    self.oled_view = oled_view
             owns_input = bool(client and self._owner(now) == owner and self.lease_client == client
                               and context_epoch == self.context_epoch)
             reading = self.inputs.snapshot(now)
@@ -487,7 +495,8 @@ def register(app, desk):
 
         def claim():
             nonlocal result
-            result = service.status(key, since if since is not None else service.event_id, client, int(epoch))
+            result = service.status(key, since if since is not None else service.event_id, client, int(epoch),
+                                    request.args.get("oled_view"))
 
         if not desk.when_current(*key, claim):
             return jsonify(error="캐릭터가 변경됐어요."), 409
