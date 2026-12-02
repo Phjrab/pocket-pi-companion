@@ -1,3 +1,5 @@
+import {openWebcam} from "../ui/webcam.mjs";
+
 const SIDE = 64;
 const STABLE_MS = 1250;
 const FRAME_INTERVAL = 250;
@@ -117,15 +119,15 @@ export function createStudyCamera({ video, image, status, onCapture, onChange, c
             cache: "no-store", signal: AbortSignal.any([lease.abort.signal, AbortSignal.timeout(3500)]),
         });
         if (!owns(lease)) return;
-        if (response.status === 202) return;
+        if (response.status === 202 || response.status === 503) {
+            lease.frame = lease.anchor = null;
+            image.hidden = true;
+            onChange(true, false);
+            status.textContent = "웹캠 연결을 기다리는 중이에요.";
+            return;
+        }
         if (!response.ok) {
             const data = await response.json().catch(() => ({}));
-            if (response.status === 503) {
-                status.textContent = data.error || "서버 카메라 연결을 확인해 주세요.";
-                lease.frame = null;
-                onChange(true, false);
-                return;
-            }
             throw new Error(data.error || "서버 카메라 미리보기가 종료됐어요.");
         }
         const blob = await response.blob();
@@ -163,6 +165,36 @@ export function createStudyCamera({ video, image, status, onCapture, onChange, c
         }
     }
 
+    async function connectBrowser(lease) {
+        const stream = await openWebcam(navigator.mediaDevices, {
+            video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } }, audio: false,
+        }, lease.abort.signal, () => { status.textContent = "웹캠 연결을 기다리는 중이에요."; });
+        if (!owns(lease)) {
+            stream.getTracks().forEach(track => track.stop());
+            return;
+        }
+        lease.stream = stream;
+        stream.getVideoTracks()[0].addEventListener("ended", async () => {
+            if (!owns(lease)) return;
+            lease.frame = lease.anchor = null;
+            video.hidden = true;
+            video.srcObject = null;
+            onChange(true, false);
+            status.textContent = "웹캠을 다시 연결하는 중이에요.";
+            try {
+                await connectBrowser(lease);
+            } catch {
+                if (owns(lease)) stop("웹캠 권한과 연결을 확인해 주세요.");
+            }
+        }, {once: true, signal: lease.abort.signal});
+        video.srcObject = stream;
+        await video.play();
+        if (owns(lease)) {
+            video.hidden = false;
+            status.textContent = "웹캠 연결됨";
+        }
+    }
+
     async function start(source, scope, id) {
         if (active) return;
         if (source === "browser" && !navigator.mediaDevices?.getUserMedia) {
@@ -182,22 +214,8 @@ export function createStudyCamera({ video, image, status, onCapture, onChange, c
                 await lease.starting;
                 lease.starting = null;
             } else {
-                const stream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } }, audio: false,
-                });
-                if (!owns(lease)) {
-                    stream.getTracks().forEach(track => track.stop());
-                    return;
-                }
-                lease.stream = stream;
-                stream.getVideoTracks().forEach(track => track.addEventListener("ended", () => {
-                    if (owns(lease)) stop("웹캠 연결이 끊겼어요.");
-                }, { once: true }));
-                video.srcObject = stream;
-                await video.play();
+                await connectBrowser(lease);
                 if (!owns(lease)) return;
-                video.hidden = false;
-                status.textContent = "웹캠 연결됨";
             }
             void poll(lease);
         } catch (error) {

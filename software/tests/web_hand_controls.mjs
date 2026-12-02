@@ -154,13 +154,23 @@ test("closing during setup or inference makes late results harmless", async () =
     ui.click();
     await settle();
     await ui.frame(100, 1);
+    const devices = ui.host.navigator.mediaDevices;
+    const events = new EventTarget();
+    devices.addEventListener = events.addEventListener.bind(events);
+    devices.removeEventListener = events.removeEventListener.bind(events);
+    devices.getUserMedia = async () => { throw new DOMException("Absent", "NotFoundError"); };
     ui.camera.track.dispatchEvent(new Event("ended"));
     detected(point("grab"));
     await settle();
-    assert.equal(ui.toggle.attributes.get("aria-pressed"), "false");
+    assert.equal(ui.toggle.attributes.get("aria-pressed"), "true");
     assert.equal(ui.cursor.hidden, true);
     assert.deepEqual(ui.calls, []);
-    assert.match(ui.status.textContent, /끊겼어요/);
+    assert.match(ui.status.textContent, /기다리는/);
+    const replacement = makeCamera();
+    devices.getUserMedia = async () => replacement.stream;
+    events.dispatchEvent(new Event("devicechange"));
+    await settle();
+    assert.equal(ui.video.srcObject, replacement.stream);
     running.stop();
 });
 

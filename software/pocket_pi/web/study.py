@@ -356,7 +356,7 @@ def register(app, desk):
     camera = app.config.get("STUDY_CAMERA")
     device = app.config.get("CAMERA_DEVICE")
     if camera is None and device:
-        commands = camera_commands(device)
+        commands = (lambda: camera_commands("auto")) if device == "auto" else camera_commands(device)
         if commands:
             camera = ServerCamera(commands)
 
@@ -384,9 +384,10 @@ def register(app, desk):
 
     @blue.get("/status")
     def status():
+        detected = camera and (device != "auto" or camera_commands("auto"))
         return jsonify(ready=provider is not None, error=setup_error, ocr=bool(ocr),
                        models=list(models), default_model=model if models else None,
-                       camera="ready" if camera else "unavailable" if device else "disabled")
+                       camera_auto=device == "auto", camera="ready" if detected else "unavailable" if device else "disabled")
 
     def submit(follow_up):
         if provider is None:
@@ -466,7 +467,7 @@ def register(app, desk):
         if state == "expired":
             raise StudyError("camera_expired", "미리보기가 종료됐어요. 카메라를 다시 켜 주세요.", 409)
         if state == "unavailable":
-            raise StudyError("camera_unavailable", "서버 카메라 연결이나 접근 권한을 확인해 주세요.", 503)
+            raise StudyError("camera_unavailable", "웹캠 연결을 기다리는 중이에요. 연결되면 미리보기가 시작돼요." if device == "auto" else "서버 카메라 연결이나 접근 권한을 확인해 주세요.", 503)
         return jsonify(status=state), 202
 
     @blue.post("/ocr")

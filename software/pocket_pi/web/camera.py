@@ -12,7 +12,27 @@ _LEASE_SECONDS = 5
 _MAX_FRAME_BYTES = 3 * 1024 * 1024
 
 
+def usb_webcam():
+    for folder in ("by-id", "by-path"):
+        for link in sorted((Path("/dev/v4l") / folder).glob("*usb*-video-index0")):
+            if link.is_char_device():
+                return str(link)
+    # Some minimal installations omit the udev symlinks.
+    for node in sorted(Path("/sys/class/video4linux").glob("video*")):
+        try:
+            if ((node / "device/driver").resolve().name == "uvcvideo"
+                    and (node / "index").read_text().strip() == "0"):
+                device = Path("/dev") / node.name
+                if device.is_char_device():
+                    return str(device)
+        except OSError:
+            continue
+    return None
+
+
 def camera_commands(device):
+    if device == "auto":
+        device = usb_webcam()
     if os.name != "posix":
         return ()
     if device == "rpicam":
@@ -121,7 +141,10 @@ class ServerCamera:
         buffer = bytearray()
         try:
             with self._lock:
-                command = self._commands[self._mode]
+                commands = self._commands() if callable(self._commands) else self._commands
+                if not commands:
+                    raise OSError("Waiting for webcam")
+                command = commands[self._mode % len(commands)]
             if stop.is_set():
                 return
             process = subprocess.Popen(command, stdout=subprocess.PIPE, stdin=subprocess.DEVNULL,
@@ -167,4 +190,4 @@ class ServerCamera:
                         self._latest = None
                         self._retry_at = time.monotonic() + 3 if failed else 0
                         if failed:
-                            self._mode = (self._mode + 1) % len(self._commands)
+                            self._mode += 1

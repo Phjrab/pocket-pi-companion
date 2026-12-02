@@ -104,7 +104,7 @@ def main(argv=None):
     app = create_app(dict(
         POCKET_PROFILE=args.profile, POCKET_SETTINGS=args.settings, ORIGINALS_ROOT=args.originals_root,
         DEVICE_MODE=args.devices, REPLAY_PATH=args.replay, DEVICE_PROFILE=args.device_profile,
-        CAMERA_DEVICE=args.camera_device,
+        CAMERA_DEVICE=args.camera_device or ("auto" if args.devices == "live" else None),
     ))
     def terminate(_signum, _frame):
         raise KeyboardInterrupt

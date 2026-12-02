@@ -107,7 +107,7 @@ class StudyRoutesTests(unittest.TestCase):
 
     def test_configuration_status_does_not_open_camera_or_call_provider(self):
         status = self.client.get("/api/study/status").json
-        self.assertEqual(status, dict(ready=True, error=None, camera="ready", ocr=True, models=[], default_model=None))
+        self.assertEqual(status, dict(ready=True, error=None, camera="ready", camera_auto=False, ocr=True, models=[], default_model=None))
         self.assertIsNone(self.camera.owner)
         self.assertFalse(self.provider.calls)
         app, _ = self.make_app(STUDY_API_KEY=None, STUDY_MODEL=None, STUDY_OCR=False)
@@ -163,6 +163,21 @@ class StudyRoutesTests(unittest.TestCase):
         follow = self.post("follow-up", client, request_id="follow", problem_id=solved["problem_id"], text="왜?")
         self.assertTrue(lines(follow)[-1]["done"])
         self.assertEqual(len(self.provider.calls), 2)
+
+    @patch("pocket_pi.web.study.camera_commands")
+    def test_auto_camera_detects_late_attachment_without_opening_it(self, commands):
+        commands.return_value = ()
+        app, _ = self.make_app(CAMERA_DEVICE="auto", STUDY_OCR=False)
+        client = app.test_client()
+        client.get("/state")
+        with patch("pocket_pi.web.camera.subprocess.Popen") as capture:
+            self.assertEqual(client.get("/api/study/status").json["camera"], "unavailable")
+            self.assertTrue(self.post("camera/start", client, camera_id="waiting").json["ok"])
+            commands.return_value = (["ffmpeg", "-i", "/dev/video4"],)
+            self.assertEqual(client.get("/api/study/status").json["camera"], "ready")
+            commands.return_value = ()
+            self.assertEqual(client.get("/api/study/status").json["camera"], "unavailable")
+            capture.assert_not_called()
 
     def test_preview_ocr_and_camera_close_are_local(self):
         uri = "/api/study/camera/frame?generation=1&camera_id=preview"

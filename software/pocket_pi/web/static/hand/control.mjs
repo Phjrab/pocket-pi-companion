@@ -1,3 +1,5 @@
+import {openWebcam} from "../ui/webcam.mjs";
+
 const cameraOptions = {
     audio: false,
     video: {width: {ideal: 640, max: 640}, height: {ideal: 480, max: 480}, frameRate: {ideal: 10, max: 10}},
@@ -151,7 +153,8 @@ export function mountHandControls({toggle, status, cursor, video, getStage}, loa
         describe("카메라 연결 중…");
         let loadingModel = false;
         try {
-            const stream = await media.getUserMedia(cameraOptions);
+            const stream = await openWebcam(media, cameraOptions, run.lifecycle.signal,
+                () => describe("웹캠 연결을 기다리는 중이에요."));
             if (active !== run || getStage() !== stage) {
                 stopStream(stream);
                 if (active === run) sync();
@@ -162,7 +165,12 @@ export function mountHandControls({toggle, status, cursor, video, getStage}, loa
             if (!track || track.readyState === "ended") throw new Error("Camera unavailable");
             run.track = track;
             const {signal} = run.lifecycle;
-            track.addEventListener("ended", () => stop("카메라 연결이 끊겼어요."), {signal});
+            const reconnect = () => {
+                if (active !== run) return;
+                stop();
+                if (getStage() === stage) void start();
+            };
+            track.addEventListener("ended", reconnect, {signal});
             track.addEventListener("mute", () => {
                 run.mediaVersion++;
                 if (!run.tracker) return;
@@ -184,7 +192,8 @@ export function mountHandControls({toggle, status, cursor, video, getStage}, loa
             Object.assign(run, pipeline, {lastFrameAt: host.performance.now()});
             run.watchdog = host.setInterval(() => {
                 const now = host.performance.now();
-                if (now - run.lastFrameAt > 1_200) stop("카메라 영상이 멈췄어요. 다시 켜 주세요.");
+                if (now - run.lastFrameAt > 1_200 && (track.muted || track.readyState === "ended")) reconnect();
+                else if (now - run.lastFrameAt > 1_200) stop("카메라 영상이 멈췄어요. 다시 켜 주세요.");
                 else if (run.detecting && now - run.lastDetection > 3_000) stop("손동작 인식이 멈췄어요. 다시 켜 주세요.");
             }, 250);
             describe(readyMessage);

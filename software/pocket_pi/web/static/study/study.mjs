@@ -143,6 +143,31 @@ export function mountStudy(element, context) {
         ui.models.hidden = !ui.models.hidden;
         ui.settings.setAttribute("aria-expanded", String(!ui.models.hidden));
     });
+    let choseSource = false;
+    let cameraStatusTimer;
+    ui.source.addEventListener("change", () => { choseSource = true; });
+    function showCamera(status) {
+        const server = ui.source.options[1];
+        server.disabled = !status.camera_auto && status.camera !== "ready";
+        if (status.camera_auto) {
+            server.textContent = status.camera === "ready" ? "Pi 웹캠 · 연결됨" : "Pi 웹캠 · 연결 대기";
+            if (!choseSource && !camera.active()) ui.source.value = "server";
+        }
+        if (ui.source.selectedOptions[0]?.disabled) ui.source.value = "browser";
+    }
+    async function watchCamera(controller) {
+        if (opening !== controller) return;
+        try {
+            const response = await fetch("/api/study/status", {
+                cache: "no-store", signal: AbortSignal.any([controller.signal, AbortSignal.timeout(3500)]),
+            });
+            if (response.ok) {
+                const status = await response.json();
+                if (opening === controller) showCamera(status);
+            }
+        } catch { /* Retry while the study panel is open. */ }
+        if (opening === controller) cameraStatusTimer = setTimeout(() => watchCamera(controller), 3000);
+    }
     let opened = false;
     let destroyed = false;
     let ready = false;
@@ -446,8 +471,8 @@ export function mountStudy(element, context) {
             loadModels(status);
             ready = status.ready === true;
             canOCR = status.ocr === true;
-            ui.source.options[1].disabled = status.camera !== "ready";
-            if (ui.source.selectedOptions[0]?.disabled) ui.source.value = "browser";
+            showCamera(status);
+            if (status.camera_auto) cameraStatusTimer = setTimeout(() => watchCamera(controller), 3000);
             ui.ocrHint.textContent = canOCR ? "" : ready
                 ? "이 기기에서는 글자 추출을 사용할 수 없어요. 사진 그대로 풀이를 요청하세요."
                 : "이 기기에서는 사진의 글자 추출을 사용할 수 없어요.";
@@ -465,6 +490,7 @@ export function mountStudy(element, context) {
         opened = false;
         root.hidden = true;
         clearInterval(generationTimer);
+        clearTimeout(cameraStatusTimer);
         opening?.abort();
         opening = null;
         reading?.abort();
