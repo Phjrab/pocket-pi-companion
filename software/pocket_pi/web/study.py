@@ -165,9 +165,8 @@ class _StudySession:
 
 
 class _Study:
-    def __init__(self, desk, provider, camera):
+    def __init__(self, desk, camera):
         self.desk = desk
-        self.provider = provider
         self.camera = camera
         self.lock = threading.Lock()
         self.sessions = {}
@@ -264,7 +263,7 @@ class _Study:
                 session.active = None
                 session.touched = time.monotonic()
 
-    def stream(self, key, job, original):
+    def stream(self, key, job, original, provider):
         ids = {"request_id": job.id, "problem_id": job.problem_id}
 
         def line(**fields):
@@ -280,7 +279,7 @@ class _Study:
                 history.extend((job.previous.original, _message("assistant", job.previous.solution)))
                 for turn in job.previous.follow_ups:
                     history.extend(turn)
-            upstream = iter(self.provider.stream([*history, original], job.cancel))
+            upstream = iter(provider.stream([*history, original], job.cancel))
             parts = []
             size = 0
             for delta in upstream:
@@ -340,11 +339,16 @@ def register(app, desk):
     blue = Blueprint("study", __name__, url_prefix="/api/study")
     provider = app.config.get("STUDY_PROVIDER")
     key, model = app.config.get("STUDY_API_KEY"), app.config.get("STUDY_MODEL")
+    models = {}
     setup_error = None
     if provider is None:
         if key and model:
             try:
-                provider = OpenAIStudy(key, model, timeout=app.config.get("STUDY_TIMEOUT", 90))
+                models = {
+                    name: OpenAIStudy(key, name, timeout=app.config.get("STUDY_TIMEOUT", 90))
+                    for name in dict.fromkeys(("gpt-6.2-sol", "gpt-6.2-astra", model))
+                }
+                provider = models[model]
             except ValueError:
                 setup_error = "서버의 풀이 API 키, 모델 또는 시간 제한 설정을 확인해 주세요."
         else:
@@ -360,7 +364,7 @@ def register(app, desk):
     if ocr is None:
         ocr = _ocr_reader(app.config.get("STUDY_OCR_LANG"))
     ocr_lock = threading.Lock()
-    service = _Study(desk, provider, camera)
+    service = _Study(desk, camera)
 
     @blue.after_request
     def headers(response):
@@ -381,12 +385,19 @@ def register(app, desk):
     @blue.get("/status")
     def status():
         return jsonify(ready=provider is not None, error=setup_error, ocr=bool(ocr),
+                       models=list(models), default_model=model if models else None,
                        camera="ready" if camera else "unavailable" if device else "disabled")
 
     def submit(follow_up):
         if provider is None:
             raise StudyError("not_configured", setup_error, 503)
         data = _body(_MAX_JSON_BYTES if not follow_up else _MAX_TEXT_BYTES * 2 + 4096)
+        selected = provider
+        if "model" in data:
+            name = data["model"]
+            if not isinstance(name, str) or name not in models:
+                raise StudyError("invalid_model", "설정에서 풀이 모델을 선택해 주세요.")
+            selected = models[name]
         context = scope(data)
         service.current(context, lambda: None)
         request_id = _identifier(data, "request_id")
@@ -399,7 +410,7 @@ def register(app, desk):
             raise StudyError("invalid_input", "문제 글을 입력하거나 사진을 선택해 주세요.")
         original = _message("user", text, image)
         job = service.current(context, lambda: service.admit(context, request_id, problem_id))
-        response = Response(service.stream(context, job, original), mimetype="application/x-ndjson")
+        response = Response(service.stream(context, job, original, selected), mimetype="application/x-ndjson")
         response.headers["X-Accel-Buffering"] = "no"
         response.call_on_close(lambda: service.finish(context, job))
         return response

@@ -107,7 +107,7 @@ class StudyRoutesTests(unittest.TestCase):
 
     def test_configuration_status_does_not_open_camera_or_call_provider(self):
         status = self.client.get("/api/study/status").json
-        self.assertEqual(status, dict(ready=True, error=None, camera="ready", ocr=True))
+        self.assertEqual(status, dict(ready=True, error=None, camera="ready", ocr=True, models=[], default_model=None))
         self.assertIsNone(self.camera.owner)
         self.assertFalse(self.provider.calls)
         app, _ = self.make_app(STUDY_API_KEY=None, STUDY_MODEL=None, STUDY_OCR=False)
@@ -129,6 +129,26 @@ class StudyRoutesTests(unittest.TestCase):
         self.assertIsNone(available_language())
         which.return_value = None
         self.assertIsNone(available_language())
+
+    def test_model_choice_is_per_submission_and_follow_up_keeps_context(self):
+        sol, astra, legacy = FakeProvider(), FakeProvider(), FakeProvider()
+        with patch("pocket_pi.web.study.OpenAIStudy", side_effect=[sol, astra, legacy]):
+            app, _ = self.make_app(STUDY_API_KEY="test-key", STUDY_MODEL="legacy", STUDY_OCR=False)
+        client = app.test_client()
+        client.get("/state")
+        status = client.get("/api/study/status").json
+        self.assertEqual(status["models"], ["gpt-6.2-sol", "gpt-6.2-astra", "legacy"])
+        self.assertEqual(status["default_model"], "legacy")
+        for invalid in ("unlisted", []):
+            self.assertEqual(self.solve("first", client, text="1+1", model=invalid).json["code"], "invalid_model")
+        solved = lines(self.solve("first", client, text="1+1", model="gpt-6.2-astra"))[-1]
+        follow = self.post("follow-up", client, request_id="again", problem_id=solved["problem_id"],
+                           text="왜?", model="gpt-6.2-sol")
+        self.assertTrue(lines(follow)[-1]["done"])
+        self.assertEqual(len(astra.calls), 1)
+        self.assertEqual(len(sol.calls[0][0]), 3)
+        lines(self.solve("default", client, text="2+2"))
+        self.assertEqual(len(legacy.calls), 1)
 
     def test_photo_only_and_follow_up_with_ocr_unavailable(self):
         app, _ = self.make_app(STUDY_PROVIDER=self.provider, STUDY_OCR=False)

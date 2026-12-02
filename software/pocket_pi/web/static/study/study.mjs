@@ -39,6 +39,8 @@ export function mountStudy(element, context) {
     root.hidden = true;
     root.innerHTML = /* html */ `
         <p data-study='setup' class='study-status' role='status'>풀이 설정 확인 중</p>
+        <button class='desk-button study-start' type='button' data-study='settings' aria-expanded='false' hidden>풀이 설정</button>
+        <fieldset data-study='models' hidden><legend>풀이 모델</legend><div class='study-actions'></div></fieldset>
         <button class='desk-button study-start' type='button' data-study='example'
             aria-expanded='false'>예시 풀이 보기</button>
         <section data-study='examplePanel' class='study-example' aria-label='예시 문제 풀이' hidden>
@@ -101,6 +103,46 @@ export function mountStudy(element, context) {
     const ui = Object.fromEntries([...root.querySelectorAll("[data-study]")].map(node => [node.dataset.study, node]));
     ui.examplePanel.id = "study-example-" + requestId();
     ui.example.setAttribute("aria-controls", ui.examplePanel.id);
+    ui.models.id = "study-models-" + requestId();
+    ui.settings.setAttribute("aria-controls", ui.models.id);
+    const preferenceKey = "pocket-pi.study.model";
+    let selectedModel = "";
+    function chooseModel(model) {
+        selectedModel = model;
+        for (const button of ui.models.querySelectorAll("button")) {
+            button.setAttribute("aria-pressed", String(button.value === model));
+            button.classList.toggle("desk-primary", button.value === model);
+        }
+        const label = ui.models.querySelector('[aria-pressed="true"]')?.textContent;
+        ui.settings.textContent = label ? "풀이 설정 · " + label : "풀이 설정";
+    }
+    function loadModels(status) {
+        const names = status.models || [];
+        const choices = ui.models.querySelector(".study-actions");
+        choices.replaceChildren();
+        ui.settings.hidden = !names.length;
+        ui.models.hidden = !names.length || ui.settings.getAttribute("aria-expanded") !== "true";
+        const labels = {"gpt-6.2-sol": "GPT-6.2 Sol", "gpt-6.2-astra": "GPT-6.2 Astra"};
+        for (const name of names) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "desk-button";
+            button.value = name;
+            button.textContent = labels[name] || name;
+            button.addEventListener("click", () => {
+                chooseModel(name);
+                try { localStorage.setItem(preferenceKey, name); } catch { /* In-memory choice still applies. */ }
+            });
+            choices.append(button);
+        }
+        let saved = selectedModel;
+        try { saved = localStorage.getItem(preferenceKey) || saved; } catch { /* Storage may be disabled. */ }
+        chooseModel(names.includes(saved) ? saved : status.default_model || "");
+    }
+    ui.settings.addEventListener("click", () => {
+        ui.models.hidden = !ui.models.hidden;
+        ui.settings.setAttribute("aria-expanded", String(!ui.models.hidden));
+    });
     let opened = false;
     let destroyed = false;
     let ready = false;
@@ -127,6 +169,7 @@ export function mountStudy(element, context) {
     function syncControls() {
         ui.prepare.hidden = ui.problemForm.hidden = Boolean(problemId);
         ui.followForm.hidden = !problemId;
+        ui.models.disabled = Boolean(active);
         ui.cancel.hidden = !active;
         ui.solve.disabled = !scope || !ready || Boolean(active) || !(photo || ui.problemText.value.trim());
         ui.follow.disabled = !ready || Boolean(active) || !ui.followText.value.trim();
@@ -273,6 +316,7 @@ export function mountStudy(element, context) {
         let lastUpdate = -Infinity;
         try {
             const body = { generation: job.scope.generation, request_id: job.id, text };
+            if (selectedModel) body.model = selectedModel;
             if (follow) body.problem_id = problemId;
             if (selectedPhoto) body.image = await imageFile(selectedPhoto);
             if (!owns()) return;
@@ -399,6 +443,7 @@ export function mountStudy(element, context) {
             if (!response.ok) throw new Error(DISCONNECTED);
             const status = await response.json();
             if (opening !== controller) return;
+            loadModels(status);
             ready = status.ready === true;
             canOCR = status.ocr === true;
             ui.source.options[1].disabled = status.camera !== "ready";
