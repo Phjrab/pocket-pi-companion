@@ -1,4 +1,6 @@
 // Browser host for the unchanged Pocket runtime. The parent owns the shared state.
+import {referencePlacement} from "/static/characters/reference-placement.mjs";
+
 const protocol = "pocket-pi-character";
 const origin = window.location.origin;
 
@@ -13,7 +15,7 @@ export function createReferenceBridge(canvas, {character, onState, onClose}) {
     const {signal} = lifecycle;
     const diagnostics = {character, ready: false, frames: 0, visible: false, frameTiming: null};
     window.pocketPiReference = diagnostics;
-    let state, pending, running = false, resolveStart, pointer = null;
+    let state, pending, placement, running = false, resolveStart, pointer = null;
     let previous, reportAt = -Infinity;
     const gaps = [];
     const starting = new Promise(resolve => { resolveStart = resolve; });
@@ -40,6 +42,8 @@ export function createReferenceBridge(canvas, {character, onState, onClose}) {
         if (signal.aborted) return;
         cancelPointer();
         lifecycle.abort();
+        placement?.close();
+        delete window.pocketPiReferencePlacement;
         pending = null;
         diagnostics.ready = false;
         resetTiming();
@@ -66,6 +70,15 @@ export function createReferenceBridge(canvas, {character, onState, onClose}) {
                     state?.animation !== next.animation || state?.actionId !== next.actionId) resetTiming();
                 state = next;
                 document.documentElement.toggleAttribute("data-composite", next.composite === true);
+                if (next.handPlacement && !placement) {
+                    const stage = window.pocketReferenceStage;
+                    await stage.ready;
+                    if (signal.aborted) return;
+                    const creator = document.querySelector("body > iframe")?.contentWindow;
+                    placement = referencePlacement(canvas, creator, stage, character,
+                        () => state.theme === "classic" || state.presentation === "demo", () => state.animation);
+                    window.pocketPiReferencePlacement = placement;
+                }
                 await onState(state);
                 if (signal.aborted) return;
                 if (!diagnostics.ready) {

@@ -13,7 +13,10 @@
         <main class="desk-area">
             <h1 class="visually-hidden">Desk Mate</h1>
             <section class="scene" aria-label="캐릭터 무대">
-                <div id="character-stage" class="scene-stage"></div>
+                <div id="character-stage" class="scene-stage">
+                    <span class="hand-cursor" id="hand-cursor" aria-hidden="true" hidden></span>
+                </div>
+                <video class="hand-capture" id="hand-camera" autoplay muted playsinline aria-hidden="true"></video>
                 <p class="scene-reaction" id="character-reaction" hidden></p>
                 <p class="scene-notice" id="stage-notice" role="status" hidden></p>
                 <div class="scene-controls">
@@ -58,6 +61,7 @@
                             </optgroup>
                         </select>
                         <button class="desk-button" type="button" id="animation-choice" aria-label="애니메이션" aria-pressed="true" disabled>동작</button>
+                        <button class="desk-button" type="button" id="hand-toggle" aria-pressed="false" aria-describedby="hand-status" disabled>손동작</button>
                     </div>
                 </div>
             </section>
@@ -158,6 +162,7 @@
                 </div>
             </aside>
             <div class="home-status">
+                <p class="hand-status" id="hand-status" role="status" hidden></p>
                 <dl class="home-environment" id="home-environment" aria-label="책상 환경">
                     <div><dt>밝기</dt><dd data-environment-light>—</dd></div>
                     <div><dt>온도</dt><dd data-environment-temperature>—</dd></div>

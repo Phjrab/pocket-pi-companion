@@ -1,6 +1,7 @@
 import {mountDeskExhibit} from "./exhibit.mjs";
 import {companionSeat, fitScene, isSeason, lightingBackdrops} from "./season-layout.mjs";
 import {ambientIdleMood, isAmbientLevel} from "./ambient-visuals.mjs";
+import {offsetBox} from "./placement-geometry.mjs";
 
 const protocol = "pocket-pi-character";
 const characters = new Map([
@@ -41,6 +42,7 @@ function scene(state, active, interactive, cue, ambient) {
         mood: cue?.action === "touch" ? "touch" : activity === "idle" ? emotion : activity,
         action: cue && clips.has(cue.action) ? cue.action : clip ? action : null,
         actionId: cue && clips.has(cue.action) ? cue.id : clip ? state.actionId : null,
+        handPlacement: interactive,
         active, interactive,
     };
 }
@@ -58,6 +60,8 @@ function mountPocketStage(element, {interactive = true} = {}) {
     let state, frame, frameListeners, channel, startupTimer, touch, cue, cueTimer, diagnostics;
     let signature = "", status = "", paused = false, inView = true, occurrence = 0;
     let ambient = doc.documentElement.dataset.ambient;
+    let offsetX = 0, offsetY = 0;
+    let handActive = false;
 
     shell.className = "pocket-character-stage";
     Object.assign(shell.style, {position: "relative", width: "100%", height: "100%", overflow: "hidden"});
@@ -80,6 +84,11 @@ function mountPocketStage(element, {interactive = true} = {}) {
         retry.hidden = next !== "unavailable" && next !== "error";
         label.textContent = messages[next] ?? "";
         if (frame) frame.style.opacity = next === "ready" ? "1" : "0";
+        if (next === "ready") {
+            const placement = frame.contentWindow?.pocketPiReferencePlacement;
+            placement?.setActive(handActive);
+            placement?.move(offsetX, offsetY);
+        }
         element.dispatchEvent(new host.CustomEvent("pocket:stage-status", {bubbles: true, detail: {
             status: next, character_id: state.character_id, generation: state.generation,
             message: messages[next] ?? "",
@@ -266,6 +275,28 @@ function mountPocketStage(element, {interactive = true} = {}) {
         update,
         pause(value) { paused = Boolean(value); send(); },
         destroy, play, rebuild: replaceFrame,
+        move(x, y) {
+            if (offsetX === x && offsetY === y) return;
+            offsetX = x; offsetY = y;
+            frame?.contentWindow?.pocketPiReferencePlacement?.move(x, y);
+        },
+        trackHand(value) {
+            handActive = value;
+            frame?.contentWindow?.pocketPiReferencePlacement?.setActive(value);
+        },
+        hit(x, y) {
+            if (status !== "ready" || !active()) return null;
+            const box = frame.getBoundingClientRect();
+            if (x < box.left || x >= box.right || y < box.top || y >= box.bottom) return null;
+            const classic = state.presentation === "demo" || (!state.composite && state.theme === "classic");
+            const placement = frame.contentWindow?.pocketPiReferencePlacement;
+            placement?.setActive(true);
+            const result = placement?.hit(x - box.left, y - box.top, classic);
+            if (!result) return null;
+            const {bounds, travel} = result;
+            return {bounds: offsetBox(bounds, box.left, box.top),
+                travel: travel && offsetBox(travel, box.left, box.top)};
+        },
         get diagnostics() { return diagnostics; },
     };
 }
@@ -293,6 +324,9 @@ export function mountStage(element, {interactive = true, context} = {}) {
     const life = new AbortController();
     let state, pocket, desk, deskStatus, activeTheme, layout, replay = 0, paused = false;
     let controls = {treeMode: false, event: null, pending: false, message: ""};
+    let grip, placement;
+    const handToggle = doc.getElementById("hand-toggle");
+    let handActive = handToggle?.getAttribute("aria-pressed") === "true";
 
     function baseTheme() {
         if (state.theme !== "auto") return state.theme;
@@ -315,14 +349,19 @@ export function mountStage(element, {interactive = true, context} = {}) {
 
     function align() {
         const seasonal = isSeason(activeTheme) && Boolean(pocket);
+        const offsetX = (placement?.x ?? 0) * shell.clientWidth;
+        const offsetY = (placement?.y ?? 0) * shell.clientHeight;
         shell.dataset.scene = activeTheme || "";
         pocketLayer.toggleAttribute("data-season-seat", seasonal);
         pocketLayer.style.pointerEvents = seasonal || !pocket ? "none" : "";
+        if (pocket) pocket.move(seasonal ? 0 : offsetX, seasonal ? 0 : offsetY);
+        desk?.move(pocket ? 0 : offsetX, pocket ? 0 : offsetY);
+        pocketLayer.style.translate = seasonal && (offsetX || offsetY) ? `${offsetX}px ${offsetY}px` : "";
         if (!seasonal) {
             Object.assign(pocketLayer.style, {inset: "0", width: "", height: "", transform: ""});
             return;
         }
-        const anchor = layout ?? companionSeat(activeTheme, 0);
+        const anchor = placement?.seat ?? layout ?? companionSeat(activeTheme, 0);
         const box = fitScene(shell.clientWidth, shell.clientHeight);
         const width = anchor.width * box.scale;
         const height = width * 1152 / 1080;
@@ -373,13 +412,14 @@ export function mountStage(element, {interactive = true, context} = {}) {
             delete deskLayer.dataset.stageStatus;
         }
         const theme = desk?.theme() || background;
-        if (activeTheme !== theme) layout = null;
+        if (activeTheme !== theme) layout = grip = placement = null;
         activeTheme = theme;
         if (characters.has(id)) {
             delete deskLayer.dataset.stageStatus;
             if (!pocket) {
                 pocket = mountPocketStage(pocketLayer);
                 pocket.pause(paused);
+                pocket.trackHand(handActive);
             }
             pocket.update({
                 ...state, character_id: id, theme,
@@ -396,6 +436,9 @@ export function mountStage(element, {interactive = true, context} = {}) {
         const id = next.stage_character ?? next.character_id;
         if (!characters.has(id) && !deskPets.has(id)) return;
         if (state && state.session_id === next.session_id && next.generation < state.generation) return;
+        if (state && (state.session_id !== next.session_id || state.generation !== next.generation || displayId() !== id)) {
+            grip = placement = null;
+        }
         if (state && (state.session_id !== next.session_id || state.theme !== next.theme)) {
             controls = {...controls, treeMode: false};
         }
@@ -406,6 +449,7 @@ export function mountStage(element, {interactive = true, context} = {}) {
     function deskAction(action) {
         if (!state || life.signal.aborted || paused) return false;
         if (action === "rebuild") {
+            grip = null;
             if (pocket) pocket.rebuild();
             else { replay++; render(); }
             return true;
@@ -417,22 +461,78 @@ export function mountStage(element, {interactive = true, context} = {}) {
         return desk.action(action);
     }
 
+    function handDrag(phase, x, y) {
+        if (life.signal.aborted) return false;
+        if (phase === "reset") {
+            const moved = Boolean(placement);
+            grip = placement = null;
+            if (moved) align();
+            pocket?.trackHand(false);
+            return moved;
+        }
+        if (phase === "release") {
+            grip = null;
+            return false;
+        }
+        if (!state || paused || doc.hidden || !Number.isFinite(x) || !Number.isFinite(y)) return false;
+        if (phase === "grab") {
+            if (grip) return true;
+            if (x < 0 || x > 1 || y < 0 || y > 1) return false;
+            const box = shell.getBoundingClientRect();
+            if (!box.width || !box.height) return false;
+            const targetX = box.left + x * box.width, targetY = box.top + y * box.height;
+            const hit = pocket ? pocket.hit(targetX, targetY) : desk?.hit(displayId(), targetX, targetY);
+            if (!hit) {
+                if (!handActive && !placement) pocket?.trackHand(false);
+                return false;
+            }
+            const {bounds, travel = null} = hit;
+            grip = {
+                x, y, offsetX: placement?.x ?? 0, offsetY: placement?.y ?? 0,
+                seat: placement?.seat ?? (isSeason(activeTheme) ? layout ?? companionSeat(activeTheme, 0) : null),
+                minX: (Math.max(box.left, travel?.left ?? box.left) - bounds.left) / box.width,
+                maxX: (Math.min(box.right, travel?.right ?? box.right) - bounds.right) / box.width,
+                minY: (Math.max(box.top, travel?.top ?? box.top) - bounds.top) / box.height,
+                maxY: (Math.min(box.bottom, travel?.bottom ?? box.bottom) - bounds.bottom) / box.height,
+            };
+            return true;
+        }
+        if (phase !== "drag" || !grip) return false;
+        const dx = Math.max(grip.minX, Math.min(grip.maxX, x - grip.x));
+        const dy = Math.max(grip.minY, Math.min(grip.maxY, y - grip.y));
+        const nextX = grip.offsetX + dx, nextY = grip.offsetY + dy;
+        if (nextX === (placement?.x ?? 0) && nextY === (placement?.y ?? 0)) return true;
+        placement = {x: nextX, y: nextY, seat: grip.seat};
+        align();
+        return true;
+    }
+
     function destroy() {
         if (life.signal.aborted) return;
         life.abort();
         resize?.disconnect();
+        handObserver?.disconnect();
         pocket?.destroy();
         desk?.destroy();
         shell.remove();
     }
 
-    const resize = host.ResizeObserver ? new host.ResizeObserver(align) : null;
+    const resize = host.ResizeObserver ? new host.ResizeObserver(() => { grip = null; align(); }) : null;
     resize?.observe(shell);
+    const handObserver = handToggle && new host.MutationObserver(() => {
+        const enabled = handToggle.getAttribute("aria-pressed") === "true";
+        if (handActive === enabled) return;
+        handActive = enabled;
+        if (enabled) pocket?.trackHand(true);
+        else handDrag("reset");
+    });
+    handObserver?.observe(handToggle, {attributeFilter: ["aria-pressed"]});
     host.addEventListener("pagehide", destroy, {signal: life.signal});
     return {
-        update, deskAction, destroy,
+        update, deskAction, destroy, handDrag,
         pause(value) {
             paused = Boolean(value);
+            if (paused) handDrag("reset");
             pocket?.pause(paused);
             desk?.pause(paused);
         },

@@ -1,5 +1,6 @@
 import {companionSeat, fitScene, isSeason, sceneWidth, sceneHeight} from "./season-layout.mjs";
 import {ambientIdleMood, isAmbientLevel, treePalette} from "../static/characters/ambient-visuals.mjs";
+import {canvasHit, spriteHit} from "../static/characters/placement-geometry.mjs";
 
 const protocol = "pocket-pi-desk-mate-exhibit";
 const surface = document.getElementById("surface");
@@ -30,6 +31,7 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 let data, model, staticDraw, drawWinterTree, winter;
 let frame, recentDraw = -Infinity, drag, turnOffset = 0, ambient = null;
 let petSignature = "", seasonSignature = "";
+let latestSeat, placedSeat;
 
 function send(fields) {
     window.parent.postMessage({protocol, ...fields}, location.origin);
@@ -40,7 +42,8 @@ function isActive() {
 }
 
 function modelLayout(seat) {
-    const {x, y, width} = seat;
+    latestSeat = seat;
+    const {x, y, width} = placedSeat ?? seat;
     const dx = (x - 48 * 7) * 100 / sceneWidth;
     const dy = (y - 54.5 * 10) * 100 / sceneHeight;
     canvas.style.transform = `translate(${dx}%, ${dy}%) scale(${width / (52 * 7)})`;
@@ -125,6 +128,7 @@ function draw() {
     if (!season) {
         cancelAnimationFrame(frame);
         frame = null;
+        latestSeat = placedSeat = null;
         canvas.style.transform = text.style.transform = "";
     }
     drawPet();
@@ -145,6 +149,7 @@ function drawPet() {
     const pose = mood === "sleepy" ? "sleep" : mood === "happy" ? "greeting" : null;
     const nextPet = JSON.stringify([pet, base, mood, animation, replay]);
     if (petSignature === nextPet) return;
+    if (pet !== draw.pet && animatedPets.has(pet)) canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
     const rebuild = animation && (petSignature === "" || pet !== draw.pet || replay !== draw.replay);
     petSignature = nextPet;
     draw.pet = pet;
@@ -220,6 +225,17 @@ try {
     ({winter} = stageModule);
     ({drawWinterTree} = treeModule);
     staticDraw = staticModule.drawCharacter;
+    window.pocketPiExhibitPlacement = {
+        hit(pet, x, y) {
+            if (!isActive() || data.pet !== pet) return null;
+            return animatedPets.has(pet) ? canvasHit(canvas, x, y) : spriteHit(text, x, y);
+        },
+        move(x, y) {
+            placedSeat = x || y ? placedSeat ?? latestSeat : null;
+            canvas.style.translate = text.style.translate = x || y ? `${x}px ${y}px` : "";
+            if (latestSeat) modelLayout(latestSeat);
+        },
+    };
     resize();
     surface.hidden = false;
     status.hidden = true;

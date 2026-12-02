@@ -1,0 +1,95 @@
+{
+  "browser": "151.0.7922.34",
+  "cases": [
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "offTargetRejected": true,
+      "grabMoveRelease": true,
+      "movedPx": {
+        "x": 230,
+        "y": -104
+      },
+      "camerasClosed": 2,
+      "detectorsClosed": 2,
+      "studyOrChatPosts": 0,
+      "externalRequests": 0,
+      "pageErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 700
+      },
+      "offTargetRejected": true,
+      "grabMoveRelease": true,
+      "movedPx": {
+        "x": 54,
+        "y": -91
+      },
+      "camerasClosed": 2,
+      "detectorsClosed": 2,
+      "studyOrChatPosts": 0,
+      "externalRequests": 0,
+      "pageErrors": 0
+    }
+  ],
+  "captures": [
+    {
+      "file": "1280x800-grab.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "at": "2026-12-02T17:20:59.474+09:00",
+      "sha256": "ccd1283e27c24b8c122d8b9989384712c4257f5b428e05e9f744a871bd39ef96"
+    },
+    {
+      "file": "1280x800-move.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "at": "2026-12-02T17:21:00.381+09:00",
+      "sha256": "df93990fc997d6658b99fe42b2bdcc8debd7da91d41ba67ae640d2e029680fe2"
+    },
+    {
+      "file": "1280x800-release.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "at": "2026-12-02T17:21:01.965+09:00",
+      "sha256": "43817d1e1d5c9ef0ef172659b66b45508e6bdce8196f764590360e8179c85b9e"
+    },
+    {
+      "file": "390x700-move.png",
+      "viewport": {
+        "width": 390,
+        "height": 700
+      },
+      "at": "2026-12-02T17:21:07.797+09:00",
+      "sha256": "8ab162cd047580e7f79e2e7f5c63c6b2211ee7a2f8030dc4a081bff79ea6d6c5"
+    }
+  ],
+  "host": "macOS arm64, headless Chromium, loopback",
+  "camera": "synthetic video-only CanvasCaptureMediaStreamTrack",
+  "landmarks": "browser route fixture at /static/hand/detector.mjs",
+  "source_files_sha256": {
+    "software/pocket_pi/web/application.py": "ee4384c6091d8efe0aac03a69d8060297458a2e5a4fa71b46effc6d3fb2b8277",
+    "software/pocket_pi/web/templates/index.html": "bec831f456d08408b45c900d86bc2b861c4893c5408936cfba4a7cfc6dcb0d5d",
+    "software/pocket_pi/web/static/ui/desk.mjs": "27b54d2bec31d03eb1ab53c80a88c2429d72eaf09b9a26aec73598842527e4f0",
+    "software/pocket_pi/web/static/ui/desk.css": "16c94704d68f7d7ba039c9420751ec29c7aa46ef1bbd95f9acc83237100ee574",
+    "software/pocket_pi/web/static/hand/control.mjs": "789ab42e2ba758a9a3ef1fd7b3267192349c40c685879f708c0c89efe8a85c6d",
+    "software/pocket_pi/web/static/hand/pinch.mjs": "1951a17aa12d0bd6cefbaa8e3bb178e3ff915e826424246eb1a0a829113dc70e",
+    "software/pocket_pi/web/static/characters/stage.mjs": "84bbc0bb7f2ebd585253059235a3e0e756237e9647772f194ad3fb53e77224b3",
+    "software/pocket_pi/web/static/characters/bridge.mjs": "c4712e6858665b49ed090a7843be7089e19c71a65ffddde2d82f0940d0d428aa",
+    "software/pocket_pi/web/static/characters/reference-placement.mjs": "619ff9365828c18db8ebcd655655596b720a40d9689e15c1bdec388acbc7fa96",
+    "software/pocket_pi/web/static/characters/placement-geometry.mjs": "d11b87a7821d9c1f3b0b62c3d8f3e34a417ae3bfcd42f3da95fe7e5db4884959",
+    "software/pocket_pi/web/static/characters/exhibit.mjs": "e0029dec6673b73408fc32a02379fa818200e04bca33dcfab3f2ba4a12892f4b",
+    "software/pocket_pi/web/static/characters/exhibit-frame.mjs": "a03a0fc5d829e9ed200d670770d6186b5d09387e7c3d0c5ce0a4312cbf2af007",
+    "software/tests/web_hand_gesture_browser.cjs": "c48d288c7820aa93060f8d36163ceb283ae01269daf2ccc73ec21ede5ad9c881"
+  }
+}

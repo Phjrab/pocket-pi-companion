@@ -46,6 +46,7 @@ let stateVersion = 0;
 let online = false;
 let stage = null;
 let mountStage = null;
+let hand = null;
 let panel = "none";
 let activeTool = null;
 let toolVersion = 0;
@@ -114,6 +115,7 @@ function syncAmbientMood() {
 
 function syncSettings() {
     for (const control of settings) control.disabled = !online || Boolean(stateWrite);
+    hand?.sync();
     if (!state) return;
     characterChoice.value = state.stage_character || state.character_id;
     themeChoice.value = state.theme;
@@ -126,6 +128,9 @@ function syncSettings() {
 
 function applyState(next) {
     const previous = state;
+    if (previous && (previous.session_id !== next.session_id || previous.generation !== next.generation ||
+        previous.stage_character !== next.stage_character || previous.character_id !== next.character_id ||
+        previous.theme !== next.theme)) hand?.stop();
     state = next;
     syncAmbientMood();
     if (previous?.session_id !== next.session_id || previous?.generation !== next.generation) resetJoystickContext();
@@ -187,6 +192,7 @@ function refresh() {
 function changeSettings(changes, expectedGeneration) {
     if (!online || !state || stateWrite) return;
     if (Object.entries(changes).every(([name, value]) => state[name] === value)) return;
+    hand?.stop();
     if ("stage_character" in changes || "character_id" in changes) rearmJoystick();
     const payload = expectedGeneration === undefined ? changes : {...changes, expected_generation: expectedGeneration};
     stateVersion++;
@@ -203,6 +209,7 @@ function changeSettings(changes, expectedGeneration) {
         chat.update(state);
     }).then(() => conflict && !ended ? refresh() : state);
     for (const control of settings) control.disabled = true;
+    hand?.sync();
     chat.update(state);
 }
 
@@ -226,6 +233,7 @@ function showPanel(next, moveFocus = true) {
     const previous = panel;
     if (previous === "tools") closeTool();
     panel = next;
+    hand?.sync();
     desk.dataset.panel = next;
     chatPanel.hidden = next !== "chat";
     toolsPanel.hidden = next !== "tools";
@@ -434,10 +442,12 @@ function startStage() {
     stage = mountStage(stageSlot, {interactive: true, context});
     if (state) stage.update(state);
     pauseStage();
+    hand?.sync();
 }
 
 async function runStageAction(action) {
     if (panel === "tools") showPanel("none");
+    hand?.stop();
     if (Object.hasOwn(actionThemes, action)) {
         changeSettings({theme: actionThemes[action]});
         return;
@@ -497,6 +507,7 @@ window.addEventListener("focus", syncJoystickEnvironment);
 window.addEventListener("blur", syncJoystickEnvironment);
 document.addEventListener("visibilitychange", () => {
     syncJoystickEnvironment();
+    hand?.sync();
     pauseStage();
     if (document.hidden) ambient.update(null);
     else if (!suspended) void refresh();
@@ -506,6 +517,7 @@ const polling = window.setInterval(() => { if (!document.hidden && !suspended) v
 window.addEventListener("pagehide", (event) => {
     suspended = true;
     syncJoystickEnvironment();
+    hand?.sync();
     ambient.update(null);
     stage?.destroy();
     stage = null;
@@ -527,6 +539,15 @@ window.addEventListener("pageshow", (event) => {
 
 resize();
 void refresh();
+void import("../hand/control.mjs").then(({mountHandControls}) => {
+    if (ended) return;
+    hand = mountHandControls({
+        toggle: element("hand-toggle"), status: element("hand-status"), cursor: element("hand-cursor"),
+        video: element("hand-camera"),
+        getStage: () => online && !stateWrite && panel === "none" && !suspended && !ended && !document.hidden &&
+            typeof stage?.handDrag === "function" ? stage : null,
+    });
+}).catch(() => {});
 void import("../characters/stage.mjs").then((module) => {
     if (ended) return;
     mountStage = module.mountStage;

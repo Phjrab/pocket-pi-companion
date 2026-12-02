@@ -29,6 +29,28 @@ DEMO_CONFIG="$HOME/.config/pocket-pi-demo/demo.json"
 
 시연 전 실제 화면에서 조이스틱의 중립·방향·버튼 해제, LDR과 DHT11 갱신, 카메라 미리보기, 짧은 한국어 마이크 입력, HDMI 재생을 한 번씩 확인한다. 드라이버 준비 및 ALSA 목록 확인과 별도로 실제 샘플·프레임·소리를 확인하는 단계다. 다른 컴퓨터에서 Pi의 웹 화면을 볼 때는 기존 실행 기록의 SSH 포워딩을 사용한다. 앱의 음성 출력은 Pi에서 재생된다.
 
+## Pi 키오스크에서 손 제스처 사용
+
+손 제스처의 고정 버전 JavaScript, WebAssembly, 모델은 웹 앱과 함께 배포된다. 위의 웹 앱 설치 명령을 사용하거나 해당 릴리스 wheel을 설치하면 된다. Chromium이 현재 Pocket Pi 주소의 `/static/hand/vendor/` 아래에서 세 종류의 파일을 읽는다. 모델을 Pi에 따로 설치하거나 첫 실행에 인터넷에서 내려받는 단계는 없다. 배포용 wheel을 만들기 전에는 소스에 세 종류의 자산이 있는지 확인하고, checkout 루트에서 웹 패키징 검사를 실행한다.
+
+```sh
+find software/pocket_pi/web/static/hand/vendor -type f -print &&
+  python3 software/scripts/verify_web_integration_wheel.py
+```
+
+1. Pi 그래픽 세션에서 시연용 Chromium 프로필을 사용해 먼저 일반 창으로 `http://127.0.0.1:8802/`를 연다. 평소 키오스크 주소가 `http://localhost:8802/`라면 준비할 때도 그 주소를 사용한다. 카메라 권한은 주소의 호스트와 포트, 브라우저 프로필별로 적용된다. 이 로컬 주소에서 브라우저 카메라 권한을 요청할 수 있다. [W3C 보안 컨텍스트](https://www.w3.org/TR/secure-contexts/#is-origin-trustworthy) · [Chrome 사이트 권한 안내](https://support.google.com/chrome/answer/114662)
+2. 홈에서 **손동작**을 켜고 Chromium에 카메라 사용을 허용한다. 준비 안내가 나오면 손을 카메라 앞에 펴고 표시점을 캐릭터 위로 옮긴 뒤 엄지와 검지를 모아 잡는다. 손을 움직이고 두 손가락을 펴서 놓는다. 확인이 끝나면 **손동작**을 다시 눌러 카메라를 해제한다. 일반 창을 닫고 동일한 프로필과 주소로 기존 키오스크를 다시 연다. 수동으로 시작해야 한다면 다음 명령을 Pi의 그래픽 터미널에서 실행한다. 실행 파일 이름이 `chromium-browser`인 설치에서는 그 이름을 사용한다.
+
+   ```sh
+   chromium --user-data-dir="$HOME/.local/share/pocket-pi-demo-chromium" --kiosk 'http://127.0.0.1:8802/'
+   ```
+
+   수동 명령의 프로필을 쓸 계획이라면 첫 권한 확인 때도 같은 명령에서 `--kiosk`만 빼고 실행한다.
+3. **문제 모드**를 열면 홈의 손동작 카메라가 종료된다. 공부 화면에서 **이 기기의 웹캠** 또는 **Pi 서버 카메라**를 고르고 별도로 **카메라 켜기**를 누른다. 공부 미리보기를 닫고 홈에 돌아오면 필요할 때 **손동작**을 다시 켠다. 키오스크 브라우저의 카메라 권한은 손동작과 **이 기기의 웹캠**에 적용된다. **Pi 서버 카메라**는 웹 서버의 `--camera-device`와 장치 접근 권한을 사용한다.
+4. 시연 후 손동작을 끈다. 저장한 카메라 권한까지 해제하려면 키오스크를 나와 같은 프로필의 일반 창에서 주소 왼쪽 사이트 정보 → **사이트 설정**을 열고 카메라를 기본값(다시 묻기)으로 되돌리거나 차단한 뒤 페이지를 새로 고친다. [Chrome 카메라 권한 안내](https://support.google.com/chrome/answer/2693767)
+
+카메라가 열리지 않으면 같은 주소와 프로필의 일반 창에서 권한과 선택된 카메라를 확인한다. Pi가 장치를 인식하는지 보려면 `v4l2-ctl --list-devices`를 실행한다(`v4l-utils` 설치 시 사용 가능). 장치가 표시되는데 사용 중이라면 다른 Chromium 탭이나 공부 모드의 미리보기를 닫는다. 필요하면 `fuser -v /dev/video0`에서 실제 장치 경로를 사용해 점유 프로세스를 확인한다. 카메라 권한을 허용한 뒤에도 모델이 준비되지 않으면 Chromium 개발자 도구의 네트워크 탭에서 `/static/hand/vendor/` 파일들의 응답을 확인한다. 404가 있으면 키오스크 주소가 새로 배포한 웹 앱을 가리키는지, 설치한 wheel에 자산이 들어 있는지 확인한다.
+
 ## 문제 모드와 한글·영어 OCR
 
 Pi에서 로컬 OCR을 사용할 경우 아래와 같이 Tesseract와 한글·영어 언어 데이터를 설치한다. `tesseract --list-langs` 출력에 `kor`와 `eng`가 모두 있는지 확인한다. [Debian Tesseract 패키지](https://packages.debian.org/stable/graphics/tesseract-ocr) · [Tesseract 설치 문서](https://tesseract-ocr.github.io/tessdoc/Installation.html)

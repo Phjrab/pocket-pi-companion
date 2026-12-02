@@ -1,0 +1,204 @@
+const cameraOptions = {
+    audio: false,
+    video: {width: {ideal: 640, max: 640}, height: {ideal: 480, max: 480}, frameRate: {ideal: 10, max: 10}},
+};
+const interval = 100;
+const readyMessage = "손을 움직이고, 엄지와 검지를 모아 캐릭터를 잡으세요.";
+const validPoint = point => Number.isFinite(point?.x) && Number.isFinite(point.y) &&
+    point.x >= 0 && point.x <= 1 && point.y >= 0 && point.y <= 1;
+
+async function loadPipeline(signal) {
+    const [{createHandDetector}, {createPinchTracker}] = await Promise.all([import("./detector.mjs"), import("./pinch.mjs")]);
+    signal.throwIfAborted();
+    const tracker = createPinchTracker();
+    return {tracker, detector: await createHandDetector({signal})};
+}
+
+function stopStream(stream) {
+    for (const track of stream?.getTracks() ?? []) track.stop();
+}
+
+function closeDetector(detector) {
+    try { detector?.close(); } catch { /* Cleanup must finish. */ }
+}
+
+export function mountHandControls({toggle, status, cursor, video, getStage}, load = loadPipeline) {
+    const host = toggle.ownerDocument.defaultView;
+    let active = null;
+
+    function describe(message) {
+        if (status.textContent !== message) status.textContent = message;
+        status.hidden = !message;
+    }
+
+    function release(run, position = run.position) {
+        if (!run.grabbed) return;
+        run.grabbed = false;
+        run.stage.handDrag("release", position.x, position.y);
+    }
+
+    function stop(message = "") {
+        const run = active;
+        if (!run) return;
+        active = null;
+        run.lifecycle.abort();
+        run.cancelFrame?.();
+        host.clearInterval(run.watchdog);
+        host.clearTimeout(run.setupTimeout);
+        stopStream(run.stream);
+        if (run.stream && video.srcObject === run.stream) {
+            video.pause();
+            video.srcObject = null;
+        }
+        closeDetector(run.detector);
+        cursor.hidden = true;
+        cursor.removeAttribute("data-grabbed");
+        toggle.setAttribute("aria-pressed", "false");
+        try { release(run); } catch { /* The stage may already be gone. */ }
+        let returned = false;
+        if (run.tookControl) {
+            try { returned = run.stage.handDrag("reset", run.position.x, run.position.y); } catch { /* The stage may already be gone. */ }
+        }
+        const resetMessage = returned && run.moved ? "캐릭터가 원래 위치로 돌아왔어요." : "";
+        describe([message, resetMessage].filter(Boolean).join(" "));
+    }
+
+    function sync() {
+        const stage = getStage();
+        if (active && active.stage !== stage) stop();
+        toggle.disabled = !stage;
+    }
+
+    function updateGesture(run, landmarks) {
+        const point = run.tracker.update(landmarks);
+        if (!validPoint(point)) {
+            release(run);
+            cursor.hidden = true;
+            cursor.removeAttribute("data-grabbed");
+            describe(readyMessage);
+            return;
+        }
+        const previous = run.position;
+        run.position = point;
+        if (point.phase === "grab") {
+            run.grabbed = run.stage.handDrag("grab", point.x, point.y) === true;
+            run.tookControl ||= run.grabbed;
+        } else if (point.phase === "drag" && run.grabbed) {
+            if (!run.stage.handDrag("drag", point.x, point.y)) release(run, point);
+            else run.moved ||= point.x !== previous.x || point.y !== previous.y;
+        } else if (point.phase === "release") {
+            release(run, point);
+        }
+        cursor.style.left = `${point.x * 100}%`;
+        cursor.style.top = `${point.y * 100}%`;
+        cursor.toggleAttribute("data-grabbed", run.grabbed);
+        cursor.hidden = false;
+        describe(run.grabbed ? "손가락을 펴면 캐릭터를 놓아요." : readyMessage);
+    }
+
+    async function detect(run, now) {
+        const mediaVersion = run.mediaVersion;
+        run.detecting = true;
+        run.lastDetection = now;
+        try {
+            const landmarks = await run.detector.detect(video, now);
+            if (active === run && getStage() === run.stage && run.mediaVersion === mediaVersion) {
+                updateGesture(run, landmarks ?? null);
+            }
+        } catch {
+            if (active === run) stop("손동작을 인식하지 못했어요. 다시 켜 주세요.");
+        } finally {
+            run.detecting = false;
+        }
+    }
+
+    function schedule(run) {
+        function frame(now, identity) {
+            if (active !== run) return;
+            if (getStage() !== run.stage) {
+                sync();
+                return;
+            }
+            schedule(run);
+            if (run.track.muted || video.readyState < 2 || !Number.isFinite(identity) || identity === run.lastFrame) return;
+            run.lastFrame = identity;
+            run.lastFrameAt = now;
+            if (!run.detecting && now - run.lastDetection >= interval) void detect(run, now);
+        }
+        if (typeof video.requestVideoFrameCallback === "function") {
+            const handle = video.requestVideoFrameCallback((now, metadata) => frame(now, metadata.presentedFrames ?? metadata.mediaTime));
+            run.cancelFrame = () => video.cancelVideoFrameCallback(handle);
+        } else {
+            const handle = host.requestAnimationFrame(now => {
+                const delivered = video.getVideoPlaybackQuality?.().totalVideoFrames;
+                frame(now, delivered || video.currentTime);
+            });
+            run.cancelFrame = () => host.cancelAnimationFrame(handle);
+        }
+    }
+
+    async function start() {
+        const stage = getStage();
+        if (active || !stage) return;
+        const media = host.navigator.mediaDevices;
+        if (!media?.getUserMedia) {
+            describe("카메라는 localhost 또는 HTTPS에서 사용할 수 있어요.");
+            return;
+        }
+        const run = {stage, lifecycle: new AbortController(), grabbed: false, lastDetection: -Infinity, mediaVersion: 0};
+        active = run;
+        toggle.setAttribute("aria-pressed", "true");
+        describe("카메라 연결 중…");
+        let loadingModel = false;
+        try {
+            const stream = await media.getUserMedia(cameraOptions);
+            if (active !== run || getStage() !== stage) {
+                stopStream(stream);
+                if (active === run) sync();
+                return;
+            }
+            run.stream = stream;
+            const track = stream.getVideoTracks()[0];
+            if (!track || track.readyState === "ended") throw new Error("Camera unavailable");
+            run.track = track;
+            const {signal} = run.lifecycle;
+            track.addEventListener("ended", () => stop("카메라 연결이 끊겼어요."), {signal});
+            track.addEventListener("mute", () => {
+                run.mediaVersion++;
+                if (!run.tracker) return;
+                try { updateGesture(run, null); } catch { stop("손동작을 인식하지 못했어요. 다시 켜 주세요."); }
+            }, {signal});
+            video.addEventListener("error", () => stop("카메라 영상을 읽지 못했어요."), {signal});
+            run.setupTimeout = host.setTimeout(() => stop("손동작 준비가 지연됐어요. 다시 켜 주세요."), 20_000);
+            video.srcObject = stream;
+            await video.play();
+            if (active !== run) return;
+            describe("손동작 인식 준비 중…");
+            loadingModel = true;
+            const pipeline = await load(signal);
+            if (active !== run) {
+                closeDetector(pipeline.detector);
+                return;
+            }
+            host.clearTimeout(run.setupTimeout);
+            Object.assign(run, pipeline, {lastFrameAt: host.performance.now()});
+            run.watchdog = host.setInterval(() => {
+                const now = host.performance.now();
+                if (now - run.lastFrameAt > 1_200) stop("카메라 영상이 멈췄어요. 다시 켜 주세요.");
+                else if (run.detecting && now - run.lastDetection > 3_000) stop("손동작 인식이 멈췄어요. 다시 켜 주세요.");
+            }, 250);
+            describe(readyMessage);
+            schedule(run);
+        } catch (error) {
+            if (active === run) stop(loadingModel ? "손동작 인식을 준비하지 못했어요." :
+                error?.name === "NotAllowedError" ? "손동작에 카메라 권한이 필요해요." : "카메라 연결을 확인해 주세요.");
+        }
+    }
+
+    toggle.addEventListener("click", () => {
+        if (active) stop("손동작을 껐어요.");
+        else void start();
+    });
+    sync();
+    return {stop, sync};
+}

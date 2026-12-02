@@ -72,6 +72,10 @@ def create_app(config=None):
     def prevent_stale_responses(response):
         if request.path.startswith("/api/") or request.path == "/":
             response.headers["Cache-Control"] = "no-store"
+        if request.path == "/static/hand/worker.js":
+            response.headers["Content-Security-Policy"] = (
+                "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'"
+            )
         response.headers["X-Content-Type-Options"] = "nosniff"
         return response
 

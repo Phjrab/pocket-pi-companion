@@ -122,6 +122,20 @@ button:not(:disabled), select:not(:disabled) { cursor: pointer; }
 .scene-stage { overflow: hidden; }
 .desk:not([data-panel="none"]) .scene-stage { inset-inline-end: calc(var(--panel-width) + var(--side-edge)); }
 .scene-stage > iframe { display: block; inline-size: 100%; block-size: 100%; border: 0; }
+.hand-capture { position: absolute; inset: 0 auto auto 0; width: 1px; height: 1px; opacity: .001; pointer-events: none; }
+.hand-cursor {
+    position: absolute;
+    z-index: 1;
+    width: 23px;
+    height: 23px;
+    transform: translate(-50%, -50%);
+    border: 2px solid #e3fce0;
+    border-radius: 50%;
+    background: #25352c66;
+    box-shadow: 0 0 0 2px #142319ba;
+    pointer-events: none;
+}
+.hand-cursor[data-grabbed] { background: #b9ee87c9; border-color: #182c1e; }
 .scene-reaction {
     position: absolute;
     z-index: 1;
@@ -157,10 +171,11 @@ button:not(:disabled), select:not(:disabled) { cursor: pointer; }
 .scene-caption { display: flex; flex-wrap: wrap; gap: 3px 10px; align-items: baseline; padding-inline: 2px; }
 #character-name { font-weight: 750; }
 #character-activity { color: var(--muted); font-size: .85rem; }
-.scene-settings { gap: 5px; min-inline-size: 0; }
+.scene-settings { gap: 5px; min-inline-size: 0; flex-wrap: wrap; }
 .scene-settings .desk-button { max-inline-size: 100%; font-size: .875rem; padding-inline: 8px; }
 #theme-choice { inline-size: clamp(104px, 21vw, 170px); text-overflow: ellipsis; }
 #animation-choice[aria-pressed="false"] { background: transparent; color: var(--muted); }
+#hand-toggle[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .joystick-hint { margin: 0; color: var(--muted); font-size: .78rem; line-height: 1.35; }
 .home-overlays {
     position: absolute;
@@ -183,6 +198,15 @@ button:not(:disabled), select:not(:disabled) { cursor: pointer; }
     padding: 4px 8px;
     border-radius: 7px;
     background: #18241ff5;
+}
+.hand-status {
+    max-inline-size: 340px;
+    margin: 0;
+    padding: 5px 8px;
+    border-radius: 7px;
+    background: #18241ff5;
+    font-size: .85rem;
+    text-align: end;
 }
 .home-environment {
     display: flex;

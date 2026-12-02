@@ -1,6 +1,7 @@
 import {exhibitScore, scheduleNotes} from "./exhibit-audio.mjs";
 import {isSeason} from "./season-layout.mjs";
 import {isAmbientLevel} from "./ambient-visuals.mjs";
+import {offsetBox} from "./placement-geometry.mjs";
 
 const protocol = "pocket-pi-desk-mate-exhibit";
 
@@ -12,6 +13,7 @@ export function mountDeskExhibit(element, context, {onControls, onLayout, onStat
     const frame = document.createElement("iframe");
     let paused = false, inView = true, loaded = false, treeMode = false;
     let state, playback, audio, message = "", lastState = "", started = 0;
+    let offsetX = 0, offsetY = 0;
     let ambient = document.documentElement.dataset.ambient;
     if (!isAmbientLevel(ambient)) ambient = null;
     frame.title = "Desk Mate 무대";
@@ -188,7 +190,10 @@ export function mountDeskExhibit(element, context, {onControls, onLayout, onStat
         if (event.source !== frame.contentWindow || event.origin !== host.location.origin ||
             data?.protocol !== protocol) return;
         if (data.type === "layout" && data.theme === theme() && isSeason(data.theme)) onLayout?.(data.seat);
-        if (data.type === "ready" || data.type === "error") onStatus?.(data.type);
+        if (data.type === "ready" || data.type === "error") {
+            if (data.type === "ready") frame.contentWindow.pocketPiExhibitPlacement?.move(offsetX, offsetY);
+            onStatus?.(data.type);
+        }
     }, {signal});
     document.addEventListener("visibilitychange", applyVisibility, {signal});
     host.addEventListener("pagehide", destroy, {signal});
@@ -198,6 +203,17 @@ export function mountDeskExhibit(element, context, {onControls, onLayout, onStat
 
     return {
         update, action, destroy, theme,
+        move(x, y) {
+            if (offsetX === x && offsetY === y) return;
+            offsetX = x; offsetY = y;
+            frame.contentWindow?.pocketPiExhibitPlacement?.move(x, y);
+        },
+        hit(pet, x, y) {
+            if (!visible() || state?.pet !== pet) return null;
+            const frameBox = frame.getBoundingClientRect();
+            const bounds = frame.contentWindow?.pocketPiExhibitPlacement?.hit(pet, x - frameBox.left, y - frameBox.top);
+            return bounds ? {bounds: offsetBox(bounds, frameBox.left, frameBox.top)} : null;
+        },
         pause(value) { paused = Boolean(value); applyVisibility(); },
     };
 }
