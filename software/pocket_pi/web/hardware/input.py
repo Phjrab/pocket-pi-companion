@@ -6,6 +6,7 @@ from uuid import uuid4
 
 from ...sensor_input import Device, SOURCES, TTL_MS, number, reject_constant, validate
 from .joystick import NavigationAxis
+from .light_advice import RelativeLight
 
 
 def validate_sample(device, kind, data):
@@ -108,6 +109,7 @@ class Inputs:
         self.question = Switch()
         self.matrix = Matrix()
         self.tilted = False
+        self.relative_lights = defaultdict(RelativeLight)
         self.climate_active = {}
         self.blocked = set()
 
@@ -115,6 +117,7 @@ class Inputs:
         self.gestures.pop(device, None)
         self.joystick_axes.pop(device, None)
         self.joystick_streams.pop(device, None)
+        self.relative_lights.pop(device, None)
         self.climate_active.pop(device, None)
         if device == "question_button":
             self.question = Switch()
@@ -190,18 +193,10 @@ class Inputs:
             return [("study", None)] if self.question.update(data["pressed"], captured) else []
         if kind == "light_relative":
             # Pocket's lux gesture rules stay on lux. LDR thresholds operate in %.
-            state = self.gestures[device]
             percent = metadata.get("calibrated_percent", data["percent"])
-            dark = percent < (20 if state.dark else 12)
-            if dark == state.dark:
-                state.transition_ms = None
-            elif state.dark is None and not dark:
-                state.dark = False
-            elif state.transition_ms is None:
-                state.transition_ms = action_time
-            elif action_time - state.transition_ms >= 300:
-                state.dark, state.transition_ms = dark, None
-                return [("light_relative", dark)]
+            band = self.relative_lights[device].update(percent, action_time)
+            if band in ("dark", "bright"):
+                return [("light_relative", band == "dark")]
             return []
         if kind == "tilt":
             degrees = data["degrees"]
@@ -231,11 +226,14 @@ class Inputs:
 
     def snapshot(self, now):
         self.expire(now)
-        return {device: {
+        snapshot = {device: {
             **status,
             **({**record, "age_ms": max(0, round((now - record["sample_at"]) * 1000))}
                if (record := self.readings.get(device)) else {}),
         } for device, status in self.states.items()}
+        for device, state in self.relative_lights.items():
+            snapshot[device]["light_band"] = state.band
+        return snapshot
 
 
 class LogReplay:

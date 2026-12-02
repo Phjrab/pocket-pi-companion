@@ -10,12 +10,22 @@
     body { margin: 0; overflow: hidden; background: transparent; }
     #surface { position: absolute; inset: 0; overflow: hidden; display: grid; place-items: center; }
     #surface[data-winter] { background: radial-gradient(ellipse at 50% 80%, #233843, #101923 75%); }
+    #surface[data-scene="evergreen"][data-tree-ambient="dark"] {
+      background: radial-gradient(ellipse at 50% 75%, #182b37, #0a101b 74%);
+    }
+    #surface[data-scene="evergreen"][data-tree-ambient="normal"] {
+      background: radial-gradient(ellipse at 52% 58%, #344d57, #1b2a38 76%);
+    }
+    #surface[data-scene="evergreen"][data-tree-ambient="bright"] {
+      background: radial-gradient(ellipse at 49% 27%, #647f8c, #304a59 80%);
+    }
     #room { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     #grid { position: relative; container-type: inline-size; }
     canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
     #winter { cursor: grab; }
     #winter:active { cursor: grabbing; }
     #companion { transform-origin: 50% 87.9032258%; }
+    #surface[data-pet-mood="happy"] #companion { filter: saturate(1.24) brightness(1.14); }
     #surface[data-winter] #companion { pointer-events: none; }
     #text-art { position: absolute; inset: 0 0 12.0967742%; display: grid; place-items: end center;
                 transform-origin: 50% 100%; pointer-events: none; }
@@ -28,6 +38,7 @@
     }
     [data-pet-lighting="evening"] .sprite { --shade: #8c72c5; --fur: #ae90e2; --light: #d2b9ff; --cream: #e5d7fa;
                                      --accent: #6574bd; --sky: #869be1; }
+    [data-pet-mood="happy"] .sprite { --light: #ffd59b; --cream: #fff0c8; --pink: #ff91b7; }
     [data-pet="rabbit"] .sprite { --cream: #ffe1da; --pink: #fe83a8; }
     [data-pet="bear"] .sprite { --fur: #d9965f; --accent: #92cfab; }
     [data-pet="penguin"] .sprite { --accent: #75a4d9; --cream: #e2edf9; --light: #ffbf63; }

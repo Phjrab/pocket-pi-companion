@@ -49,3 +49,9 @@ env -i PATH="$PATH" HOME="$capture_home" PYTHONPATH=software \
 ```sh
 node software/tests/web_demo_integration_browser.cjs http://127.0.0.1:43127 /tmp/pocket-pi-demo-captures
 ```
+
+## 12월 2일 시연 피드백 재검사
+
+- Mac에서 웹 Python 검사 88개가 검증된 원본 ZIP과 함께 통과했다. 전체 Python 검사에서는 수정 전 506개, 수정 후 511개 중 양쪽 모두 같은 12개가 실패했고 2개가 건너뛰어졌다. 기존 실패는 이번 배포의 통과 항목에 포함하지 않는다.
+- 전체 브라우저 수용 검사를 설치 Chrome 158과 Chromium 151에서 각각 실행했다. 1280×800, 800×600, 390×700과 키보드 높이 모사 화면을 통과했다. 390px 화면에서 같은 창의 캐릭터 iframe으로 포커스가 넘어갈 때 터치 요청을 취소하던 문제를 수정했다. 두 브라우저 모두 캐릭터 터치 요청 10건, 브라우저 예외 0건이었다.
+- LDR 어두움·보통·밝음 및 신선하지 않은 값, DHT11 홈 표시, 사진 단독 풀이와 같은 문제의 추가 질문은 [합성 브라우저 측정과 화면](../20261202/I6_HANDOFF.md)에서 확인한다. 실제 OCR 엔진의 한글·숫자 인식 결과와 Pi 배포 상태는 [발표 인계](presentation_handoff.md)에 있다.

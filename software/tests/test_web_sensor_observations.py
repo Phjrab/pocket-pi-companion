@@ -7,6 +7,7 @@ from flask import Flask
 
 from pocket_pi.device_facts import SensorObservation, device_fact_reply
 from pocket_pi.web.devices import register
+from pocket_pi.web.hardware.input import Inputs
 from pocket_pi.web.hardware.light_advice import calibrated_percent
 from pocket_pi.web.hardware.live import LiveDevices
 from pocket_pi.web.hardware.observations import hardware_observations
@@ -124,3 +125,67 @@ class WebSensorTests(unittest.TestCase):
             reaction.assert_not_called()
             sample_at(100.51)
             reaction.assert_called_once_with(service.lease, "sleepy", now)
+
+    def test_ldr_bands_use_two_thresholds_and_emit_once_per_confirmed_transition(self):
+        inputs = Inputs()
+        samples = (
+            (0, 32, None, None),
+            (300, 32, "normal", None),
+            (400, 27, "normal", None),
+            (650, 28, "normal", None),
+            (700, 27, "normal", None),
+            (1000, 27, "dark", True),
+            (1100, 29, "dark", None),
+            (1500, 29, "dark", None),
+            (1550, 30, "dark", None),
+            (1850, 30, "normal", None),
+            (1900, 34, "normal", None),
+            (2200, 34, "bright", False),
+            (2250, 32, "bright", None),
+            (2600, 32, "bright", None),
+            (2650, 31, "bright", None),
+            (2950, 31, "normal", None),
+            (3000, 33, "normal", None),
+            (3350, 33, "normal", None),
+        )
+        for ms, percent, band, event in samples:
+            with self.subTest(ms=ms, percent=percent, band=band):
+                now = ms / 1000
+                self.assertEqual(
+                    [] if event is None else [("light_relative", event)],
+                    inputs.add("ldr", "light_relative", {"percent": percent}, now,
+                               source="simulation", captured=now, metadata={}),
+                )
+                self.assertEqual(band, inputs.snapshot(now)["ldr"]["light_band"])
+
+    def test_ldr_expiry_breaks_a_pending_transition(self):
+        inputs = Inputs()
+
+        def sample(at):
+            return inputs.add("ldr", "light_relative", {"percent": 27}, at,
+                              source="hardware", captured=at, metadata={})
+
+        self.assertEqual([], sample(100))
+        stale = inputs.snapshot(102)["ldr"]
+        self.assertEqual("stale", stale["state"])
+        self.assertNotIn("light_band", stale)
+        self.assertEqual([], sample(102.1))
+        self.assertEqual([], sample(102.39))
+        self.assertEqual([("light_relative", True)], sample(102.4))
+
+    def test_live_inverted_calibration_delivers_dark_and_bright_actions(self):
+        now = 100.
+        client, service, _ = self.make_live_service({"adc": True}, lambda: now)
+        client.get("/api/devices/status?foreground=1&client=ldr-test")
+        self.assertEqual(200, client.post("/api/devices/light-calibration",
+                                         json={"dark": 900, "bright": 100}).status_code)
+        with patch.object(service, "_react", wraps=service._react) as react:
+            # More raw counts here means less light. Neither source percentage is dark.
+            for now, raw in ((100, 684), (100.3, 684), (100.4, 628), (100.7, 628)):
+                frame = ("light_relative", "light_relative", {"raw": raw, "percent": raw / 1023 * 100}, now)
+                with patch.object(service.live, "tick", return_value=[frame]):
+                    service.tick()
+        self.assertEqual([[("light_relative", True)], [("light_relative", False)]],
+                         [call.args[1] for call in react.call_args_list if call.args[1]])
+        reading = client.get("/api/devices/status").json["readings"]["light_relative"]
+        self.assertEqual(("bright", 34, 628), (reading["light_band"], reading["calibrated_percent"], reading["data"]["raw"]))

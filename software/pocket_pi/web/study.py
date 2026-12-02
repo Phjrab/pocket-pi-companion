@@ -7,7 +7,6 @@ from dataclasses import dataclass, field
 from io import BytesIO
 import json
 import re
-import shutil
 import subprocess
 import threading
 import time
@@ -18,6 +17,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from werkzeug.exceptions import RequestEntityTooLarge
 
 from .camera import ServerCamera, camera_commands
+from .ocr import available_language
 from .study_provider import MAX_ANSWER_BYTES, OpenAIStudy, StudyProviderError
 
 _MAX_IMAGE_BYTES = 3 * 1024 * 1024
@@ -126,13 +126,13 @@ def _message(role, text, image=None):
     return {"role": role, "content": content}
 
 
-def _ocr_reader(language):
-    command = shutil.which("tesseract")
-    if not command or not isinstance(language, str) or not re.fullmatch(r"[A-Za-z0-9_+]{1,40}", language):
+def _ocr_reader(requested):
+    language = available_language(requested)
+    if not language:
         return None
 
     def read(photo):
-        result = subprocess.run([command, "stdin", "stdout", "-l", language], input=photo,
+        result = subprocess.run(["tesseract", "stdin", "stdout", "-l", language], input=photo,
                                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=10, check=True)
         return result.stdout.decode("utf-8", errors="replace")[:3000].strip()
 
@@ -358,7 +358,7 @@ def register(app, desk):
 
     ocr = app.config.get("STUDY_OCR", None)
     if ocr is None:
-        ocr = _ocr_reader(app.config.get("STUDY_OCR_LANG", "eng"))
+        ocr = _ocr_reader(app.config.get("STUDY_OCR_LANG"))
     ocr_lock = threading.Lock()
     service = _Study(desk, provider, camera)
 
@@ -461,7 +461,7 @@ def register(app, desk):
     @blue.post("/ocr")
     def read_text():
         if not ocr:
-            raise StudyError("ocr_unavailable", "로컬 OCR을 사용하려면 Tesseract를 설치해 주세요.", 503)
+            raise StudyError("ocr_unavailable", "로컬 글자 인식에 필요한 Tesseract와 언어 데이터를 확인해 주세요.", 503)
         data = _body(_MAX_JSON_BYTES)
         context = scope(data)
         service.current(context, lambda: None)

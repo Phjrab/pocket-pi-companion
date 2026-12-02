@@ -1,5 +1,6 @@
 import {exhibitScore, scheduleNotes} from "./exhibit-audio.mjs";
 import {isSeason} from "./season-layout.mjs";
+import {isAmbientLevel} from "./ambient-visuals.mjs";
 
 const protocol = "pocket-pi-desk-mate-exhibit";
 
@@ -11,6 +12,8 @@ export function mountDeskExhibit(element, context, {onControls, onLayout, onStat
     const frame = document.createElement("iframe");
     let paused = false, inView = true, loaded = false, treeMode = false;
     let state, playback, audio, message = "", lastState = "", started = 0;
+    let ambient = document.documentElement.dataset.ambient;
+    if (!isAmbientLevel(ambient)) ambient = null;
     frame.title = "Desk Mate 무대";
     frame.tabIndex = -1;
     frame.setAttribute("sandbox", "allow-scripts allow-same-origin");
@@ -23,6 +26,10 @@ export function mountDeskExhibit(element, context, {onControls, onLayout, onStat
     const visible = () => !paused && inView && !document.hidden && frame.getClientRects().length > 0;
     const theme = () => playback?.ready ? (playback.scene === "tree" ? "evergreen" : "tree") :
         treeMode ? "evergreen" : state?.theme;
+
+    function sendAmbient() {
+        if (loaded) frame.contentWindow?.postMessage({protocol, type: "ambient", level: ambient}, host.location.origin);
+    }
 
     function sync() {
         if (!loaded || !state || signal.aborted) return;
@@ -169,7 +176,13 @@ export function mountDeskExhibit(element, context, {onControls, onLayout, onStat
         inView = entries.at(-1).isIntersecting;
         applyVisibility();
     }) : null;
-    frame.addEventListener("load", () => { loaded = true; sync(); }, {signal});
+    frame.addEventListener("load", () => { loaded = true; sendAmbient(); sync(); }, {signal});
+    host.addEventListener("pocket-pi:ambient", event => {
+        const level = event.detail?.level;
+        if (!isAmbientLevel(level) || ambient === level) return;
+        ambient = level;
+        sendAmbient();
+    }, {signal});
     host.addEventListener("message", event => {
         const data = event.data;
         if (event.source !== frame.contentWindow || event.origin !== host.location.origin ||

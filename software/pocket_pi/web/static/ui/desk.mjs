@@ -1,4 +1,5 @@
 import {mountChat} from "./chat.mjs";
+import {mountAmbient} from "./ambient.mjs";
 import {actionControls, isEditable, isInView, joystickAction, scrollByStep, stepChoice, stepPanel} from "./joystick.mjs";
 
 const element = (id) => document.getElementById(id);
@@ -20,6 +21,8 @@ const menuTitle = toolsTitle.textContent;
 const characterChoice = element("character-choice"), themeChoice = element("theme-choice");
 const animationChoice = element("animation-choice"), deskError = element("desk-error");
 const lightAdvice = element("light-advice"), lightMessage = element("light-advice-message");
+const ambient = mountAmbient(element("home-environment"));
+const ambientMood = element("home-environment-mood");
 const settings = [characterChoice, themeChoice, animationChoice];
 const characterOrder = Array.from(characterChoice.options, ({value}) => value);
 const characterNames = Object.fromEntries(Array.from(characterChoice.options, ({value, textContent}) => [value, textContent]));
@@ -34,6 +37,7 @@ const activityLabels = {
     idle: "대기 중", listening: "듣는 중", transcribing: "음성을 글로 옮기는 중", thinking: "생각 중",
     speaking: "말하는 중", sleep: "쉬는 중", sleeping: "쉬는 중", touch: "반응 중", error: "연결 확인",
 };
+const ambientMoods = {dark: {emotion: "sleepy", label: "졸림"}, bright: {emotion: "happy", label: "활기참"}};
 
 let state = null;
 let stateRead = null;
@@ -76,6 +80,9 @@ const context = {
         return {foreground, contextEpoch};
     },
     onJoystick: handleJoystick,
+    onDeviceStatus(status, requestTime) {
+        if (!suspended && !document.hidden) ambient.update(status, requestTime);
+    },
     onCountdownPhase() {
         if (panel === "tools" && activeTool === "timer") {
             rearmJoystick();
@@ -96,6 +103,15 @@ function syncLightAdvice() {
     lightAdvice.hidden = panel !== "none" || !lightMessage.textContent;
 }
 
+function syncAmbientMood() {
+    const mood = ambientMoods[document.documentElement.dataset.ambient];
+    const original = pocketCharacters.has(state?.stage_character || state?.character_id);
+    const resting = state?.activity === "idle" && !state.action && (!state.emotion || state.emotion === mood?.emotion);
+    const label = original && resting && mood ? mood.label : "";
+    if (ambientMood.lastElementChild.textContent !== label) ambientMood.lastElementChild.textContent = label;
+    ambientMood.hidden = !label;
+}
+
 function syncSettings() {
     for (const control of settings) control.disabled = !online || Boolean(stateWrite);
     if (!state) return;
@@ -111,6 +127,7 @@ function syncSettings() {
 function applyState(next) {
     const previous = state;
     state = next;
+    syncAmbientMood();
     if (previous?.session_id !== next.session_id || previous?.generation !== next.generation) resetJoystickContext();
     online = true;
     syncSettings();
@@ -464,6 +481,7 @@ window.addEventListener("pocket-pi:light-advice", (event) => {
     syncLightAdvice();
 });
 window.addEventListener("resize", resize);
+window.addEventListener("pocket-pi:ambient", syncAmbientMood);
 window.visualViewport?.addEventListener("resize", resize);
 for (const event of ["keydown", "pointerdown"]) {
     document.addEventListener(event, () => desk.removeAttribute("data-joystick-navigation"), {capture: true});
@@ -480,13 +498,15 @@ window.addEventListener("blur", syncJoystickEnvironment);
 document.addEventListener("visibilitychange", () => {
     syncJoystickEnvironment();
     pauseStage();
-    if (!document.hidden && !suspended) void refresh();
+    if (document.hidden) ambient.update(null);
+    else if (!suspended) void refresh();
 });
 
 const polling = window.setInterval(() => { if (!document.hidden && !suspended) void refresh(); }, 750);
 window.addEventListener("pagehide", (event) => {
     suspended = true;
     syncJoystickEnvironment();
+    ambient.update(null);
     stage?.destroy();
     stage = null;
     chat.leave();

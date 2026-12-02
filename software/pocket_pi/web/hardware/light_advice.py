@@ -1,4 +1,6 @@
-"""Ambient LDR advice with a device-wide episode and a monotonic sample clock."""
+"""LDR calibration, character reactions, and timed ambient-light advice."""
+
+from dataclasses import dataclass
 
 from ...sensor_input import TTL_MS
 
@@ -11,11 +13,43 @@ RECOVERY_SECONDS = 5
 COOLDOWN_SECONDS = 300
 FRESH_SECONDS = TTL_MS / 1000
 
+DARK_ENTER_PERCENT = 28
+DARK_EXIT_PERCENT = 30
+BRIGHT_ENTER_PERCENT = 34
+BRIGHT_EXIT_PERCENT = 32
+REACTION_DWELL_MS = 300
+
 
 def calibrated_percent(raw, dark, bright):
     """Convert raw MCP3008 counts using ordered dark and bright endpoints."""
     fraction = (raw - dark) / (bright - dark)
     return int(100 * max(0, min(1, fraction)) + .5)
+
+
+@dataclass
+class RelativeLight:
+    band: str | None = None
+    candidate: str | None = None
+    since_ms: int = 0
+
+    def update(self, percent, sample_ms):
+        """Return a new band after successive samples confirm the transition."""
+        dark_limit = DARK_EXIT_PERCENT if self.band == "dark" else DARK_ENTER_PERCENT
+        bright_limit = BRIGHT_EXIT_PERCENT if self.band == "bright" else BRIGHT_ENTER_PERCENT
+        if percent < dark_limit:
+            band = "dark"
+        elif percent >= bright_limit:
+            band = "bright"
+        else:
+            band = "normal"
+        if band == self.band:
+            self.candidate = None
+        elif band != self.candidate:
+            self.candidate, self.since_ms = band, sample_ms
+        elif sample_ms - self.since_ms >= REACTION_DWELL_MS:
+            self.band, self.candidate = band, None
+            return band
+        return None
 
 
 class LightAdvice:

@@ -1,5 +1,6 @@
 import {mountDeskExhibit} from "./exhibit.mjs";
 import {companionSeat, fitScene, isSeason, lightingBackdrops} from "./season-layout.mjs";
+import {ambientIdleMood, isAmbientLevel} from "./ambient-visuals.mjs";
 
 const protocol = "pocket-pi-character";
 const characters = new Map([
@@ -23,11 +24,12 @@ const messages = {
     error: "원본 ASCII 캐릭터를 표시할 수 없습니다.",
 };
 
-function scene(state, active, interactive, cue) {
+function scene(state, active, interactive, cue, ambient) {
     const activity = activities.get(state.activity) ?? "idle";
     const action = state.action ?? state.emotion;
     const clip = clips.has(action) && state.actionId != null && state.actionId !== 0;
-    const emotion = emotions.has(state.emotion) ? state.emotion : "idle";
+    const emotion = emotions.has(state.emotion) ? state.emotion :
+        (cue ? undefined : ambientIdleMood(state, ambient)) ?? "idle";
     return {
         character: state.character_id,
         generation: state.generation,
@@ -55,6 +57,7 @@ function mountPocketStage(element, {interactive = true} = {}) {
     const origin = host.location.origin;
     let state, frame, frameListeners, channel, startupTimer, touch, cue, cueTimer, diagnostics;
     let signature = "", status = "", paused = false, inView = true, occurrence = 0;
+    let ambient = doc.documentElement.dataset.ambient;
 
     shell.className = "pocket-character-stage";
     Object.assign(shell.style, {position: "relative", width: "100%", height: "100%", overflow: "hidden"});
@@ -99,7 +102,7 @@ function mountPocketStage(element, {interactive = true} = {}) {
         if (!channel) return;
         const enabled = active();
         if (!enabled) clearInput();
-        const snapshot = scene(state, enabled, interactive, cue);
+        const snapshot = scene(state, enabled, interactive, cue, ambient);
         const next = JSON.stringify(snapshot);
         if (signature !== next) {
             signature = next;
@@ -217,8 +220,16 @@ function mountPocketStage(element, {interactive = true} = {}) {
             void requestTouch();
         }
     }, {signal});
+    host.addEventListener("pocket-pi:ambient", event => {
+        const level = event.detail?.level;
+        if (!isAmbientLevel(level) || ambient === level) return;
+        ambient = level;
+        send();
+    }, {signal});
     doc.addEventListener("visibilitychange", send, {signal});
     host.addEventListener("blur", () => {
+        // A tap can move focus into this iframe while its request is still in flight.
+        if (frame && doc.activeElement === frame && doc.hasFocus()) return;
         touch?.abort();
         touch = null;
     }, {signal});
@@ -337,6 +348,11 @@ export function mountStage(element, {interactive = true, context} = {}) {
         deskStatus = "loading";
     }
 
+    function updateDesk(pet, theme) {
+        const {activity, emotion, action, reaction, animation, theme: preference} = state;
+        desk.update({pet, theme, preference, animation, replay, ...(pet ? {activity, emotion, action, reaction} : {})});
+    }
+
     function render() {
         if (!state || life.signal.aborted) return;
         const id = displayId();
@@ -350,8 +366,7 @@ export function mountStage(element, {interactive = true, context} = {}) {
         }
         if (needsDesk) {
             ensureDesk();
-            desk.update({pet: deskPet ? id : null, theme: background, preference: state.theme,
-                         animation: state.animation, replay});
+            updateDesk(deskPet ? id : null, background);
         } else if (desk) {
             desk.destroy();
             desk = null;
@@ -398,8 +413,7 @@ export function mountStage(element, {interactive = true, context} = {}) {
         if (action === "tree-stop" && !desk) return true;
         if (!["tree-mode", "tree-event", "tree-stop", "snow-globe"].includes(action)) return false;
         ensureDesk();
-        desk.update({pet: deskPets.has(displayId()) ? displayId() : null, theme: baseTheme(), preference: state.theme,
-                     animation: state.animation, replay});
+        updateDesk(deskPets.has(displayId()) ? displayId() : null, baseTheme());
         return desk.action(action);
     }
 

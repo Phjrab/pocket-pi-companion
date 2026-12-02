@@ -25,7 +25,7 @@ LEASE_SECONDS = 3
 TREE_MELODY = PRESETS["carol"][1] * 3
 SENSOR_INTENTS = {
     "touch": "greeting", "longpress": "agreement", "climate": "comfort",
-    "tilt": "surprise", "light": "sleepy", "light_relative": "sleepy",
+    "tilt": "surprise", "light": "sleepy",
 }
 
 
@@ -223,11 +223,11 @@ class DeviceService:
                         self._emit(owner, kind, value, session_id=sid, generation=generation,
                                    context_epoch=self.context_epoch)
                 continue
-            if ((kind == "tilt" and abs(value) <= 25)
-                    or (kind == "light" and value >= 10)
-                    or (kind == "light_relative" and value is not True)):
+            if (kind == "tilt" and abs(value) <= 25) or (kind == "light" and value >= 10):
                 continue
             intent = SENSOR_INTENTS.get(kind)
+            if kind == "light_relative":
+                intent = "sleepy" if value else "joy"
             if intent or kind == "favorite":
                 self._show_reaction(owner, intent, now)
 

@@ -1,4 +1,5 @@
 import {companionSeat, fitScene, isSeason, sceneWidth, sceneHeight} from "./season-layout.mjs";
+import {ambientIdleMood, isAmbientLevel, treePalette} from "../static/characters/ambient-visuals.mjs";
 
 const protocol = "pocket-pi-desk-mate-exhibit";
 const surface = document.getElementById("surface");
@@ -24,9 +25,10 @@ const labels = new Map([
 ]);
 const animatedPets = new Set(["robot", "astronaut", "sprout"]);
 const photos = new Set(["attic", "garden", "seaside", "christmas"]);
+const resting = new Set(["sleep", "sleeping", "dark"]);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 let data, model, staticDraw, drawWinterTree, winter;
-let frame, recentDraw = -Infinity, drag, turnOffset = 0;
+let frame, recentDraw = -Infinity, drag, turnOffset = 0, ambient = null;
 let petSignature = "", seasonSignature = "";
 
 function send(fields) {
@@ -45,7 +47,7 @@ function modelLayout(seat) {
     text.style.transform = `translate(${dx}%, ${dy * 62 / 54.5}%) scale(${width / (52 * 7)})`;
 }
 
-function rasterizeWinter() {
+function rasterizeWinter(palette) {
     const pixels = raster.getImageData(0, 0, 96, 62).data;
     winterScreen.clearRect(0, 0, sceneWidth, sceneHeight);
     winterScreen.font = '11px "Cascadia Mono", Consolas, monospace';
@@ -54,7 +56,13 @@ function rasterizeWinter() {
         const offset = index * 4;
         const alpha = pixels[offset + 3];
         if (alpha < 44) continue;
-        const red = pixels[offset], green = pixels[offset + 1], blue = pixels[offset + 2];
+        let red = pixels[offset], green = pixels[offset + 1], blue = pixels[offset + 2];
+        if (palette) {
+            const color = palette(red, green, blue);
+            red = color >> 16;
+            green = (color >> 8) & 255;
+            blue = color & 255;
+        }
         const tone = Math.min(1, (.22 * red + .67 * green + .11 * blue) * (.67 + .42 * drift) / 255);
         winterScreen.fillStyle = `rgba(${red}, ${green}, ${blue}, ${alpha / 255})`;
         winterScreen.fillText(ramp[Math.floor(tone * (ramp.length - 1))], index % 96 * 7, Math.floor(index / 96) * 10);
@@ -75,7 +83,7 @@ function drawSeason(now) {
         raster.clearRect(0, 0, 96, 62);
         if (data.theme === "evergreen") drawWinterTree(raster, time, growth, lit);
         else winter(raster, time, growth);
-        rasterizeWinter();
+        rasterizeWinter(data.theme === "evergreen" ? treePalette(ambient) : undefined);
         const seat = companionSeat(data.theme, time);
         modelLayout(seat);
         if (!data.pet) send({type: "layout", theme: data.theme, seat});
@@ -94,12 +102,10 @@ function draw() {
         petSignature = "";
         return;
     }
-    const {pet, theme, animation, replay, started, event, preference} = data;
+    const {pet, theme, animation, started, event} = data;
     const season = isSeason(theme);
-    const petTheme = season || preference === "auto" ? "neutral" : theme;
     surface.dataset.scene = theme;
     surface.dataset.pet = pet || "";
-    surface.dataset.petLighting = petTheme;
     surface.toggleAttribute("data-winter", season);
     room.hidden = !photos.has(theme);
     if (!room.hidden && room.dataset.theme !== theme) {
@@ -121,25 +127,54 @@ function draw() {
         frame = null;
         canvas.style.transform = text.style.transform = "";
     }
-    const nextPet = JSON.stringify([pet, petTheme, animation, replay]);
+    drawPet();
+}
+
+function petMood() {
+    if (resting.has(data.activity)) return "sleepy";
+    if (data.activity !== "idle") return "idle";
+    if (data.emotion === "happy" || data.emotion === "sleepy") return data.emotion;
+    return ambientIdleMood(data, ambient) ?? "idle";
+}
+
+function drawPet() {
+    const {pet, theme, animation, replay, preference} = data;
+    const base = isSeason(theme) || preference === "auto" ? "neutral" : theme;
+    const mood = petMood();
+    const lighting = mood === "sleepy" ? "evening" : mood === "happy" ? "morning" : base;
+    const pose = mood === "sleepy" ? "sleep" : mood === "happy" ? "greeting" : null;
+    const nextPet = JSON.stringify([pet, base, mood, animation, replay]);
     if (petSignature === nextPet) return;
     const rebuild = animation && (petSignature === "" || pet !== draw.pet || replay !== draw.replay);
     petSignature = nextPet;
     draw.pet = pet;
     draw.replay = replay;
+    surface.dataset.petLighting = lighting;
+    surface.dataset.petMood = mood;
     if (animatedPets.has(pet)) {
         text.hidden = true;
         canvas.setAttribute("aria-label", labels.get(pet));
-        model.show("idle", pet, rebuild, rebuild, petTheme === "evening" ? "evening" : "neutral");
+        model.show(pose ?? "idle", pet, rebuild, rebuild, lighting === "evening" ? "evening" : "neutral");
     } else {
         model.hide();
         text.hidden = !labels.has(pet);
         if (!text.hidden) {
             text.setAttribute("aria-label", labels.get(pet));
-            staticDraw(text.firstElementChild, petTheme === "evening" ? "sleep" : petTheme === "morning" ? "morning" : "idle",
+            staticDraw(text.firstElementChild, pose ?? (base === "evening" ? "sleep" : base === "morning" ? "morning" : "idle"),
                        pet, rebuild);
         }
     }
+}
+
+function setAmbient(level) {
+    if (!isAmbientLevel(level) || ambient === level) return;
+    ambient = level;
+    if (level === null) delete surface.dataset.treeAmbient;
+    else surface.dataset.treeAmbient = level;
+    if (!model || !isActive()) return;
+    // A running or pending frame picks up the palette. A stationary tree can reuse its sample.
+    if (data.theme === "evergreen" && frame == null) rasterizeWinter(treePalette(ambient));
+    if (data.pet) drawPet();
 }
 
 function resize() {
@@ -150,7 +185,12 @@ function resize() {
 
 window.addEventListener("message", event => {
     if (event.origin !== location.origin || event.source !== window.parent || event.source === window ||
-        event.data?.protocol !== protocol || !event.data.state) return;
+        event.data?.protocol !== protocol) return;
+    if (event.data.type === "ambient") {
+        setAmbient(event.data.level);
+        return;
+    }
+    if (!event.data.state) return;
     data = event.data.state;
     draw();
 });

@@ -1,6 +1,7 @@
 import {answerArithmetic} from "./arithmetic.mjs";
 import {paintDrawing} from "./drawing.mjs";
 import {clockText, lightMode, lightPercent} from "./focus-sensors.mjs";
+import {lightBandLabel} from "../ui/ambient.mjs";
 
 const modes = {piano: "피아노", mole: "두더지", math: "계산 두더지", quiz: "영단어 퀴즈"};
 const pitches = ["도", "도♯", "레", "레♯", "미", "파", "파♯", "솔", "솔♯", "라", "라♯", "시", "높은 도"];
@@ -318,15 +319,17 @@ export function mountTools(element, context) {
             ? "LDR 상대 밝기 표시, 조명 안내, 캐릭터의 밝기 반응에 적용됩니다."
             : "이 화면의 LDR 상대 밝기에 적용됩니다.";
         by("light-apply").disabled = !light && !serviceCalibration;
-        const adjusted = light && endpoints ? lightPercent(light.data.raw, ...endpoints) : null;
-        lightAppearance = light?.state === "ready" ? lightMode(adjusted ?? light.data.percent, lightAppearance) : null;
+        const live = result.mode === "live";
+        const adjusted = live ? light?.calibrated_percent : light && endpoints ? lightPercent(light.data.raw, ...endpoints) : null;
+        lightAppearance = !live && light?.state === "ready" ? lightMode(adjusted ?? light.data.percent, lightAppearance) : null;
+        const band = live ? lightBandLabel(doc.documentElement.dataset.ambient) : {evening: "저녁", morning: "아침"}[lightAppearance];
         by("readings").replaceChildren(...entries.flatMap(([name, record]) => {
             const title = doc.createElement("dt");
             const definition = doc.createElement("dd");
             const sample = readingValue(record, record === light ? adjusted : null);
             title.textContent = labels[name] ?? name;
             const details = [statuses[record.state], sample];
-            if (record === light && lightAppearance) details.push(lightAppearance === "evening" ? "저녁" : "아침");
+            if (record === light && band) details.push(band);
             if (record.age_ms !== undefined) details.push(`${(record.age_ms / 1000).toFixed(1)}초 전`);
             if (record.source === "replay") details.push("재생");
             if (record.reason && record.state !== "stale") details.push(record.reason);
@@ -363,11 +366,13 @@ export function mountTools(element, context) {
                     params.set("client", client);
                 }
                 if (cursor !== undefined) params.set("since", cursor);
+                const requestedAt = host.performance.now();
                 const result = await endpoint(`status?${params}`, {
                     signal: AbortSignal.any([controller.signal, AbortSignal.timeout(2500)]),
                 });
                 const latest = context.getState();
                 if (controller.signal.aborted) return;
+                context.onDeviceStatus(result, host.performance.now() - requestedAt);
                 for (const event of result.events) {
                     if (event.type === "light-advice" && typeof event.value === "string") {
                         host.dispatchEvent(new host.CustomEvent("pocket-pi:light-advice", {detail: {message: event.value}}));
@@ -649,6 +654,9 @@ export function mountTools(element, context) {
     on(doc, "visibilitychange", () => {
         stage?.pause(doc.hidden || consoleState?.mode !== "piano");
         if (doc.hidden) pollAbort?.abort();
+    });
+    on(host, "pocket-pi:ambient", () => {
+        if (kinds[active] === "sensors" && device?.mode === "live") renderSensors(device);
     });
 
     function close() {

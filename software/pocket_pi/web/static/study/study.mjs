@@ -69,7 +69,7 @@ export function mountStudy(element, context) {
         <img data-study='photo' alt='선택한 문제 사진' hidden>
         <div data-study='photoActions' class='study-actions' hidden>
             <button class='desk-button' type='button' data-study='remove'>사진 지우기</button>
-            <button class='desk-button' type='button' data-study='ocr' disabled>사진 글자 읽기</button>
+            <button class='desk-button' type='button' data-study='ocr' disabled>사진 글자 읽기 (선택)</button>
             <span data-study='ocrHint' class='study-status'></span>
         </div>
         <form data-study='problemForm'>
@@ -84,11 +84,11 @@ export function mountStudy(element, context) {
         <p data-study='partial' class='study-answer' hidden></p>
         <section data-study='answers' aria-label='문제 풀이와 후속 답변' hidden></section>
         <form data-study='followForm' hidden>
-            <label>이 문제의 후속 질문
-                <textarea data-study='followText' rows='2' maxlength='3000'></textarea>
+            <label>이 문제에 추가 질문
+                <textarea data-study='followText' rows='2' maxlength='3000' placeholder='예: 두 번째 줄에서 왜 6을 빼나요?'></textarea>
             </label>
             <div class='study-actions'>
-                <button class='desk-button desk-primary' type='submit' data-study='follow' disabled>후속 질문 보내기</button>
+                <button class='desk-button desk-primary' type='submit' data-study='follow' disabled>추가 질문 보내기</button>
                 <button class='desk-button' type='button' data-study='reset'>새 문제</button>
             </div>
         </form>
@@ -175,7 +175,7 @@ export function mountStudy(element, context) {
             photo = blob;
             ui.photo.src = url;
             ui.photo.hidden = false;
-            ui.status.textContent = "사진을 확인한 다음 풀이 요청을 눌러 주세요.";
+            ui.status.textContent = ready ? "사진을 확인한 뒤 풀이 요청을 누르세요." : "사진이 준비됐어요. 서버 풀이 설정을 확인해 주세요.";
             syncControls();
         } catch (error) {
             if (version === photoVersion && current(scope)) {
@@ -293,7 +293,7 @@ export function mountStudy(element, context) {
             problemId = result.problemId;
             addAnswer(result.answer, follow ? text : "");
             if (follow) ui.followText.value = "";
-            ui.status.textContent = "";
+            ui.status.textContent = "답변 아래에서 같은 문제에 추가 질문을 할 수 있어요.";
         } catch (error) {
             if (owns()) {
                 if (deadline.aborted) {
@@ -403,7 +403,9 @@ export function mountStudy(element, context) {
             canOCR = status.ocr === true;
             ui.source.options[1].disabled = status.camera !== "ready";
             if (ui.source.selectedOptions[0]?.disabled) ui.source.value = "browser";
-            ui.ocrHint.textContent = canOCR ? "" : "로컬 OCR 미설치";
+            ui.ocrHint.textContent = canOCR ? "" : ready
+                ? "이 기기에서는 글자 추출을 사용할 수 없어요. 사진 그대로 풀이를 요청하세요."
+                : "이 기기에서는 사진의 글자 추출을 사용할 수 없어요.";
             ui.setup.textContent = ready ? "풀이와 후속 질문은 외부 API로 전송됩니다." : status.error || DISCONNECTED;
         } catch {
             if (opening !== controller) return;

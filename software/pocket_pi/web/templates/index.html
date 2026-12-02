@@ -60,7 +60,6 @@
                         <button class="desk-button" type="button" id="animation-choice" aria-label="애니메이션" aria-pressed="true" disabled>동작</button>
                     </div>
                 </div>
-                <p class="joystick-hint scene-joystick-hint" id="home-joystick-hint">↑↓ 캐릭터 · 클릭 반응 · 길게 메뉴</p>
             </section>
 
             <aside class="desk-panel chat-panel" id="chat-panel" aria-labelledby="chat-title" hidden>
@@ -150,13 +149,26 @@
                 <button class="desk-button" type="button" data-dock-tool="sensors" aria-controls="tools-panel">센서</button>
             </div>
         </nav>
-        <aside class="light-advice" id="light-advice" aria-label="조명 안내" hidden>
-            <p id="light-advice-message" role="status" aria-live="polite"></p>
-            <div class="light-advice-actions">
-                <button class="desk-button" id="light-advice-adjust" type="button" aria-controls="tools-panel">조명 조절</button>
-                <button class="desk-button" id="light-advice-dismiss" type="button">닫기</button>
+        <div class="home-overlays">
+            <aside class="light-advice" id="light-advice" aria-label="조명 안내" hidden>
+                <p id="light-advice-message" role="status" aria-live="polite"></p>
+                <div class="light-advice-actions">
+                    <button class="desk-button" id="light-advice-adjust" type="button" aria-controls="tools-panel">조명 조절</button>
+                    <button class="desk-button" id="light-advice-dismiss" type="button">닫기</button>
+                </div>
+            </aside>
+            <div class="home-status">
+                <dl class="home-environment" id="home-environment" aria-label="책상 환경">
+                    <div><dt>밝기</dt><dd data-environment-light>—</dd></div>
+                    <div><dt>온도</dt><dd data-environment-temperature>—</dd></div>
+                    <div><dt>습도</dt><dd data-environment-humidity>—</dd></div>
+                    <div class="home-environment-mood" id="home-environment-mood" hidden>
+                        <dt class="visually-hidden">캐릭터 상태</dt><dd></dd>
+                    </div>
+                </dl>
+                <p class="joystick-hint scene-joystick-hint" id="home-joystick-hint">↑↓ 캐릭터 · 클릭 반응 · 길게 메뉴</p>
             </div>
-        </aside>
+        </div>
         <p class="desk-error" id="desk-error" role="status" hidden></p>
     </div>
 </body>

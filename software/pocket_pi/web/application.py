@@ -23,7 +23,7 @@ def create_app(config=None):
         CAMERA_DEVICE=None, REPLAY_PATH=None,
         STUDY_API_KEY=os.getenv("STUDY_API_KEY") or os.getenv("OPENAI_API_KEY"),
         STUDY_MODEL=os.getenv("STUDY_MODEL") or os.getenv("POCKET_STUDY_MODEL"),
-        STUDY_OCR_LANG=os.getenv("POCKET_STUDY_OCR_LANG", "eng"),
+        STUDY_OCR_LANG=os.getenv("POCKET_STUDY_OCR_LANG"),
     )
     if config:
         app.config.update(config)

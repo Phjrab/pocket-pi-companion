@@ -10,6 +10,7 @@ from flask import Flask, jsonify
 from PIL import Image
 
 from pocket_pi.web.camera import ServerCamera, _jpeg_frames
+from pocket_pi.web.ocr import available_language
 from pocket_pi.web.state import DeskState
 from pocket_pi.web.study import register
 from pocket_pi.web.study_provider import OpenAIStudy, StudyProviderError
@@ -114,6 +115,34 @@ class StudyRoutesTests(unittest.TestCase):
         self.assertFalse(client.get("/api/study/status").json["ready"])
         response = self.solve("no-key", client, text="2+2=?")
         self.assertEqual((response.status_code, response.json["code"]), (503, "not_configured"))
+
+    @patch("pocket_pi.web.ocr.shutil.which", return_value="/bin/tesseract")
+    @patch("pocket_pi.web.ocr.subprocess.run")
+    def test_ocr_selects_installed_languages_and_honors_explicit_selection(self, run, which):
+        run.return_value.stdout = "Installed languages (3):\neng\nkor\nosd\n"
+        self.assertEqual(available_language(), "kor+eng")
+        self.assertEqual(available_language("eng"), "eng")
+        run.return_value.stdout = "kor\nosd\n"
+        self.assertEqual(available_language(), "kor")
+        self.assertIsNone(available_language("kor+eng"))
+        run.return_value.stdout = "osd\n"
+        self.assertIsNone(available_language())
+        which.return_value = None
+        self.assertIsNone(available_language())
+
+    def test_photo_only_and_follow_up_with_ocr_unavailable(self):
+        app, _ = self.make_app(STUDY_PROVIDER=self.provider, STUDY_OCR=False)
+        client = app.test_client()
+        client.get("/state")
+        status = client.get("/api/study/status").json
+        self.assertTrue(status["ready"])
+        self.assertFalse(status["ocr"])
+        self.assertFalse(self.provider.calls)
+        solved = lines(self.solve("photo-only", client, image=photo_data()))[-1]
+        self.assertTrue(solved["done"])
+        follow = self.post("follow-up", client, request_id="follow", problem_id=solved["problem_id"], text="왜?")
+        self.assertTrue(lines(follow)[-1]["done"])
+        self.assertEqual(len(self.provider.calls), 2)
 
     def test_preview_ocr_and_camera_close_are_local(self):
         uri = "/api/study/camera/frame?generation=1&camera_id=preview"

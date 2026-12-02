@@ -220,12 +220,37 @@ class Preflight:
             self.check(supported and accessible, "Camera", "capture tool and configured device access")
         else:
             report("SKIP", "Camera: disabled")
+        return tuple(enabled)
+
+    def study(self):
+        from pocket_pi.chat_provider import validate_key, validate_selection
+        from pocket_pi.web.ocr import available_language
+
         study_model = os.getenv("STUDY_MODEL") or os.getenv("POCKET_STUDY_MODEL")
         study_key = os.getenv("STUDY_API_KEY") or os.getenv("OPENAI_API_KEY")
-        report("INFO" if study_model and study_key else "SKIP",
-               "Study API: environment configured" if study_model and study_key else
-               "Study API: model or key missing; local features are available")
-        return tuple(enabled)
+        if not study_model or not study_key:
+            report("SKIP", "Study API: key or model missing; local OCR can run independently")
+        else:
+            try:
+                validate_key(study_key)
+                validate_selection("openai", study_model)
+            except ValueError:
+                report("CHECK", "Study API: check the key or model format in the server environment")
+            else:
+                report("OK", "Study API: key and model format accepted; API access was not tested")
+
+        requested = os.getenv("POCKET_STUDY_OCR_LANG")
+        language = available_language(requested)
+        if language and requested:
+            report("OK", "Local OCR: requested language data available")
+        elif language == "kor+eng":
+            report("OK", "Local OCR: Korean and English language data available (kor+eng)")
+        elif language in ("kor", "eng"):
+            report("CHECK", f"Local OCR: {language} available; install both kor and eng for bilingual OCR")
+        elif not shutil.which("tesseract"):
+            report("SKIP", "Local OCR: Tesseract missing; use direct photo submission if the Study API is set up")
+        else:
+            report("CHECK", "Local OCR: check installed language data and POCKET_STUDY_OCR_LANG")
 
     def models(self, config, endpoints):
         managed = config.get("llama")
@@ -261,6 +286,7 @@ class Preflight:
                    f"127.0.0.1:{config['port']} must be free")
         endpoints = self.profile(config)
         devices = self.devices(config)
+        self.study()
         return self.models(config, endpoints), devices
 
 
