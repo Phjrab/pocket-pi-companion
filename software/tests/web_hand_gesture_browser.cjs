@@ -130,6 +130,15 @@ function landmarks({x, y}, pinched) {
     return offsets.map(([dx, dy]) => ({x: 1 - x + dx, y: y + dy, z: 0}));
 }
 
+function fistLandmarks(point) {
+    const hand = landmarks(point, true);
+    for (const tip of [8, 12, 16, 20]) {
+        const base = hand[tip - 3];
+        hand[tip] = {...base, y: base.y + .020};
+    }
+    return hand;
+}
+
 async function feed(page, sample, frames = 5) {
     const priorCount = await page.evaluate(landmarks => {
         const test = window.handGestureFixture;
@@ -256,7 +265,8 @@ async function checkHome(page, network, captures) {
     await mood("affectionate");
     await feed(page, null, 2);
     await page.waitForTimeout(1250);
-    await feed(page, landmarks({x: contactPoint.x - .17, y: contactPoint.y}, false), 2);
+    await feed(page, fistLandmarks(contactPoint), 4);
+    assert.equal(await cursor.getAttribute("data-grabbed"), null);
     await feed(page, landmarks(contactPoint, false), 1);
     await mood("surprised");
     async function handClick(selector) {
@@ -295,7 +305,7 @@ async function checkHome(page, network, captures) {
     assert.deepEqual(network.otherPosts, []);
     assert.deepEqual(network.external, []);
     assert.deepEqual(network.pageErrors, []);
-    return {viewport, offTargetRejected: true, grabMoveRelease: true, petAndSwat: true, menuAndTimer: true,
+    return {viewport, offTargetRejected: true, grabMoveRelease: true, petAndFistOpen: true, menuAndTimer: true,
         movedPx: {x: Math.round(moved.x - initial.x), y: Math.round(moved.y - initial.y)},
         camerasClosed: final.stops, detectorsClosed: final.detectorCloses,
         studyOrChatPosts: 0, externalRequests: 0, pageErrors: 0};

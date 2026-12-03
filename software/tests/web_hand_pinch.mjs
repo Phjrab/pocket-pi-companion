@@ -70,3 +70,31 @@ test("an explicit reset drops a drag without emitting a release", () => {
     assert.equal(tracker.update(hand(.5)).phase, "hover");
     assert.equal(tracker.update(hand(.15)).phase, "grab");
 });
+
+test("a confirmed fist opens once; a pinch, a lost hand and a stale fist do not surprise", () => {
+    function pose(curled) {
+        const points = hand(.7);
+        for (const tip of [8, 12, 16, 20]) {
+            points[tip - 2] = {x: .55, y: .28};
+            points[tip] = {x: .55, y: curled ? .38 : .17};
+        }
+        return points;
+    }
+    const tracker = createPinchTracker();
+    const phase = (closed, time) => tracker.update(pose(closed), time).phase;
+    assert.equal(phase(false, 0), "hover");
+    assert.equal(phase(true, 100), "fist");
+    assert.equal(phase(false, 200), "hover");
+    for (const time of [300, 400, 500]) assert.equal(phase(true, time), "fist");
+    assert.equal(phase(false, 600), "spread");
+    assert.equal(phase(false, 700), "hover");
+    phase(true, 800);
+    phase(true, 900);
+    assert.equal(phase(false, 1700), "hover");
+    phase(true, 1800);
+    phase(true, 1900);
+    tracker.update(null, 2000);
+    assert.equal(phase(false, 2100), "hover");
+    assert.equal(tracker.update(hand(.15), 2200).phase, "grab");
+    assert.equal(phase(false, 2300), "release");
+});

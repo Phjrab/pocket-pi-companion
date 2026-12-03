@@ -7,7 +7,7 @@ const cameraOptions = {
     video: {width: {ideal: 640, max: 640}, height: {ideal: 480, max: 480}, frameRate: {ideal: 10, max: 10}},
 };
 const interval = 100;
-const readyMessage = "캐릭터를 쓰다듬거나 빠르게 스쳐 보세요. 손가락을 모으면 잡거나 메뉴를 선택해요.";
+const readyMessage = "쓰다듬거나 주먹을 쥐었다 펴 보세요. 손가락을 모으면 잡거나 메뉴를 선택해요.";
 const validPoint = point => Number.isFinite(point?.x) && Number.isFinite(point.y) &&
     point.x >= 0 && point.x <= 1 && point.y >= 0 && point.y <= 1;
 
@@ -92,6 +92,12 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
         const onStage = target?.onStage ?? true;
         const openHand = point.phase === "hover" && run.tracker.open !== false;
         if (!openHand || !onStage) run.contact.reset();
+        if (point.phase === "fist" || point.phase === "spread") release(run, point);
+        if (point.phase === "spread" && onStage && run.stage.handReact("surprise")) {
+            run.contact.suppressPet();
+            run.feedback = "깜짝 놀랐어요!";
+            run.feedbackUntil = now + 1200;
+        }
         if (point.phase === "grab" && target?.button) {
             if (target.armed) target.button.click();
             if (active !== run) return;
@@ -107,7 +113,7 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
         if (openHand && onStage && run.stage.handHit) {
             const reaction = run.contact.update(point, now, run.stage.handHit);
             if (reaction && run.stage.handReact(reaction)) {
-                run.feedback = reaction === "pet" ? "쓰다듬었어요." : "깜짝 놀랐어요!";
+                run.feedback = "쓰다듬었어요.";
                 run.feedbackUntil = now + 1000;
             }
         }

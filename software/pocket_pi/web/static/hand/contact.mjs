@@ -8,7 +8,7 @@ export function createContactTracker() {
         touched = false;
     }
     reset();
-    return {reset, update(point, now, hits) {
+    return {reset, suppressPet() { touched = true; }, update(point, now, hits) {
         const before = previous;
         const elapsed = before ? now - before.time : 0;
         if (elapsed > 350) reset();
@@ -18,14 +18,10 @@ export function createContactTracker() {
         const continuous = elapsed > 0 && elapsed <= 350 && step < .35;
         previous = {...point, time: now};
         let reaction;
-        if (continuous && now >= cooldown && step >= .075 && step * 1000 / elapsed >= .65 &&
-            (contact || hits(point.x - dx / 2, point.y - dy / 2))) {
-            reaction = "swat";
-        }
         if (contact) {
             if (entered == null) entered = now;
             else if (continuous && step > .004) distance += step;
-            if (!reaction && !touched && now >= cooldown &&
+            if (!touched && now >= cooldown &&
                 (now - entered >= 650 || (now - entered >= 200 && distance >= .035))) reaction = "pet";
         } else {
             entered = null;

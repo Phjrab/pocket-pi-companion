@@ -25,14 +25,14 @@ HDMI를 연결한 뒤 Pi의 실제 전시 탭에서 하치와레와 크리스마
 
 홈에서 **손동작**을 켜고 웹캠을 향해 엄지와 검지를 벌린다. 화면에 보이는 손 커서로 다음 순서를 진행한다.
 
-1. 캐릭터 몸 위에 커서를 약 0.65초 머물게 하거나 천천히 쓰다듬으면 캐릭터가 기존 애정 표현으로 팔을 모으고 몸을 기울인다. 손을 벌린 채 몸을 빠르게 스치면 기존 놀람 표현으로 움찔한다. 표정과 자세는 잠시 뒤 원래 상태로 돌아온다. 평소 애니메이션을 꺼도 직접 건드렸을 때의 표현은 한 번 재생된다.
+1. 캐릭터 몸 위에 커서를 약 0.65초 머물게 하거나 천천히 쓰다듬으면 캐릭터가 기존 애정 표현으로 팔을 모으고 몸을 기울인다. 홈 무대에서 주먹을 잠시 쥐었다가 손가락을 펼치면 기존 놀람 표현으로 움찔한다. 표정과 자세는 잠시 뒤 원래 상태로 돌아온다. 평소 애니메이션을 꺼도 직접 건드렸을 때의 표현은 한 번 재생된다.
 2. 몸 위에서 엄지와 검지를 모아 끌고, 놓을 위치에서 손가락을 편다.
 3. 메뉴 버튼 위로 커서를 옮겨 테두리가 강조되면 엄지와 검지를 모아 한 번 선택한다. 다음 항목을 선택하기 전에 두 손가락을 다시 편다.
 4. 메뉴 → 집중 타이머 → 시작 → 일시정지 → 뒤로 → 닫기를 차례로 선택한다. 긴 도구 목록은 손가락을 벌리고 목록의 위·아래 가장자리에 잠시 머물면 스크롤된다.
 
-사용자가 실제 손으로 확인한 기능은 하치와레 잡기·이동이다. 새 쓰다듬기·놀람과 메뉴 집기는 Pi Chromium에서 합성 손 좌표를 입력해 확인했다. 아래 화면은 이 검사 중에 캡처했다.
+사용자가 실제 손으로 확인한 기능은 하치와레 잡기·이동이다. 새 쓰다듬기·놀람과 메뉴 집기는 Pi Chromium에서 합성 손 좌표를 입력해 확인했다. 아래 캡처는 같은 Pi에서 확인한 애정·놀람 자세와 메뉴 선택 화면이다. 놀람을 일으키는 동작은 주먹을 펴는 방식으로 바뀌었다.
 
-[쓰다듬기](pi-hand-pet.png) · [빠르게 스치기](pi-hand-surprise.png) · [메뉴 선택 직전](pi-hand-menu.png)
+[쓰다듬기](pi-hand-pet.png) · [놀람 표현](pi-hand-surprise.png) · [메뉴 선택 직전](pi-hand-menu.png)
 
 Pi 웹 검사 92개가 통과했다. 별도 Chromium 검사에서도 1280×800과 390×700 양쪽에서 쓰다듬기·놀람, 잡기·놓기, 메뉴·타이머·대화 패널 이동이 통과했다. 이 흐름에서 공부·대화 제출이나 외부 요청은 0건이었다. 전시 탭은 하치와레·트리·애니메이션 켬 상태로 설정하고 C920 실시간 영상 수신을 확인했다.
 
@@ -45,10 +45,10 @@ systemctl --user restart pocket-desk-live-ui.service
 systemctl --user is-active pocket-desk-live-ui.service pocket-desk-home.service pocket-pi-demo-local-886e89a.service
 ```
 
-배포 폴더는 `/home/pi/pocket-web-hand-emotions-rc53wmmu`다. 실행 중인 서비스가 없는 상태에서 재부팅 후 수동으로 웹을 시작하려면 다음을 실행한다. 로컬 대화 모델을 시작하는 명령은 [Pi 5 실행 문서](../../20261201/PI5_LIVE.md)에 있다. 이후 Pi의 Chromium에서 위 주소를 연다.
+배포 폴더는 `/home/pi/pocket-web-fist-chat-ayfg2lqu`다. 실행 중인 서비스가 없는 상태에서 재부팅 후 수동으로 웹을 시작하려면 다음을 실행한다. 로컬 대화 모델을 시작하는 명령은 [Pi 5 실행 문서](../../20261201/PI5_LIVE.md)에 있다. 이후 Pi의 Chromium에서 위 주소를 연다.
 
 ```sh
-cd /home/pi/pocket-web-hand-emotions-rc53wmmu
+cd /home/pi/pocket-web-fist-chat-ayfg2lqu
 set -a
 . "$HOME/.config/pocket-pi-study/study.env"
 set +a
@@ -60,11 +60,11 @@ PATH="/home/pi/pocket-web-ce83e70-asa7kwvi/bin:$PATH" PYTHONPATH="$PWD/software"
   --devices live --device-profile "$PWD/wiring-live.json" --camera-device auto --port 8802
 ```
 
-같은 부팅 세션에서 직전 OLED·음성 피드백 배포본으로 복구하려면 아래 명령을 실행한 뒤 Chromium을 새로 고친다.
+같은 부팅 세션에서 직전 손동작·감정표현 배포본으로 복구하려면 아래 명령을 실행한 뒤 Chromium을 새로 고친다.
 
 ```sh
-cd /home/pi/pocket-web-hand-emotions-rc53wmmu
-mv "${XDG_RUNTIME_DIR}/systemd/user/pocket-desk-live-ui.service.d/98-pocket-gestures.conf" ./disabled-gestures.conf &&
+cd /home/pi/pocket-web-fist-chat-ayfg2lqu
+mv "${XDG_RUNTIME_DIR}/systemd/user/pocket-desk-live-ui.service.d/99-pocket-fist-chat.conf" ./disabled-fist-chat.conf &&
   systemctl --user daemon-reload &&
   systemctl --user restart pocket-desk-live-ui.service
 ```
