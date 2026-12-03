@@ -135,6 +135,16 @@ button:not(:disabled), select:not(:disabled) { cursor: pointer; }
     box-shadow: 0 0 0 2px #142319ba;
     pointer-events: none;
 }
+.hand-picker {
+    position: absolute; inset: 0; z-index: 5; display: grid; place-items: center;
+    padding: 12px; background: #0e1512aa;
+}
+.hand-picker-list {
+    max-block-size: 100%; min-block-size: 0; overflow: auto; overscroll-behavior: contain;
+    inline-size: min(100%, 310px); display: grid; gap: 5px; padding: 10px;
+    background: #151e19; border: 1px solid var(--line); border-radius: 12px;
+}
+.hand-picker-list output { text-align: center; }
 [data-hand-target] { outline: 3px solid #d9ff99; outline-offset: -3px; }
 .hand-cursor[data-grabbed] { background: #b9ee87c9; border-color: #182c1e; }
 .scene-reaction {

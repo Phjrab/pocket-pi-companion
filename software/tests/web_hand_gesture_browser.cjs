@@ -95,9 +95,19 @@ async function installRoutes(page, origin) {
             network.detectorLoads++;
             return route.fulfill({contentType: "text/javascript", body: syntheticDetector});
         }
+        if (target.pathname === "/api/study/status") return route.fulfill({json: {
+            ready: true, models: ["gpt-6.2-sol"], ocr: false, camera_auto: true, camera: "ready",
+        }});
         if (request.method() === "POST") {
             if (/^\/api\/(study|companion)\//.test(target.pathname)) {
                 network.studyOrChatPosts.push(target.pathname);
+                const {request_id, generation} = request.postDataJSON();
+                if (target.pathname === "/api/companion/text") return route.fulfill({json: {request_id, generation, reply: "응."}});
+                if (["/api/study/solve", "/api/study/follow-up"].includes(target.pathname)) {
+                    const row = {request_id, problem_id: "hand-test"};
+                    const body = [{}, {delta: "19"}, {done: true, answer: "19"}].map(fields => JSON.stringify({...row, ...fields})).join("\n") + "\n";
+                    return route.fulfill({contentType: "application/x-ndjson", body});
+                }
                 return route.abort();
             }
             if (!["/api/state", "/api/characters/event"].includes(target.pathname)) {
@@ -271,14 +281,46 @@ async function checkHome(page, network, captures) {
     await mood("surprised");
     async function handClick(selector) {
         const button = page.locator(selector);
+        // Reach off-screen controls through the same dwell-to-scroll path as a hand.
+        for (let i = 0; i < 12; i++) {
+            const edge = await button.evaluate(el => {
+                const scroll = el.closest(".tools-scroll,.hand-picker-list");
+                if (!scroll) return null;
+                const bounds = scroll.getBoundingClientRect(), r = el.getBoundingClientRect();
+                const middle = (r.top + r.bottom) / 2;
+                const above = middle < bounds.top + 26 && scroll.scrollTop > 0;
+                const below = middle > bounds.bottom - 26 && scroll.scrollTop + scroll.clientHeight < scroll.scrollHeight - 1;
+                if (!above && !below) return null;
+                return {x: (bounds.left + bounds.width / 2) / innerWidth,
+                    y: (above ? bounds.top + 5 : bounds.bottom - 5) / innerHeight};
+            });
+            if (!edge) break;
+            await feed(page, landmarks(edge, false), 6);
+        }
         const point = await button.evaluate(el => {
             const box = el.getBoundingClientRect(), desk = document.querySelector("#desk").getBoundingClientRect();
             return {x: (box.x + box.width / 2 - desk.x) / desk.width, y: (box.y + box.height / 2 - desk.y) / desk.height};
         });
         await feed(page, landmarks(point, false), 3);
-        assert.ok(await button.evaluate(el => el.hasAttribute("data-hand-target")), selector);
+        if (!await button.evaluate(el => el.hasAttribute("data-hand-target"))) {
+            const diagnostic = await button.evaluate(el => {
+                const r = el.getBoundingClientRect(), s = document.querySelector("#tools-scroll");
+                const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+                return {viewport: [innerWidth, innerHeight], box: r.toJSON(), top: top?.outerHTML.slice(0,180),
+                    scroll: [s.scrollTop,s.clientHeight,s.scrollHeight], cursor: document.querySelector("#hand-cursor").style.cssText};
+            });
+            assert.fail(selector + " " + JSON.stringify(diagnostic));
+        }
         await feed(page, landmarks(point, true), 4);
     }
+    await handClick("#animation-choice");
+    assert.equal(await toggle.getAttribute("aria-pressed"), "true");
+    await handClick("#character-choice");
+    await handClick("[data-hand-option=hachiware]");
+    await page.waitForFunction(() => document.querySelector("#character-choice").value === "hachiware");
+    await handClick("#theme-choice");
+    await handClick("[data-hand-option=garden]");
+    await page.waitForFunction(() => document.querySelector("#theme-choice").value === "garden");
     await handClick("#open-tools");
     assert.equal(await page.locator("#desk").getAttribute("data-panel"), "tools");
     await handClick("#tools-list [data-tool=timer]");
@@ -286,10 +328,46 @@ async function checkHome(page, network, captures) {
     await handClick("[data-focus-start]");
     assert.equal(await page.locator("[data-focus-start]").textContent(), "일시정지");
     await handClick("[data-focus-start]");
+    await handClick("[data-countdown] summary");
+    assert.equal(await page.locator("[data-countdown]").getAttribute("open"), null);
+    await handClick("[data-countdown] summary");
+    await handClick("[data-minutes]");
+    await handClick(".hand-picker-list button:nth-of-type(2)");
+    assert.equal(await page.locator("[data-minutes]").inputValue(), "6");
+    await handClick(".hand-picker-list button:last-child");
     await handClick("#back-tools");
+    await handClick("#tools-list [data-tool=calculator]");
+    await handClick("#pocket-tool-expression");
+    assert.ok(await page.locator("#pocket-tool-expression").evaluate(el => el === document.activeElement));
+    await page.keyboard.type("12+7");
+    await handClick("[data-calculator] button[type=submit]");
+    assert.match(await page.locator("[data-answer]").textContent(), /19/);
+    await handClick("#back-tools");
+    await handClick("#tools-list [data-tool=study]");
+    await page.locator("[data-study=camera]").waitFor();
+    await handClick("[data-study=camera]");
+    await page.waitForFunction(() => !document.querySelector("[data-study=snap]").disabled);
+    const studyTrack = await page.locator("[data-study=video]").evaluateHandle(el => el.srcObject.getVideoTracks()[0]);
+    assert.equal(await page.locator("[data-study=source]").inputValue(), "hand");
+    await handClick("[data-study=snap]");
+    await page.locator("[data-study=photo]").waitFor();
+    await handClick("[data-study=remove]");
+    await handClick("[data-study=camera]");
+    await handClick("[data-study=problemText]");
+    await page.keyboard.type("12+7");
+    assert.deepEqual(network.studyOrChatPosts, []);
+    await handClick("[data-study=solve]");
+    await handClick("[data-study=followText]");
+    await page.keyboard.type("why?");
+    await handClick("[data-study=follow]");
     await handClick("#collapse-tools");
+    assert.equal(await studyTrack.evaluate(track => track.readyState), "ended");
     await handClick("#open-chat");
     assert.equal(await page.locator("#desk").getAttribute("data-panel"), "chat");
+    await handClick("#chat-input");
+    assert.ok(await page.locator("#chat-input").evaluate(el => el === document.activeElement));
+    await page.keyboard.type("hello");
+    await handClick("#chat-send");
     await handClick("#collapse-chat");
     assert.equal(await toggle.getAttribute("aria-pressed"), "true");
     await toggle.click();
@@ -301,14 +379,14 @@ async function checkHome(page, network, captures) {
     assert.equal(final.stops, 2);
     assert.equal(final.invalidVideo, 0);
     assert.equal(network.detectorLoads, 1);
-    assert.deepEqual(network.studyOrChatPosts, []);
+    assert.deepEqual(network.studyOrChatPosts, ["/api/study/solve", "/api/study/follow-up", "/api/companion/text"]);
     assert.deepEqual(network.otherPosts, []);
     assert.deepEqual(network.external, []);
     assert.deepEqual(network.pageErrors, []);
     return {viewport, offTargetRejected: true, grabMoveRelease: true, petAndFistOpen: true, menuAndTimer: true,
         movedPx: {x: Math.round(moved.x - initial.x), y: Math.round(moved.y - initial.y)},
         camerasClosed: final.stops, detectorsClosed: final.detectorCloses,
-        studyOrChatPosts: 0, externalRequests: 0, pageErrors: 0};
+        explicitMockSubmissions: network.studyOrChatPosts.length, externalRequests: 0, pageErrors: 0};
 }
 
 async function main() {

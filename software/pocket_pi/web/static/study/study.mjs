@@ -53,6 +53,7 @@ export function mountStudy(element, context) {
                     <select class='desk-button' data-study='source'>
                         <option value='browser'>이 기기의 웹캠</option>
                         <option value='server' disabled>Pi 서버 카메라</option>
+                        <option value='hand' hidden>손동작 웹캠</option>
                     </select>
                 </label>
                 <button class='desk-button' type='button' data-study='camera'>카메라 켜기</button>
@@ -144,16 +145,20 @@ export function mountStudy(element, context) {
         ui.settings.setAttribute("aria-expanded", String(!ui.models.hidden));
     });
     let choseSource = false;
-    let cameraStatusTimer;
+    let cameraStatusTimer, lastCameraStatus;
     ui.source.addEventListener("change", () => { choseSource = true; });
     function showCamera(status) {
-        const server = ui.source.options[1];
+        lastCameraStatus = status;
+        const server = ui.source.querySelector("[value=server]");
+        const shared = ui.source.querySelector("[value=hand]");
+        shared.hidden = shared.disabled = !context.handStream?.() && !(camera.active() && ui.source.value === "hand");
         server.disabled = !status.camera_auto && status.camera !== "ready";
         if (status.camera_auto) {
             server.textContent = status.camera === "ready" ? "Pi 웹캠 · 연결됨" : "Pi 웹캠 · 연결 대기";
-            if (!choseSource && !camera.active()) ui.source.value = "server";
         }
-        if (ui.source.selectedOptions[0]?.disabled) ui.source.value = "browser";
+        if (!camera.active() && (!choseSource || ui.source.selectedOptions[0]?.disabled)) {
+            ui.source.value = !shared.disabled ? "hand" : status.camera_auto ? "server" : "browser";
+        }
     }
     async function watchCamera(controller) {
         if (opening !== controller) return;
@@ -255,9 +260,9 @@ export function mountStudy(element, context) {
     }
 
     const camera = createStudyCamera({
-        video: ui.video, image: ui.serverImage, status: ui.cameraStatus, onCapture: preview, current, post,
+        video: ui.video, image: ui.serverImage, status: ui.cameraStatus, onCapture: preview, current, post, handStream: context.handStream,
         onChange(running, available) {
-            context.onStudyCamera?.(running);
+            context.onStudyCamera?.(running && ui.source.value !== "hand");
             canCapture = available;
             ui.camera.textContent = running ? "카메라 끄기" : "카메라 켜기";
             ui.source.disabled = running;
@@ -419,7 +424,10 @@ export function mountStudy(element, context) {
     ui.camera.addEventListener("click", () => {
         checkScope();
         if (camera.active()) camera.stop();
-        else if (scope) void camera.start(ui.source.value, scope, requestId());
+        else if (scope) {
+            showCamera(lastCameraStatus ?? {});
+            void camera.start(ui.source.value, scope, requestId());
+        }
     });
     ui.auto.addEventListener("change", () => camera.auto(ui.auto.checked));
     ui.snap.addEventListener("click", () => { void camera.capture(); });

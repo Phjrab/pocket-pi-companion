@@ -82,6 +82,7 @@ const context = {
         return {foreground, contextEpoch};
     },
     onJoystick: handleJoystick,
+    handStream: () => hand?.stream,
     onStudyCamera(running) {
         if (studyCameraActive === running) return;
         studyCameraActive = running;
@@ -134,9 +135,10 @@ function syncSettings() {
 
 function applyState(next) {
     const previous = state;
-    if (previous && (previous.session_id !== next.session_id || previous.generation !== next.generation ||
+    if (previous && previous.session_id !== next.session_id) hand?.stop();
+    else if (previous && (previous.generation !== next.generation ||
         previous.stage_character !== next.stage_character || previous.character_id !== next.character_id ||
-        previous.theme !== next.theme)) hand?.stop();
+        previous.theme !== next.theme)) hand?.resetPointer();
     state = next;
     syncAmbientMood();
     if (previous?.session_id !== next.session_id || previous?.generation !== next.generation) resetJoystickContext();
@@ -198,7 +200,7 @@ function refresh() {
 function changeSettings(changes, expectedGeneration) {
     if (!online || !state || stateWrite) return;
     if (Object.entries(changes).every(([name, value]) => state[name] === value)) return;
-    hand?.stop();
+    hand?.resetPointer();
     if ("stage_character" in changes || "character_id" in changes) rearmJoystick();
     const payload = expectedGeneration === undefined ? changes : {...changes, expected_generation: expectedGeneration};
     stateVersion++;
@@ -454,7 +456,7 @@ function startStage() {
 
 async function runStageAction(action) {
     if (panel === "tools") showPanel("none");
-    hand?.stop();
+    hand?.resetPointer();
     if (Object.hasOwn(actionThemes, action)) {
         changeSettings({theme: actionThemes[action]});
         return;
@@ -551,7 +553,7 @@ void Promise.all([import("../hand/control.mjs"), import("../hand/menu.mjs")]).th
     hand = mountHandControls({
         toggle: element("hand-toggle"), status: element("hand-status"), cursor: element("hand-cursor"),
         video: element("hand-camera"), menu: handMenu(desk),
-        getStage: () => online && !studyCameraActive && !stateWrite && !suspended && !ended && !document.hidden &&
+        getStage: () => online && !studyCameraActive && !suspended && !ended && !document.hidden &&
             typeof stage?.handDrag === "function" ? stage : null,
     });
 }).catch(() => {});

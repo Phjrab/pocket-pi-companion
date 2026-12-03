@@ -45,7 +45,7 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
         const run = active;
         if (!run) return;
         active = null;
-        menu?.clear();
+        menu?.reset();
         run.lifecycle.abort();
         run.cancelFrame?.();
         host.clearInterval(run.watchdog);
@@ -99,7 +99,7 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
             run.feedbackUntil = now + 1200;
         }
         if (point.phase === "grab" && target?.button) {
-            if (target.armed) target.button.click();
+            if (target.armed) menu.activate(target.button, target.x);
             if (active !== run) return;
         } else if (point.phase === "grab" && onStage) {
             run.grabbed = run.stage.handDrag("grab", point.x, point.y) === true;
@@ -240,11 +240,15 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
     function resetPointer() {
         if (!active) return;
         release(active);
+        if (active.tookControl) {
+            active.stage.handDrag("reset", active.position.x, active.position.y);
+            active.tookControl = active.moved = false;
+        }
         active.mediaVersion++;
         active.contact.reset();
         active.tracker?.reset?.();
-        menu?.clear();
+        menu?.reset();
         cursor.removeAttribute("data-grabbed");
     }
-    return {stop, sync, resetPointer};
+    return {stop, sync, resetPointer, get stream() { return active?.stream?.active ? active.stream : null; }};
 }

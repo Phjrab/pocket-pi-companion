@@ -46,7 +46,7 @@ export function stableFrame(previous, pixels) {
     return motion / pixels.length < 6;
 }
 
-export function createStudyCamera({ video, image, status, onCapture, onChange, current, post }) {
+export function createStudyCamera({ video, image, status, onCapture, onChange, current, post, handStream }) {
     let active = null;
     let automatic = false;
     let sampleCanvas;
@@ -166,9 +166,10 @@ export function createStudyCamera({ video, image, status, onCapture, onChange, c
     }
 
     async function connectBrowser(lease) {
-        const stream = await openWebcam(navigator.mediaDevices, {
+        const stream = lease.shared ? handStream?.()?.clone() : await openWebcam(navigator.mediaDevices, {
             video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } }, audio: false,
         }, lease.abort.signal, () => { status.textContent = "웹캠 연결을 기다리는 중이에요."; });
+        if (!stream) throw new Error("손동작 웹캠 연결을 확인해 주세요.");
         if (!owns(lease)) {
             stream.getTracks().forEach(track => track.stop());
             return;
@@ -202,7 +203,7 @@ export function createStudyCamera({ video, image, status, onCapture, onChange, c
             return;
         }
         const lease = {
-            scope, server: source === "server", params: { generation: scope.generation, camera_id: id },
+            scope, server: source === "server", shared: source === "hand", params: { generation: scope.generation, camera_id: id },
             abort: new AbortController(),
         };
         active = lease;

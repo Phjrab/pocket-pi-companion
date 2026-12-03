@@ -36,6 +36,14 @@ HDMI를 연결한 뒤 Pi의 실제 전시 탭에서 하치와레와 크리스마
 
 Pi 웹 검사 92개가 통과했다. 별도 Chromium 검사에서도 1280×800과 390×700 양쪽에서 쓰다듬기·놀람, 잡기·놓기, 메뉴·타이머·대화 패널 이동이 통과했다. 이 흐름에서 공부·대화 제출이나 외부 요청은 0건이었다. 전시 탭은 하치와레·트리·애니메이션 켬 상태로 설정하고 C920 실시간 영상 수신을 확인했다.
 
+### 손으로 설정과 도구 조작하기
+
+캐릭터나 배경의 선택 상자를 집으면 화면에 선택 목록이 열린다. 원하는 항목을 집으면 적용되고 손동작을 계속 쓸 수 있다. 숫자 칸은 집어서 −·+로 조절하고 **닫기**를 선택한다. 슬라이더는 원하는 위치를 집어 움직인다. 도구와 대화 기록은 위·아래 가장자리에서, 하단 바로가기는 좌우 가장자리에서 잠시 멈추면 스크롤된다.
+
+문제 모드에서 **손동작 웹캠 → 카메라 켜기 → 지금 촬영**을 선택하면 한 웹캠으로 미리보기와 손 커서를 함께 쓴다. 촬영한 사진을 확인하고 **풀이 요청**을 집을 때 풀이가 전송된다. 입력 칸은 손으로 선택한 뒤 키보드로 글을 쓴다. 운영체제의 파일 선택 창은 터치나 마우스로 연다.
+
+1280×800과 390×700 Chromium에서 손 좌표로 설정 변경, 타이머의 숫자 조절, 계산, 사진 촬영·삭제, 대화 입력 칸 선택을 확인했다. 풀이·추가 질문·대화 보내기는 브라우저에서 요청을 가로채 각 버튼을 집을 때 한 번만 호출되는지 검사했다. Pi Chromium에서는 우사기·정원 선택 후 계산 결과 19를 확인했고, 전시 탭에서는 실제 C920의 640×480 영상을 손동작과 촬영 미리보기가 함께 받는 것을 확인했다.
+
 ## 실행과 복구
 
 Pi의 Chromium에서 `http://127.0.0.1:8802/`를 연다. 같은 부팅 세션에서 웹을 재시작하려면 Pi 사용자 터미널에서 실행한다.
@@ -45,10 +53,10 @@ systemctl --user restart pocket-desk-live-ui.service
 systemctl --user is-active pocket-desk-live-ui.service pocket-desk-home.service pocket-pi-demo-local-886e89a.service
 ```
 
-배포 폴더는 `/home/pi/pocket-web-fist-chat-ayfg2lqu`다. 실행 중인 서비스가 없는 상태에서 재부팅 후 수동으로 웹을 시작하려면 다음을 실행한다. 로컬 대화 모델을 시작하는 명령은 [Pi 5 실행 문서](../../20261201/PI5_LIVE.md)에 있다. 이후 Pi의 Chromium에서 위 주소를 연다.
+배포 폴더는 `/home/pi/pocket-web-hand-ui-1h8or4dc`다. 실행 중인 서비스가 없는 상태에서 재부팅 후 수동으로 웹을 시작하려면 다음을 실행한다. 로컬 대화 모델을 시작하는 명령은 [Pi 5 실행 문서](../../20261201/PI5_LIVE.md)에 있다. 이후 Pi의 Chromium에서 위 주소를 연다.
 
 ```sh
-cd /home/pi/pocket-web-fist-chat-ayfg2lqu
+cd /home/pi/pocket-web-hand-ui-1h8or4dc
 set -a
 . "$HOME/.config/pocket-pi-study/study.env"
 set +a
@@ -60,11 +68,11 @@ PATH="/home/pi/pocket-web-ce83e70-asa7kwvi/bin:$PATH" PYTHONPATH="$PWD/software"
   --devices live --device-profile "$PWD/wiring-live.json" --camera-device auto --port 8802
 ```
 
-같은 부팅 세션에서 직전 손동작·감정표현 배포본으로 복구하려면 아래 명령을 실행한 뒤 Chromium을 새로 고친다.
+같은 부팅 세션에서 직전 주먹 펴기·캐릭터 대화 배포본으로 복구하려면 아래 명령을 실행한 뒤 Chromium을 새로 고친다.
 
 ```sh
-cd /home/pi/pocket-web-fist-chat-ayfg2lqu
-mv "${XDG_RUNTIME_DIR}/systemd/user/pocket-desk-live-ui.service.d/99-pocket-fist-chat.conf" ./disabled-fist-chat.conf &&
+cd /home/pi/pocket-web-hand-ui-1h8or4dc
+mv "${XDG_RUNTIME_DIR}/systemd/user/pocket-desk-live-ui.service.d/99-pocket-hand-ui.conf" ./disabled-hand-ui.conf &&
   systemctl --user daemon-reload &&
   systemctl --user restart pocket-desk-live-ui.service
 ```
