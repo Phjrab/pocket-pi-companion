@@ -249,7 +249,40 @@ async function checkHome(page, network, captures) {
     await toggle.click();
     await page.waitForFunction(() => window.handGestureFixture.detectors === 2);
     await feed(page, null);
-    await page.locator("#open-chat").click();
+    const contactPoint = (await targetPoints(page)).point;
+    await feed(page, landmarks(contactPoint, false), 1);
+    const mood = value => page.waitForFunction(expected =>
+        document.querySelector(".pocket-render-layer iframe").contentWindow.pocketPiReference.mood === expected, value);
+    await mood("affectionate");
+    await feed(page, null, 2);
+    await page.waitForTimeout(1250);
+    await feed(page, landmarks({x: contactPoint.x - .17, y: contactPoint.y}, false), 2);
+    await feed(page, landmarks(contactPoint, false), 1);
+    await mood("surprised");
+    async function handClick(selector) {
+        const button = page.locator(selector);
+        const point = await button.evaluate(el => {
+            const box = el.getBoundingClientRect(), desk = document.querySelector("#desk").getBoundingClientRect();
+            return {x: (box.x + box.width / 2 - desk.x) / desk.width, y: (box.y + box.height / 2 - desk.y) / desk.height};
+        });
+        await feed(page, landmarks(point, false), 3);
+        assert.ok(await button.evaluate(el => el.hasAttribute("data-hand-target")), selector);
+        await feed(page, landmarks(point, true), 4);
+    }
+    await handClick("#open-tools");
+    assert.equal(await page.locator("#desk").getAttribute("data-panel"), "tools");
+    await handClick("#tools-list [data-tool=timer]");
+    await page.locator("[data-focus-start]").waitFor({state: "visible"});
+    await handClick("[data-focus-start]");
+    assert.equal(await page.locator("[data-focus-start]").textContent(), "일시정지");
+    await handClick("[data-focus-start]");
+    await handClick("#back-tools");
+    await handClick("#collapse-tools");
+    await handClick("#open-chat");
+    assert.equal(await page.locator("#desk").getAttribute("data-panel"), "chat");
+    await handClick("#collapse-chat");
+    assert.equal(await toggle.getAttribute("aria-pressed"), "true");
+    await toggle.click();
     await page.waitForFunction(() => window.handGestureFixture.detectorCloses === 2);
     const final = await cameraState(page);
     assert.equal(await camera.evaluate(video => video.srcObject), null);
@@ -262,7 +295,7 @@ async function checkHome(page, network, captures) {
     assert.deepEqual(network.otherPosts, []);
     assert.deepEqual(network.external, []);
     assert.deepEqual(network.pageErrors, []);
-    return {viewport, offTargetRejected: true, grabMoveRelease: true,
+    return {viewport, offTargetRejected: true, grabMoveRelease: true, petAndSwat: true, menuAndTimer: true,
         movedPx: {x: Math.round(moved.x - initial.x), y: Math.round(moved.y - initial.y)},
         camerasClosed: final.stops, detectorsClosed: final.detectorCloses,
         studyOrChatPosts: 0, externalRequests: 0, pageErrors: 0};

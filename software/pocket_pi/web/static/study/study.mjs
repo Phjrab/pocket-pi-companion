@@ -257,6 +257,7 @@ export function mountStudy(element, context) {
     const camera = createStudyCamera({
         video: ui.video, image: ui.serverImage, status: ui.cameraStatus, onCapture: preview, current, post,
         onChange(running, available) {
+            context.onStudyCamera?.(running);
             canCapture = available;
             ui.camera.textContent = running ? "카메라 끄기" : "카메라 켜기";
             ui.source.disabled = running;

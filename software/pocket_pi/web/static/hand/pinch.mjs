@@ -12,8 +12,10 @@ function clampUnit(value) {
 export function createPinchTracker() {
     let armed = false;
     let pinching = false;
+    let open = false;
 
     function reset() {
+        open = false;
         armed = false;
         pinching = false;
     }
@@ -35,6 +37,7 @@ export function createPinchTracker() {
             return null;
         }
 
+        open = ratio >= RELEASE_RATIO;
         let phase = "hover";
         if (pinching) {
             pinching = ratio < RELEASE_RATIO;
@@ -54,5 +57,5 @@ export function createPinchTracker() {
         };
     }
 
-    return {update, reset};
+    return {update, reset, get open() { return open; }};
 }

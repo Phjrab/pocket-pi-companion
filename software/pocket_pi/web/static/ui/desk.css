@@ -125,7 +125,7 @@ button:not(:disabled), select:not(:disabled) { cursor: pointer; }
 .hand-capture { position: absolute; inset: 0 auto auto 0; width: 1px; height: 1px; opacity: .001; pointer-events: none; }
 .hand-cursor {
     position: absolute;
-    z-index: 1;
+    z-index: 6;
     width: 23px;
     height: 23px;
     transform: translate(-50%, -50%);
@@ -135,6 +135,7 @@ button:not(:disabled), select:not(:disabled) { cursor: pointer; }
     box-shadow: 0 0 0 2px #142319ba;
     pointer-events: none;
 }
+[data-hand-target] { outline: 3px solid #d9ff99; outline-offset: -3px; }
 .hand-cursor[data-grabbed] { background: #b9ee87c9; border-color: #182c1e; }
 .scene-reaction {
     position: absolute;

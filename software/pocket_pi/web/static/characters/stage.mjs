@@ -31,6 +31,7 @@ function scene(state, active, interactive, cue, ambient) {
     const clip = clips.has(action) && state.actionId != null && state.actionId !== 0;
     const emotion = emotions.has(state.emotion) ? state.emotion :
         (cue ? undefined : ambientIdleMood(state, ambient)) ?? "idle";
+    const mood = cue?.handEmotion || (["touch", "surprise"].includes(cue?.action) ? cue.action : activity === "idle" ? emotion : activity);
     return {
         character: state.character_id,
         generation: state.generation,
@@ -39,7 +40,8 @@ function scene(state, active, interactive, cue, ambient) {
         composite: state.composite === true,
         animation: state.animation === true,
         presentation: state.presentation === "demo" ? "demo" : "companion",
-        mood: cue?.action === "touch" ? "touch" : activity === "idle" ? emotion : activity,
+        handEmotionId: cue?.handEmotion ? cue.id : null,
+        mood,
         action: cue && clips.has(cue.action) ? cue.action : clip ? action : null,
         actionId: cue && clips.has(cue.action) ? cue.id : clip ? state.actionId : null,
         handPlacement: interactive,
@@ -171,20 +173,22 @@ function mountPocketStage(element, {interactive = true} = {}) {
         report("loading");
     }
 
-    function canPlay() {
-        return status === "ready" && active() && state.animation === true &&
+    function canPlay(handEmotion = false) {
+        return status === "ready" && active() && (handEmotion || state.animation === true) &&
             ["idle", "sleep", "sleeping", "touch"].includes(state.activity) &&
             !clips.has(state.action ?? state.emotion);
     }
 
     function play(action) {
-        if ((!clips.has(action) && action !== "touch") || !canPlay()) return false;
+        const handEmotion = ["affectionate", "surprised"].includes(action);
+        if (!handEmotion && !clips.has(action) && !["touch", "surprise"].includes(action)) return false;
+        if (!canPlay(handEmotion)) return false;
         host.clearTimeout(cueTimer);
-        cue = {action, id: "stage-" + ++occurrence};
+        cue = {action, handEmotion: handEmotion ? action : null, id: "stage-" + ++occurrence};
         cueTimer = host.setTimeout(() => {
             cue = null;
             send();
-        }, action === "turn" ? 3100 : 1200);
+        }, action === "affectionate" ? 2500 : action === "turn" ? 3100 : 1200);
         send();
         return true;
     }
@@ -461,6 +465,19 @@ export function mountStage(element, {interactive = true, context} = {}) {
         return desk.action(action);
     }
 
+    function handHit(x, y) {
+        if (!state || paused || doc.hidden) return null;
+        const box = shell.getBoundingClientRect();
+        const tx = box.left + x * box.width, ty = box.top + y * box.height;
+        return pocket ? pocket.hit(tx, ty) : desk?.hit(displayId(), tx, ty);
+    }
+
+    function handReact(kind) {
+        if (!state || paused || doc.hidden || !["idle", "sleep", "sleeping", "touch"].includes(state.activity)) return false;
+        if (pocket) return pocket.play(kind === "pet" ? "affectionate" : "surprised");
+        return desk?.react(kind) ?? false;
+    }
+
     function handDrag(phase, x, y) {
         if (life.signal.aborted) return false;
         if (phase === "reset") {
@@ -480,8 +497,7 @@ export function mountStage(element, {interactive = true, context} = {}) {
             if (x < 0 || x > 1 || y < 0 || y > 1) return false;
             const box = shell.getBoundingClientRect();
             if (!box.width || !box.height) return false;
-            const targetX = box.left + x * box.width, targetY = box.top + y * box.height;
-            const hit = pocket ? pocket.hit(targetX, targetY) : desk?.hit(displayId(), targetX, targetY);
+            const hit = handHit(x, y);
             if (!hit) {
                 if (!handActive && !placement) pocket?.trackHand(false);
                 return false;
@@ -529,7 +545,7 @@ export function mountStage(element, {interactive = true, context} = {}) {
     handObserver?.observe(handToggle, {attributeFilter: ["aria-pressed"]});
     host.addEventListener("pagehide", destroy, {signal: life.signal});
     return {
-        update, deskAction, destroy, handDrag,
+        update, deskAction, destroy, handDrag, handHit, handReact,
         pause(value) {
             paused = Boolean(value);
             if (paused) handDrag("reset");

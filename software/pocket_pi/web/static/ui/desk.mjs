@@ -47,6 +47,7 @@ let online = false;
 let stage = null;
 let mountStage = null;
 let hand = null;
+let studyCameraActive = false;
 let panel = "none";
 let activeTool = null;
 let toolVersion = 0;
@@ -81,6 +82,11 @@ const context = {
         return {foreground, contextEpoch};
     },
     onJoystick: handleJoystick,
+    onStudyCamera(running) {
+        if (studyCameraActive === running) return;
+        studyCameraActive = running;
+        hand?.sync();
+    },
     onDeviceStatus(status, requestTime) {
         if (!suspended && !document.hidden) ambient.update(status, requestTime);
     },
@@ -230,6 +236,7 @@ function closeTool() {
 
 function showPanel(next, moveFocus = true) {
     if (next === panel) return;
+    hand?.resetPointer();
     const previous = panel;
     if (previous === "tools") closeTool();
     panel = next;
@@ -539,12 +546,12 @@ window.addEventListener("pageshow", (event) => {
 
 resize();
 void refresh();
-void import("../hand/control.mjs").then(({mountHandControls}) => {
+void Promise.all([import("../hand/control.mjs"), import("../hand/menu.mjs")]).then(([{mountHandControls}, {handMenu}]) => {
     if (ended) return;
     hand = mountHandControls({
         toggle: element("hand-toggle"), status: element("hand-status"), cursor: element("hand-cursor"),
-        video: element("hand-camera"),
-        getStage: () => online && !stateWrite && panel === "none" && !suspended && !ended && !document.hidden &&
+        video: element("hand-camera"), menu: handMenu(desk),
+        getStage: () => online && !studyCameraActive && !stateWrite && !suspended && !ended && !document.hidden &&
             typeof stage?.handDrag === "function" ? stage : null,
     });
 }).catch(() => {});

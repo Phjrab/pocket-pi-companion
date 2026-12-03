@@ -155,7 +155,7 @@ export function createChoreography(character, poseAt, seed) {
   }
 
   let mode = 'idle', entered = 0, previousPose = rest, current = rest;
-  let actionId = null, clip = null, desired = 'idle';
+  let actionId = null, handEmotionId = null, clip = null, desired = 'idle';
   let gesture = null, gestureAt = 0, nextGesture = 2, recent = [];
   function chooseGesture(now) {
     const candidates = quietGestures.filter(name => !recent.includes(name));
@@ -179,6 +179,13 @@ export function createChoreography(character, poseAt, seed) {
     const fresh = occurrence !== null && occurrence !== actionId;
     // Keep the last accepted/ignored occurrence through cancellation or busy polls.
     if (occurrence !== null) actionId = occurrence;
+    if (state.handEmotionId != null && (desired === 'affectionate' || desired === 'surprised')) {
+      clip = null;
+      enter(desired, now, handEmotionId !== state.handEmotionId);
+      handEmotionId = state.handEmotionId;
+      return;
+    }
+    handEmotionId = null;
     if (!state.animation) { clip = null; enter('still', now); return; }
     if (state.presentation === 'demo') { clip = null; enter('demo', now); return; }
     if (desired !== 'idle' && desired !== 'touch' && !Object.hasOwn(emotionGestures,desired)) {

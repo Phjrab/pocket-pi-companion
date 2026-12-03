@@ -27,6 +27,24 @@ test('idle → think → reply → idle, touch → idle, sleep → wake inherit 
   }
 });
 
+test('hand contact plays the authored emotion and returns to the current display setting', () => {
+  for (const character of ['chiikawa','hachiware','usagi']) {
+    for (const settings of [{animation:false}, {presentation:'demo'}, {animation:true}]) {
+      const player = make(character);
+      for (const [i,mood] of ['affectionate','surprised'].entries()) {
+        const at = i*3;
+        player.update(state(mood,{...settings,handEmotionId:i+1}),at);
+        const first = player.sample(at);
+        const later = player.sample(at+.45);
+        assert.equal(later.mode,mood);
+        assert.notDeepEqual(later.pose,first.pose);
+        player.update(state('idle',settings),at+2.5);
+        assert.equal(player.sample(at+2.6).mode, settings.animation === false ? 'still' : settings.presentation || 'idle');
+      }
+    }
+  }
+});
+
 test('identical polls and viewport/epoch changes preserve the trajectory', () => {
   const a = make(), b = make();
   for (let i=0; i<500; i++) {

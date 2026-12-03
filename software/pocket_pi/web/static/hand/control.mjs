@@ -1,11 +1,13 @@
 import {openWebcam} from "../ui/webcam.mjs";
 
+import {createContactTracker} from "./contact.mjs";
+
 const cameraOptions = {
     audio: false,
     video: {width: {ideal: 640, max: 640}, height: {ideal: 480, max: 480}, frameRate: {ideal: 10, max: 10}},
 };
 const interval = 100;
-const readyMessage = "손을 움직이고, 엄지와 검지를 모아 캐릭터를 잡으세요.";
+const readyMessage = "캐릭터를 쓰다듬거나 빠르게 스쳐 보세요. 손가락을 모으면 잡거나 메뉴를 선택해요.";
 const validPoint = point => Number.isFinite(point?.x) && Number.isFinite(point.y) &&
     point.x >= 0 && point.x <= 1 && point.y >= 0 && point.y <= 1;
 
@@ -24,7 +26,7 @@ function closeDetector(detector) {
     try { detector?.close(); } catch { /* Cleanup must finish. */ }
 }
 
-export function mountHandControls({toggle, status, cursor, video, getStage}, load = loadPipeline) {
+export function mountHandControls({toggle, status, cursor, video, getStage, menu}, load = loadPipeline) {
     const host = toggle.ownerDocument.defaultView;
     let active = null;
 
@@ -43,6 +45,7 @@ export function mountHandControls({toggle, status, cursor, video, getStage}, loa
         const run = active;
         if (!run) return;
         active = null;
+        menu?.clear();
         run.lifecycle.abort();
         run.cancelFrame?.();
         host.clearInterval(run.watchdog);
@@ -75,6 +78,8 @@ export function mountHandControls({toggle, status, cursor, video, getStage}, loa
         const point = run.tracker.update(landmarks);
         if (!validPoint(point)) {
             release(run);
+            menu?.clear();
+            run.contact.reset();
             cursor.hidden = true;
             cursor.removeAttribute("data-grabbed");
             describe(readyMessage);
@@ -82,7 +87,15 @@ export function mountHandControls({toggle, status, cursor, video, getStage}, loa
         }
         const previous = run.position;
         run.position = point;
-        if (point.phase === "grab") {
+        const now = host.performance.now();
+        const target = menu?.locate(point, now);
+        const onStage = target?.onStage ?? true;
+        const openHand = point.phase === "hover" && run.tracker.open !== false;
+        if (!openHand || !onStage) run.contact.reset();
+        if (point.phase === "grab" && target?.button) {
+            if (target.armed) target.button.click();
+            if (active !== run) return;
+        } else if (point.phase === "grab" && onStage) {
             run.grabbed = run.stage.handDrag("grab", point.x, point.y) === true;
             run.tookControl ||= run.grabbed;
         } else if (point.phase === "drag" && run.grabbed) {
@@ -91,11 +104,20 @@ export function mountHandControls({toggle, status, cursor, video, getStage}, loa
         } else if (point.phase === "release") {
             release(run, point);
         }
+        if (openHand && onStage && run.stage.handHit) {
+            const reaction = run.contact.update(point, now, run.stage.handHit);
+            if (reaction && run.stage.handReact(reaction)) {
+                run.feedback = reaction === "pet" ? "쓰다듬었어요." : "깜짝 놀랐어요!";
+                run.feedbackUntil = now + 1000;
+            }
+        }
         cursor.style.left = `${point.x * 100}%`;
         cursor.style.top = `${point.y * 100}%`;
         cursor.toggleAttribute("data-grabbed", run.grabbed);
         cursor.hidden = false;
-        describe(run.grabbed ? "손가락을 펴면 캐릭터를 놓아요." : readyMessage);
+        if (run.grabbed) describe("손가락을 펴면 캐릭터를 놓아요.");
+        else if (target?.button) describe("엄지와 검지를 모으면 선택해요.");
+        else describe(now < run.feedbackUntil ? run.feedback : readyMessage);
     }
 
     async function detect(run, now) {
@@ -147,7 +169,7 @@ export function mountHandControls({toggle, status, cursor, video, getStage}, loa
             describe("카메라는 localhost 또는 HTTPS에서 사용할 수 있어요.");
             return;
         }
-        const run = {stage, lifecycle: new AbortController(), grabbed: false, lastDetection: -Infinity, mediaVersion: 0};
+        const run = {stage, contact: createContactTracker(), lifecycle: new AbortController(), grabbed: false, lastDetection: -Infinity, mediaVersion: 0};
         active = run;
         toggle.setAttribute("aria-pressed", "true");
         describe("카메라 연결 중…");
@@ -209,5 +231,14 @@ export function mountHandControls({toggle, status, cursor, video, getStage}, loa
         else void start();
     });
     sync();
-    return {stop, sync};
+    function resetPointer() {
+        if (!active) return;
+        release(active);
+        active.mediaVersion++;
+        active.contact.reset();
+        active.tracker?.reset?.();
+        menu?.clear();
+        cursor.removeAttribute("data-grabbed");
+    }
+    return {stop, sync, resetPointer};
 }

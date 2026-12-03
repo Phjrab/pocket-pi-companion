@@ -203,6 +203,16 @@ export function mountDeskExhibit(element, context, {onControls, onLayout, onStat
 
     return {
         update, action, destroy, theme,
+        react(kind) {
+            if (!visible() || !state?.pet || state.activity !== "idle") return false;
+            const pet = frame.contentDocument?.querySelector("#companion:not([hidden]), #text-art:not([hidden])");
+            if (!pet) return false;
+            const frames = kind === "pet"
+                ? [{rotate: "0deg"}, {rotate: "-4deg"}, {rotate: "3deg"}, {rotate: "0deg"}]
+                : [{translate: "0 0"}, {translate: "0 -5%"}, {translate: "0 1%"}, {translate: "0 0"}];
+            pet.animate(frames, {duration: kind === "pet" ? 600 : 390, easing: "ease-out"});
+            return true;
+        },
         move(x, y) {
             if (offsetX === x && offsetY === y) return;
             offsetX = x; offsetY = y;
