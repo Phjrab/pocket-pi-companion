@@ -46,33 +46,21 @@ Pi 웹 검사 92개가 통과했다. 별도 Chromium 검사에서도 1280×800�
 
 ## 실행과 복구
 
-Pi의 Chromium에서 `http://127.0.0.1:8802/`를 연다. 같은 부팅 세션에서 웹을 재시작하려면 Pi 사용자 터미널에서 실행한다.
+Pi 바탕화면에서 **Pocket Pi** 아이콘을 연다. 로그인 후 처음 열면 로컬 대화 모델, 웹 앱, 전체화면 Chromium이 시작된다. 다시 열면 기존 전시 창이 앞으로 온다. **Alt+F4**로 창을 닫고 같은 아이콘으로 다시 열 수 있다. 설치한 서비스 정의는 `~/.config/systemd/user/`에 있다.
+
+12월 4일 HDMI에서 아이콘으로 시작한 전시 창과 페이지가 모두 1920×1080이고 전경에 있는 것을 확인했다. 홈의 **손동작**을 켰을 때 C920 영상이 640×480으로 18프레임에서 30프레임까지 증가했다.
+
+현재 배포 폴더는 `/home/pi/pocket-web-hand-ui-1h8or4dc`다. 바탕화면 실행 설정을 다시 설치하거나 배포본을 바꿀 때는 설치 스크립트가 포함된 저장소에서 아래 명령을 실행한다. 인수는 배선 파일과 서비스 설정이 들어 있는 Pi 배포 폴더다.
+
+```sh
+sh software/scripts/install_pi_web_desktop.sh /home/pi/pocket-web-hand-ui-1h8or4dc
+```
+
+웹이 응답하지 않을 때는 Pi 사용자 터미널에서 아래 명령을 실행한 뒤 아이콘을 다시 연다. 로그인 후 웹의 로컬 주소는 `http://127.0.0.1:8802/`이다.
 
 ```sh
 systemctl --user restart pocket-desk-live-ui.service
 systemctl --user is-active pocket-desk-live-ui.service pocket-desk-home.service pocket-pi-demo-local-886e89a.service
 ```
 
-배포 폴더는 `/home/pi/pocket-web-hand-ui-1h8or4dc`다. 실행 중인 서비스가 없는 상태에서 재부팅 후 수동으로 웹을 시작하려면 다음을 실행한다. 로컬 대화 모델을 시작하는 명령은 [Pi 5 실행 문서](../../20261201/PI5_LIVE.md)에 있다. 이후 Pi의 Chromium에서 위 주소를 연다.
-
-```sh
-cd /home/pi/pocket-web-hand-ui-1h8or4dc
-set -a
-. "$HOME/.config/pocket-pi-study/study.env"
-set +a
-PATH="/home/pi/pocket-web-ce83e70-asa7kwvi/bin:$PATH" PYTHONPATH="$PWD/software" \
-  /home/pi/desk-mate/.venv/bin/python -m pocket_pi.web.application \
-  --originals-root "$HOME/pocket-pi-stage-20261125/three-original" \
-  --profile "$HOME/.local/share/pocket-pi-voice/voice.json" \
-  --settings "$HOME/.local/share/pocket-pi-voice/character-settings.json" \
-  --devices live --device-profile "$PWD/wiring-live.json" --camera-device auto --port 8802
-```
-
-같은 부팅 세션에서 직전 주먹 펴기·캐릭터 대화 배포본으로 복구하려면 아래 명령을 실행한 뒤 Chromium을 새로 고친다.
-
-```sh
-cd /home/pi/pocket-web-hand-ui-1h8or4dc
-mv "${XDG_RUNTIME_DIR}/systemd/user/pocket-desk-live-ui.service.d/99-pocket-hand-ui.conf" ./disabled-hand-ui.conf &&
-  systemctl --user daemon-reload &&
-  systemctl --user restart pocket-desk-live-ui.service
-```
+이전 주먹 펴기·캐릭터 대화 배포본으로 복구하려면 같은 설치 명령에 `/home/pi/pocket-web-fist-chat-ayfg2lqu`를 전달하고 웹 서비스를 재시작한다. 교체 전 기본 아이콘 사본은 `~/.local/share/pocket-pi-web/previous-Desktop.desktop`에 있다.
