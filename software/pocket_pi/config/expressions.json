@@ -47,5 +47,26 @@
     "chiikawa": {"duration": 3.0, "choices": [["졸려…", 3, "sleepy"], ["잠깐만…", 2, "calm"], ["", 4, "sleepy"]]},
     "hachiware": {"duration": 3.2, "choices": [["하암… 슬슬 눈을 감아 볼까?", 3, "sleepy"], ["잘 자. 내일 또 놀자.", 2, "affectionate"], ["", 2, "sleepy"]]},
     "usagi": {"duration": 3.2, "choices": [["우나…", 3, "sleepy"], ["푸르르르…", 2, "calm"], ["", 5, "sleepy"]]}
+  },
+  "hot": {
+    "utterances": [],
+    "cooldown_turns": 1,
+    "chiikawa": {"duration": 2.6, "choices": [["더워…", 4, "worried"], ["", 3, "sleepy"]]},
+    "hachiware": {"duration": 3.0, "choices": [["좀 덥다. 물 한 모금 마실까?", 4, "worried"], ["창문 열면 시원하려나?", 3, "curious"]]},
+    "usagi": {"duration": 2.2, "choices": [["푸르르르…", 3, "calm"], ["", 3, "worried"]]}
+  },
+  "humid": {
+    "utterances": [],
+    "cooldown_turns": 1,
+    "chiikawa": {"duration": 2.6, "choices": [["눅눅해…", 4, "worried"], ["", 3, "shy"]]},
+    "hachiware": {"duration": 3.0, "choices": [["공기가 좀 눅눅하네. 환기할까?", 4, "curious"], ["습한 날엔 천천히 하자.", 3, "calm"]]},
+    "usagi": {"duration": 2.2, "choices": [["푸르르르…", 3, "calm"], ["", 3, "worried"]]}
+  },
+  "cold": {
+    "utterances": [],
+    "cooldown_turns": 1,
+    "chiikawa": {"duration": 2.6, "choices": [["추워…", 4, "worried"], ["", 3, "shy"]]},
+    "hachiware": {"duration": 3.0, "choices": [["조금 춥다. 겉옷 챙겨 입자.", 4, "worried"], ["따뜻한 거 마시고 할까?", 3, "affectionate"]]},
+    "usagi": {"duration": 2.2, "choices": [["우라!", 3, "surprised"], ["", 3, "worried"]]}
   }
 }

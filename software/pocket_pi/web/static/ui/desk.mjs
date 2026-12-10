@@ -1,6 +1,6 @@
 import {mountChat} from "./chat.mjs";
 import {mountAmbient} from "./ambient.mjs";
-import {actionControls, isEditable, isInView, joystickAction, scrollByStep, stepChoice, stepPanel} from "./joystick.mjs";
+import {actionControls, isEditable, isInView, joystickAction, scrollByStep, sideAction, stepChoice, stepPanel} from "./joystick.mjs";
 
 const element = (id) => document.getElementById(id);
 const desk = element("desk");
@@ -39,6 +39,7 @@ const activityLabels = {
 };
 const ambientMoods = {dark: {emotion: "sleepy", label: "졸림"}, bright: {emotion: "happy", label: "활기참"}};
 
+let sidewaysJoystick = false;
 let state = null;
 let stateRead = null;
 let stateWrite = null;
@@ -90,6 +91,13 @@ const context = {
     },
     onDeviceStatus(status, requestTime) {
         if (!suspended && !document.hidden) ambient.update(status, requestTime);
+        // Left/right hints only when the stick reports both axes.
+        const axes = status?.readings?.joystick?.data;
+        const wired = Number.isFinite(axes?.x) && Number.isFinite(axes?.y);
+        if (wired !== sidewaysJoystick) {
+            sidewaysJoystick = wired;
+            syncJoystickHints();
+        }
     },
     onCountdownPhase() {
         if (panel === "tools" && activeTool === "timer") {
@@ -351,13 +359,15 @@ function joystickControls() {
 
 function syncJoystickHints() {
     const paused = "입력 중 · 조이스틱 대기";
+    const side = text => sidewaysJoystick ? ` · ${text}` : "";
     const phase = modules.tools?.instance?.countdownPhase?.();
     const timerHint = phase === "running" ? "클릭 일시정지 · 길게 목록" : phase === "paused"
         ? "클릭 계속 · 길게 목록" : "↑ +1분 · ↓ −1분 · 클릭 시작 · 길게 목록";
-    element("home-joystick-hint").textContent = editing ? paused : "↑↓ 캐릭터 · 클릭 반응 · 길게 메뉴";
-    element("chat-joystick-hint").textContent = editing ? paused : "↑↓ 기록/조작 · 클릭 선택 · 길게 접기";
+    element("home-joystick-hint").textContent = editing ? paused
+        : (sidewaysJoystick ? "↑↓←→ 캐릭터" : "↑↓ 캐릭터") + " · 클릭 반응 · 길게 메뉴";
+    element("chat-joystick-hint").textContent = editing ? paused : "↑↓ 기록/조작 · 클릭 선택 · 길게 접기" + side("←→ 도구");
     element("tools-joystick-hint").textContent = editing ? paused : activeTool === "timer" ? timerHint : activeTool
-        ? "↑↓ 스크롤/조작 · 클릭 선택 · 길게 목록" : "↑↓ 이동 · 클릭 열기 · 길게 닫기";
+        ? "↑↓ 스크롤/조작 · 클릭 선택 · 길게 목록" : "↑↓ 이동 · 클릭 열기 · 길게 닫기" + side("←→ 대화");
 }
 
 function resetJoystickContext() {
@@ -398,6 +408,14 @@ function handleJoystick(event, client) {
     if (!action) return;
     lastJoystickSeq = event.seq;
     desk.setAttribute("data-joystick-navigation", "");
+    const side = sideAction(action, panel, activeTool);
+    if (side) {
+        if (side.panel) showPanel(side.panel);
+        else if (side.character && state.activity === "idle") {
+            selectCharacter(stepChoice(characterOrder, state.stage_character || state.character_id, side.character), event.generation);
+        }
+        return;
+    }
     const step = action === "previous" ? -1 : action === "next" ? 1 : 0;
     if (panel === "none") {
         if (action === "back") showPanel("tools");

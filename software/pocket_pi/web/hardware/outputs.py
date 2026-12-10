@@ -33,6 +33,9 @@ class Outputs:
         self.tree = None
         self.audio_held = False
         self.feedback = ""
+        # A self-test frame briefly takes the OLED over everything else.
+        self.selftest_frame = None
+        self.selftest_until = 0
 
     def enqueue(self, owner, kind, frames, mono):
         pending_kind = self.playing[1] if self.playing else self.queue[0][1] if self.queue else None
@@ -140,7 +143,9 @@ class Outputs:
         if live.output("oled") is None:
             self.shown = None
             return
-        if tree and tree.background is not None:
+        if self.selftest_frame is not None and now < self.selftest_until:
+            frame = self.selftest_frame
+        elif tree and tree.background is not None:
             visible = reveal_tree(tree.background, elapsed / max(.1, tree.star_at))
             if elapsed >= tree.star_at:
                 draw_tree_star(visible)

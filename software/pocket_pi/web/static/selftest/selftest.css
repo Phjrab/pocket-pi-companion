@@ -1,0 +1,33 @@
+:root {
+    color-scheme: dark;
+    --ink: #e6eee7;
+    --muted: #a3b5a8;
+    --surface: #151e19;
+    --line: #33443b;
+    --accent: #b9ee87;
+    --accent-ink: #132110;
+    --fail: #ff9a8a;
+    font: 16px/1.45 system-ui, "Noto Sans KR", sans-serif;
+    background: #0e1512;
+    color: var(--ink);
+}
+body { margin: 0; }
+.selftest { max-width: 860px; margin: 0 auto; padding: 18px; }
+h1 { margin: 0 0 4px; font-size: 1.5rem; }
+.muted { color: var(--muted); margin: 2px 0; }
+.steps { list-style: none; padding: 0; display: grid; gap: 10px; }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.step h2 { font-size: 1.05rem; margin: 0 0 4px; display: flex; justify-content: space-between; gap: 8px; }
+.step p { margin: 4px 0; }
+.badge { font-size: .85rem; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+.badge[data-status="PASS"] { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+.badge[data-status="FAIL"] { color: #2a0c08; background: var(--fail); border-color: var(--fail); }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+button { font: inherit; color: var(--ink); background: #1f2b24; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button:disabled { opacity: .45; }
+.keys { display: grid; grid-template-columns: repeat(4, 2.6rem); gap: 4px; margin-top: 6px; }
+.keys span { text-align: center; border: 1px solid var(--line); border-radius: 6px; padding: 4px 0; }
+.keys span[data-seen] { background: var(--accent); color: var(--accent-ink); }
+.live { font-family: ui-monospace, monospace; font-size: .9rem; color: var(--muted); }
+footer { display: flex; align-items: center; gap: 12px; margin-top: 14px; }

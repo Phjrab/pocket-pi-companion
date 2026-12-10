@@ -407,14 +407,19 @@ class DeviceRouteTests(unittest.TestCase):
         legacy = make_replay(DEMO)
         replay = LogReplay(DEMO)
         inputs = Inputs()
+        sideways = []
         for ms in sorted({0, 7200, *legacy._times}):
             older, newer = legacy.poll(ms / 1000), replay.poll(ms / 1000, inputs)
+            # With both axes present, the web stick turns X into left/right (T3).
+            sideways += [action[1]["action"] for action in newer if action[0] == "joystick"]
             self.assertEqual([action for action in older if action[0] not in ("next", "previous")],
-                             newer, f"at {ms}ms")
+                             [action for action in newer if action[0] != "joystick"], f"at {ms}ms")
             if ms == 100:
                 stick = inputs.snapshot(.1)["stick"]
                 self.assertEqual({"x": .8, "y": 0, "raw_x": 940, "raw_y": 512}, stick["data"])
         self.assertTrue(all(row["source"] == "replay" for row in inputs.snapshot(7.2).values() if "source" in row))
+        self.assertTrue(sideways)
+        self.assertLessEqual(set(sideways), {"left", "right"})
 
     def test_replay_extension_preserves_origin_and_climate_expiry(self):
         with tempfile.TemporaryDirectory() as tmp:

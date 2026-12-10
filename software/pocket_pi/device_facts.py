@@ -216,6 +216,30 @@ def _reading(question, observations, now):
     return '. '.join(clauses) + '.' if measured else None
 
 
+# Desk Mate's own sensors are always listed; others only when they report.
+_BLOCK_KINDS = ('temperature', 'humidity', 'light_relative')
+_BLOCK_OPTIONAL = ('light', 'tilt')
+OBSERVATION_BLOCK_RULE = ('아래 [센서 관측]에 적힌 값만 실제 관측이야. 값이 "관측 없음"이거나 목록에 없으면 '
+                          '숫자나 상태를 지어내지 말고 모른다고 말해. 관측값을 말할 때는 적힌 숫자 그대로 말해.')
+
+
+def observation_block(observations, now=None):
+    """A structured, prompt-ready list of current readings; stale or invalid ones read "관측 없음"."""
+    now = time.monotonic() if now is None else now
+    observations = observations or {}
+    lines = []
+    for kind in _BLOCK_KINDS + tuple(kind for kind in _BLOCK_OPTIONAL if kind in observations):
+        reading = _READINGS[kind]
+        record = observations.get(kind)
+        value = _observed_value(kind, record, now)
+        if value is None:
+            lines.append(f'- {reading.label}: 관측 없음')
+        else:
+            age = max(0, round(now - record.captured_at)) if isinstance(record, SensorObservation) else 0
+            lines.append(f'- {reading.label}: {value:g}{reading.suffix} ({reading.device}, {age}초 전)')
+    return '\n'.join([OBSERVATION_BLOCK_RULE, '[센서 관측]', *lines])
+
+
 def _is_measured_reply(text):
     if not text.endswith('.'):
         return False

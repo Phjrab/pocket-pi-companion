@@ -68,6 +68,8 @@ def validate_text_chat_config(config):
         raise ValueError('text_chat.max_tokens must be an integer in 1..96')
     if config.get('model', 'local') != 'local':
         raise ValueError('text_chat.model must be local')
+    if type(config.get('sensor_block', False)) is not bool:
+        raise ValueError('text_chat.sensor_block must be a JSON boolean')
     llm = LocalLLM(endpoint=endpoint, timeout=timeout, max_tokens=max_tokens)
     if urlsplit(endpoint).port == 0:
         raise ValueError('Invalid text_chat endpoint port')

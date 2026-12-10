@@ -6,7 +6,7 @@ from collections import deque
 from dataclasses import dataclass
 from uuid import uuid4
 
-from flask import jsonify, request
+from flask import jsonify, render_template, request
 
 from ..persona_speech import Expression, choose_expression
 from .hardware.input import Inputs, LogReplay, validate_sample
@@ -18,6 +18,7 @@ from .hardware.observations import hardware_observations
 from .hardware.oled_art import prepare_geometry, preset_drawing, render_oled_drawing
 from .hardware.outputs import Outputs
 from .hardware.profile import DEFAULTS, load_profile
+from .hardware import selftest
 
 
 LOG = logging.getLogger(__name__)
@@ -77,9 +78,12 @@ class DeviceService:
         self.expression_history = {}
         self.cooldowns = {}
         self.manual = app.config.get("DEVICE_AUTOSTART", True) is False
+        self.profile = None
+        self.selftest = selftest.SelfTestMonitor()
+        self.selftest_dir = app.config.get("SELFTEST_DIR") or "~/.local/share/pocket-pi-web"
         try:
             if self.mode == "live":
-                profile = load_profile(app.config.get("DEVICE_PROFILE"))
+                profile = self.profile = load_profile(app.config.get("DEVICE_PROFILE"))
                 adc = profile.get("adc")
                 if adc and adc["light_channel"] is not None:
                     dark, bright = (1023, 0) if adc["invert_light"] else (0, 1023)
@@ -191,6 +195,7 @@ class DeviceService:
 
     def _feed(self, device, kind, data, now, captured, source):
         validate_sample(device, kind, data)
+        self.selftest.observe(device, kind, data)
         self.sample_seq += 1
         meta = dict(session_id=self.sample_session, seq=self.sample_seq,
                     t_ms=max(0, round((captured - self.started) * 1000)))
@@ -233,6 +238,8 @@ class DeviceService:
             if (kind == "tilt" and abs(value) <= 25) or (kind == "light" and value >= 10):
                 continue
             intent = SENSOR_INTENTS.get(kind)
+            if kind == "climate":
+                intent = value if value in ("hot", "humid", "cold") else intent
             if kind == "light_relative":
                 intent = "sleepy" if value else "joy"
             if intent or kind == "favorite":
@@ -285,6 +292,47 @@ class DeviceService:
             return {}
         with self.lock:
             return hardware_observations(self.inputs.snapshot(self.clock()), self.light_calibration)
+
+    def selftest_status(self):
+        with self.lock:
+            now = self.clock()
+            readings = self.inputs.snapshot(now)
+            climate = readings.get("climate", {})
+            fresh = (climate.get("state") == "ready" and climate.get("source") == "hardware"
+                     and climate.get("age_ms", selftest.DHT_MAX_AGE_MS + 1) <= selftest.DHT_MAX_AGE_MS)
+            return dict(mode=self.mode, error=self.error or None, hardware=self.hardware.copy(),
+                        seen=self.selftest.snapshot(), keypad_face=KEYPAD_FACE,
+                        climate=dict(fresh=fresh, age_ms=climate.get("age_ms"), data=climate.get("data")),
+                        light_raw=readings.get("light_relative", {}).get("data", {}).get("raw"),
+                        joystick=readings.get("joystick", {}).get("data"))
+
+    def selftest_reset(self):
+        with self.lock:
+            self.selftest.reset()
+
+    def selftest_output(self, device):
+        with self.lock:
+            if self.mode != "live" or self.hardware.get(device, {}).get("state") != "ready":
+                raise PermissionError("이 장치를 사용할 수 없어요.")
+            now = self.clock()
+            if device == "buzzer":
+                if not self.outputs.enqueue(("selftest",), "selftest", selftest.BUZZER_FRAMES, selftest.BUZZER_MONO):
+                    raise BlockingIOError("다른 소리가 재생 중이에요.")
+            elif device == "led":
+                self.outputs.led_until, self.outputs.led_owner = now + selftest.OUTPUT_SECONDS, ("selftest",)
+            elif device == "oled":
+                self.outputs.selftest_frame = selftest.checkerboard()
+                self.outputs.selftest_until = now + selftest.OUTPUT_SECONDS
+            else:
+                raise ValueError("Unknown output")
+            return dict(device=device, seconds=selftest.OUTPUT_SECONDS)
+
+    def selftest_save(self, results):
+        with self.lock:
+            profile, hardware, mode = self.profile, self.hardware.copy(), self.mode
+        path = selftest.save_results(self.selftest_dir, results, profile=profile, hardware=hardware,
+                                     mode=mode, commit=selftest.revision())
+        return dict(saved=str(path))
 
     def _console(self, owner):
         if owner not in self.consoles:
@@ -501,6 +549,33 @@ def register(app, desk):
         if not desk.when_current(*key, claim):
             return jsonify(error="캐릭터가 변경됐어요."), 409
         return jsonify(result)
+
+    @app.get("/selftest")
+    def selftest_page():
+        return render_template("selftest.html")
+
+    @app.get("/api/selftest/status")
+    def selftest_status():
+        return jsonify(service.selftest_status())
+
+    @app.post("/api/selftest/<any(reset,output,result):path>")
+    def selftest_command(path):
+        data = request.get_json()
+        if not isinstance(data, dict):
+            return jsonify(error="입력을 확인해 주세요."), 400
+        try:
+            if path == "reset":
+                service.selftest_reset()
+                return jsonify(reset=True)
+            if path == "output":
+                return jsonify(service.selftest_output(data.get("device")))
+            return jsonify(service.selftest_save(data.get("results")))
+        except (PermissionError, BlockingIOError) as exc:
+            return jsonify(error=str(exc)), 409
+        except (TypeError, ValueError) as exc:
+            return jsonify(error=str(exc)), 400
+        except OSError:
+            return jsonify(error="결과를 저장하지 못했어요."), 500
 
     @app.post("/api/devices/fake")
     def fake():

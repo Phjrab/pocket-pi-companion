@@ -61,6 +61,11 @@ class JoystickTests(unittest.TestCase):
                 ({1: 1023, 2: 0}, (0, 1023, -1, 1), "previous"),
                 ({1: 512, 2: 1023}, (1023, 512, 1, 0), None),
                 ({1: 0, 2: 1023}, (1023, 0, 1, -1), "next"),
+                # Once centred, X is its own left/right action next to Y.
+                ({1: 512, 2: 512}, (512, 512, 0, 0), None),
+                ({1: 512, 2: 1023}, (1023, 512, 1, 0), "right"),
+                ({1: 512, 2: 512}, (512, 512, 0, 0), None),
+                ({1: 512, 2: 0}, (0, 512, -1, 0), "left"),
             )),
             ("inverted Y", {"y_center": 400, "invert_y": True}, (
                 ({1: 400}, (None, 400, None, 0), None),
