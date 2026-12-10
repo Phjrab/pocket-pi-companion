@@ -3,7 +3,7 @@
 1차 지시서 [T4](../T4-persona-prompt-v2.md)를 이어받는다. T3(#5)에서 추가된 `text_chat.sensor_block`을 함께 고려한다.
 
 ```
-브랜치 feat/persona-prompt-v2 (integrate/desk-mate-web-20261129, #3~#5 병합 후).
+브랜치 feat/persona-prompt-v2 (integrate/desk-mate-web-20261129, #2~#5 병합 후).
 대상: software/pocket_pi/config/personas.json, software/pocket_pi/dialogue.py, software/pocket_pi/chat_provider.py,
       software/pocket_pi/device_facts.py, 관련 테스트,
       software/docs/verification/persona-quality-20261125 의 평가 스크립트,

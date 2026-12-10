@@ -3,7 +3,7 @@
 1차 지시서 [T2](../T2-hand-gimmicks.md)를 T1(#4) 결과에 맞게 고친 것이다.
 
 ```
-브랜치 feat/hand-gimmicks (integrate/desk-mate-web-20261129, #3~#5 병합 후).
+브랜치 feat/hand-gimmicks (integrate/desk-mate-web-20261129, #2~#5 병합 후).
 대상: software/pocket_pi/web/static/hand/*, software/pocket_pi/web/static/characters/stage.mjs,
       software/pocket_pi/web/devices.py, software/pocket_pi/web/hardware/outputs.py, 메뉴 관련 UI 모듈
 

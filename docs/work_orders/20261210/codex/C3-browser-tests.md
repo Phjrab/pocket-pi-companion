@@ -3,7 +3,7 @@
 T0·T1·T3 PR에서 "기존부터 실패" 또는 "확인 못 함"으로 남은 테스트들을 정리한다.
 
 ```
-브랜치 fix/browser-tests (integrate/desk-mate-web-20261129, #3~#5 병합 후).
+브랜치 fix/browser-tests (integrate/desk-mate-web-20261129, #2~#5 병합 후).
 대상: software/tests/*.cjs, software/tests/*.mjs, 테스트 픽스처, CI 워크플로
 
 1. web_hand_model_browser.cjs 를 저장소만으로 실행 가능하게 한다.

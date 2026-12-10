@@ -15,21 +15,40 @@
 
 #3·#4·#5를 로컬에서 차례로 병합하면 충돌 없이 합쳐진다. 합친 상태에서 Python 529개 통과(skip 6), 손·센서 node 단위 테스트도 통과했다.
 
-## 시작 조건
+## 시작 조건 — 기존 PR 병합 (Codex가 직접 한다)
 
-**#3 → #4 → #5 순서로 `integrate/desk-mate-web-20261129`에 병합된 뒤에 시작한다.**
-시작할 때 `git log origin/integrate/desk-mate-web-20261129`에 세 PR의 커밋이 있는지 확인하고, 없으면 작업하지 말고 그 사실만 보고한다.
+작업 전에 Codex가 아래 순서로 `integrate/desk-mate-web-20261129`에 병합한다. 각 단계는 앞 단계가 끝난 뒤에 진행한다.
+
+1. #2 `docs/work-orders-20261210` (지시서 문서만 있음)
+2. #3 `fix/ci-green`
+3. #4 `feat/hand-latency`
+4. #5 `chore/sensor-audit`
+
+병합 규칙:
+- squash나 rebase를 쓰지 않고 merge commit(`--no-ff`)으로 병합한다. #4 커밋 메시지에 단계별 측정값이 있어서 보존해야 한다.
+- 각 병합 직후 `python -m unittest discover -s software/tests`(web extra 설치)와 `node --test`로 손·센서 단위 테스트를 돌린다.
+  통과해야 다음 병합으로 넘어간다. #3이 들어간 뒤로는 Python 실패 0이 기준이다.
+- 충돌이 나거나 테스트가 실패하면 그 PR은 병합하지 않는다. 원인을 PR 댓글이나 보고에 적고 멈춘다. 충돌을 임의로 해결해서 밀어 넣지 않는다.
+- 병합 방법: `gh pr merge <번호> --merge`를 쓸 수 있으면 그것을 쓴다. 안 되면 로컬에서 `git merge --no-ff`를 한 뒤 integrate 브랜치를 push한다. 이 경우 GitHub이 PR을 병합됨으로 표시하는지 확인한다.
+- integrate 브랜치에 force push하지 않는다. PR #1(integrate → main)은 건드리지 않는다.
+
+## 새 작업(C1~C3) PR의 병합
+
+- C1~C3 PR도 같은 규칙으로 Codex가 병합한다. 조건: 로컬 테스트 통과, PR 설명 작성 완료, 완료 조건 충족.
+- 사람 확인이 필요한 항목(Pi 실측, 실물 체크리스트)이 남아 있어도 병합할 수 있다. 그 항목은 PR 설명의 "남은 일"과 아래 상태표에 남긴다.
+- C2는 다른 PR과 같은 파일(메뉴 UI, devices.py)을 건드릴 수 있다. 먼저 병합된 PR 위로 브랜치를 갱신(merge)한 뒤 테스트를 다시 돌리고 병합한다.
+- 모든 병합이 끝나면 이 README의 상태표를 갱신하는 커밋을 integrate 브랜치에 추가한다.
 
 ## 순서
 
 | ID | 작업 | 선행 |
 |---|---|---|
-| C1 | [페르소나 프롬프트 v2](C1-persona-prompt-v2.md) | 시작 조건 |
-| C2 | [손동작 기믹](C2-hand-gimmicks.md) | 시작 조건 |
-| C3 | [브라우저 테스트 정비](C3-browser-tests.md) | 시작 조건 |
+| C1 | [페르소나 프롬프트 v2](C1-persona-prompt-v2.md) | 기존 PR 병합 |
+| C2 | [손동작 기믹](C2-hand-gimmicks.md) | 기존 PR 병합 |
+| C3 | [브라우저 테스트 정비](C3-browser-tests.md) | 기존 PR 병합 |
 | C4 | [REV E 레거시 분리 (선택)](C4-legacy-rev-e.md) | C1~C3 병합 후 |
 
-C1, C2, C3은 서로 다른 파일을 다루므로 병렬로 진행할 수 있다.
+C1, C2, C3은 대부분 서로 다른 파일을 다루므로 병렬로 진행할 수 있다. 병합은 C3 → C1 → C2 순서를 권장한다(테스트 정비가 먼저 들어가야 뒤 PR의 검증이 정확해진다).
 
 ## 모든 지시서에 공통인 규칙
 
