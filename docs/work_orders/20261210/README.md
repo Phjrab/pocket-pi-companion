@@ -17,6 +17,10 @@ main(`b2bf133`)에는 웹 UI·손동작·Desk Mate 하드웨어 코드가 없으
 | T5 | [캐릭터 데이터셋 구축 도구](T5-persona-dataset.md) |
 | T6 | [RTX 3060 LoRA 학습 및 Pi 배포](T6-persona-lora.md) |
 
+## 2차: Codex 지시서
+
+T0·T1·T3 PR(#3·#4·#5) 결과를 반영한 Codex용 지시서는 [codex/README.md](codex/README.md)에 있다. T2·T4는 여기서 C2·C1로 대체된다.
+
 ## 학습 데이터 전달
 
 T5에서 만든 데이터셋·학습 스크립트 묶음(`persona-train-bundle-YYYYMMDD.zip`)은 Google Drive로 학습 PC(RTX 3060)에 전달한다.
