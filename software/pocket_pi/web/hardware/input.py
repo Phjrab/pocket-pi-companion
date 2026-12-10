@@ -5,6 +5,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from ...sensor_input import Device, SOURCES, TTL_MS, number, reject_constant, validate
+from .climate import ClimateMood
 from .joystick import NavigationAxis
 from .light_advice import RelativeLight
 
@@ -110,7 +111,7 @@ class Inputs:
         self.matrix = Matrix()
         self.tilted = False
         self.relative_lights = defaultdict(RelativeLight)
-        self.climate_active = {}
+        self.climate_moods = defaultdict(ClimateMood)
         self.blocked = set()
 
     def release(self, device):
@@ -118,7 +119,7 @@ class Inputs:
         self.joystick_axes.pop(device, None)
         self.joystick_streams.pop(device, None)
         self.relative_lights.pop(device, None)
-        self.climate_active.pop(device, None)
+        self.climate_moods.pop(device, None)
         if device == "question_button":
             self.question = Switch()
         elif device == "keypad":
@@ -206,11 +207,8 @@ class Inputs:
                 return [("tilt", degrees)]
             return []
         if kind == "climate":
-            active = self.climate_active.get(device, False)
-            temperature, humidity = data["temperature_c"], data["humidity_percent"]
-            warm_or_humid = temperature >= (28 if active else 30) or humidity >= (75 if active else 80)
-            self.climate_active[device] = warm_or_humid
-            return [("climate", None)] if warm_or_humid and not active else []
+            mood = self.climate_moods[device].update(data["temperature_c"], data["humidity_percent"], captured)
+            return [("climate", mood)] if mood else []
         if kind == "joystick":
             axis = self.joystick_axes[device]
             previous = axis.axis

@@ -238,6 +238,8 @@ class DeviceService:
             if (kind == "tilt" and abs(value) <= 25) or (kind == "light" and value >= 10):
                 continue
             intent = SENSOR_INTENTS.get(kind)
+            if kind == "climate":
+                intent = value if value in ("hot", "humid", "cold") else intent
             if kind == "light_relative":
                 intent = "sleepy" if value else "joy"
             if intent or kind == "favorite":
