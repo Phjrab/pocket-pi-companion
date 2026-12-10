@@ -2,6 +2,7 @@ import {openWebcam} from "../ui/webcam.mjs";
 
 import {handConfigFrom} from "./config.mjs";
 import {createContactTracker} from "./contact.mjs";
+import {createPointSmoother} from "./smoothing.mjs";
 
 const cameraOptions = {
     audio: false,
@@ -90,6 +91,7 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
             release(run);
             menu?.clear();
             run.contact.reset();
+            run.smoother.reset();
             cursor.hidden = true;
             cursor.removeAttribute("data-grabbed");
             describe(readyMessage);
@@ -127,8 +129,9 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
                 run.feedbackUntil = now + 1000;
             }
         }
-        cursor.style.left = `${point.x * 100}%`;
-        cursor.style.top = `${point.y * 100}%`;
+        const shown = run.smoother.filter(point, now);
+        cursor.style.left = `${shown.x * 100}%`;
+        cursor.style.top = `${shown.y * 100}%`;
         cursor.toggleAttribute("data-grabbed", run.grabbed);
         cursor.hidden = false;
         if (run.grabbed) describe("손가락을 펴면 캐릭터를 놓아요.");
@@ -203,7 +206,8 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
             describe("카메라는 localhost 또는 HTTPS에서 사용할 수 있어요.");
             return;
         }
-        const run = {stage, contact: createContactTracker(), lifecycle: new AbortController(), grabbed: false, lastDetection: -Infinity, mediaVersion: 0};
+        const run = {stage, contact: createContactTracker(),
+            smoother: createPointSmoother({minCutoff: config.cursorMinCutoff, beta: config.cursorBeta}), lifecycle: new AbortController(), grabbed: false, lastDetection: -Infinity, mediaVersion: 0};
         active = run;
         toggle.setAttribute("aria-pressed", "true");
         describe("카메라 연결 중…");
@@ -282,6 +286,7 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
         }
         active.mediaVersion++;
         active.contact.reset();
+        active.smoother.reset();
         active.tracker?.reset?.();
         menu?.reset();
         cursor.removeAttribute("data-grabbed");

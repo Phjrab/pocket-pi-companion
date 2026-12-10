@@ -11,6 +11,10 @@ export const handConfig = Object.freeze({
     minHandDetectionConfidence: .5,
     minHandPresenceConfidence: .5,
     minTrackingConfidence: .5,
+    // One Euro filter for the drawn cursor only (screen fractions per second).
+    // Gestures, menu targets and dragging use the unfiltered point.
+    cursorMinCutoff: 1,
+    cursorBeta: 10,
 });
 
 export function handConfigFrom(search = "") {
