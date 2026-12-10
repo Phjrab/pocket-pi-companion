@@ -70,7 +70,7 @@ class VisualSwitchTests(unittest.TestCase):
         self.app.state.message = 'private dialogue'
         self.assertTrue(self.display.update_three_d((908,580), True))
         snapshot = view.poll.call_args.args[0]
-        self.assertEqual(set(snapshot), {'character','mood','action','action_id','sleeping','animation','active','cleaning'})
+        self.assertEqual(set(snapshot), {'character','mood','action','action_id','sleeping','animation','active','cleaning','theme'})
         self.assertNotIn('private dialogue', str(snapshot))
         self.app.clean_until = 1
         self.assertFalse(self.display.update_three_d((908,580), True))

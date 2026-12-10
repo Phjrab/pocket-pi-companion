@@ -63,7 +63,7 @@ class MotionsTest(unittest.TestCase):
             (root/'animation.json').write_text(json.dumps({'states':{'idle':{'frames':['art.png']},'motion_hop':{'frames':['art.png']}}}))
             r=Renderer(tmp)
             a=r.draw(Companion(emotion='motion_hop'),1.2)
-            b=r.draw(Companion(emotion='happy'),1.2)
+            b=r.draw(Companion(emotion='neutral'),1.2)  # 'happy' now has its own hop pose.
             self.assertTrue(a.tobytes()==b.tobytes())
             self.assertFalse(r.procedural_fallback)
 

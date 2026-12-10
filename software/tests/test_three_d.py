@@ -11,6 +11,7 @@ from types import SimpleNamespace
 from unittest.mock import patch, Mock
 from weakref import ref
 
+from pocket_pi.themes import theme_routes
 from pocket_pi.three_d import ThreeDView, assets, handler_for, CHARACTERS, VENDOR, X11, visual_snapshot
 
 
@@ -56,7 +57,7 @@ class ThreeDTests(unittest.TestCase):
             root=Path(d);self.make_root(root);(root/'secret').write_text('secret')
             routes=assets(root)
             self.assertEqual(CHARACTERS, ('chiikawa', 'hachiware', 'usagi'))
-            self.assertEqual(len(routes),8)
+            self.assertEqual(len(routes),8+len(theme_routes()))
             self.assertNotIn('secret',routes)
             for retired in ('speaki', 'kurimanju'):
                 (root / f'{retired}.glb').write_bytes(b'retired model')

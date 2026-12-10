@@ -443,6 +443,8 @@ class TkDisplay:
         if mood in ('listen', 'think', 'speak', 'error'):
             return mood
         if state.intensity > 0 and not state.selected_motion:
+            if state.emotion == 'reply' and state.message != self.app.chat_reply:
+                return 'touch'  # The reply pose lasts only while that reply is shown.
             if state.emotion in EMOTION_LABELS or state.emotion in ('listen', 'reply'):
                 return state.emotion
             return SPRITE_EMOTIONS.get(state.emotion, mood)
