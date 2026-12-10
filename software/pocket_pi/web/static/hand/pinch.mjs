@@ -1,3 +1,5 @@
+import {fingerPose} from "./gestures.mjs";
+
 const GRAB_RATIO = .25;
 const RELEASE_RATIO = .40;
 
@@ -9,32 +11,17 @@ function clampUnit(value) {
     return Math.min(1, Math.max(0, value));
 }
 
-// Compare each fingertip with its middle joint relative to the wrist. The
-// palm-scaled margin works in either hand orientation and ignores jitter.
-function fingerPose(landmarks, palm) {
-    let curled = 0, extended = 0;
-    for (const tip of [8, 12, 16, 20]) {
-        const joint = landmarks[tip - 2], end = landmarks[tip];
-        if (![joint, end].every(p => Number.isFinite(p?.x) && Number.isFinite(p?.y))) return null;
-        const reach = (distance(landmarks[0], end) - distance(landmarks[0], joint)) / palm;
-        if (reach < -.10) curled++;
-        if (reach > .22) extended++;
-    }
-    if (curled === 4) return "fist";
-    if (extended >= 3) return "palm";
-    return "partial";
-}
-
 // A fist must be held fistHoldMs (first to last fist sample) before opening
 // the hand counts as "spread"; a gap longer than fistGapMs forgets the fist.
 // Both are times, so the decision no longer depends on the frame rate.
 export const FIST_TIMING = Object.freeze({fistHoldMs: 100, fistGapMs: 650});
 
-export function createPinchTracker({fistHoldMs = FIST_TIMING.fistHoldMs, fistGapMs = FIST_TIMING.fistGapMs} = {}) {
+export function createPinchTracker({fistHoldMs = FIST_TIMING.fistHoldMs, fistGapMs = FIST_TIMING.fistGapMs, config} = {}) {
     let armed = false;
     let pinching = false;
     let open = false;
     let fistSince = null, lastFist = -Infinity;
+    let shape = null;
 
     function reset() {
         fistSince = null;
@@ -42,6 +29,7 @@ export function createPinchTracker({fistHoldMs = FIST_TIMING.fistHoldMs, fistGap
         open = false;
         armed = false;
         pinching = false;
+        shape = null;
     }
 
     function update(landmarks, now = performance.now()) {
@@ -63,7 +51,8 @@ export function createPinchTracker({fistHoldMs = FIST_TIMING.fistHoldMs, fistGap
 
         open = ratio >= RELEASE_RATIO;
         let phase = "hover";
-        const pose = fingerPose(landmarks, palm);
+        shape = fingerPose(landmarks, palm, config);
+        const pose = shape === "thumbs_up" ? "partial" : shape;
         if (!pose || now - lastFist > fistGapMs) fistSince = null;
         if (pose === "fist") {
             lastFist = now;
@@ -95,5 +84,5 @@ export function createPinchTracker({fistHoldMs = FIST_TIMING.fistHoldMs, fistGap
         };
     }
 
-    return {update, reset, get open() { return open; }};
+    return {update, reset, get open() { return open; }, get shape() { return shape; }};
 }

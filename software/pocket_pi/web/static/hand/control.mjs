@@ -2,6 +2,8 @@ import {openWebcam} from "../ui/webcam.mjs";
 
 import {handConfigFrom} from "./config.mjs";
 import {createContactTracker} from "./contact.mjs";
+import {createGestureTracker} from "./gestures.mjs";
+import {createRpsGame} from "./game.mjs";
 import {createCursorPredictor, createPointSmoother} from "./smoothing.mjs";
 
 const cameraOptions = {
@@ -15,7 +17,7 @@ const validPoint = point => Number.isFinite(point?.x) && Number.isFinite(point.y
 async function loadPipeline(signal, config) {
     const [{createHandDetector}, {createPinchTracker}] = await Promise.all([import("./detector.mjs"), import("./pinch.mjs")]);
     signal.throwIfAborted();
-    const tracker = createPinchTracker({fistHoldMs: config.fistHoldMs, fistGapMs: config.fistGapMs});
+    const tracker = createPinchTracker({fistHoldMs: config.fistHoldMs, fistGapMs: config.fistGapMs, config});
     const {delegate, minHandDetectionConfidence, minHandPresenceConfidence, minTrackingConfidence} = config;
     return {tracker, detector: await createHandDetector({signal, frameWidth: config.frameWidth,
         options: {delegate, minHandDetectionConfidence, minHandPresenceConfidence, minTrackingConfidence}})};
@@ -33,6 +35,24 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
     const host = toggle.ownerDocument.defaultView;
     const config = handConfigFrom(host.location?.search);
     let active = null;
+    const feedback = {
+        wave: "인사했어요!", poke: "콕 눌렀어요.", thumbs_up: "칭찬했어요!", v_sign: "브이!",
+        shake_while_grabbed: "어지러워요.", throw: "캐릭터가 미끄러져요.", high_five: "하이파이브!",
+        hand_return: "손이 다시 보였어요.",
+    };
+    const game = createRpsGame(host, config, {
+        ready: () => Boolean(active?.tracker && getStage() === active.stage),
+        tick: count => active.stage.handEffect?.("countdown_" + count),
+        describe: message => announce(active, message, 4200),
+        ended() {
+            active.tracker.reset?.();
+            active.gestures.reset();
+        },
+        result(outcome, score) {
+            active.stage.handReact?.("rps_" + outcome);
+            active.stage.handEffect?.("rps_score", score);
+        },
+    });
     // ?handdebug=1 loads the latency telemetry; otherwise nothing is imported or recorded.
     const debugStats = new URLSearchParams(host.location?.search ?? "").get("handdebug") === "1" ?
         import("./stats.mjs").then(({createHandStats, mountHandStatsOverlay}) => {
@@ -46,6 +66,12 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
         status.hidden = !message;
     }
 
+    function announce(run, message, duration) {
+        run.feedback = message;
+        run.feedbackUntil = host.performance.now() + duration;
+        describe(message);
+    }
+
     function release(run, position = run.position) {
         if (!run.grabbed) return;
         run.grabbed = false;
@@ -55,6 +81,7 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
     function stop(message = "") {
         const run = active;
         if (!run) return;
+        game.cancel();
         active = null;
         menu?.reset();
         run.lifecycle.abort();
@@ -107,9 +134,12 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
         });
     }
 
-    function updateGesture(run, landmarks) {
+    function updateGesture(run, landmarks, captured = host.performance.now()) {
         const point = run.tracker.update(landmarks);
+        const now = host.performance.now();
         if (!validPoint(point)) {
+            run.gestures.update(null, null, captured);
+            game.sample(null, captured);
             release(run);
             menu?.clear();
             run.contact.reset();
@@ -117,23 +147,28 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
             run.predictor.reset();
             cursor.hidden = true;
             cursor.removeAttribute("data-grabbed");
-            describe(readyMessage);
+            if (!game.active && !(now < run.feedbackUntil)) describe(readyMessage);
             return;
         }
         const previous = run.position;
         run.position = point;
-        const now = host.performance.now();
-        const target = menu?.locate(point, now);
+        const target = game.active ? null : menu?.locate(point, now);
         const onStage = target?.onStage ?? true;
-        const openHand = point.phase === "hover" && run.tracker.open !== false;
-        if (!openHand || !onStage) run.contact.reset();
-        if (point.phase === "fist" || point.phase === "spread") release(run, point);
-        if (point.phase === "spread" && onStage && run.stage.handReact("surprise")) {
+        const shape = run.tracker.shape;
+        const canPet = !game.active && !target?.button && onStage && point.phase === "hover" &&
+            run.tracker.open !== false && shape !== "point" && shape !== "thumbs_up" && shape !== "scissors";
+        if (!canPet) run.contact.reset();
+        const gesture = run.gestures.update(landmarks, point, captured, {
+            onStage: onStage && !target?.button, grabbed: run.grabbed, hits: run.stage.handHit,
+            shape, game: game.active,
+        });
+        if (game.active) {
+            game.sample(run.gestures.gamePose, captured);
+        } else if (point.phase === "spread" && onStage && !target?.button && run.stage.handReact("surprise")) {
+            release(run, point);
             run.contact.suppressPet();
-            run.feedback = "깜짝 놀랐어요!";
-            run.feedbackUntil = now + 1200;
-        }
-        if (point.phase === "grab" && target?.button) {
+            announce(run, "깜짝 놀랐어요!", 1200);
+        } else if (point.phase === "grab" && target?.button) {
             if (target.armed) menu.activate(target.button, target.x);
             if (active !== run) return;
         } else if (point.phase === "grab" && onStage) {
@@ -142,10 +177,20 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
         } else if (point.phase === "drag" && run.grabbed) {
             if (!run.stage.handDrag("drag", point.x, point.y)) release(run, point);
             else run.moved ||= point.x !== previous.x || point.y !== previous.y;
-        } else if (point.phase === "release") {
+        } else if (point.phase === "release" || point.phase === "fist" || point.phase === "spread") {
             release(run, point);
         }
-        if (openHand && onStage && run.stage.handHit) {
+        const reacted = gesture && (gesture.kind !== "shake_while_grabbed" || run.grabbed) &&
+            run.stage.handReact?.(gesture.kind, gesture);
+        if (reacted) {
+            run.contact.suppressPet();
+            if (["thumbs_up", "high_five"].includes(gesture.kind) && now >= (run.effectAt ?? -Infinity)) {
+                run.effectAt = now + config.effectCooldownMs;
+                run.stage.handEffect?.(gesture.kind);
+            }
+            announce(run, feedback[gesture.kind], 1200);
+        }
+        if (canPet && !reacted && run.stage.handHit) {
             const reaction = run.contact.update(point, now, run.stage.handHit);
             if (reaction && run.stage.handReact(reaction)) {
                 run.feedback = "쓰다듬었어요.";
@@ -158,7 +203,8 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
         animateCursor(run);
         cursor.toggleAttribute("data-grabbed", run.grabbed);
         cursor.hidden = false;
-        if (run.grabbed) describe("손가락을 펴면 캐릭터를 놓아요.");
+        if (game.active) return;
+        if (run.grabbed && !(now < run.feedbackUntil)) describe("손가락을 펴면 캐릭터를 놓아요.");
         else if (target?.button) describe("엄지와 검지를 모으면 선택해요.");
         else describe(now < run.feedbackUntil ? run.feedback : readyMessage);
     }
@@ -171,7 +217,7 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
             const landmarks = await run.detector.detect(video, now);
             const result = run.stats && host.performance.now();
             if (active === run && getStage() === run.stage && run.mediaVersion === mediaVersion) {
-                updateGesture(run, landmarks ?? null);
+                updateGesture(run, landmarks ?? null, captured);
                 if (run.stats) {
                     const {send, infer} = run.detector.timing ?? {};
                     run.stats.record({frame: captured, send, result, apply: host.performance.now(), infer, hand: Boolean(landmarks)});
@@ -230,7 +276,8 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
             describe("카메라는 localhost 또는 HTTPS에서 사용할 수 있어요.");
             return;
         }
-        const run = {stage, contact: createContactTracker({holdMs: config.petHoldMs, strokeMs: config.petStrokeMs}),
+        const run = {stage, gestures: createGestureTracker(config),
+            contact: createContactTracker({holdMs: config.petHoldMs, strokeMs: config.petStrokeMs}),
             smoother: createPointSmoother({minCutoff: config.cursorMinCutoff, beta: config.cursorBeta}),
             predictor: createCursorPredictor({maxAheadMs: config.cursorMaxAheadMs}), lifecycle: new AbortController(), grabbed: false, lastDetection: -Infinity, mediaVersion: 0};
         active = run;
@@ -290,6 +337,7 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
                 else if (run.detecting && now - run.lastDetection > 3_000) stop("손동작 인식이 멈췄어요. 다시 켜 주세요.");
             }, 250);
             describe(readyMessage);
+            if (run.gameRequested) game.start();
             schedule(run);
         } catch (error) {
             if (active === run) stop(loadingModel ? "손동작 인식을 준비하지 못했어요." :
@@ -304,6 +352,8 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
     sync();
     function resetPointer() {
         if (!active) return;
+        game.cancel();
+        active.gameRequested = false;
         release(active);
         if (active.tookControl) {
             active.stage.handDrag("reset", active.position.x, active.position.y);
@@ -311,11 +361,27 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
         }
         active.mediaVersion++;
         active.contact.reset();
+        active.gestures.reset();
         active.smoother.reset();
         active.predictor.reset();
         active.tracker?.reset?.();
         menu?.reset();
         cursor.removeAttribute("data-grabbed");
     }
-    return {stop, sync, resetPointer, get stream() { return active?.stream?.active ? active.stream : null; }};
+    function startGame() {
+        if (game.active) return false;
+        if (!getStage()) {
+            describe("카메라와 캐릭터를 사용할 수 있을 때 다시 시도해 주세요.");
+            return false;
+        }
+        if (!active) void start();
+        if (!active) return false;
+        resetPointer();
+        if (!active.tracker) {
+            active.gameRequested = true;
+            return true;
+        }
+        return game.start();
+    }
+    return {stop, sync, resetPointer, startGame, get stream() { return active?.stream?.active ? active.stream : null; }};
 }

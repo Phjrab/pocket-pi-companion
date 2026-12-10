@@ -2,6 +2,7 @@ import {mountDeskExhibit} from "./exhibit.mjs";
 import {companionSeat, fitScene, isSeason, lightingBackdrops} from "./season-layout.mjs";
 import {ambientIdleMood, isAmbientLevel} from "./ambient-visuals.mjs";
 import {offsetBox} from "./placement-geometry.mjs";
+import {handConfigFrom} from "../hand/config.mjs";
 
 const protocol = "pocket-pi-character";
 const characters = new Map([
@@ -19,6 +20,17 @@ const emotions = new Set([
     "surprised", "surprise", "worried", "sad", "disappointed", "frustrated", "relieved", "calm", "sleepy",
 ]);
 const clips = new Set(["blink", "hop", "turn"]);
+const handActivities = new Set(["idle", "sleep", "sleeping", "touch"]);
+const handEmotions = Object.freeze({
+    pet: "affectionate", surprise: "surprised", wave: "happy", poke: "curious", repeat_poke: "frustrated",
+    thumbs_up: "proud", v_sign: "playful", shake_while_grabbed: "worried", throw: "surprised",
+    high_five: "excited", hand_return: "curious", rps_win: "sad", rps_loss: "proud", rps_draw: "surprised",
+});
+const handOverrides = Object.freeze({
+    chiikawa: {repeat_poke: "shy"},
+    hachiware: {rps_win: "disappointed"},
+    usagi: {throw: "playful", rps_win: "disappointed"},
+});
 const messages = {
     loading: "캐릭터를 불러오는 중입니다.",
     unavailable: "검증된 원본 ASCII 자산을 찾을 수 없습니다.",
@@ -38,7 +50,7 @@ function scene(state, active, interactive, cue, ambient) {
         inputEpoch: state.inputEpoch,
         theme: state.composite ? "attic" : state.theme,
         composite: state.composite === true,
-        animation: state.animation === true,
+        animation: state.animation === true || Boolean(cue?.handEmotion),
         presentation: state.presentation === "demo" ? "demo" : "companion",
         handEmotionId: cue?.handEmotion ? cue.id : null,
         mood,
@@ -175,12 +187,12 @@ function mountPocketStage(element, {interactive = true} = {}) {
 
     function canPlay(handEmotion = false) {
         return status === "ready" && active() && (handEmotion || state.animation === true) &&
-            ["idle", "sleep", "sleeping", "touch"].includes(state.activity) &&
+            handActivities.has(state.activity) &&
             !clips.has(state.action ?? state.emotion);
     }
 
-    function play(action) {
-        const handEmotion = ["affectionate", "surprised"].includes(action);
+    function play(action, handEmotion = false) {
+        if (handEmotion && action !== "idle" && !emotions.has(action)) return false;
         if (!handEmotion && !clips.has(action) && !["touch", "surprise"].includes(action)) return false;
         if (!canPlay(handEmotion)) return false;
         host.clearTimeout(cueTimer);
@@ -288,6 +300,13 @@ function mountPocketStage(element, {interactive = true} = {}) {
             handActive = value;
             frame?.contentWindow?.pocketPiReferencePlacement?.setActive(value);
         },
+        lookToward(x) {
+            const art = frame?.contentDocument?.getElementById("reference-art");
+            const degrees = Math.min(12, Math.max(-12, (x - .5) * 35));
+            return art?.animate([
+                {rotate: "y 0deg"}, {rotate: `y ${degrees}deg`}, {rotate: "y 0deg"},
+            ], 540);
+        },
         hit(x, y) {
             if (status !== "ready" || !active()) return null;
             const box = frame.getBoundingClientRect();
@@ -328,7 +347,8 @@ export function mountStage(element, {interactive = true, context} = {}) {
     const life = new AbortController();
     let state, pocket, desk, deskStatus, activeTheme, layout, replay = 0, paused = false;
     let controls = {treeMode: false, event: null, pending: false, message: ""};
-    let grip, placement;
+    const handConfig = handConfigFrom(host.location?.search);
+    let grip, releasedGrip, placement, slide, wake, glance;
     const handToggle = doc.getElementById("hand-toggle");
     let handActive = handToggle?.getAttribute("aria-pressed") === "true";
 
@@ -416,7 +436,10 @@ export function mountStage(element, {interactive = true, context} = {}) {
             delete deskLayer.dataset.stageStatus;
         }
         const theme = desk?.theme() || background;
-        if (activeTheme !== theme) layout = grip = placement = null;
+        if (activeTheme !== theme) {
+            layout = grip = placement = null;
+            cancelHandMotion();
+        }
         activeTheme = theme;
         if (characters.has(id)) {
             delete deskLayer.dataset.stageStatus;
@@ -442,6 +465,9 @@ export function mountStage(element, {interactive = true, context} = {}) {
         if (state && state.session_id === next.session_id && next.generation < state.generation) return;
         if (state && (state.session_id !== next.session_id || state.generation !== next.generation || displayId() !== id)) {
             grip = placement = null;
+            cancelHandMotion();
+        } else if (!handActivities.has(next.activity)) {
+            cancelHandMotion();
         }
         if (state && (state.session_id !== next.session_id || state.theme !== next.theme)) {
             controls = {...controls, treeMode: false};
@@ -472,28 +498,94 @@ export function mountStage(element, {interactive = true, context} = {}) {
         return pocket ? pocket.hit(tx, ty) : desk?.hit(displayId(), tx, ty);
     }
 
-    function handReact(kind) {
-        if (!state || paused || doc.hidden || !["idle", "sleep", "sleeping", "touch"].includes(state.activity)) return false;
-        if (pocket) return pocket.play(kind === "pet" ? "affectionate" : "surprised");
-        return desk?.react(kind) ?? false;
+    function handReact(kind, detail) {
+        if (!state || paused || doc.hidden || !handActivities.has(state.activity)) return false;
+        const key = kind === "poke" && detail?.repeated ? "repeat_poke" : kind;
+        if (!Object.hasOwn(handEmotions, key)) return false;
+        const id = displayId();
+        const emotion = handOverrides[id]?.[key] ?? handEmotions[key];
+        if (kind === "throw" && releasedGrip && Number.isFinite(detail?.vx) && Number.isFinite(detail?.vy)) {
+            return slideToRest(releasedGrip, detail, emotion);
+        }
+        if (kind === "hand_return" && Number.isFinite(detail?.x)) {
+            glance?.cancel();
+            if (!host.matchMedia("(prefers-reduced-motion: reduce)").matches) glance = pocket?.lookToward(detail.x);
+        }
+        host.clearTimeout(wake);
+        if (kind === "wave" && pocket && (["sleep", "sleeping"].includes(state.activity) ||
+            state.emotion === "sleepy" || ambientIdleMood(state, doc.documentElement.dataset.ambient) === "sleepy")) {
+            if (!pocket.play("idle", true)) return false;
+            wake = host.setTimeout(() => pocket?.play(emotion, true), 700);
+            return true;
+        }
+        return reactEmotion(emotion);
+    }
+
+    function reactEmotion(emotion) {
+        return pocket ? pocket.play(emotion, true) : desk?.react(emotion === "affectionate" ? "pet" : emotion) ?? false;
+    }
+
+    function cancelHandMotion() {
+        if (slide != null) host.cancelAnimationFrame(slide);
+        slide = releasedGrip = null;
+        host.clearTimeout(wake);
+        glance?.cancel();
+    }
+
+    function slideToRest(bounds, {vx, vy}, emotion) {
+        if (slide != null) host.cancelAnimationFrame(slide);
+        releasedGrip = null;
+        if (host.matchMedia("(prefers-reduced-motion: reduce)").matches) return reactEmotion(emotion);
+        const start = host.performance.now(), duration = handConfig.throwSlideMs;
+        const x = placement?.x ?? 0, y = placement?.y ?? 0;
+        const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+        const distance = duration / 3000;
+        const targetX = clamp(x + vx * distance, bounds.offsetX + bounds.minX, bounds.offsetX + bounds.maxX);
+        const targetY = clamp(y + vy * distance, bounds.offsetY + bounds.minY, bounds.offsetY + bounds.maxY);
+        if (Math.hypot(targetX - x, targetY - y) <= handConfig.throwStopSpeed * distance) return reactEmotion(emotion);
+        function step(now) {
+            const progress = Math.max(0, Math.min(1, (now - start) / duration));
+            const eased = 1 - (1 - progress) ** 3;
+            placement = {x: x + (targetX - x) * eased, y: y + (targetY - y) * eased, seat: bounds.seat};
+            align();
+            if (progress < 1) slide = host.requestAnimationFrame(step);
+            else {
+                slide = null;
+                reactEmotion(emotion);
+            }
+        }
+        slide = host.requestAnimationFrame(step);
+        return true;
+    }
+
+    function handEffect(kind, score) {
+        if (!state || paused || doc.hidden || !handActivities.has(state.activity)) return;
+        void host.fetch(new URL("../../api/devices/hand-effect", import.meta.url), {
+            method: "POST", credentials: "same-origin", signal: life.signal,
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({kind, generation: state.generation, ...(score ? {score} : {})}),
+        }).catch(() => {});
     }
 
     function handDrag(phase, x, y) {
         if (life.signal.aborted) return false;
         if (phase === "reset") {
             const moved = Boolean(placement);
+            cancelHandMotion();
             grip = placement = null;
             if (moved) align();
             pocket?.trackHand(false);
             return moved;
         }
         if (phase === "release") {
+            releasedGrip = grip;
             grip = null;
             return false;
         }
         if (!state || paused || doc.hidden || !Number.isFinite(x) || !Number.isFinite(y)) return false;
         if (phase === "grab") {
             if (grip) return true;
+            cancelHandMotion();
             if (x < 0 || x > 1 || y < 0 || y > 1) return false;
             const box = shell.getBoundingClientRect();
             if (!box.width || !box.height) return false;
@@ -525,6 +617,7 @@ export function mountStage(element, {interactive = true, context} = {}) {
 
     function destroy() {
         if (life.signal.aborted) return;
+        cancelHandMotion();
         life.abort();
         resize?.disconnect();
         handObserver?.disconnect();
@@ -533,7 +626,11 @@ export function mountStage(element, {interactive = true, context} = {}) {
         shell.remove();
     }
 
-    const resize = host.ResizeObserver ? new host.ResizeObserver(() => { grip = null; align(); }) : null;
+    const resize = host.ResizeObserver ? new host.ResizeObserver(() => {
+        grip = null;
+        cancelHandMotion();
+        align();
+    }) : null;
     resize?.observe(shell);
     const handObserver = handToggle && new host.MutationObserver(() => {
         const enabled = handToggle.getAttribute("aria-pressed") === "true";
@@ -545,7 +642,7 @@ export function mountStage(element, {interactive = true, context} = {}) {
     handObserver?.observe(handToggle, {attributeFilter: ["aria-pressed"]});
     host.addEventListener("pagehide", destroy, {signal: life.signal});
     return {
-        update, deskAction, destroy, handDrag, handHit, handReact,
+        update, deskAction, destroy, handDrag, handHit, handReact, handEffect,
         pause(value) {
             paused = Boolean(value);
             if (paused) handDrag("reset");

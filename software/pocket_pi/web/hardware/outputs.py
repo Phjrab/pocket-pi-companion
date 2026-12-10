@@ -2,9 +2,27 @@ import random
 from collections import deque
 from dataclasses import dataclass
 
-from .frames import climate_frame, draw_tree_star, reveal_tree, snow_frame, tree_background
+from PIL import Image, ImageDraw
+
+from .frames import HEIGHT, WIDTH, climate_frame, draw_tree_star, pixel, reveal_tree, snow_frame, tree_background
 from .keypad import mole_frame
 from .music import TREE_STAR_BEAT, articulated_frames, buzzer_arrangement, buzzer_notes, tree_event_frames
+
+
+def rps_score_frame(score):
+    image = Image.new("1", (WIDTH, HEIGHT))
+    draw = ImageDraw.Draw(image)
+    draw.text((4, 4), "ROCK PAPER SCISSORS", fill=1)
+    draw.line((4, 17, 123, 17), fill=1)
+    for y, label, key in ((22, "YOU", "user"), (35, "MATE", "character"), (48, "DRAW", "draws")):
+        draw.text((15, y), label, fill=1)
+        draw.text((86, y), str(score[key]), fill=1)
+    frame = bytearray(WIDTH * HEIGHT // 8)
+    for y in range(HEIGHT):
+        for x in range(WIDTH):
+            if image.getpixel((x, y)):
+                pixel(frame, x, y)
+    return bytes(frame)
 
 
 @dataclass
@@ -26,6 +44,8 @@ class Outputs:
         self.playing = None
         self.frame_due = self.led_until = 0
         self.led_owner = None
+        self.hand_led = None
+        self.hand_score = None
         self.drawing = None
         self.led_on = False
         self.shown = None
@@ -38,7 +58,14 @@ class Outputs:
         self.selftest_until = 0
 
     def enqueue(self, owner, kind, frames, mono):
-        pending_kind = self.playing[1] if self.playing else self.queue[0][1] if self.queue else None
+        if kind != "hand" and (self.playing and self.playing[1] == "hand"
+                               or self.queue and self.queue[0][1] == "hand"):
+            # A gesture chirp never delays a user-requested sound.
+            self.cancel(kind="hand")
+            playing = self.playing if self.playing and self.playing[1] != "hand" else None
+        else:
+            playing = self.playing
+        pending_kind = playing[1] if playing else self.queue[0][1] if self.queue else None
         if (pending_kind and (kind != "piano" or pending_kind != "piano")) or len(self.queue) == self.queue.maxlen:
             return False
         self.queue.append((owner, kind, frames, mono))
@@ -56,6 +83,20 @@ class Outputs:
             self.tree = None
         if kind is None and (owner is None or self.led_owner == owner):
             self.led_until, self.led_owner = 0, None
+        if kind is None:
+            if self.hand_led and (owner is None or self.hand_led[0] == owner):
+                self.hand_led = None
+            if self.hand_score and (owner is None or self.hand_score[0] == owner):
+                self.hand_score = None
+
+    def hand_effect(self, owner, now, tones, flash, hardware):
+        if self.tree or (self.playing and self.playing[1] != "hand") or (self.queue and self.queue[0][1] != "hand"):
+            return dict(buzzer=False, led=False)
+        buzzer = hardware["buzzer"]["state"] == "ready" and self.enqueue(owner, "hand", None, iter(tones))
+        led = flash and now >= self.led_until and hardware["led"]["state"] == "ready"
+        if led:
+            self.hand_led = (owner, now + .30)
+        return dict(buzzer=buzzer, led=led)
 
     def start_tree(self, owner, now, melody, hardware):
         if self.tree and now - self.tree.started < self.tree.duration:
@@ -128,8 +169,12 @@ class Outputs:
         elapsed = now - tree.started if tree else 0
         if tree and elapsed >= tree.duration:
             self.tree = tree = None
+        if self.hand_led and now >= self.hand_led[1]:
+            self.hand_led = None
+        if self.hand_score and now >= self.hand_score[1]:
+            self.hand_score = None
         led = live.output("led")
-        led_on = (now < self.led_until or bool(tree and tree.lights_led)
+        led_on = (now < self.led_until or self.hand_led is not None or bool(tree and tree.lights_led)
                   or self.playing is not None and self.playing[1] == "music")
         if led is None:
             self.led_on = False
@@ -152,6 +197,8 @@ class Outputs:
             frame = bytes(snow_frame(visible, tree.flakes, int(elapsed * 12)))
         elif self.mole is not None:
             frame = mole_frame(self.mole)
+        elif self.hand_score:
+            frame = self.hand_score[2]
         elif show_drawing and self.drawing is not None:
             frame = self.drawing
         else:
