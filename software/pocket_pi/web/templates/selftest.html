@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0e1512">
+    <title>하드웨어 자가진단 · Pocket Pi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='selftest/selftest.css') }}">
+    <script type="module" src="{{ url_for('static', filename='selftest/selftest.mjs') }}"></script>
+</head>
+<body>
+    <main class="selftest">
+        <header>
+            <h1>하드웨어 자가진단</h1>
+            <p id="selftest-mode" class="muted">장치 상태를 읽는 중…</p>
+            <p class="muted">홈 화면(키오스크)을 닫은 상태에서 진행하세요. 키패드와 버튼 입력이 홈 화면에도 전달될 수 있어요.</p>
+        </header>
+        <ol id="selftest-steps" class="steps"></ol>
+        <footer>
+            <button type="button" id="selftest-save" class="primary">결과 저장</button>
+            <p id="selftest-saved" class="muted" role="status"></p>
+        </footer>
+    </main>
+</body>
+</html>
