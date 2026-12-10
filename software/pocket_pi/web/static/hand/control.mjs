@@ -15,7 +15,9 @@ async function loadPipeline(signal, config) {
     const [{createHandDetector}, {createPinchTracker}] = await Promise.all([import("./detector.mjs"), import("./pinch.mjs")]);
     signal.throwIfAborted();
     const tracker = createPinchTracker();
-    return {tracker, detector: await createHandDetector({signal, frameWidth: config.frameWidth})};
+    const {delegate, minHandDetectionConfidence, minHandPresenceConfidence, minTrackingConfidence} = config;
+    return {tracker, detector: await createHandDetector({signal, frameWidth: config.frameWidth,
+        options: {delegate, minHandDetectionConfidence, minHandPresenceConfidence, minTrackingConfidence}})};
 }
 
 function stopStream(stream) {
@@ -248,7 +250,8 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
                 return;
             }
             run.stats?.reset();
-            if (run.stats) Object.assign(run.stats.info, {delegate: pipeline.detector.timing?.delegate ?? null, config});
+            if (run.stats) Object.assign(run.stats.info, {delegate: pipeline.detector.timing?.delegate ?? null,
+                delegateFallback: pipeline.detector.timing?.fallback ?? null, config});
             host.clearTimeout(run.setupTimeout);
             Object.assign(run, pipeline, {lastFrameAt: host.performance.now()});
             run.watchdog = host.setInterval(() => {

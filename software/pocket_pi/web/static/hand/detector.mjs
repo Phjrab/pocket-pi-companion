@@ -7,7 +7,7 @@ export function resizeFor(source, frameWidth) {
     return {resizeWidth: Math.round(frameWidth), resizeHeight: Math.max(1, Math.round(frameWidth * height / width)),
         resizeQuality: "low"};
 }
-export async function createHandDetector({signal, frameWidth = 0} = {}) {
+export async function createHandDetector({signal, frameWidth = 0, options = {}} = {}) {
     signal?.throwIfAborted();
     const worker = new Worker(new URL("./worker.js", import.meta.url));
     let pending, closed = false, processing = false;
@@ -30,7 +30,7 @@ export async function createHandDetector({signal, frameWidth = 0} = {}) {
         if (data.type === "error") {
             close(new Error(data.message));
         } else {
-            if (data.type === "ready") timing.delegate = data.delegate;
+            if (data.type === "ready") Object.assign(timing, {delegate: data.delegate, fallback: data.fallback ?? null});
             timing.infer = data.inferMs;
             pending?.resolve(data.landmarks ?? null);
             pending = null;
@@ -47,7 +47,7 @@ export async function createHandDetector({signal, frameWidth = 0} = {}) {
     }
 
     try {
-        await request({type: "init"});
+        await request({type: "init", options});
     } catch (error) {
         close();
         throw error;

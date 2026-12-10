@@ -4,6 +4,13 @@ export const handConfig = Object.freeze({
     // Width of the frame copied to the model worker (height keeps the aspect).
     // 0 sends the camera frame unscaled.
     frameWidth: 320,
+    // MediaPipe delegate to try first. GPU falls back to CPU if it cannot start.
+    delegate: "CPU",
+    // In VIDEO mode a tracked hand skips palm detection while tracking stays
+    // above minTrackingConfidence, so these also trade latency for robustness.
+    minHandDetectionConfidence: .5,
+    minHandPresenceConfidence: .5,
+    minTrackingConfidence: .5,
 });
 
 export function handConfigFrom(search = "") {
