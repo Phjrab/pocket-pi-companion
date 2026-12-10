@@ -40,3 +40,21 @@ test("the first sample and a reset pass through unchanged", () => {
     smoother.reset();
     assert.deepEqual(smoother.filter({x: .7, y: .1}, 66), {x: .7, y: .1});
 });
+
+test("the predictor extrapolates at most one result interval ahead and clamps to the screen", async () => {
+    const {createCursorPredictor} = await import("../pocket_pi/web/static/hand/smoothing.mjs");
+    const predictor = createCursorPredictor({maxAheadMs: 50});
+    assert.equal(predictor.at(0), null);
+    predictor.push({x: .5, y: .5}, 0);
+    assert.deepEqual(predictor.at(20), {x: .5, y: .5});
+    predictor.push({x: .52, y: .5}, 40);
+    assert.deepEqual(predictor.at(40), {x: .52, y: .5});
+    const half = predictor.at(60);
+    assert.ok(Math.abs(half.x - .53) < 1e-9, String(half.x));
+    const capped = predictor.at(500);
+    assert.ok(Math.abs(capped.x - .54) < 1e-9, String(capped.x));
+    predictor.push({x: .99, y: .5}, 80);
+    assert.equal(predictor.at(120).x, 1);
+    predictor.reset();
+    assert.equal(predictor.at(130), null);
+});

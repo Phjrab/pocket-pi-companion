@@ -2,7 +2,7 @@ import {openWebcam} from "../ui/webcam.mjs";
 
 import {handConfigFrom} from "./config.mjs";
 import {createContactTracker} from "./contact.mjs";
-import {createPointSmoother} from "./smoothing.mjs";
+import {createCursorPredictor, createPointSmoother} from "./smoothing.mjs";
 
 const cameraOptions = {
     audio: false,
@@ -59,6 +59,7 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
         menu?.reset();
         run.lifecycle.abort();
         run.cancelFrame?.();
+        if (run.drawing) host.cancelAnimationFrame(run.drawing);
         host.clearInterval(run.watchdog);
         host.clearTimeout(run.setupTimeout);
         stopStream(run.stream);
@@ -85,6 +86,27 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
         toggle.disabled = !stage;
     }
 
+    function drawCursor(point) {
+        cursor.style.left = `${point.x * 100}%`;
+        cursor.style.top = `${point.y * 100}%`;
+    }
+
+    // Between results, draw the cursor every display frame from a short
+    // extrapolation of the last two results (see smoothing.mjs).
+    function animateCursor(run) {
+        if (run.drawing || typeof host.requestAnimationFrame !== "function") return;
+        run.drawing = host.requestAnimationFrame(function draw(time) {
+            run.drawing = null;
+            if (active !== run || cursor.hidden) return;
+            const point = run.predictor.at(time);
+            if (point) {
+                drawCursor(point);
+                run.stats?.draw(time);
+            }
+            run.drawing = host.requestAnimationFrame(draw);
+        });
+    }
+
     function updateGesture(run, landmarks) {
         const point = run.tracker.update(landmarks);
         if (!validPoint(point)) {
@@ -92,6 +114,7 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
             menu?.clear();
             run.contact.reset();
             run.smoother.reset();
+            run.predictor.reset();
             cursor.hidden = true;
             cursor.removeAttribute("data-grabbed");
             describe(readyMessage);
@@ -130,8 +153,9 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
             }
         }
         const shown = run.smoother.filter(point, now);
-        cursor.style.left = `${shown.x * 100}%`;
-        cursor.style.top = `${shown.y * 100}%`;
+        run.predictor.push(shown, now);
+        drawCursor(shown);
+        animateCursor(run);
         cursor.toggleAttribute("data-grabbed", run.grabbed);
         cursor.hidden = false;
         if (run.grabbed) describe("손가락을 펴면 캐릭터를 놓아요.");
@@ -207,7 +231,8 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
             return;
         }
         const run = {stage, contact: createContactTracker(),
-            smoother: createPointSmoother({minCutoff: config.cursorMinCutoff, beta: config.cursorBeta}), lifecycle: new AbortController(), grabbed: false, lastDetection: -Infinity, mediaVersion: 0};
+            smoother: createPointSmoother({minCutoff: config.cursorMinCutoff, beta: config.cursorBeta}),
+            predictor: createCursorPredictor({maxAheadMs: config.cursorMaxAheadMs}), lifecycle: new AbortController(), grabbed: false, lastDetection: -Infinity, mediaVersion: 0};
         active = run;
         toggle.setAttribute("aria-pressed", "true");
         describe("카메라 연결 중…");
@@ -287,6 +312,7 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
         active.mediaVersion++;
         active.contact.reset();
         active.smoother.reset();
+        active.predictor.reset();
         active.tracker?.reset?.();
         menu?.reset();
         cursor.removeAttribute("data-grabbed");

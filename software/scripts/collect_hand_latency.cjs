@@ -113,7 +113,7 @@ async function main() {
         await fs.writeFile(options.output, JSON.stringify(result, null, 2) + "\n");
         const ms = s => `p50 ${s.p50} / p95 ${s.p95} ms`;
         console.log(`${options.label || "run"}: total ${ms(final.total)}, gap ${ms(final.gap)}, infer ${ms(final.infer)}, ${final.hz} Hz, ` +
-            `hand ${final.handRate}, ` +
+            `hand ${final.handRate}, cursor ${final.drawHz} Hz, ` +
             `delegate ${final.delegate ?? "?"}, n=${final.samples}`);
         assert.deepEqual(errors, []);
     } finally {

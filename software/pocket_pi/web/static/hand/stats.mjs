@@ -16,12 +16,16 @@ function spread(values) {
 export function createHandStats({size = WINDOW, now = () => performance.now()} = {}) {
     const samples = [];
     const info = {delegate: null, frameWidth: null, frameHeight: null};
-    let frames = 0, dropped = 0;
+    let frames = 0, dropped = 0, draws = 0, drawStart = null;
 
     return {
         info,
         frame() { frames++; },
         drop() { dropped++; },
+        draw(time) {
+            drawStart ??= time;
+            draws++;
+        },
         // Times are performance.now() milliseconds of one processed frame.
         record({frame, send, result, apply, infer, hand = true}) {
             samples.push({frame, send, result, apply, infer, hand});
@@ -29,7 +33,8 @@ export function createHandStats({size = WINDOW, now = () => performance.now()} =
         },
         reset() {
             samples.length = 0;
-            frames = dropped = 0;
+            frames = dropped = draws = 0;
+            drawStart = null;
         },
         summary() {
             const valid = samples.filter(s => [s.frame, s.send, s.result, s.apply].every(Number.isFinite));
@@ -46,6 +51,8 @@ export function createHandStats({size = WINDOW, now = () => performance.now()} =
                 gap: spread(valid.slice(1).map((s, i) => s.apply - valid[i].apply)),
                 handRate: valid.length ? Math.round(valid.filter(s => s.hand).length / valid.length * 1000) / 1000 : null,
                 hz: span > 0 ? Math.round((valid.length - 1) / span * 10000) / 10 : null,
+                // Cursor redraws per second, including predicted frames between results.
+                drawHz: drawStart != null && now() > drawStart ? Math.round(draws / (now() - drawStart) * 10000) / 10 : null,
                 videoFrames: frames,
                 skippedFrames: dropped,
                 ...info,

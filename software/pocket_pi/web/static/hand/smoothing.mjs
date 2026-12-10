@@ -36,3 +36,26 @@ export function createPointSmoother(options) {
         filter(point, now) { return {x: x.filter(point.x, now), y: y.filter(point.y, now)}; },
     };
 }
+
+// Predict the cursor between inference results from the last two (filtered)
+// results. Extrapolation never runs further ahead than one result interval
+// (and at most maxAheadMs), then the cursor holds still until the next result.
+export function createCursorPredictor({maxAheadMs = 50} = {}) {
+    let previous = null, last = null;
+    return {
+        reset() { previous = last = null; },
+        push(point, time) {
+            previous = last;
+            last = {x: point.x, y: point.y, time};
+        },
+        at(now) {
+            if (!last) return null;
+            if (!previous || !(last.time > previous.time)) return {x: last.x, y: last.y};
+            const step = last.time - previous.time;
+            const ahead = Math.min(Math.max(0, now - last.time), step, maxAheadMs);
+            const clamp = value => Math.min(1, Math.max(0, value));
+            return {x: clamp(last.x + (last.x - previous.x) * ahead / step),
+                y: clamp(last.y + (last.y - previous.y) * ahead / step)};
+        },
+    };
+}

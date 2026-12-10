@@ -15,6 +15,9 @@ export const handConfig = Object.freeze({
     // Gestures, menu targets and dragging use the unfiltered point.
     cursorMinCutoff: 1,
     cursorBeta: 10,
+    // The cursor is redrawn every display frame and extrapolated at most this
+    // far (and never more than one result interval) past the last result.
+    cursorMaxAheadMs: 50,
 });
 
 export function handConfigFrom(search = "") {
