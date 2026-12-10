@@ -4,9 +4,8 @@ import {createContactTracker} from "./contact.mjs";
 
 const cameraOptions = {
     audio: false,
-    video: {width: {ideal: 640, max: 640}, height: {ideal: 480, max: 480}, frameRate: {ideal: 10, max: 10}},
+    video: {width: {ideal: 640, max: 640}, height: {ideal: 480, max: 480}, frameRate: {ideal: 30, max: 30}},
 };
-const interval = 100;
 const readyMessage = "쓰다듬거나 주먹을 쥐었다 펴 보세요. 손가락을 모으면 잡거나 메뉴를 선택해요.";
 const validPoint = point => Number.isFinite(point?.x) && Number.isFinite(point.y) &&
     point.x >= 0 && point.x <= 1 && point.y >= 0 && point.y <= 1;
@@ -152,6 +151,13 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
         } finally {
             run.detecting = false;
         }
+        // A frame arrived while the model was busy: process the newest one now
+        // instead of waiting for the next camera frame. Older frames are dropped.
+        const next = run.waiting;
+        run.waiting = null;
+        if (next && active === run && run.mediaVersion === mediaVersion && getStage() === run.stage) {
+            void detect(run, host.performance.now(), next.captured);
+        }
     }
 
     function schedule(run) {
@@ -166,8 +172,11 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
             run.lastFrame = identity;
             run.lastFrameAt = now;
             run.stats?.frame();
-            if (!run.detecting && now - run.lastDetection >= interval) void detect(run, now, captured);
-            else run.stats?.drop();
+            if (!run.detecting) void detect(run, now, captured);
+            else {
+                if (run.waiting) run.stats?.drop();
+                run.waiting = {captured};
+            }
         }
         if (typeof video.requestVideoFrameCallback === "function") {
             const handle = video.requestVideoFrameCallback((now, metadata) => frame(now,
