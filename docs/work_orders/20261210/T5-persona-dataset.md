@@ -16,6 +16,17 @@
    결과를 ChatML messages JSONL(train/val/heldout 80/10/10, 상황 단위로 분할해서 누수 방지)로 저장.
 5. 우사기는 런타임에서 GBNF 문법(USAGI_REPLY_GRAMMAR)으로 외침만 허용하므로 데이터셋 대상에서 제외하거나
    감정 라벨 선택 데이터만 만든다.
+6. training/persona/make_bundle.py: 학습 PC로 넘길 독립 실행 묶음을 만든다.
+   학습은 저장소가 없는 별도 PC(RTX 3060)에서 진행하고, 묶음은 Google Drive로 전달한다.
+   출력: dist/persona-train-bundle-YYYYMMDD.zip, 내용은 다음과 같다.
+     data/train.jsonl, data/val.jsonl, data/heldout.jsonl
+     eval/persona-quality 기존 질문 세트 사본
+     train_lora.py, eval.py, export_gguf.sh, check_env.py, requirements.txt (T6에서 작성)
+     README_TRAIN.md   학습 PC에서 따라 할 한국어 절차
+     manifest.json     생성 시각, 저장소 커밋, 파일별 SHA-256, 캐릭터·카테고리별 샘플 수, system prompt 해시
+   - 묶음에는 API 키, .env, 원천 웹 문서(나무위키 등) 원문, 교사 모델 후보 원본(candidates)을 넣지 않는다.
+   - 같은 입력이면 같은 zip이 나오도록 파일 순서와 타임스탬프를 고정한다.
+   - dist/ 는 .gitignore 에 추가한다. 데이터셋 JSONL과 zip은 저장소에 커밋하지 않는다.
 ```
 
 작업 지시서 목록: [README](README.md)

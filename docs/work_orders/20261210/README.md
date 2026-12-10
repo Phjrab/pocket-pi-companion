@@ -17,6 +17,12 @@ main(`b2bf133`)에는 웹 UI·손동작·Desk Mate 하드웨어 코드가 없으
 | T5 | [캐릭터 데이터셋 구축 도구](T5-persona-dataset.md) |
 | T6 | [RTX 3060 LoRA 학습 및 Pi 배포](T6-persona-lora.md) |
 
+## 학습 데이터 전달
+
+T5에서 만든 데이터셋·학습 스크립트 묶음(`persona-train-bundle-YYYYMMDD.zip`)은 Google Drive로 학습 PC(RTX 3060)에 전달한다.
+학습 PC에서 `README_TRAIN.md` 절차로 학습한 뒤 결과 묶음(`persona-lora-result-YYYYMMDD.zip`)을 다시 Drive에 올리고, T6의 Pi 배포 절차를 따른다.
+데이터셋 JSONL과 zip은 저장소에 커밋하지 않는다.
+
 ## 범위에서 제외
 
 - 스피커(8Ω 1W 유닛, I2S 앰프 포함)는 사용하지 않는다. 오디오 출력은 HDMI, 효과음은 기존 부저 3개를 사용한다.
