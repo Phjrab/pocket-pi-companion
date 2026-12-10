@@ -6,7 +6,7 @@ import unicodedata
 
 from . import persona_speech
 from .chat_provider import OpenAIResponses, ProviderError
-from .device_facts import device_fact_reply, model_history
+from .device_facts import device_fact_reply, model_history, observation_block
 from .memory import memory_update, recall_field, recall_reply
 from .voice import LocalLLM
 
@@ -242,6 +242,9 @@ def reply(text, token, character, history, system_prompt, cfg):
         return advice
     explain = wants_explanation(text)
     prompt = _GUIDE_PROMPT if explain else system_prompt
+    if cfg.get('sensor_block') and not explain:
+        # Optional: ground small talk about the room in what the sensors actually report.
+        prompt += '\n' + observation_block(cfg.get('observations'))
     if any(content == text for role, content in history if role == 'user'):
         prompt += '\n' + _REPEAT_PROMPT
     options = dict(system_prompt=prompt, history=history)

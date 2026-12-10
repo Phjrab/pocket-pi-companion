@@ -55,6 +55,8 @@ def _configuration(config):
         if validate_text_chat_config(text):
             local = {key: text[key] for key in ("endpoint", "timeout", "max_tokens")}
             local["model"] = "local"
+            # Opt-in: list current sensor observations in the model prompt.
+            local["sensor_block"] = text.get("sensor_block", False)
         elif voice_enabled:
             local = dict(endpoint=voice.get("llm_endpoint", "http://127.0.0.1:8080/v1/chat/completions"),
                          model=voice.get("llm_model", "local"), timeout=90, max_tokens=160)
