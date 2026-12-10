@@ -103,13 +103,13 @@ def evaluate(endpoint, model_label, suite='core'):
     results = []
     for character in characters:
         memory = ConversationMemory()
-        system_prompt = personas[character]['system_prompt']
+        system_prompt = dialogue.persona_prompt(personas, character)
         for question_id, question, review in SUITES[suite]:
             row = {'character': character, 'question_id': question_id,
                    'question': question, 'review': review, 'passed': False}
             factory = mock_connection(character, question_id) if mock else None
             transport = patch('pocket_pi.voice.http.client.HTTPConnection', factory) if mock else nullcontext()
-            cfg = dict(request, endpoint=endpoint, provider='local')
+            cfg = dict(request, endpoint=endpoint, provider='local', recent_replies=memory.recent_replies())
             started = time.monotonic()
             try:
                 with transport:

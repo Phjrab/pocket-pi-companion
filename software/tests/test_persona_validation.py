@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from pocket_pi.app import App
+from pocket_pi.dialogue import persona_prompt
 from pocket_pi.persona_speech import choose_expression
 from pocket_pi.render import Renderer
 from pocket_pi.settings import Settings
@@ -61,7 +62,7 @@ class PersonaValidationTests(unittest.TestCase):
                         self.finish()
                         self.assertEqual(selected.call_args.kwargs['history'], before)
                         self.assertEqual(selected.call_args.kwargs['system_prompt'],
-                                         self.personas[character]['system_prompt'])
+                                         persona_prompt(self.personas, character))
                         self.assertEqual(app.chat_reply, reply)
                         expected[character] = before + (('user',question),('assistant',reply))
                         self.assertEqual(app.memories[character].snapshot(), expected[character])
@@ -191,16 +192,15 @@ class PersonaValidationTests(unittest.TestCase):
                 self.assertEqual(app.state.message, reply)
                 self.assertEqual(app.memories[character].snapshot(),
                                  (('user','우리 같이 걸으며 놀자.'),('assistant',reply)))
-                self.assertEqual(llm.call_args.kwargs['system_prompt'], self.personas[character]['system_prompt'])
+                self.assertEqual(llm.call_args.kwargs['system_prompt'], persona_prompt(self.personas, character))
 
     def test_every_prompt_rejects_unprovided_sensor_action_and_memory_claims(self):
         for character in CHARACTERS:
-            prompt = self.personas[character]['system_prompt']
+            prompt = persona_prompt(self.personas, character)
             with self.subTest(character=character):
-                for required in ('conversation text only', 'cannot see, hear, inspect or control',
-                                 'no trusted device data or action log', 'cannot check',
-                                 'only what the user actually shared earlier'):
+                for required in ('[센서 관측]', '관측 없음', '센서값·소리·화면', '모른다고 말해',
+                                 '확인할 수 없는 장치 동작', '사용자가 말한 사실만 기억', '두 문장 이내'):
                     self.assertIn(required, prompt)
         usagi = self.personas['usagi']['system_prompt']
-        self.assertIn('우나?', usagi)
-        self.assertIn('Never add parentheses', usagi)
+        self.assertIn('허용된 발성 하나만', usagi)
+        self.assertIn('괄호·번역·행동 설명을 덧붙이지 마', usagi)
