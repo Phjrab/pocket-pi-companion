@@ -2,18 +2,25 @@
 
 1차 지시서(T0~T6) 중 T0·T1·T3는 Claude Code가 PR로 올렸다. 이 폴더는 그 결과를 이어받아 Codex가 맡을 작업이다.
 
-## 현재 상태 (2026-12-10 17시 기준)
+## 현재 상태 (2026-12-10)
 
-| 지시서 | PR | 상태 | 확인 결과 |
+| 지시서 | PR | 통합 브랜치 병합 커밋 | 검증 결과와 남은 일 |
 |---|---|---|---|
-| T0 CI 복구 | #3 `fix/ci-green` | 열림, 미병합 | Linux·Python 3.12에서 515개 통과(skip 6). GitHub Actions는 계정 결제/지출 한도 문제로 실행되지 않음 |
-| T1 손 추적 지연 | #4 `feat/hand-latency` | 열림, 미병합 | Mac 합성 입력 기준 커서 갱신 간격 p50 118→48ms, 추론 7→22Hz. 설정은 `hand/config.mjs`에 모임. Pi 실측은 안 함 |
-| T3 센서 점검 | #5 `chore/sensor-audit` | 열림, 미병합 | `/selftest`, `software/docs/SENSOR_USAGE.md`, DHT11 반응, 조이스틱 X, `text_chat.sensor_block`(기본 꺼짐) 추가. 실기기 확인과 실모델 환각 비교는 대기 |
-| T2 손동작 기믹 | 없음 | 미착수 | → **C2** |
-| T4 페르소나 프롬프트 v2 | 없음 | 미착수 | → **C1** |
-| T5·T6 데이터셋·학습 | 없음 | 이번 범위 아님 | 데이터셋은 사람이 검수하고, 학습은 별도 PC에서 진행 |
+| 2차 작업 지시서 | [#2](https://github.com/Phjrab/pocket-pi-companion/pull/2) | [d60a62d7](https://github.com/Phjrab/pocket-pi-companion/commit/d60a62d7d617f2b9be3a4ce888b35740288335cc) | Linux 소급 확인은 Python 515개 실행, 실패 12, 오류 0, 건너뜀 2. Node 23개 통과. 최초 Windows 검사는 508개 실행, 실패 18, 오류 49, 건너뜀 7. 기준 실패를 기록하고 CI 복구 PR로 진행. |
+| T0 CI 복구 | [#3](https://github.com/Phjrab/pocket-pi-companion/pull/3) | [98cc5f1f](https://github.com/Phjrab/pocket-pi-companion/commit/98cc5f1f0c72d5496087820736d63144632a4ef4) | Python 515개 실행, 7개 건너뜀, 실패·오류 0. Node 23개 통과.  |
+| T1 손 추적 지연 | [#4](https://github.com/Phjrab/pocket-pi-companion/pull/4) | [87e52f5b](https://github.com/Phjrab/pocket-pi-companion/commit/87e52f5bfce7c8b6c357d06c8b32c1a54f634aed) | Python 515개 실행, 7개 건너뜀, 실패·오류 0. Node 30개 통과. Pi 카메라 지연 실측 대기. |
+| T3 센서 점검 | [#5](https://github.com/Phjrab/pocket-pi-companion/pull/5) | [b6d473b6](https://github.com/Phjrab/pocket-pi-companion/commit/b6d473b65e9c547bb04a2425454790813f33ab33) | Python 529개 실행, 2개 건너뜀, 실패·오류 0. Node 35개 통과. 최초 검증은 7개 건너뜀. 원본 ZIP과 Xvfb를 추가해 재검증. /selftest 실기 대기. |
+| C3 브라우저 테스트 | [#7](https://github.com/Phjrab/pocket-pi-companion/pull/7) | [49c54f47](https://github.com/Phjrab/pocket-pi-companion/commit/49c54f470a777dcf58b4b4c70019027d8fdffcc7) | Python 529개 실행, 2개 건너뜀, 실패·오류 0. Node 49개 통과. Ubuntu Chromium에서 UI·환경·실제 손 모델·제스처·배치 5종 통과. |
+| C1 페르소나 프롬프트 v2 | [#6](https://github.com/Phjrab/pocket-pi-companion/pull/6) | [87847fcc](https://github.com/Phjrab/pocket-pi-companion/commit/87847fcc9ae72dd67b4e31791c8d1f5f041da391) | Python 540개 실행, 2개 건너뜀, 실패·오류 0. Node 49개 통과. CPU 실모델 408턴 완료. 간접 관측 오답이 남아 sensor_block 기본값은 꺼짐. |
+| C2 손동작과 가위바위보 | [#8](https://github.com/Phjrab/pocket-pi-companion/pull/8) | [2db38653](https://github.com/Phjrab/pocket-pi-companion/commit/2db38653b83000753a54315222c8f6a88881684b) | Python 543개 실행, 2개 건너뜀, 실패·오류 0. Node 57개 통과. 합성 및 브라우저 회귀 검증 완료. C920 인식률·OLED·부저·LED 실물 확인 대기. |
+| T5·T6 데이터셋·학습 | — | — | 별도 작업. 데이터셋 사람 검수와 별도 PC 학습 대기. |
 
-#3·#4·#5를 로컬에서 차례로 병합하면 충돌 없이 합쳐진다. 합친 상태에서 Python 529개 통과(skip 6), 손·센서 node 단위 테스트도 통과했다.
+검증 환경은 Ubuntu 24.04와 Python 3.12다. 실제 장치 측정은 아래 문서의 명령과 각 PR의 사람 확인 체크리스트를 따른다.
+
+- [테스트 실행](../../../../software/tests/README.md) · [센서 배포 프로필과 점검](../../../../software/docs/SENSOR_USAGE.md)
+- [페르소나 실모델 비교와 Pi 재현](../../../../software/docs/verification/persona-quality-20261125/C1-PERSONA-PROMPT-V2.md) · [손동작 및 실물 확인](../../../../software/docs/INTERACTIONS.md)
+
+복구할 때는 해당 병합 커밋의 첫 번째 부모를 기준으로 되돌리기 PR을 만들고 같은 회귀 검사를 실행한다. PR #1은 main 대상의 열린 PR이다.
 
 ## 시작 조건 — 기존 PR 병합 (Codex가 직접 한다)
 
