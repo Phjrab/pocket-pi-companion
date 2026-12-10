@@ -1,5 +1,6 @@
 import {openWebcam} from "../ui/webcam.mjs";
 
+import {handConfigFrom} from "./config.mjs";
 import {createContactTracker} from "./contact.mjs";
 
 const cameraOptions = {
@@ -10,11 +11,11 @@ const readyMessage = "쓰다듬거나 주먹을 쥐었다 펴 보세요. 손가�
 const validPoint = point => Number.isFinite(point?.x) && Number.isFinite(point.y) &&
     point.x >= 0 && point.x <= 1 && point.y >= 0 && point.y <= 1;
 
-async function loadPipeline(signal) {
+async function loadPipeline(signal, config) {
     const [{createHandDetector}, {createPinchTracker}] = await Promise.all([import("./detector.mjs"), import("./pinch.mjs")]);
     signal.throwIfAborted();
     const tracker = createPinchTracker();
-    return {tracker, detector: await createHandDetector({signal})};
+    return {tracker, detector: await createHandDetector({signal, frameWidth: config.frameWidth})};
 }
 
 function stopStream(stream) {
@@ -27,6 +28,7 @@ function closeDetector(detector) {
 
 export function mountHandControls({toggle, status, cursor, video, getStage, menu}, load = loadPipeline) {
     const host = toggle.ownerDocument.defaultView;
+    const config = handConfigFrom(host.location?.search);
     let active = null;
     // ?handdebug=1 loads the latency telemetry; otherwise nothing is imported or recorded.
     const debugStats = new URLSearchParams(host.location?.search ?? "").get("handdebug") === "1" ?
@@ -235,7 +237,7 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
             if (active !== run) return;
             describe("손동작 인식 준비 중…");
             loadingModel = true;
-            const pipeline = await load(signal);
+            const pipeline = await load(signal, config);
             if (active !== run) {
                 closeDetector(pipeline.detector);
                 return;
@@ -246,7 +248,7 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
                 return;
             }
             run.stats?.reset();
-            if (run.stats) run.stats.info.delegate = pipeline.detector.timing?.delegate ?? null;
+            if (run.stats) Object.assign(run.stats.info, {delegate: pipeline.detector.timing?.delegate ?? null, config});
             host.clearTimeout(run.setupTimeout);
             Object.assign(run, pipeline, {lastFrameAt: host.performance.now()});
             run.watchdog = host.setInterval(() => {

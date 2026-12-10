@@ -1,5 +1,13 @@
 // Load and run the model only for an explicitly enabled hand camera.
-export async function createHandDetector({signal} = {}) {
+
+// Scale the copy sent to the worker down to frameWidth; never upscale.
+export function resizeFor(source, frameWidth) {
+    const width = source.videoWidth || source.width, height = source.videoHeight || source.height;
+    if (!(frameWidth > 0) || !(width > frameWidth) || !(height > 0)) return {};
+    return {resizeWidth: Math.round(frameWidth), resizeHeight: Math.max(1, Math.round(frameWidth * height / width)),
+        resizeQuality: "low"};
+}
+export async function createHandDetector({signal, frameWidth = 0} = {}) {
     signal?.throwIfAborted();
     const worker = new Worker(new URL("./worker.js", import.meta.url));
     let pending, closed = false, processing = false;
@@ -53,7 +61,7 @@ export async function createHandDetector({signal} = {}) {
             processing = true;
             let frame;
             try {
-                frame = await createImageBitmap(video);
+                frame = await createImageBitmap(video, resizeFor(video, frameWidth));
                 if (closed) throw aborted();
                 timing.send = performance.now();
                 timing.infer = NaN;
