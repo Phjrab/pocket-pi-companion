@@ -332,6 +332,10 @@ function showToolMenu() {
 
 function useMenuButton(button, fromJoystick = false) {
     if (button?.hasAttribute("data-quick-chat")) showPanel("chat");
+    if (button?.hasAttribute("data-hand-game")) {
+        showPanel("none");
+        hand?.startGame();
+    }
     if (button?.dataset.tool) void openTool(button.dataset.tool, fromJoystick);
     if (button?.dataset.stageAction) void runStageAction(button.dataset.stageAction);
 }

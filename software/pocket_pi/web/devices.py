@@ -16,7 +16,7 @@ from .hardware.live import LiveDevices
 from .hardware.music import PRESETS, TREE_STAR_BEAT, parse_melody, tree_star_notes
 from .hardware.observations import hardware_observations
 from .hardware.oled_art import prepare_geometry, preset_drawing, render_oled_drawing
-from .hardware.outputs import Outputs
+from .hardware.outputs import Outputs, rps_score_frame
 from .hardware.profile import DEFAULTS, load_profile
 from .hardware import selftest
 
@@ -24,6 +24,14 @@ from .hardware import selftest
 LOG = logging.getLogger(__name__)
 LEASE_SECONDS = 3
 TREE_MELODY = PRESETS["carol"][1] * 3
+HAND_TONES = {
+    "thumbs_up": (((660,), .06), ((880,), .08)),
+    "high_five": (((784,), .05), ((1047,), .08)),
+    "countdown_3": (((523,), .08),),
+    "countdown_2": (((587,), .08),),
+    "countdown_1": (((659,), .08),),
+}
+HAND_ACTIVITIES = {"idle", "sleep", "sleeping", "touch"}
 SENSOR_INTENTS = {
     "touch": "greeting", "longpress": "agreement", "climate": "comfort",
     "tilt": "surprise", "light": "sleepy",
@@ -408,8 +416,37 @@ class DeviceService:
                 target = self._owner(now)
             self._react(target, actions, now)
 
+    def _hand_effect(self, owner, data):
+        kind = data.get("kind")
+        if kind not in (*HAND_TONES, "rps_score"):
+            raise ValueError("Unknown hand effect")
+        if self.desk.snapshot(owner[0])["activity"] not in HAND_ACTIVITIES:
+            raise BlockingIOError("캐릭터가 대화 중이에요.")
+        now = self.clock()
+        if kind == "rps_score":
+            score = data.get("score")
+            if (data.keys() != {"kind", "score"} or not isinstance(score, dict)
+                    or score.keys() != {"user", "character", "draws"}
+                    or any(type(value) is not int or not 0 <= value <= 9999 for value in score.values())):
+                raise ValueError("Invalid score")
+            oled = self.hardware["oled"]["state"] == "ready"
+            if oled:
+                self.outputs.hand_score = (owner, now + 5, rps_score_frame(score))
+            return dict(oled=oled)
+        if data.keys() != {"kind"}:
+            raise ValueError("Invalid hand effect")
+        flash = kind in ("thumbs_up", "high_five")
+        # The server protects its 300 ms pulse independently of browser settings.
+        key = (owner, "hand-feedback" if flash else "hand-countdown")
+        if now < self.cooldowns.get(key, 0):
+            return dict(buzzer=False, led=False)
+        self.cooldowns[key] = now + .30
+        return self.outputs.hand_effect(owner, now, HAND_TONES[kind], flash, self.hardware)
+
     def command(self, owner, path, data):
         with self.lock:
+            if path == "hand-effect":
+                return self._hand_effect(owner, data)
             if path == "favorite":
                 now = self.clock()
                 if (self._owner(now) != owner or not self.lease_client
@@ -587,13 +624,13 @@ def register(app, desk):
             return jsonify(error="모의 입력의 형식을 확인해 주세요."), 400
         return jsonify(accepted=True)
 
-    @app.post('/api/devices/<any(keypad,drawing,music,stop,led,favorite,"light-calibration"):path>')
+    @app.post('/api/devices/<any(keypad,drawing,music,stop,led,favorite,"light-calibration","hand-effect"):path>')
     def command(path):
         data = request.get_json()
         if not isinstance(data, dict):
             return jsonify(error="도구 입력을 확인해 주세요."), 400
         key = owner()
-        if path == "favorite" or "generation" in data:
+        if path in ("favorite", "hand-effect") or "generation" in data:
             generation = data.pop("generation", None)
             if type(generation) is not int or generation != key[1]:
                 return jsonify(error="캐릭터가 변경됐어요."), 409
