@@ -61,7 +61,7 @@ class DialogueWiringTests(unittest.TestCase):
     def assert_model_request(self, http, text, history, character):
         payload = json.loads(http.return_value.request.call_args.args[2])
         self.assertEqual(payload['messages'], [
-            {'role': 'system', 'content': self.app.personas[character]['system_prompt']},
+            {'role': 'system', 'content': dialogue.persona_prompt(self.app.personas, character)},
             *({'role': role, 'content': content} for role, content in history),
             {'role': 'user', 'content': text},
         ])
@@ -114,7 +114,7 @@ class DialogueWiringTests(unittest.TestCase):
             self.finish()
             cloud.assert_called_once_with(
                 api_key='fixture-key-used-only-by-the-mock', model='gpt-6.1-terra', timeout=20,
-                max_tokens=512, system_prompt=self.app.personas['usagi']['system_prompt'],
+                max_tokens=512, system_prompt=dialogue.persona_prompt(self.app.personas, 'usagi'),
                 history=self.initial_history,
             )
             cloud.return_value.reply.assert_called_once_with(ORDINARY, self.app.token)
@@ -304,7 +304,7 @@ class DialogueWiringTests(unittest.TestCase):
         self.app.settings.update(character='hachiware')
         self.app.apply_settings()
         with patch('pocket_pi.dialogue.LocalLLM') as model:
-            model.return_value.reply.return_value = '꽃길을 같이 걷자! 밝고 낙천적인 친구의 한국어 반말로 한두 문장만 답해.'
+            model.return_value.reply.return_value = '꽃길을 같이 걷자! 두 문장 이내로 답해.'
             self.assertTrue(self.app.submit_text('우리 꽃길을 걷자.'))
             self.finish()
             self.assertEqual(self.app.chat_reply, '꽃길을 같이 걷자!')

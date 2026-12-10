@@ -4,6 +4,10 @@ from dataclasses import dataclass
 import re
 
 
+DEFAULT_RECENT_REPLIES = 5
+MAX_RECENT_REPLIES = 20
+
+
 # Only a complete, first-person conversational declaration is evidence. Quoting
 # the value supports spaces and punctuation without interpreting their contents.
 _SCOPE = r'(?:(?:이|이번|우리)\s*대화(?:의|에서)?\s*|내\s+|제\s+|나의\s+|우리\s+)*'
@@ -129,6 +133,8 @@ class ConversationMemory:
         self.max_turns, self.max_bytes = max_turns, max_bytes
         self._turns = deque()
         self._bytes = 0
+        self._recent = deque()
+        self._recent_bytes = 0
 
     def remember(self, user, assistant):
         if not all(isinstance(text, str) and text.strip() for text in (user, assistant)):
@@ -139,11 +145,22 @@ class ConversationMemory:
         self._turns.append((user, assistant, size)); self._bytes += size
         while len(self._turns) > self.max_turns or self._bytes > self.max_bytes:
             self._bytes -= self._turns.popleft()[2]
+        reply_bytes = len(assistant.encode('utf-8'))
+        self._recent.append((assistant, reply_bytes))
+        self._recent_bytes += reply_bytes
+        while len(self._recent) > MAX_RECENT_REPLIES or self._recent_bytes > self.max_bytes:
+            self._recent_bytes -= self._recent.popleft()[1]
         return True
 
     def snapshot(self):
         return tuple((role, text) for user, assistant, _ in self._turns
                      for role, text in (('user', user), ('assistant', assistant)))
 
+    def recent_replies(self):
+        """Bounded comparison history, separate from the four model/context turns."""
+        return tuple(text for text, _ in self._recent)
+
     def clear(self):
         self._turns.clear(); self._bytes = 0
+        self._recent.clear()
+        self._recent_bytes = 0

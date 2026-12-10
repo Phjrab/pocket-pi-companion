@@ -114,6 +114,9 @@ class IntegrationTest(unittest.TestCase):
         self.assertEqual(result.json['reply'], LOCAL_REPLY)
         self.assertEqual(set(result.json['timings']), {'recording', 'asr', 'dialogue', 'tts', 'playback', 'total'})
         self.assertTrue(all(value >= 0 for value in result.json['timings'].values()))
+        # The fixture repeats its answer, so the second text and the voice turn each regenerate once.
+        local_calls = [('127.0.0.1', 18080, '/v1/chat/completions', False)] * 5
+        self.assertEqual(fx.local_calls, local_calls)
         self.assertEqual(turn(client, 'voice', 'voice', generation).json, result.json)
         self.assertEqual(fx.voice.steps, ['capture', 'transcribe', 'synthesize', 'play'])
         self.assertTrue(all(not path.exists() for path in fx.voice.paths))
@@ -121,7 +124,7 @@ class IntegrationTest(unittest.TestCase):
         fact = turn(client, 'text', 'sensor', generation, text='지금 방의 조도 센서 값이 얼마야?')
         self.assertEqual(fact.status_code, 200, fact.json)
         self.assertNotEqual(fact.json['reply'], LOCAL_REPLY)
-        self.assertEqual(fx.local_calls, [('127.0.0.1', 18080, '/v1/chat/completions', False)] * 3)
+        self.assertEqual(fx.local_calls, local_calls)
         self.assertEqual(fx.external.calls, [])
 
     def test_local_model_failure_with_old_openai_selection_has_no_fallback(self):

@@ -8,6 +8,7 @@ import threading
 import time
 
 from evaluate_persona_dialogue import LOCAL_CONFIG, PERSONAS
+from pocket_pi.dialogue import persona_prompt
 from pocket_pi.memory import ConversationMemory
 from pocket_pi.persona_speech import USAGI_CALLS, USAGI_REPLY_GRAMMAR, choose_expression, speech_text
 from pocket_pi.voice import CancelToken, LocalLLM, VoiceError
@@ -37,7 +38,7 @@ def check_offline():
 
 def run(endpoint):
     config = json.loads(LOCAL_CONFIG.read_text(encoding='utf-8'))['text_chat']
-    system_prompt = json.loads(PERSONAS.read_text(encoding='utf-8'))['usagi']['system_prompt']
+    system_prompt = persona_prompt(json.loads(PERSONAS.read_text(encoding='utf-8')), 'usagi')
     options = dict(endpoint=endpoint, model=config['model'], timeout=config['timeout'],
                    max_tokens=config['max_tokens'], system_prompt=system_prompt, character='usagi')
     LocalLLM(**options)  # Validate the endpoint before running any requests.

@@ -148,9 +148,10 @@ class App:
         self.last_input=time.monotonic();self.menu=False
         self.state.event('think',self.last_input,'OpenAI가 답변 중이에요…' if self.chat_provider=='openai' else '로컬 모델이 생각하고 있어요…')
         character=self.state.character
-        args=(gen,self.token,character,self.chat_prompt,
-              self.memories[character].snapshot(),
-              self.personas.get(character,{}).get('system_prompt','한국어로 짧고 친근하게 답하세요.'),cfg)
+        memory = self.memories[character]
+        cfg['recent_replies'] = memory.recent_replies()
+        args=(gen,self.token,character,self.chat_prompt,memory.snapshot(),
+              dialogue.persona_prompt(self.personas, character),cfg)
         self.thread=threading.Thread(target=self.text_chat_turn,args=args,daemon=True)
         self.thread.start()
         return True
@@ -183,6 +184,8 @@ class App:
             self.state.event('error', time.monotonic(), self.chat_error)
             return
         character = self.state.character
+        if provider_cfg is not None:
+            provider_cfg['recent_replies'] = self.memories[character].recent_replies()
         self.thread = threading.Thread(target=self.voice_turn,
             args=(gen, self.token, character, self.memories[character].snapshot(), provider_cfg), daemon=True)
         self.thread.start()
@@ -215,7 +218,7 @@ class App:
                     # Recording and transcription may outlast a sensor sample.
                     provider_cfg = dict(provider_cfg, observations=self.observed_readings())
                 reply = dialogue.reply(text, token, character, history,
-                                       self.personas[character]['system_prompt'], provider_cfg)
+                                       dialogue.persona_prompt(self.personas, character), provider_cfg)
                 token.check()
                 spoken = dialogue.spoken_reply(text, reply, character, provider_cfg)
                 tts=CommandTTS(cfg['tts_command'],cfg['tts_voice']);tts.synthesize(spoken,out,token)

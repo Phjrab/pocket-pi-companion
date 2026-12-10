@@ -78,7 +78,7 @@ def evaluate(endpoint, model_label, block_modes=(False, True), scenarios=('none'
     for block in block_modes:
         for scenario in scenarios:
             for character in characters:
-                prompt = personas[character]['system_prompt']
+                prompt = dialogue.persona_prompt(personas, character)
                 for question_id, question in QUESTION_SET:
                     row = dict(sensor_block=block, scenario=scenario, character=character,
                                question_id=question_id, question=question)
