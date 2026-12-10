@@ -4,12 +4,12 @@ import { once } from "node:events";
 import { createRequire } from "node:module";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
-import { readStudyStream } from "../pocket_pi/web/static/study/stream.mjs";
+import { readStudyStream } from "../../pocket_pi/web/static/study/stream.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
 const server = spawn(process.env.PYTHON || "python", ["-u", "-c", PYTHON_SERVER()], {
-    cwd: fileURLToPath(new URL("../", import.meta.url)),
+    cwd: fileURLToPath(new URL("../../", import.meta.url)),
     stdio: ["ignore", "pipe", "inherit"],
 });
 const stdout = createInterface({ input: server.stdout });
