@@ -51,20 +51,22 @@ class ReferenceDisplayTests(unittest.TestCase):
         snapshot, width, height = self.reference.poll.call_args.args
         self.assertEqual(snapshot, {'character': 'chiikawa', 'presentation': 'companion', 'mood': 'idle',
                                     'sleeping': False, 'action': None, 'action_id': None, 'animation': True,
-                                    'active': True, 'cleaning': False})
+                                    'active': True, 'cleaning': False, 'theme': 'attic'})
         self.assertEqual((width, height), self.size)
 
     def test_original_mood_preserves_dialogue_priority_and_reply_has_a_lifetime(self):
         from pocket_pi.state import Mood
         state = self.app.state
         state.react('surprised', 10)
-        self.assertEqual(self.display.reference_mood(), 'surprise')
+        self.assertEqual(self.display.reference_mood(), 'surprised')  # Authored emotion clip.
         state.mood = Mood.THINK
         self.assertEqual(self.display.reference_mood(), 'think')
         state.mood = Mood.IDLE
         self.app.chat_status = 'ready'
         state.message = self.app.chat_reply = '답변'
         state.react('happy', 14)
+        self.assertEqual(self.display.reference_mood(), 'happy')  # A chosen reply emotion plays as authored.
+        state.react('reply', 14)  # Replies without a chosen emotion fall back to the reply pose.
         self.assertEqual(self.display.reference_mood(), 'reply')
         state.message = '사용자 반응'
         self.assertEqual(self.display.reference_mood(), 'touch')
