@@ -1,0 +1,368 @@
+{
+  "label": "final-1",
+  "browser": "158.0.8127.108",
+  "input": "synthetic open-palm.jpg in 640x480 canvas stream",
+  "requestedFps": 30,
+  "seconds": 30,
+  "query": "",
+  "final": {
+    "samples": 120,
+    "total": {
+      "p50": 36.3,
+      "p95": 84
+    },
+    "wait": {
+      "p50": 2.5,
+      "p95": 34.3
+    },
+    "worker": {
+      "p50": 33.8,
+      "p95": 49.9
+    },
+    "infer": {
+      "p50": 20.8,
+      "p95": 28.8
+    },
+    "apply": {
+      "p50": 0.1,
+      "p95": 0.2
+    },
+    "gap": {
+      "p50": 47.5,
+      "p95": 52.8
+    },
+    "handRate": 1,
+    "hz": 21.7,
+    "drawHz": 45.8,
+    "videoFrames": 648,
+    "skippedFrames": 0,
+    "delegate": "CPU",
+    "frameWidth": null,
+    "frameHeight": null,
+    "delegateFallback": null,
+    "config": {
+      "frameWidth": 320,
+      "delegate": "CPU",
+      "minHandDetectionConfidence": 0.5,
+      "minHandPresenceConfidence": 0.5,
+      "minTrackingConfidence": 0.5,
+      "cursorMinCutoff": 1,
+      "cursorBeta": 10,
+      "cursorMaxAheadMs": 50,
+      "fistHoldMs": 100,
+      "fistGapMs": 650,
+      "petHoldMs": 650,
+      "petStrokeMs": 200
+    },
+    "at": 34306
+  },
+  "series": [
+    {
+      "samples": 108,
+      "total": {
+        "p50": 36.3,
+        "p95": 83.7
+      },
+      "wait": {
+        "p50": 2.2,
+        "p95": 33.9
+      },
+      "worker": {
+        "p50": 34.1,
+        "p95": 50
+      },
+      "infer": {
+        "p50": 21,
+        "p95": 29.2
+      },
+      "apply": {
+        "p50": 0.1,
+        "p95": 0.2
+      },
+      "gap": {
+        "p50": 49.4,
+        "p95": 50.9
+      },
+      "handRate": 1,
+      "hz": 21.5,
+      "drawHz": 49,
+      "videoFrames": 107,
+      "skippedFrames": 0,
+      "delegate": "CPU",
+      "frameWidth": null,
+      "frameHeight": null,
+      "delegateFallback": null,
+      "config": {
+        "frameWidth": 320,
+        "delegate": "CPU",
+        "minHandDetectionConfidence": 0.5,
+        "minHandPresenceConfidence": 0.5,
+        "minTrackingConfidence": 0.5,
+        "cursorMinCutoff": 1,
+        "cursorBeta": 10,
+        "cursorMaxAheadMs": 50,
+        "fistHoldMs": 100,
+        "fistGapMs": 650,
+        "petHoldMs": 650,
+        "petStrokeMs": 200
+      },
+      "at": 9139
+    },
+    {
+      "samples": 120,
+      "total": {
+        "p50": 35.8,
+        "p95": 49.8
+      },
+      "wait": {
+        "p50": 2.2,
+        "p95": 6.7
+      },
+      "worker": {
+        "p50": 33.5,
+        "p95": 42.7
+      },
+      "infer": {
+        "p50": 20.7,
+        "p95": 21.2
+      },
+      "apply": {
+        "p50": 0.1,
+        "p95": 0.2
+      },
+      "gap": {
+        "p50": 49.5,
+        "p95": 51.1
+      },
+      "handRate": 1,
+      "hz": 20.8,
+      "drawHz": 47,
+      "videoFrames": 212,
+      "skippedFrames": 0,
+      "delegate": "CPU",
+      "frameWidth": null,
+      "frameHeight": null,
+      "delegateFallback": null,
+      "config": {
+        "frameWidth": 320,
+        "delegate": "CPU",
+        "minHandDetectionConfidence": 0.5,
+        "minHandPresenceConfidence": 0.5,
+        "minTrackingConfidence": 0.5,
+        "cursorMinCutoff": 1,
+        "cursorBeta": 10,
+        "cursorMaxAheadMs": 50,
+        "fistHoldMs": 100,
+        "fistGapMs": 650,
+        "petHoldMs": 650,
+        "petStrokeMs": 200
+      },
+      "at": 14172
+    },
+    {
+      "samples": 120,
+      "total": {
+        "p50": 36,
+        "p95": 50.1
+      },
+      "wait": {
+        "p50": 2.4,
+        "p95": 7.1
+      },
+      "worker": {
+        "p50": 33.5,
+        "p95": 42.9
+      },
+      "infer": {
+        "p50": 20.7,
+        "p95": 21.3
+      },
+      "apply": {
+        "p50": 0.1,
+        "p95": 0.2
+      },
+      "gap": {
+        "p50": 49.3,
+        "p95": 50.8
+      },
+      "handRate": 1,
+      "hz": 21.5,
+      "drawHz": 46.3,
+      "videoFrames": 321,
+      "skippedFrames": 0,
+      "delegate": "CPU",
+      "frameWidth": null,
+      "frameHeight": null,
+      "delegateFallback": null,
+      "config": {
+        "frameWidth": 320,
+        "delegate": "CPU",
+        "minHandDetectionConfidence": 0.5,
+        "minHandPresenceConfidence": 0.5,
+        "minTrackingConfidence": 0.5,
+        "cursorMinCutoff": 1,
+        "cursorBeta": 10,
+        "cursorMaxAheadMs": 50,
+        "fistHoldMs": 100,
+        "fistGapMs": 650,
+        "petHoldMs": 650,
+        "petStrokeMs": 200
+      },
+      "at": 19205
+    },
+    {
+      "samples": 120,
+      "total": {
+        "p50": 36.1,
+        "p95": 50.1
+      },
+      "wait": {
+        "p50": 2.4,
+        "p95": 7.1
+      },
+      "worker": {
+        "p50": 33.6,
+        "p95": 43
+      },
+      "infer": {
+        "p50": 20.7,
+        "p95": 21.3
+      },
+      "apply": {
+        "p50": 0.1,
+        "p95": 0.2
+      },
+      "gap": {
+        "p50": 49,
+        "p95": 51.2
+      },
+      "handRate": 1,
+      "hz": 21.5,
+      "drawHz": 45.9,
+      "videoFrames": 430,
+      "skippedFrames": 0,
+      "delegate": "CPU",
+      "frameWidth": null,
+      "frameHeight": null,
+      "delegateFallback": null,
+      "config": {
+        "frameWidth": 320,
+        "delegate": "CPU",
+        "minHandDetectionConfidence": 0.5,
+        "minHandPresenceConfidence": 0.5,
+        "minTrackingConfidence": 0.5,
+        "cursorMinCutoff": 1,
+        "cursorBeta": 10,
+        "cursorMaxAheadMs": 50,
+        "fistHoldMs": 100,
+        "fistGapMs": 650,
+        "petHoldMs": 650,
+        "petStrokeMs": 200
+      },
+      "at": 24239
+    },
+    {
+      "samples": 120,
+      "total": {
+        "p50": 36.5,
+        "p95": 84
+      },
+      "wait": {
+        "p50": 2.6,
+        "p95": 34.3
+      },
+      "worker": {
+        "p50": 33.9,
+        "p95": 50.3
+      },
+      "infer": {
+        "p50": 21,
+        "p95": 28.9
+      },
+      "apply": {
+        "p50": 0.1,
+        "p95": 0.2
+      },
+      "gap": {
+        "p50": 48.6,
+        "p95": 52.1
+      },
+      "handRate": 1,
+      "hz": 21.3,
+      "drawHz": 46,
+      "videoFrames": 539,
+      "skippedFrames": 0,
+      "delegate": "CPU",
+      "frameWidth": null,
+      "frameHeight": null,
+      "delegateFallback": null,
+      "config": {
+        "frameWidth": 320,
+        "delegate": "CPU",
+        "minHandDetectionConfidence": 0.5,
+        "minHandPresenceConfidence": 0.5,
+        "minTrackingConfidence": 0.5,
+        "cursorMinCutoff": 1,
+        "cursorBeta": 10,
+        "cursorMaxAheadMs": 50,
+        "fistHoldMs": 100,
+        "fistGapMs": 650,
+        "petHoldMs": 650,
+        "petStrokeMs": 200
+      },
+      "at": 29270
+    },
+    {
+      "samples": 120,
+      "total": {
+        "p50": 36.3,
+        "p95": 84
+      },
+      "wait": {
+        "p50": 2.5,
+        "p95": 34.3
+      },
+      "worker": {
+        "p50": 33.8,
+        "p95": 49.9
+      },
+      "infer": {
+        "p50": 20.8,
+        "p95": 28.8
+      },
+      "apply": {
+        "p50": 0.1,
+        "p95": 0.2
+      },
+      "gap": {
+        "p50": 47.5,
+        "p95": 52.8
+      },
+      "handRate": 1,
+      "hz": 21.7,
+      "drawHz": 45.8,
+      "videoFrames": 648,
+      "skippedFrames": 0,
+      "delegate": "CPU",
+      "frameWidth": null,
+      "frameHeight": null,
+      "delegateFallback": null,
+      "config": {
+        "frameWidth": 320,
+        "delegate": "CPU",
+        "minHandDetectionConfidence": 0.5,
+        "minHandPresenceConfidence": 0.5,
+        "minTrackingConfidence": 0.5,
+        "cursorMinCutoff": 1,
+        "cursorBeta": 10,
+        "cursorMaxAheadMs": 50,
+        "fistHoldMs": 100,
+        "fistGapMs": 650,
+        "petHoldMs": 650,
+        "petStrokeMs": 200
+      },
+      "at": 34306
+    }
+  ],
+  "pageErrors": []
+}

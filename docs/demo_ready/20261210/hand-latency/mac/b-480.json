@@ -1,0 +1,277 @@
+{
+  "label": "b-w480",
+  "browser": "158.0.8127.108",
+  "input": "synthetic open-palm.jpg in 640x480 canvas stream",
+  "requestedFps": 30,
+  "seconds": 30,
+  "query": "handcfg=frameWidth:480",
+  "final": {
+    "samples": 120,
+    "total": {
+      "p50": 35.3,
+      "p95": 82.8
+    },
+    "wait": {
+      "p50": 1.7,
+      "p95": 33.2
+    },
+    "worker": {
+      "p50": 33.6,
+      "p95": 49.9
+    },
+    "infer": {
+      "p50": 21,
+      "p95": 28.8
+    },
+    "apply": {
+      "p50": 0.1,
+      "p95": 0.2
+    },
+    "gap": {
+      "p50": 49.2,
+      "p95": 50.5
+    },
+    "handRate": 1,
+    "hz": 21.9,
+    "videoFrames": 669,
+    "skippedFrames": 4,
+    "delegate": "CPU",
+    "frameWidth": null,
+    "frameHeight": null,
+    "config": {
+      "frameWidth": 480
+    },
+    "at": 34147
+  },
+  "series": [
+    {
+      "samples": 108,
+      "total": {
+        "p50": 34.3,
+        "p95": 81.9
+      },
+      "wait": {
+        "p50": 0.7,
+        "p95": 32.2
+      },
+      "worker": {
+        "p50": 33.5,
+        "p95": 49.9
+      },
+      "infer": {
+        "p50": 21.1,
+        "p95": 28.8
+      },
+      "apply": {
+        "p50": 0.1,
+        "p95": 0.2
+      },
+      "gap": {
+        "p50": 48.1,
+        "p95": 50.6
+      },
+      "handRate": 1,
+      "hz": 21.6,
+      "videoFrames": 109,
+      "skippedFrames": 0,
+      "delegate": "CPU",
+      "frameWidth": null,
+      "frameHeight": null,
+      "config": {
+        "frameWidth": 480
+      },
+      "at": 9039
+    },
+    {
+      "samples": 120,
+      "total": {
+        "p50": 34.7,
+        "p95": 82.1
+      },
+      "wait": {
+        "p50": 1.9,
+        "p95": 32.4
+      },
+      "worker": {
+        "p50": 33.5,
+        "p95": 49.9
+      },
+      "infer": {
+        "p50": 21.1,
+        "p95": 29
+      },
+      "apply": {
+        "p50": 0.1,
+        "p95": 0.2
+      },
+      "gap": {
+        "p50": 49.3,
+        "p95": 50.7
+      },
+      "handRate": 1,
+      "hz": 22.1,
+      "videoFrames": 222,
+      "skippedFrames": 2,
+      "delegate": "CPU",
+      "frameWidth": null,
+      "frameHeight": null,
+      "config": {
+        "frameWidth": 480
+      },
+      "at": 14066
+    },
+    {
+      "samples": 120,
+      "total": {
+        "p50": 34.6,
+        "p95": 82.2
+      },
+      "wait": {
+        "p50": 1.1,
+        "p95": 32.5
+      },
+      "worker": {
+        "p50": 33.4,
+        "p95": 49.7
+      },
+      "infer": {
+        "p50": 21,
+        "p95": 28.7
+      },
+      "apply": {
+        "p50": 0.1,
+        "p95": 0.2
+      },
+      "gap": {
+        "p50": 47.4,
+        "p95": 50.9
+      },
+      "handRate": 1,
+      "hz": 22,
+      "videoFrames": 335,
+      "skippedFrames": 3,
+      "delegate": "CPU",
+      "frameWidth": null,
+      "frameHeight": null,
+      "config": {
+        "frameWidth": 480
+      },
+      "at": 19083
+    },
+    {
+      "samples": 120,
+      "total": {
+        "p50": 34.8,
+        "p95": 48.9
+      },
+      "wait": {
+        "p50": 1.2,
+        "p95": 6.8
+      },
+      "worker": {
+        "p50": 33.4,
+        "p95": 42.6
+      },
+      "infer": {
+        "p50": 20.9,
+        "p95": 21.6
+      },
+      "apply": {
+        "p50": 0.1,
+        "p95": 0.2
+      },
+      "gap": {
+        "p50": 49,
+        "p95": 50.8
+      },
+      "handRate": 1,
+      "hz": 22,
+      "videoFrames": 446,
+      "skippedFrames": 3,
+      "delegate": "CPU",
+      "frameWidth": null,
+      "frameHeight": null,
+      "config": {
+        "frameWidth": 480
+      },
+      "at": 24084
+    },
+    {
+      "samples": 120,
+      "total": {
+        "p50": 34.9,
+        "p95": 82.3
+      },
+      "wait": {
+        "p50": 1.4,
+        "p95": 32.6
+      },
+      "worker": {
+        "p50": 33.5,
+        "p95": 48.9
+      },
+      "infer": {
+        "p50": 20.9,
+        "p95": 28.6
+      },
+      "apply": {
+        "p50": 0.1,
+        "p95": 0.2
+      },
+      "gap": {
+        "p50": 49,
+        "p95": 51
+      },
+      "handRate": 1,
+      "hz": 21.7,
+      "videoFrames": 557,
+      "skippedFrames": 4,
+      "delegate": "CPU",
+      "frameWidth": null,
+      "frameHeight": null,
+      "config": {
+        "frameWidth": 480
+      },
+      "at": 29115
+    },
+    {
+      "samples": 120,
+      "total": {
+        "p50": 35.3,
+        "p95": 82.8
+      },
+      "wait": {
+        "p50": 1.7,
+        "p95": 33.2
+      },
+      "worker": {
+        "p50": 33.6,
+        "p95": 49.9
+      },
+      "infer": {
+        "p50": 21,
+        "p95": 28.8
+      },
+      "apply": {
+        "p50": 0.1,
+        "p95": 0.2
+      },
+      "gap": {
+        "p50": 49.2,
+        "p95": 50.5
+      },
+      "handRate": 1,
+      "hz": 21.9,
+      "videoFrames": 669,
+      "skippedFrames": 4,
+      "delegate": "CPU",
+      "frameWidth": null,
+      "frameHeight": null,
+      "config": {
+        "frameWidth": 480
+      },
+      "at": 34147
+    }
+  ],
+  "pageErrors": []
+}
