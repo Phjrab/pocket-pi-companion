@@ -18,6 +18,11 @@ export const handConfig = Object.freeze({
     // The cursor is redrawn every display frame and extrapolated at most this
     // far (and never more than one result interval) past the last result.
     cursorMaxAheadMs: 50,
+    // Gesture timing in milliseconds (independent of the camera frame rate).
+    fistHoldMs: 100,
+    fistGapMs: 650,
+    petHoldMs: 650,
+    petStrokeMs: 200,
 });
 
 export function handConfigFrom(search = "") {

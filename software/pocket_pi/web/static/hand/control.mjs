@@ -15,7 +15,7 @@ const validPoint = point => Number.isFinite(point?.x) && Number.isFinite(point.y
 async function loadPipeline(signal, config) {
     const [{createHandDetector}, {createPinchTracker}] = await Promise.all([import("./detector.mjs"), import("./pinch.mjs")]);
     signal.throwIfAborted();
-    const tracker = createPinchTracker();
+    const tracker = createPinchTracker({fistHoldMs: config.fistHoldMs, fistGapMs: config.fistGapMs});
     const {delegate, minHandDetectionConfidence, minHandPresenceConfidence, minTrackingConfidence} = config;
     return {tracker, detector: await createHandDetector({signal, frameWidth: config.frameWidth,
         options: {delegate, minHandDetectionConfidence, minHandPresenceConfidence, minTrackingConfidence}})};
@@ -230,7 +230,7 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
             describe("카메라는 localhost 또는 HTTPS에서 사용할 수 있어요.");
             return;
         }
-        const run = {stage, contact: createContactTracker(),
+        const run = {stage, contact: createContactTracker({holdMs: config.petHoldMs, strokeMs: config.petStrokeMs}),
             smoother: createPointSmoother({minCutoff: config.cursorMinCutoff, beta: config.cursorBeta}),
             predictor: createCursorPredictor({maxAheadMs: config.cursorMaxAheadMs}), lifecycle: new AbortController(), grabbed: false, lastDetection: -Infinity, mediaVersion: 0};
         active = run;
