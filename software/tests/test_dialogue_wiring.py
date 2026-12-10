@@ -304,7 +304,7 @@ class DialogueWiringTests(unittest.TestCase):
         self.app.settings.update(character='hachiware')
         self.app.apply_settings()
         with patch('pocket_pi.dialogue.LocalLLM') as model:
-            model.return_value.reply.return_value = '꽃길을 같이 걷자! 날짜와 일정은 친구가 말해 준 것만 언급해요.'
+            model.return_value.reply.return_value = '꽃길을 같이 걷자! 밝고 낙천적인 친구의 한국어 반말로 한두 문장만 답해.'
             self.assertTrue(self.app.submit_text('우리 꽃길을 걷자.'))
             self.finish()
             self.assertEqual(self.app.chat_reply, '꽃길을 같이 걷자!')

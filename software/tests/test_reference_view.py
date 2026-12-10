@@ -9,6 +9,7 @@ from unittest.mock import Mock, patch
 
 from pocket_pi.reference_view import ReferenceView, STAGE_PATH
 from pocket_pi.three_d import handler_for
+from pocket_pi.themes import theme_routes
 
 
 class ReferenceViewTests(unittest.TestCase):
@@ -26,7 +27,8 @@ class ReferenceViewTests(unittest.TestCase):
                 loader.assert_called_once_with('/private/stage-original', character=character)
                 bridge = STAGE_PATH + 'pocket-pi-bridge.js'
                 runtime = STAGE_PATH + 'pocket-pi-reference-runtime.js'
-                self.assertEqual(set(routes), {view.entry_route, STAGE_PATH + 'stage.js', view.export_page, bridge, runtime})
+                self.assertEqual(set(routes), {view.entry_route, STAGE_PATH + 'stage.js', view.export_page, bridge, runtime,
+                                               *theme_routes(STAGE_PATH)})
                 self.assertIn(f'data-pocket-pi-character="{character}"'.encode(), routes[view.entry_route][1])
                 self.assertEqual(routes[view.export_page][1], b'creator export')
                 self.assertIn(b'createReferenceBridge', routes[bridge][1])

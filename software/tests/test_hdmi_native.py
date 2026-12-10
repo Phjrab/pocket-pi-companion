@@ -9,6 +9,7 @@ from pocket_pi.hdmi_ui import TouchUI, layout, NAMES, dialogue_status
 from pocket_pi.state import Mood
 from pocket_pi.render import Renderer
 from pocket_pi.settings import Settings
+from pocket_pi.themes import THEME_LABELS
 
 
 class NativeTouchTests(unittest.TestCase):
@@ -182,6 +183,7 @@ class NativeTouchTests(unittest.TestCase):
                          'output_size': (display.viewport.width, display.viewport.height)})
 
     def test_scene_only_omits_bitmap_menu_and_caption(self):
+        self.app.set_theme('classic')  # Plain background; the attic default paints a scene here.
         self.app.menu=True
         image=self.app.frame(0,scene_only=True)
         self.assertEqual(image.getpixel((300,10)),(21,34,53))
@@ -247,7 +249,7 @@ class NativeTouchTests(unittest.TestCase):
     def test_only_three_product_characters_are_selectable_and_restore(self):
         self.ui.show('characters')
         self.ui.refresh(1280, 800)
-        self.assertEqual(tuple(self.ui.buttons), ('chiikawa', 'hachiware', 'usagi', 'dismiss'))
+        self.assertEqual(tuple(self.ui.buttons), ('chiikawa', 'hachiware', 'usagi', *THEME_LABELS, 'dismiss'))
         for character in ('chiikawa', 'hachiware', 'usagi'):
             command = next(c.kwargs['command'] for c in self.Button.call_args_list
                            if c.kwargs['text'] == NAMES[character])

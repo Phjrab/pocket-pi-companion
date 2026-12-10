@@ -37,7 +37,7 @@ class LauncherTests(unittest.TestCase):
         self.args.sensor_replay.write_text('')
         self.args.replay_speed = 2.0
         args = self.lifecycle()
-        self.assertEqual(args[args.index('--sensor-replay')+1], str(self.args.sensor_replay))
+        self.assertEqual(Path(args[args.index('--sensor-replay')+1]).resolve(), self.args.sensor_replay.resolve())
         self.assertEqual(args[args.index('--replay-speed')+1], '2.0')
 
     def test_release_specific_cache(self):

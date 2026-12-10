@@ -40,7 +40,8 @@ class AsciiOverlayTests(unittest.TestCase):
         self.index(VOLUME_INDEX, 'volume.png', states, '#0c0f16')
         self.addCleanup(lambda: (self.cache / 'volume.png').unlink(missing_ok=True))
         settings = Settings(self.root / 'settings.json')
-        settings.update(character='chiikawa', visual_mode='ascii')
+        # The default attic scene would show behind the overlay; this test checks the cache colors.
+        settings.update(character='chiikawa', visual_mode='ascii', theme='classic')
         app = App(settings, {}, {}, Renderer(ascii_cache=self.cache))
         self.addCleanup(app.close)
         scene = {'scene_only': True, 'output_size': (640, 480)}
