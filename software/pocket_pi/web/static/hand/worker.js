@@ -12,10 +12,11 @@ self.onmessage = async ({data}) => {
                 runningMode: "VIDEO",
                 numHands: 1,
             });
-            self.postMessage({type: "ready"});
+            self.postMessage({type: "ready", delegate: "CPU"});
         } else if (data.type === "frame") {
+            const started = performance.now();
             const {landmarks} = landmarker.detectForVideo(data.frame, data.timestamp);
-            self.postMessage({type: "result", landmarks: landmarks[0] ?? null});
+            self.postMessage({type: "result", landmarks: landmarks[0] ?? null, inferMs: performance.now() - started});
         }
     } catch (error) {
         self.postMessage({type: "error", message: String(error.message ?? error)});

@@ -29,6 +29,13 @@ function closeDetector(detector) {
 export function mountHandControls({toggle, status, cursor, video, getStage, menu}, load = loadPipeline) {
     const host = toggle.ownerDocument.defaultView;
     let active = null;
+    // ?handdebug=1 loads the latency telemetry; otherwise nothing is imported or recorded.
+    const debugStats = new URLSearchParams(host.location?.search ?? "").get("handdebug") === "1" ?
+        import("./stats.mjs").then(({createHandStats, mountHandStatsOverlay}) => {
+            const stats = createHandStats();
+            mountHandStatsOverlay(stats, toggle.ownerDocument);
+            return stats;
+        }) : null;
 
     function describe(message) {
         if (status.textContent !== message) status.textContent = message;
@@ -126,14 +133,19 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
         else describe(now < run.feedbackUntil ? run.feedback : readyMessage);
     }
 
-    async function detect(run, now) {
+    async function detect(run, now, captured) {
         const mediaVersion = run.mediaVersion;
         run.detecting = true;
         run.lastDetection = now;
         try {
             const landmarks = await run.detector.detect(video, now);
+            const result = run.stats && host.performance.now();
             if (active === run && getStage() === run.stage && run.mediaVersion === mediaVersion) {
                 updateGesture(run, landmarks ?? null);
+                if (run.stats) {
+                    const {send, infer} = run.detector.timing ?? {};
+                    run.stats.record({frame: captured, send, result, apply: host.performance.now(), infer, hand: Boolean(landmarks)});
+                }
             }
         } catch {
             if (active === run) stop("손동작을 인식하지 못했어요. 다시 켜 주세요.");
@@ -143,7 +155,7 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
     }
 
     function schedule(run) {
-        function frame(now, identity) {
+        function frame(now, identity, captured = now) {
             if (active !== run) return;
             if (getStage() !== run.stage) {
                 sync();
@@ -153,10 +165,13 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
             if (run.track.muted || video.readyState < 2 || !Number.isFinite(identity) || identity === run.lastFrame) return;
             run.lastFrame = identity;
             run.lastFrameAt = now;
-            if (!run.detecting && now - run.lastDetection >= interval) void detect(run, now);
+            run.stats?.frame();
+            if (!run.detecting && now - run.lastDetection >= interval) void detect(run, now, captured);
+            else run.stats?.drop();
         }
         if (typeof video.requestVideoFrameCallback === "function") {
-            const handle = video.requestVideoFrameCallback((now, metadata) => frame(now, metadata.presentedFrames ?? metadata.mediaTime));
+            const handle = video.requestVideoFrameCallback((now, metadata) => frame(now,
+                metadata.presentedFrames ?? metadata.mediaTime, metadata.captureTime ?? metadata.receiveTime ?? now));
             run.cancelFrame = () => video.cancelVideoFrameCallback(handle);
         } else {
             const handle = host.requestAnimationFrame(now => {
@@ -216,6 +231,13 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
                 closeDetector(pipeline.detector);
                 return;
             }
+            run.stats = debugStats && await debugStats;
+            if (active !== run) {
+                closeDetector(pipeline.detector);
+                return;
+            }
+            run.stats?.reset();
+            if (run.stats) run.stats.info.delegate = pipeline.detector.timing?.delegate ?? null;
             host.clearTimeout(run.setupTimeout);
             Object.assign(run, pipeline, {lastFrameAt: host.performance.now()});
             run.watchdog = host.setInterval(() => {
