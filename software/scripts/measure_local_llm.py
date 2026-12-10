@@ -20,14 +20,19 @@ import time
 SOFTWARE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SOFTWARE))
 from pocket_pi.state import CHARACTERS
+from pocket_pi.dialogue import persona_prompt
 
 
 def benchmark_prompts(path):
     """Use the shipped product roster and take prompt text from the requested file."""
     shipped = json.loads((SOFTWARE / 'pocket_pi/config/personas.json').read_text(encoding='utf-8'))
     personas = json.loads(path.read_text(encoding='utf-8'))
-    prompts = {character: personas[character]['system_prompt']
-               for character in shipped if character in CHARACTERS}
+    prompts = {}
+    for character in shipped:
+        if character in CHARACTERS:
+            if 'system_prompt' not in personas[character]:
+                raise KeyError(f'Missing system_prompt for {character}')
+            prompts[character] = persona_prompt(personas, character)
     if not prompts:
         raise ValueError('No shipped personas in the product registry')
     return prompts
@@ -58,9 +63,9 @@ def machine_sample(pid=None):
     return sample
 
 
-def stream_request(port, payload, *, deadline_seconds=90):
+def stream_request(port, payload, *, host='127.0.0.1', deadline_seconds=90):
     start = time.monotonic()
-    connection = http.client.HTTPConnection('127.0.0.1', port, timeout=min(45, deadline_seconds))
+    connection = http.client.HTTPConnection(host, port, timeout=min(45, deadline_seconds))
     record = {'first_text_seconds': None, 'usage': None, 'timings': None,
               'reply': '', 'finish_reason': None}
     total_bytes = 0

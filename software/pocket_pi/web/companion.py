@@ -53,10 +53,9 @@ def _configuration(config):
     text = profile.get("text_chat", {})
     try:
         if validate_text_chat_config(text):
-            local = {key: text[key] for key in ("endpoint", "timeout", "max_tokens")}
+            local = {key: text[key] for key in ("endpoint", "timeout", "max_tokens", "sensor_block",
+                                             "sampling", "recent_reply_count") if key in text}
             local["model"] = "local"
-            # Opt-in: list current sensor observations in the model prompt.
-            local["sensor_block"] = text.get("sensor_block", False)
         elif voice_enabled:
             local = dict(endpoint=voice.get("llm_endpoint", "http://127.0.0.1:8080/v1/chat/completions"),
                          model=voice.get("llm_model", "local"), timeout=90, max_tokens=160)
@@ -77,6 +76,7 @@ class _Turn:
     request_id: str
     character: str
     history: tuple
+    recent_replies: tuple
     fingerprint: bytes
     token: CancelToken = field(default_factory=CancelToken)
     finished: Event = field(default_factory=Event)
@@ -153,7 +153,8 @@ class _Companion:
                 return
             character = self.desk.snapshot(sid)["character_id"]
             memory = self.memories.setdefault(sid, {}).setdefault(character, ConversationMemory())
-            result = self.active = _Turn(sid, generation, request_id, character, memory.snapshot(), fingerprint)
+            result = self.active = _Turn(sid, generation, request_id, character, memory.snapshot(),
+                                         memory.recent_replies(), fingerprint)
             if kind == "text":
                 self._set_stage(sid, generation, "thinking")
 
@@ -175,8 +176,9 @@ class _Companion:
     def _reply(self, turn, text, *, for_voice=False):
         # Get a fresh observation snapshot after capture/transcription, immediately
         # before dialogue. The shared engine interprets sensor origin and age.
-        cfg = dict(self.local, provider="local", observations=self.desk.observations())
-        prompt = self.personas[turn.character]["system_prompt"]
+        cfg = dict(self.local, provider="local", observations=self.desk.observations(),
+                   recent_replies=turn.recent_replies)
+        prompt = dialogue.persona_prompt(self.personas, turn.character)
         reply = dialogue.reply(text, turn.token, turn.character, turn.history, prompt, cfg)
         if for_voice:
             return reply, dialogue.spoken_reply(text, reply, turn.character, cfg)

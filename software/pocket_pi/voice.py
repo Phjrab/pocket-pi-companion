@@ -7,6 +7,7 @@ import errno
 import http.client
 import ipaddress
 import json
+import math
 import os
 from pathlib import Path
 import queue
@@ -23,7 +24,7 @@ import time
 from urllib.parse import urlsplit
 import wave
 
-from .memory import validated_history
+from .memory import DEFAULT_RECENT_REPLIES, MAX_RECENT_REPLIES, validated_history
 from .persona_speech import USAGI_REPLY_GRAMMAR
 
 
@@ -70,10 +71,33 @@ def validate_text_chat_config(config):
         raise ValueError('text_chat.model must be local')
     if type(config.get('sensor_block', False)) is not bool:
         raise ValueError('text_chat.sensor_block must be a JSON boolean')
-    llm = LocalLLM(endpoint=endpoint, timeout=timeout, max_tokens=max_tokens)
+    recent = config.get('recent_reply_count', DEFAULT_RECENT_REPLIES)
+    if type(recent) is not int or not 0 <= recent <= MAX_RECENT_REPLIES:
+        raise ValueError(f'text_chat.recent_reply_count must be an integer in 0..{MAX_RECENT_REPLIES}')
+    validate_sampling(config.get('sampling', {}))
+    LocalLLM(endpoint=endpoint, timeout=timeout, max_tokens=max_tokens)
     if urlsplit(endpoint).port == 0:
         raise ValueError('Invalid text_chat endpoint port')
     return True
+
+
+_SAMPLING = {
+    'temperature': (0.7, 0, 2), 'top_p': (0.8, 0, 1), 'top_k': (20, 0, 200),
+    'min_p': (0.0, 0, 1), 'repeat_penalty': (1.0, 0.1, 2), 'presence_penalty': (0.0, -2, 2),
+}
+
+
+def validate_sampling(values):
+    if not isinstance(values, dict) or values.keys() - _SAMPLING.keys():
+        raise ValueError('text_chat.sampling must use the supported sampling parameter names')
+    result = {}
+    for name, (default, minimum, maximum) in _SAMPLING.items():
+        value = values.get(name, default)
+        if (type(value) not in (int, float) or not minimum <= value <= maximum or not math.isfinite(value)
+                or (name == 'top_k' and type(value) is not int)):
+            raise ValueError(f'text_chat.sampling.{name} must be within {minimum}..{maximum}')
+        result[name] = value
+    return result
 
 
 def validate_voice_config(voice, audio):
@@ -331,7 +355,7 @@ class LocalLLM:
     def __init__(self, endpoint="http://127.0.0.1:8080/v1/chat/completions",
                  model="local", timeout=90, max_tokens=160, connection_factory=None,
                  system_prompt="한국어로 짧고 친근하게 답하세요. 두 문장 이내로 답하세요.", history=(),
-                 *, character=None):
+                 *, character=None, sampling=None):
 
         parsed = urlsplit(endpoint)
         try:
@@ -348,7 +372,17 @@ class LocalLLM:
         self.system_prompt = system_prompt
         self.grammar = USAGI_REPLY_GRAMMAR if character == "usagi" else None
         self.history = validated_history(history)
+        self.sampling = validate_sampling({} if sampling is None else sampling)
         self.connection_factory = connection_factory or http.client.HTTPConnection
+
+    def request_payload(self, text):
+        payload = {"model": self.model, "stream": False, "max_tokens": self.max_tokens, **self.sampling,
+                   "messages": [{"role": "system", "content": self.system_prompt},
+                                *({"role": role, "content": content} for role, content in self.history),
+                                {"role": "user", "content": text}]}
+        if self.grammar is not None:
+            payload["grammar"] = self.grammar
+        return payload
 
     def reply(self, text, token):
         if not text.strip() or len(text.encode("utf-8")) > 16384:
@@ -392,13 +426,7 @@ class LocalLLM:
             transport.settimeout(max(.001, deadline - time.monotonic()))
             watcher = threading.Thread(target=interrupt_http, name="local-llm-deadline", daemon=True)
             watcher.start()
-            request = {"model": self.model, "stream": False, "max_tokens": self.max_tokens,
-                       "messages": [{"role": "system", "content": self.system_prompt},
-                                    *({"role": role, "content": content} for role, content in self.history),
-                                    {"role": "user", "content": text}]}
-            if self.grammar is not None:
-                request["grammar"] = self.grammar
-            payload = json.dumps(request).encode("utf-8")
+            payload = json.dumps(self.request_payload(text)).encode("utf-8")
             connection.request("POST", self.path, payload, {"Content-Type": "application/json"})
             response = connection.getresponse()
             check_request()

@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from pocket_pi.app import App
+from pocket_pi.dialogue import persona_prompt
 from pocket_pi.render import Renderer
 from pocket_pi.settings import Settings
 from pocket_pi.voice import CancelToken, LocalLLM
@@ -27,15 +28,19 @@ class PersonaTests(unittest.TestCase):
         for character in CHARACTERS:
             p = self.personas[character]
             self.assertIs(p['stage_expressions'], True)
-            prompts.append(p['system_prompt'])
-            self.assertLessEqual(len(p['system_prompt'].encode('utf-8')), 4096)
-            self.assertIn('fictional Korean-speaking companion', p['system_prompt'])
-            self.assertIn('no trusted device data', p['system_prompt'])
+            prompt = persona_prompt(self.personas, character)
+            prompts.append(prompt)
+            self.assertLessEqual(len(prompt.encode('utf-8')), 4096)
+            self.assertEqual(prompt.count(self.personas['common_system_prompt']), 1)
+            lines = p['system_prompt'].splitlines()
+            self.assertTrue(all(line.endswith('.') for line in lines[1:4]))
+            self.assertEqual(len(lines[4].removeprefix('말버릇: ').split(', ')), 3)
+            self.assertEqual(sum(line.startswith('예시: ') for line in lines), 2)
             self.assertFalse(p['device_adaptation']['canonical_dialogue'])
             self.assertTrue(p['device_adaptation']['examples_are_authored'])
             self.assertEqual(set(p['emotion_map']), {'tap','doubletap','longpress','pet','tilt','dark'})
         self.assertEqual(len(set(prompts)), len(CHARACTERS))
-        self.assertEqual(set(self.personas) - {'notice'}, set(CHARACTERS))
+        self.assertEqual(set(self.personas) - {'notice', 'common_system_prompt'}, set(CHARACTERS))
 
     def test_only_selected_prompt_enters_system_message(self):
         for character in CHARACTERS:
@@ -44,12 +49,13 @@ class PersonaTests(unittest.TestCase):
                 response.read.return_value = json.dumps({'choices':[{'finish_reason':'stop','message':{'content':'반가워요.'}}]}).encode()
                 connection = Mock()
                 connection.getresponse.return_value = response
-                llm = LocalLLM(system_prompt=self.personas[character]['system_prompt'],
+                prompt = persona_prompt(self.personas, character)
+                llm = LocalLLM(system_prompt=prompt,
                                connection_factory=Mock(return_value=connection))
                 llm.reply('안녕', CancelToken())
                 payload = json.loads(connection.request.call_args.args[2])
                 self.assertEqual(payload['messages'], [
-                    {'role':'system','content':self.personas[character]['system_prompt']},
+                    {'role':'system','content':prompt},
                     {'role':'user','content':'안녕'}])
                 self.assertEqual(payload['max_tokens'], 160)
                 self.assertNotIn('https://', payload['messages'][0]['content'])
@@ -73,7 +79,7 @@ class PersonaTests(unittest.TestCase):
                     app.voice_turn(app.generation, CancelToken(), character,
                                    app.memories[character].snapshot())
                     self.assertEqual(llm.call_args.kwargs['system_prompt'],
-                                     self.personas[character]['system_prompt'])
+                                     persona_prompt(self.personas, character))
                     self.assertEqual(llm.call_args.kwargs['history'],
                                      (('user','private usagi turn'),('assistant','reply'))
                                      if character=='usagi' else ())

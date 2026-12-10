@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const source = fs.readFileSync('software/pocket_pi/three_d_web/app.js', 'utf8');
-const transitions = source.slice(source.indexOf('function startClip('), source.indexOf('function postEvent('));
+const transitions = source.slice(source.indexOf('function restoreFace('), source.indexOf('function postEvent('));
 const run = new Function('assert', `
 const FADE_SECONDS = 0.18, ONE_SHOTS = new Set(['Wave','Hop']);
 const THREE = {LoopOnce:1, LoopRepeat:2};

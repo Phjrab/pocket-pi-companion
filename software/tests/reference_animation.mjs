@@ -1,6 +1,25 @@
 import assert from 'node:assert/strict';
+import {copyFile, mkdtemp, rm, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import test from 'node:test';
-import {createChoreography} from './pocket-pi-reference-runtime.js';
+import {pathToFileURL} from 'node:url';
+
+// ReferenceView serves these modules under adjacent URL aliases. Recreate that
+// layout outside the checkout so Node imports the same sources with ESM semantics.
+const scratch = await mkdtemp(join(tmpdir(), 'pocket-reference-animation-'));
+const sourceFiles = new URL('../pocket_pi/three_d_web/', import.meta.url);
+let createChoreography;
+try {
+  await Promise.all([
+    writeFile(join(scratch, 'package.json'), '{"type":"module"}'),
+    copyFile(new URL('reference_runtime.js', sourceFiles), join(scratch, 'pocket-pi-reference-runtime.js')),
+    copyFile(new URL('reference_bridge.js', sourceFiles), join(scratch, 'pocket-pi-bridge.js')),
+  ]);
+  ({createChoreography} = await import(pathToFileURL(join(scratch, 'pocket-pi-reference-runtime.js'))));
+} finally {
+  await rm(scratch, {recursive: true, force: true});
+}
 
 const state = (mood, extra = {}) => ({mood, animation:true, presentation:'companion', ...extra});
 const source = () => ({yaw:.1, squash:1, height:0, tilt:0, mouth:0, cut:2.4, hops:0,

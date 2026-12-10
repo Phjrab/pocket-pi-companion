@@ -1,14 +1,45 @@
 """One synchronous turn for the app's cancellable text and voice worker."""
 from concurrent.futures import CancelledError
 from difflib import SequenceMatcher
+import logging
 import re
 import unicodedata
 
 from . import persona_speech
 from .chat_provider import OpenAIResponses, ProviderError
 from .device_facts import device_fact_reply, model_history, observation_block
-from .memory import memory_update, recall_field, recall_reply
-from .voice import LocalLLM
+from .memory import DEFAULT_RECENT_REPLIES, memory_update, recall_field, recall_reply
+from .voice import LocalLLM, VoiceError
+
+
+LOG = logging.getLogger(__name__)
+
+
+def persona_prompt(personas, character):
+    """Prepend the shared block when present, including for editable presets."""
+    style = personas.get(character, {}).get('system_prompt', '한국어로 짧고 친근하게 답하세요.')
+    common = personas.get('common_system_prompt')
+    return f'{common}\n\n{style}' if common else style
+
+
+def is_repeated_reply(answer, recent):
+    """Compare complete text and overlapping character trigrams."""
+    def normalize(text):
+        return ' '.join(unicodedata.normalize('NFKC', text).split())
+
+    def trigrams(text):
+        return {text[i:i + 3] for i in range(len(text) - 2)}
+
+    answer = normalize(answer)
+    grams = trigrams(answer)
+    for previous in recent:
+        previous = normalize(previous)
+        if answer == previous:
+            return True
+        other = trigrams(previous)
+        if grams and 5 * len(grams & other) >= 4 * len(grams | other):
+            return True
+    return False
 
 
 _INFORMATION = re.compile(
@@ -152,10 +183,11 @@ def _practical_advice(text, last_user):
 def _conversational_text(answer, system_prompt):
     """Remove leaked delivery instructions when a separate conversational sentence survives."""
     sentences = re.split(r'(?<=[.!?])\s+', answer)
-    instructions = re.split(r'(?<=[.!?])\s+', system_prompt)
+    instructions = re.split(r'(?<=[.!?])\s+|\n+', system_prompt)
     kept = []
     for sentence in sentences:
-        if (12 <= len(sentence) <= 160 and re.search(r'언급|반말|한국어로|답하|답해|문장으로', sentence)
+        if (12 <= len(sentence) <= 160
+                and re.search(r'언급|반말|한국어로|답하|답해|문장으로|모른다고 말해|말하지 마|기억해', sentence)
                 and any(len(rule) <= 160 and SequenceMatcher(None, sentence, rule).ratio() >= .65
                         for rule in instructions)):
             continue
@@ -198,6 +230,18 @@ def spoken_reply(text, reply, character, cfg=None):
     if wants_explanation(text):
         return _guide_text(reply)
     return _character_text(character, reply)
+
+
+def _completed_reply(client, text, token, character, explain, prompt):
+    token.check()
+    answer = client.reply(text, token)
+    token.check()
+    if not isinstance(answer, str) or not answer.strip() or len(answer.encode('utf-8')) > 16384:
+        raise ProviderError('완성된 답변을 받지 못했어요. 다시 물어봐 주세요.')
+    if explain:
+        return _guide_text(answer)
+    result = _character_text(character, answer.strip())
+    return result if character == 'usagi' else _conversational_text(result, prompt)
 
 
 def reply(text, token, character, history, system_prompt, cfg):
@@ -256,18 +300,23 @@ def reply(text, token, character, history, system_prompt, cfg):
         else:
             client = LocalLLM(endpoint=cfg['endpoint'], model=cfg.get('model', 'local'),
                               timeout=cfg.get('timeout', 90), max_tokens=cfg.get('max_tokens', 160),
-                              character=None if explain else character, **options)
-        token.check()
-        answer = client.reply(text, token)
-        token.check()
-        if not isinstance(answer, str) or not answer.strip() or len(answer.encode('utf-8')) > 16384:
-            raise ProviderError('완성된 답변을 받지 못했어요. 다시 물어봐 주세요.')
-        if explain:
-            result = _guide_text(answer)
-        else:
-            result = _character_text(character, answer.strip())
-            if character != 'usagi':
-                result = _conversational_text(result, prompt)
+                              character=None if explain else character, sampling=cfg.get('sampling'), **options)
+        result = _completed_reply(client, text, token, character, explain, prompt)
+        count = cfg.get('recent_reply_count', DEFAULT_RECENT_REPLIES)
+        if provider == 'local' and count:
+            recent = cfg.get('recent_replies')
+            if recent is None:
+                recent = tuple(content for role, content in transcript if role == 'assistant')
+            if is_repeated_reply(result, recent[-count:]):
+                try:
+                    candidate = _completed_reply(client, text, token, character, explain, prompt)
+                except (VoiceError, ProviderError):
+                    LOG.info('local_reply_regenerated outcome=first_valid')
+                else:
+                    fresh = not is_repeated_reply(candidate, (*recent[-count:], result))
+                    LOG.info('local_reply_regenerated outcome=%s', 'new' if fresh else 'still_repeated')
+                    if fresh:
+                        result = candidate
         token.check()
         return result
     except (ProviderError, CancelledError):

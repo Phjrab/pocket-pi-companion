@@ -10,6 +10,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || "playwright");
 
 const [output] = process.argv.slice(2);
 const viewports = [{width: 1280, height: 800}, {width: 390, height: 700}];
+const cameraFps = 24;
 const detectorPath = "/static/hand/detector.mjs";
 const pythonFixture = [
     "from werkzeug.serving import WSGIRequestHandler, make_server",
@@ -29,7 +30,14 @@ const syntheticDetector = [
     "        detect(video, time) {",
     "            if (!(video.srcObject instanceof MediaStream) || !video.srcObject.active || !Number.isFinite(time)) fixture.invalidVideo++;",
     "            fixture.detects++;",
-    "            return fixture.landmarks;",
+    "            const sample = fixture.sample, observed = performance.now();",
+    "            if (sample.lastAt === null || observed - sample.lastAt > sample.maxGapMs) {",
+    "                sample.firstAt = observed;",
+    "                sample.count = 0;",
+    "            }",
+    "            sample.lastAt = observed;",
+    "            sample.count++;",
+    "            return sample.landmarks;",
     "        },",
     "        close() { fixture.detectorCloses++; },",
     "    };",
@@ -37,12 +45,13 @@ const syntheticDetector = [
 ].join("\n");
 
 async function installCamera(page) {
-    await page.addInitScript(() => {
+    await page.addInitScript(fps => {
         if (window.top !== window) return;
         const fixture = window.handGestureFixture = {
             cameras: 0, tracks: [], stops: 0, videoOnly: true,
             detectors: 0, detectorCloses: 0, detects: 0, invalidVideo: 0,
-            landmarks: null,
+            sample: {landmarks: null, firstAt: null, lastAt: null, count: 0, maxGapMs: Infinity},
+            requestedFrames: 0,
         };
         Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
             configurable: true,
@@ -53,20 +62,29 @@ async function installCamera(page) {
                 canvas.width = 640;
                 canvas.height = 480;
                 const paint = canvas.getContext("2d");
+                const stream = canvas.captureStream(0);
+                const [track] = stream.getVideoTracks();
+                let frame = 0;
                 function draw() {
                     paint.fillStyle = "#183531";
                     paint.fillRect(0, 0, canvas.width, canvas.height);
                     paint.fillStyle = "#c8ecdb";
-                    for (const point of fixture.landmarks ?? []) {
+                    for (const point of fixture.sample.landmarks ?? []) {
                         paint.beginPath();
                         paint.arc(point.x * canvas.width, point.y * canvas.height, 4, 0, 2 * Math.PI);
                         paint.fill();
                     }
+                    // Stable landmarks still need visibly distinct video frames.
+                    frame = (frame + 1) & 255;
+                    for (let bit = 0; bit < 8; bit++) {
+                        paint.fillStyle = (frame & (1 << bit)) ? "#fff" : "#000";
+                        paint.fillRect(bit * 4, 0, 4, 4);
+                    }
+                    track.requestFrame();
+                    fixture.requestedFrames++;
                 }
                 draw();
-                const stream = canvas.captureStream(24);
-                const [track] = stream.getVideoTracks();
-                const timer = setInterval(draw, 1000 / 24);
+                const timer = setInterval(draw, 1000 / fps);
                 const stop = track.stop.bind(track);
                 track.stop = () => {
                     if (track.readyState === "live") fixture.stops++;
@@ -77,7 +95,7 @@ async function installCamera(page) {
                 return stream;
             },
         });
-    });
+    }, cameraFps);
 }
 
 async function installRoutes(page, origin) {
@@ -149,13 +167,35 @@ function fistLandmarks(point) {
     return hand;
 }
 
-async function feed(page, sample, frames = 5) {
-    const priorCount = await page.evaluate(landmarks => {
+async function feed(page, landmarks, {frames = 5, holdMs = 0, maxGapMs, label = "hand sample"} = {}) {
+    const requestStart = await page.evaluate(({landmarks, maxGapMs}) => {
         const test = window.handGestureFixture;
-        test.landmarks = landmarks;
-        return test.detects;
-    }, sample);
-    await page.waitForFunction(count => window.handGestureFixture.detects >= count, priorCount + frames);
+        test.sample = {landmarks, firstAt: null, lastAt: null, count: 0, maxGapMs: maxGapMs ?? Infinity};
+        return test.requestedFrames;
+    }, {landmarks, maxGapMs});
+    try {
+        const observed = await page.waitForFunction(({frames, holdMs}) => {
+            const {count, firstAt, lastAt} = window.handGestureFixture.sample;
+            const elapsedMs = lastAt - firstAt;
+            return count >= frames && elapsedMs >= holdMs ? {count, elapsedMs} : null;
+        }, {frames, holdMs});
+        try { return await observed.jsonValue(); }
+        finally { await observed.dispose(); }
+    } catch (error) {
+        const diagnostic = await page.evaluate(start => {
+            const {sample, requestedFrames} = window.handGestureFixture;
+            const video = document.getElementById("hand-camera");
+            return {
+                requestedFrames: requestedFrames - start,
+                detected: sample.count,
+                observedMs: sample.lastAt - sample.firstAt,
+                videoReady: video.readyState,
+                track: video.srcObject?.getVideoTracks()[0]?.readyState ?? null,
+                status: document.getElementById("hand-status").textContent,
+            };
+        }, requestStart);
+        throw new Error(`${label} missed ${frames} detected frames / ${holdMs} ms: ${JSON.stringify(diagnostic)}`, {cause: error});
+    }
 }
 
 async function cameraState(page) {
@@ -226,7 +266,7 @@ async function checkHome(page, network, captures) {
     await cursor.waitFor({state: "visible"});
     await feed(page, landmarks(point.off, true));
     assert.equal(await cursor.getAttribute("data-grabbed"), null);
-    await feed(page, landmarks(point.point, true));
+    await feed(page, landmarks(point.point, true), {label: "held off-target pinch entering stage"});
     assert.equal(await cursor.getAttribute("data-grabbed"), null);
     assert.ok(distance(await position(), initial) < 3, "An off-target pinch and held movement must leave the character in place");
 
@@ -269,15 +309,20 @@ async function checkHome(page, network, captures) {
     await page.waitForFunction(() => window.handGestureFixture.detectors === 2);
     await feed(page, null);
     const contactPoint = (await targetPoints(page)).point;
-    await feed(page, landmarks(contactPoint, false), 1);
+    await feed(page, landmarks(contactPoint, false), {frames: 1});
     const mood = value => page.waitForFunction(expected =>
         document.querySelector(".pocket-render-layer iframe").contentWindow.pocketPiReference.mood === expected, value);
     await mood("affectionate");
-    await feed(page, null, 2);
+    await feed(page, null, {frames: 2});
     await page.waitForTimeout(1250);
-    await feed(page, fistLandmarks(contactPoint), 4);
+    const {fistHoldMs, fistGapMs} = await page.evaluate(async () =>
+        (await import("/static/hand/config.mjs")).handConfig);
+    // The detector's timestamps are just before the product consumes the pose.
+    const fist = await feed(page, fistLandmarks(contactPoint), {
+        frames: 4, holdMs: fistHoldMs + Math.ceil(1000 / cameraFps), maxGapMs: fistGapMs, label: "held fist",
+    });
     assert.equal(await cursor.getAttribute("data-grabbed"), null);
-    await feed(page, landmarks(contactPoint, false), 1);
+    await feed(page, landmarks(contactPoint, false), {frames: 1, label: "opened palm"});
     await mood("surprised");
     async function handClick(selector) {
         const button = page.locator(selector);
@@ -295,13 +340,13 @@ async function checkHome(page, network, captures) {
                     y: (above ? bounds.top + 5 : bounds.bottom - 5) / innerHeight};
             });
             if (!edge) break;
-            await feed(page, landmarks(edge, false), 6);
+            await feed(page, landmarks(edge, false), {frames: 6, holdMs: 400, label: "menu edge dwell"});
         }
         const point = await button.evaluate(el => {
             const box = el.getBoundingClientRect(), desk = document.querySelector("#desk").getBoundingClientRect();
             return {x: (box.x + box.width / 2 - desk.x) / desk.width, y: (box.y + box.height / 2 - desk.y) / desk.height};
         });
-        await feed(page, landmarks(point, false), 3);
+        await feed(page, landmarks(point, false), {frames: 3, label: `hover ${selector}`});
         if (!await button.evaluate(el => el.hasAttribute("data-hand-target"))) {
             const diagnostic = await button.evaluate(el => {
                 const r = el.getBoundingClientRect(), s = document.querySelector("#tools-scroll");
@@ -311,7 +356,7 @@ async function checkHome(page, network, captures) {
             });
             assert.fail(selector + " " + JSON.stringify(diagnostic));
         }
-        await feed(page, landmarks(point, true), 4);
+        await feed(page, landmarks(point, true), {frames: 4, label: `pinch ${selector}`});
     }
     await handClick("#animation-choice");
     assert.equal(await toggle.getAttribute("aria-pressed"), "true");
@@ -384,7 +429,7 @@ async function checkHome(page, network, captures) {
     assert.deepEqual(network.external, []);
     assert.deepEqual(network.pageErrors, []);
     return {viewport, offTargetRejected: true, grabMoveRelease: true, petAndFistOpen: true, menuAndTimer: true,
-        movedPx: {x: Math.round(moved.x - initial.x), y: Math.round(moved.y - initial.y)},
+        movedPx: {x: Math.round(moved.x - initial.x), y: Math.round(moved.y - initial.y)}, fist,
         camerasClosed: final.stops, detectorsClosed: final.detectorCloses,
         explicitMockSubmissions: network.studyOrChatPosts.length, externalRequests: 0, pageErrors: 0};
 }
