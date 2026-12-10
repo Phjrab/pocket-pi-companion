@@ -1,8 +1,8 @@
 // Test the real render diagnostic loop with separate rAF and completion clocks.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const source = fs.readFileSync('software/pocket_pi/three_d_web/app.js','utf8');
-const frame = source.slice(source.indexOf('const completionGaps'), source.indexOf('\ntry {\n renderer='));
+const source = fs.readFileSync('software/pocket_pi/three_d_web/app.js','utf8').replaceAll('\r\n', '\n');
+const frame = source.slice(source.indexOf('const completionGaps'), source.indexOf('\ntry {\n renderer=new THREE.WebGLRenderer'));
 const run = new Function('assert', `
 let snapshot={active:true,cleaning:false,animation:true,mood:'idle',character:'usagi'};
 let stopped=false,lastFrame=0,lastFps=0,frames=0,lastDiagnostic=0,model=null;
@@ -16,6 +16,7 @@ let camera={updateProjectionMatrix(){}},scene={},innerWidth=800,innerHeight=600;
 let document={visibilityState:'visible'}, sent=[];
 function report(status,message,diagnostics){sent.push({status,diagnostics})}
 function updateState(){};function requestAnimationFrame(){};function fail(e){throw e}
+function restoreFace(){};function applyEmotion(){};function updateTree(){};function fitBackground(){}
 ${frame}
 function tick(now,cost=0){clock=now;renderCost=cost;frame(now)}
 tick(1200);assert.equal(sent.length,0);

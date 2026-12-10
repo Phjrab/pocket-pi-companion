@@ -2,7 +2,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const {chromium} = require("playwright");
+const {chromium} = require(process.env.PLAYWRIGHT_MODULE || "playwright");
 
 const [executablePath, candidate, captureDir] = process.argv.slice(2);
 const base = "http://127.0.0.1:8819";
@@ -153,7 +153,10 @@ async function check(browser) {
             await stage.locator(`[data-action='${action}']`).waitFor();
         }
         await page.locator("#open-tools").tap();
-        await page.getByRole("heading", {name: "공부 비서"}).waitFor();
+        const tools = page.locator("#tools-panel");
+        await tools.getByRole("heading", {name: "대화와 공부", exact: true}).waitFor();
+        await tools.locator("[data-quick-chat]").waitFor();
+        await tools.locator("[data-tool='study']").waitFor();
         await page.locator("[data-stage-action='tree-stop']").tap();
         await stage.locator("[data-action='tree-stop']").waitFor();
         assert.equal(await page.locator("#tools-panel").isVisible(), false);
@@ -424,6 +427,6 @@ async function checkCandidate(browser) {
 }
 
 (async () => {
-    const browser = await chromium.launch({executablePath, headless: true});
+    const browser = await chromium.launch({executablePath: executablePath || process.env.CHROME_BIN, headless: true});
     try { await (candidate ? checkCandidate(browser) : check(browser)); } finally { await browser.close(); }
 })().catch((error) => { console.error(error); process.exitCode = 1; });

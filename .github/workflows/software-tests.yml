@@ -20,8 +20,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
       - name: Install software
         run: python -m pip install -e "./software[web]"
+      - name: Run Node unit tests
+        run: node --test software/tests/*.mjs software/tests/test_*.cjs
       - name: Run all regression tests with original assets
         working-directory: software
         run: python -m unittest discover -s tests -v

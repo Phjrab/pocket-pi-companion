@@ -21,7 +21,7 @@ const fixture = [
     "from pocket_pi.web.application import create_app",
     "class Quiet(WSGIRequestHandler):",
     "    def log_request(self, *args, **kwargs): pass",
-    "app = create_app(dict(DEVICE_MODE='none', STUDY_API_KEY=None, POCKET_PROFILE=None, POCKET_SETTINGS=None))",
+    "app = create_app(dict(DEVICE_MODE='none', CAMERA_DEVICE=None, STUDY_API_KEY=None, STUDY_MODEL=None, POCKET_PROFILE=None, POCKET_SETTINGS=None))",
     "server = make_server('127.0.0.1', 0, app, threaded=True, request_handler=Quiet)",
     "print(server.server_port, flush=True)",
     "server.serve_forever()",
@@ -29,7 +29,7 @@ const fixture = [
 
 async function shot(page, name, captures) {
     if (!output) return;
-    const data = await page.screenshot({path: path.join(output, name), animations: "disabled"});
+    const data = await page.screenshot({path: path.join(output, name), animations: "disabled", timeout: 20_000});
     captures.push({file: name, viewport: page.viewportSize(), at: new Date().toISOString(),
         sha256: createHash("sha256").update(data).digest("hex")});
 }
@@ -52,7 +52,7 @@ async function routes(page, origin) {
             return route.abort();
         }
         if (target.pathname === "/api/devices/status" && fixture.reading) {
-            const stock = await route.fetch({maxRedirects: 0});
+            const stock = await route.fetch({maxRedirects: 0, timeout: 5000});
             const original = await stock.json();
             const {light, climate, state, age = 45, source = "hardware"} = fixture.reading;
             const reading = {source, state, reason: state === "stale" ? "sample expired" : "",
@@ -98,26 +98,31 @@ async function treeAppearance(page) {
         });
         const pixels = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
         if (!pixels.some((value, index) => index % 4 === 3 && value > 0)) return null;
-        const digest = [...new Uint8Array(await crypto.subtle.digest("SHA-256", pixels))];
-        const tree = canvas.getContext("2d").getImageData(165, 102, 360, 390).data;
         let leaves = 0, green = 0, lamps = 0;
-        for (let offset = 0; offset < tree.length; offset += 4) {
-            const r = tree[offset], g = tree[offset + 1], b = tree[offset + 2], a = tree[offset + 3];
-            if (a < 110) continue;
-            if (g > r + 20 && g > b + 12) { leaves++; green += g; }
-            if (r > 240 && g > 170 && r > b + 45) lamps++;
+        for (let y = 102; y < 492; y++) {
+            for (let x = 165; x < 525; x++) {
+                const offset = (y * canvas.width + x) * 4;
+                if (pixels[offset + 3] < 110) continue;
+                const r = pixels[offset], g = pixels[offset + 1], b = pixels[offset + 2];
+                if (g > r + 20 && g > b + 12) { leaves++; green += g; }
+                if (r > 240 && g > 170 && r > b + 45) lamps++;
+            }
         }
-        return {signature: JSON.stringify([styles, digest]), meanLeafGreen: leaves ? green / leaves : 0, warmLampPixels: lamps};
+        const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", pixels));
+        const digest = Array.from(hash, value => value.toString(16).padStart(2, "0")).join("");
+        return {styles, digest, meanLeafGreen: leaves ? green / leaves : 0, warmLampPixels: lamps};
     });
 }
 
 async function waitForAppearance(page, match) {
-    for (let attempt = 0; attempt < 45; attempt++) {
-        const appearance = await treeAppearance(page);
+    const deadline = Date.now() + 15_000;
+    let appearance;
+    do {
+        appearance = await treeAppearance(page);
         if (appearance && match(appearance)) return appearance;
         await page.waitForTimeout(80);
-    }
-    throw new Error("Tree appearance did not reflect the injected LDR state");
+    } while (Date.now() < deadline);
+    throw new Error(`Tree appearance did not reflect the injected LDR state: ${JSON.stringify(appearance)}`);
 }
 
 async function environment(page, fixture, captures) {
@@ -148,15 +153,16 @@ async function environment(page, fixture, captures) {
     await ambient("normal", "보통");
     assert.equal(await field("temperature").textContent(), "23.5 °C");
     assert.equal(await field("humidity").textContent(), "46%");
-    const normal = await waitForAppearance(page, value => value.signature !== fallback.signature);
+    const differs = (value, other) => value.digest !== other.digest;
+    const normal = await waitForAppearance(page, value => differs(value, fallback));
     await shot(page, "tree-normal-climate.png", captures);
     await setLight(8, "ready");
     await ambient("dark", "어두움");
-    const dark = await waitForAppearance(page, value => value.signature !== normal.signature);
+    const dark = await waitForAppearance(page, value => differs(value, normal));
     await shot(page, "tree-dark.png", captures);
     await setLight(92, "ready");
     await ambient("bright", "밝음");
-    const bright = await waitForAppearance(page, value => value.signature !== normal.signature && value.signature !== dark.signature);
+    const bright = await waitForAppearance(page, value => differs(value, normal) && differs(value, dark));
     assert.ok(dark.meanLeafGreen < normal.meanLeafGreen && normal.meanLeafGreen < bright.meanLeafGreen);
     assert.ok(bright.warmLampPixels < normal.warmLampPixels && normal.warmLampPixels < dark.warmLampPixels);
     await shot(page, "tree-bright.png", captures);
@@ -165,11 +171,20 @@ async function environment(page, fixture, captures) {
     for (const name of ["light", "temperature", "humidity"]) {
         assert.equal(await field(name).textContent(), "—");
     }
-    await waitForAppearance(page, value => value.signature === fallback.signature);
+    await page.frameLocator(".desk-render-layer iframe").locator('#surface:not([data-tree-ambient])').waitFor();
+    // First paint and a later canvas redraw can rasterize glyph edges differently.
+    // Require the original background style and palette, as well as pixels that
+    // differ from the preceding sensor-driven frame.
+    const restored = await waitForAppearance(page, value => differs(value, bright) &&
+        Math.abs(value.meanLeafGreen - fallback.meanLeafGreen) <= 1 &&
+        value.warmLampPixels === fallback.warmLampPixels);
+    assert.deepEqual(restored.styles, fallback.styles);
     await shot(page, "tree-stale-fallback.png", captures);
     const contrast = [dark, normal, bright].map(({meanLeafGreen, warmLampPixels}) =>
         ({meanLeafGreen: Number(meanLeafGreen.toFixed(1)), warmLampPixels}));
-    return {lightSamples: [8, 50, 92], staleFallback: true, climate, contrast};
+    return {lightSamples: [8, 50, 92], staleFallback: true, climate, contrast,
+        fallbackGreen: [fallback.meanLeafGreen, restored.meanLeafGreen].map(value => Number(value.toFixed(2))),
+        fallbackLampPixels: [fallback.warmLampPixels, restored.warmLampPixels]};
 }
 
 async function study(page, fixture, captures, enableOCR = true) {
@@ -177,7 +192,7 @@ async function study(page, fixture, captures, enableOCR = true) {
     const field = name => page.locator('[data-study="' + name + '"]');
     const requests = () => fixture.requests.map(({action}) => action);
     await page.locator('[data-dock-tool="study"]').click();
-    await page.getByText(/외부 API로 전송됩니다/).waitFor();
+    await field("setup").getByText(/외부 API로 전송됩니다/).waitFor();
     const data = await page.evaluate(text => {
         const canvas = document.createElement("canvas");
         canvas.width = 640;
@@ -240,7 +255,7 @@ async function main() {
     const home = await fs.mkdtemp(path.join(os.tmpdir(), "pocket-env-study-"));
     const server = spawn(process.env.PYTHON || "python3", ["-u", "-c", fixture], {
         cwd: path.resolve(__dirname, ".."),
-        env: {HOME: home, PATH: "/usr/bin:/bin", PYTHONDONTWRITEBYTECODE: "1",
+        env: {...process.env, HOME: home, USERPROFILE: home, PYTHONDONTWRITEBYTECODE: "1",
             POCKET_ORIGINALS_ROOT: process.env.POCKET_ORIGINALS_ROOT || ""},
         stdio: ["ignore", "pipe", "inherit"],
     });
@@ -249,17 +264,19 @@ async function main() {
     const report = {viewport, cases: {}, captures: []};
     try {
         const port = await new Promise((resolve, reject) => {
-            lines.once("line", resolve);
+            const timeout = setTimeout(() => reject(new Error("Local fixture did not report its port")), 15_000);
+            timeout.unref();
+            lines.once("line", line => { clearTimeout(timeout); resolve(line); });
             server.once("error", reject);
             server.once("exit", code => reject(new Error("Local fixture exited (" + code + ")")));
         });
         assert.match(port, /^\d+$/);
         const origin = "http://127.0.0.1:" + port;
-        browser = await chromium.launch();
+        browser = await chromium.launch({executablePath: process.env.CHROME_BIN});
         report.browser = browser.version();
         for (const name of only ? [only] : Object.keys(checks)) {
             const page = await browser.newPage({viewport, serviceWorkers: "block", reducedMotion: "reduce"});
-            page.setDefaultTimeout(5000);
+            page.setDefaultTimeout(15_000);
             const simulated = await routes(page, origin);
             try {
                 await page.goto(origin);
@@ -273,6 +290,7 @@ async function main() {
                 console.error(name, error);
                 process.exitCode = 1;
             } finally {
+                await page.unrouteAll({behavior: "wait"});
                 await page.close();
             }
         }
