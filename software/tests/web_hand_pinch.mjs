@@ -98,3 +98,29 @@ test("a confirmed fist opens once; a pinch, a lost hand and a stale fist do not 
     assert.equal(tracker.update(hand(.15), 2200).phase, "grab");
     assert.equal(phase(false, 2300), "release");
 });
+
+test("fist confirmation is a hold time, so 10 fps and 30 fps agree", () => {
+    function pose(curled) {
+        const points = hand(.7);
+        for (const tip of [8, 12, 16, 20]) {
+            points[tip - 2] = {x: .55, y: .28};
+            points[tip] = {x: .55, y: curled ? .38 : .17};
+        }
+        return points;
+    }
+    for (const step of [100, 33]) {
+        const tracker = createPinchTracker();
+        const phase = (closed, time) => tracker.update(pose(closed), time).phase;
+        phase(false, 0);
+        // Held about 70 ms: too short at any frame rate.
+        for (let t = 1000; t <= 1070; t += step) phase(true, t);
+        assert.equal(phase(false, 1100), "hover", `step ${step}`);
+        // Held 100 ms or more: opening the hand startles.
+        for (let t = 2000; t < 2100 + step; t += step) phase(true, t);
+        assert.equal(phase(false, 2250), "spread", `step ${step}`);
+    }
+    const slow = createPinchTracker({fistHoldMs: 300});
+    slow.update(pose(true), 0);
+    slow.update(pose(true), 200);
+    assert.equal(slow.update(pose(false), 230).phase, "hover");
+});

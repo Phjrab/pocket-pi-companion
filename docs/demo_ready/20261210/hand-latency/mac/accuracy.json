@@ -1,0 +1,66 @@
+{
+  "browser": "158.0.8127.108",
+  "photos": [
+    "open-palm.jpg",
+    "ok-crop.jpg"
+  ],
+  "positions": 24,
+  "rows": [
+    {
+      "width": "640 (unscaled)",
+      "detected": "20/24",
+      "compared": 20,
+      "errorPx": {
+        "mean": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "detectMs": {
+        "p50": 28,
+        "p95": 54.8
+      }
+    },
+    {
+      "width": 480,
+      "detected": "20/24",
+      "compared": 19,
+      "errorPx": {
+        "mean": 4.4,
+        "p95": 25.9,
+        "max": 123.2
+      },
+      "detectMs": {
+        "p50": 28.5,
+        "p95": 55.2
+      }
+    },
+    {
+      "width": 320,
+      "detected": "24/24",
+      "compared": 20,
+      "errorPx": {
+        "mean": 1.1,
+        "p95": 2.5,
+        "max": 4.5
+      },
+      "detectMs": {
+        "p50": 28,
+        "p95": 55.8
+      }
+    },
+    {
+      "width": 256,
+      "detected": "24/24",
+      "compared": 20,
+      "errorPx": {
+        "mean": 1.6,
+        "p95": 3.2,
+        "max": 5.3
+      },
+      "detectMs": {
+        "p50": 27.8,
+        "p95": 55.1
+      }
+    }
+  ]
+}

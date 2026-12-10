@@ -1,0 +1,312 @@
+{
+  "label": "c GPU 1",
+  "browser": "158.0.8127.108",
+  "input": "synthetic open-palm.jpg in 640x480 canvas stream",
+  "requestedFps": 30,
+  "seconds": 30,
+  "query": "handcfg=delegate:GPU",
+  "final": {
+    "samples": 120,
+    "total": {
+      "p50": 35.4,
+      "p95": 85.2
+    },
+    "wait": {
+      "p50": 2.5,
+      "p95": 35.4
+    },
+    "worker": {
+      "p50": 33.2,
+      "p95": 49.6
+    },
+    "infer": {
+      "p50": 16.4,
+      "p95": 23.3
+    },
+    "apply": {
+      "p50": 0.1,
+      "p95": 0.2
+    },
+    "gap": {
+      "p50": 49.7,
+      "p95": 70.1
+    },
+    "handRate": 1,
+    "hz": 21.6,
+    "videoFrames": 674,
+    "skippedFrames": 14,
+    "delegate": "GPU",
+    "frameWidth": null,
+    "frameHeight": null,
+    "delegateFallback": null,
+    "config": {
+      "frameWidth": 320,
+      "delegate": "GPU",
+      "minHandDetectionConfidence": 0.5,
+      "minHandPresenceConfidence": 0.5,
+      "minTrackingConfidence": 0.5
+    },
+    "at": 34354
+  },
+  "series": [
+    {
+      "samples": 111,
+      "total": {
+        "p50": 34.3,
+        "p95": 37.2
+      },
+      "wait": {
+        "p50": 1.5,
+        "p95": 3.5
+      },
+      "worker": {
+        "p50": 32.9,
+        "p95": 35.6
+      },
+      "infer": {
+        "p50": 16.5,
+        "p95": 18.7
+      },
+      "apply": {
+        "p50": 0.1,
+        "p95": 0.2
+      },
+      "gap": {
+        "p50": 49.8,
+        "p95": 70.2
+      },
+      "handRate": 1,
+      "hz": 22.1,
+      "videoFrames": 111,
+      "skippedFrames": 0,
+      "delegate": "GPU",
+      "frameWidth": null,
+      "frameHeight": null,
+      "delegateFallback": null,
+      "config": {
+        "frameWidth": 320,
+        "delegate": "GPU",
+        "minHandDetectionConfidence": 0.5,
+        "minHandPresenceConfidence": 0.5,
+        "minTrackingConfidence": 0.5
+      },
+      "at": 9234
+    },
+    {
+      "samples": 120,
+      "total": {
+        "p50": 34.5,
+        "p95": 37.2
+      },
+      "wait": {
+        "p50": 1.5,
+        "p95": 1.8
+      },
+      "worker": {
+        "p50": 33.2,
+        "p95": 35.6
+      },
+      "infer": {
+        "p50": 16.2,
+        "p95": 18.7
+      },
+      "apply": {
+        "p50": 0.1,
+        "p95": 0.2
+      },
+      "gap": {
+        "p50": 50,
+        "p95": 68.3
+      },
+      "handRate": 1,
+      "hz": 21.5,
+      "videoFrames": 220,
+      "skippedFrames": 0,
+      "delegate": "GPU",
+      "frameWidth": null,
+      "frameHeight": null,
+      "delegateFallback": null,
+      "config": {
+        "frameWidth": 320,
+        "delegate": "GPU",
+        "minHandDetectionConfidence": 0.5,
+        "minHandPresenceConfidence": 0.5,
+        "minTrackingConfidence": 0.5
+      },
+      "at": 14266
+    },
+    {
+      "samples": 120,
+      "total": {
+        "p50": 35,
+        "p95": 84.3
+      },
+      "wait": {
+        "p50": 1.6,
+        "p95": 34.5
+      },
+      "worker": {
+        "p50": 33.4,
+        "p95": 50.2
+      },
+      "infer": {
+        "p50": 16.8,
+        "p95": 25.6
+      },
+      "apply": {
+        "p50": 0.1,
+        "p95": 0.2
+      },
+      "gap": {
+        "p50": 49.9,
+        "p95": 69
+      },
+      "handRate": 1,
+      "hz": 21.5,
+      "videoFrames": 335,
+      "skippedFrames": 5,
+      "delegate": "GPU",
+      "frameWidth": null,
+      "frameHeight": null,
+      "delegateFallback": null,
+      "config": {
+        "frameWidth": 320,
+        "delegate": "GPU",
+        "minHandDetectionConfidence": 0.5,
+        "minHandPresenceConfidence": 0.5,
+        "minTrackingConfidence": 0.5
+      },
+      "at": 19298
+    },
+    {
+      "samples": 120,
+      "total": {
+        "p50": 34.9,
+        "p95": 84.6
+      },
+      "wait": {
+        "p50": 1.6,
+        "p95": 34.9
+      },
+      "worker": {
+        "p50": 33.1,
+        "p95": 50.4
+      },
+      "infer": {
+        "p50": 16.6,
+        "p95": 25.2
+      },
+      "apply": {
+        "p50": 0.1,
+        "p95": 0.2
+      },
+      "gap": {
+        "p50": 49.9,
+        "p95": 70.7
+      },
+      "handRate": 1,
+      "hz": 21.9,
+      "videoFrames": 448,
+      "skippedFrames": 8,
+      "delegate": "GPU",
+      "frameWidth": null,
+      "frameHeight": null,
+      "delegateFallback": null,
+      "config": {
+        "frameWidth": 320,
+        "delegate": "GPU",
+        "minHandDetectionConfidence": 0.5,
+        "minHandPresenceConfidence": 0.5,
+        "minTrackingConfidence": 0.5
+      },
+      "at": 24334
+    },
+    {
+      "samples": 120,
+      "total": {
+        "p50": 36.2,
+        "p95": 85.6
+      },
+      "wait": {
+        "p50": 2.6,
+        "p95": 35.9
+      },
+      "worker": {
+        "p50": 33.5,
+        "p95": 50.5
+      },
+      "infer": {
+        "p50": 17.2,
+        "p95": 25.5
+      },
+      "apply": {
+        "p50": 0.1,
+        "p95": 0.2
+      },
+      "gap": {
+        "p50": 49.8,
+        "p95": 69.2
+      },
+      "handRate": 1,
+      "hz": 22,
+      "videoFrames": 566,
+      "skippedFrames": 14,
+      "delegate": "GPU",
+      "frameWidth": null,
+      "frameHeight": null,
+      "delegateFallback": null,
+      "config": {
+        "frameWidth": 320,
+        "delegate": "GPU",
+        "minHandDetectionConfidence": 0.5,
+        "minHandPresenceConfidence": 0.5,
+        "minTrackingConfidence": 0.5
+      },
+      "at": 29350
+    },
+    {
+      "samples": 120,
+      "total": {
+        "p50": 35.4,
+        "p95": 85.2
+      },
+      "wait": {
+        "p50": 2.5,
+        "p95": 35.4
+      },
+      "worker": {
+        "p50": 33.2,
+        "p95": 49.6
+      },
+      "infer": {
+        "p50": 16.4,
+        "p95": 23.3
+      },
+      "apply": {
+        "p50": 0.1,
+        "p95": 0.2
+      },
+      "gap": {
+        "p50": 49.7,
+        "p95": 70.1
+      },
+      "handRate": 1,
+      "hz": 21.6,
+      "videoFrames": 674,
+      "skippedFrames": 14,
+      "delegate": "GPU",
+      "frameWidth": null,
+      "frameHeight": null,
+      "delegateFallback": null,
+      "config": {
+        "frameWidth": 320,
+        "delegate": "GPU",
+        "minHandDetectionConfidence": 0.5,
+        "minHandPresenceConfidence": 0.5,
+        "minTrackingConfidence": 0.5
+      },
+      "at": 34354
+    }
+  ],
+  "pageErrors": []
+}

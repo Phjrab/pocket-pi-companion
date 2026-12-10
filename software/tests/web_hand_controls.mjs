@@ -57,7 +57,7 @@ function fixture() {
     };
 }
 
-test("opt-in reads only distinct video frames up to ten times a second and releases on hand loss", async () => {
+test("opt-in reads each distinct video frame at up to 30 fps and releases on hand loss", async () => {
     const ui = fixture();
     const hand = ui.make();
     try {
@@ -67,18 +67,17 @@ test("opt-in reads only distinct video frames up to ten times a second and relea
         ui.click();
         await settle();
         assert.deepEqual(ui.options, [{audio: false, video: {
-            width: {ideal: 640, max: 640}, height: {ideal: 480, max: 480}, frameRate: {ideal: 10, max: 10},
+            width: {ideal: 640, max: 640}, height: {ideal: 480, max: 480}, frameRate: {ideal: 30, max: 30},
         }}]);
         await ui.frame(100, 1);
-        await ui.frame(180, 2);
-        await ui.frame(220, 2); // The duplicate frame has aged past the sampling interval.
-        await ui.frame(240, 3);
-        await ui.frame(340, 4);
+        await ui.frame(133, 1); // A repeated frame is never processed twice.
+        await ui.frame(166, 2);
+        await ui.frame(200, 3);
         assert.equal(ui.cursor.style.left, "25%");
         assert.equal(ui.cursor.attributes.has("data-grabbed"), true);
-        await ui.frame(440, 5);
+        await ui.frame(233, 4);
         assert.equal(ui.cursor.hidden, true);
-        assert.deepEqual(ui.frames, [100, 240, 340, 440]);
+        assert.deepEqual(ui.frames, [100, 166, 200, 233]);
         assert.deepEqual(ui.calls.map(([phase]) => phase), ["grab", "drag", "release"]);
         ui.click();
         assert.equal(ui.camera.track.readyState, "ended");
@@ -206,12 +205,17 @@ test("one async worker inference is in flight and close may reject it with Abort
         ui.click();
         await settle();
         await ui.frame(100, 1);
-        await ui.frame(300, 2);
+        await ui.frame(200, 2);
+        await ui.frame(300, 3);
         assert.deepEqual(calls, [100]);
         finish(point("hover"));
         await settle();
-        await ui.frame(400, 3);
-        assert.deepEqual(calls, [100, 400]);
+        // Only the newest waiting frame runs, right after the previous result.
+        assert.deepEqual(calls, [100, 300]);
+        finish(point("hover"));
+        await settle();
+        await ui.frame(400, 4);
+        assert.deepEqual(calls, [100, 300, 400]);
         ui.click();
         await settle();
         assert.equal(ui.cursor.hidden, true);

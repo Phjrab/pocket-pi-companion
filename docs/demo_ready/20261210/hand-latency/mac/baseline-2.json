@@ -1,0 +1,256 @@
+{
+  "label": "baseline-2",
+  "browser": "158.0.8127.108",
+  "input": "synthetic open-palm.jpg in 640x480 canvas stream",
+  "requestedFps": 10,
+  "seconds": 30,
+  "query": "",
+  "final": {
+    "samples": 120,
+    "total": {
+      "p50": 34.6,
+      "p95": 38.4
+    },
+    "wait": {
+      "p50": 1.4,
+      "p95": 1.5
+    },
+    "worker": {
+      "p50": 33.2,
+      "p95": 37
+    },
+    "infer": {
+      "p50": 21,
+      "p95": 23.3
+    },
+    "apply": {
+      "p50": 0.1,
+      "p95": 0.2
+    },
+    "gap": {
+      "p50": 117.7,
+      "p95": 215.6
+    },
+    "handRate": 1,
+    "hz": 7.2,
+    "videoFrames": 301,
+    "skippedFrames": 84,
+    "delegate": "CPU",
+    "frameWidth": null,
+    "frameHeight": null,
+    "at": 34047
+  },
+  "series": [
+    {
+      "samples": 36,
+      "total": {
+        "p50": 34.9,
+        "p95": 38.3
+      },
+      "wait": {
+        "p50": 1.4,
+        "p95": 1.5
+      },
+      "worker": {
+        "p50": 33.3,
+        "p95": 37
+      },
+      "infer": {
+        "p50": 21,
+        "p95": 23.2
+      },
+      "apply": {
+        "p50": 0.1,
+        "p95": 0.2
+      },
+      "gap": {
+        "p50": 101.3,
+        "p95": 215.9
+      },
+      "handRate": 1,
+      "hz": 7.3,
+      "videoFrames": 50,
+      "skippedFrames": 14,
+      "delegate": "CPU",
+      "frameWidth": null,
+      "frameHeight": null,
+      "at": 8970
+    },
+    {
+      "samples": 72,
+      "total": {
+        "p50": 34.8,
+        "p95": 38.3
+      },
+      "wait": {
+        "p50": 1.4,
+        "p95": 1.5
+      },
+      "worker": {
+        "p50": 33.2,
+        "p95": 37
+      },
+      "infer": {
+        "p50": 21,
+        "p95": 23.6
+      },
+      "apply": {
+        "p50": 0.1,
+        "p95": 0.2
+      },
+      "gap": {
+        "p50": 115.6,
+        "p95": 215.9
+      },
+      "handRate": 1,
+      "hz": 7.2,
+      "videoFrames": 100,
+      "skippedFrames": 28,
+      "delegate": "CPU",
+      "frameWidth": null,
+      "frameHeight": null,
+      "at": 13974
+    },
+    {
+      "samples": 110,
+      "total": {
+        "p50": 34.7,
+        "p95": 38.3
+      },
+      "wait": {
+        "p50": 1.4,
+        "p95": 1.5
+      },
+      "worker": {
+        "p50": 33.2,
+        "p95": 37
+      },
+      "infer": {
+        "p50": 20.9,
+        "p95": 23.4
+      },
+      "apply": {
+        "p50": 0.1,
+        "p95": 0.2
+      },
+      "gap": {
+        "p50": 110.3,
+        "p95": 215.4
+      },
+      "handRate": 1,
+      "hz": 7.3,
+      "videoFrames": 151,
+      "skippedFrames": 40,
+      "delegate": "CPU",
+      "frameWidth": null,
+      "frameHeight": null,
+      "at": 18997
+    },
+    {
+      "samples": 120,
+      "total": {
+        "p50": 34.6,
+        "p95": 38.3
+      },
+      "wait": {
+        "p50": 1.4,
+        "p95": 1.5
+      },
+      "worker": {
+        "p50": 33.2,
+        "p95": 36.9
+      },
+      "infer": {
+        "p50": 20.9,
+        "p95": 23.4
+      },
+      "apply": {
+        "p50": 0.1,
+        "p95": 0.2
+      },
+      "gap": {
+        "p50": 117.9,
+        "p95": 215.7
+      },
+      "handRate": 1,
+      "hz": 7.2,
+      "videoFrames": 201,
+      "skippedFrames": 55,
+      "delegate": "CPU",
+      "frameWidth": null,
+      "frameHeight": null,
+      "at": 24013
+    },
+    {
+      "samples": 120,
+      "total": {
+        "p50": 34.7,
+        "p95": 38.3
+      },
+      "wait": {
+        "p50": 1.4,
+        "p95": 1.5
+      },
+      "worker": {
+        "p50": 33.3,
+        "p95": 36.8
+      },
+      "infer": {
+        "p50": 20.9,
+        "p95": 23.3
+      },
+      "apply": {
+        "p50": 0.1,
+        "p95": 0.2
+      },
+      "gap": {
+        "p50": 117.7,
+        "p95": 215.7
+      },
+      "handRate": 1,
+      "hz": 7.2,
+      "videoFrames": 251,
+      "skippedFrames": 69,
+      "delegate": "CPU",
+      "frameWidth": null,
+      "frameHeight": null,
+      "at": 29016
+    },
+    {
+      "samples": 120,
+      "total": {
+        "p50": 34.6,
+        "p95": 38.4
+      },
+      "wait": {
+        "p50": 1.4,
+        "p95": 1.5
+      },
+      "worker": {
+        "p50": 33.2,
+        "p95": 37
+      },
+      "infer": {
+        "p50": 21,
+        "p95": 23.3
+      },
+      "apply": {
+        "p50": 0.1,
+        "p95": 0.2
+      },
+      "gap": {
+        "p50": 117.7,
+        "p95": 215.6
+      },
+      "handRate": 1,
+      "hz": 7.2,
+      "videoFrames": 301,
+      "skippedFrames": 84,
+      "delegate": "CPU",
+      "frameWidth": null,
+      "frameHeight": null,
+      "at": 34047
+    }
+  ],
+  "pageErrors": []
+}

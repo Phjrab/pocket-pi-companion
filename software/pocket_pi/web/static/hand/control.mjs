@@ -1,21 +1,24 @@
 import {openWebcam} from "../ui/webcam.mjs";
 
+import {handConfigFrom} from "./config.mjs";
 import {createContactTracker} from "./contact.mjs";
+import {createCursorPredictor, createPointSmoother} from "./smoothing.mjs";
 
 const cameraOptions = {
     audio: false,
-    video: {width: {ideal: 640, max: 640}, height: {ideal: 480, max: 480}, frameRate: {ideal: 10, max: 10}},
+    video: {width: {ideal: 640, max: 640}, height: {ideal: 480, max: 480}, frameRate: {ideal: 30, max: 30}},
 };
-const interval = 100;
 const readyMessage = "쓰다듬거나 주먹을 쥐었다 펴 보세요. 손가락을 모으면 잡거나 메뉴를 선택해요.";
 const validPoint = point => Number.isFinite(point?.x) && Number.isFinite(point.y) &&
     point.x >= 0 && point.x <= 1 && point.y >= 0 && point.y <= 1;
 
-async function loadPipeline(signal) {
+async function loadPipeline(signal, config) {
     const [{createHandDetector}, {createPinchTracker}] = await Promise.all([import("./detector.mjs"), import("./pinch.mjs")]);
     signal.throwIfAborted();
-    const tracker = createPinchTracker();
-    return {tracker, detector: await createHandDetector({signal})};
+    const tracker = createPinchTracker({fistHoldMs: config.fistHoldMs, fistGapMs: config.fistGapMs});
+    const {delegate, minHandDetectionConfidence, minHandPresenceConfidence, minTrackingConfidence} = config;
+    return {tracker, detector: await createHandDetector({signal, frameWidth: config.frameWidth,
+        options: {delegate, minHandDetectionConfidence, minHandPresenceConfidence, minTrackingConfidence}})};
 }
 
 function stopStream(stream) {
@@ -28,7 +31,15 @@ function closeDetector(detector) {
 
 export function mountHandControls({toggle, status, cursor, video, getStage, menu}, load = loadPipeline) {
     const host = toggle.ownerDocument.defaultView;
+    const config = handConfigFrom(host.location?.search);
     let active = null;
+    // ?handdebug=1 loads the latency telemetry; otherwise nothing is imported or recorded.
+    const debugStats = new URLSearchParams(host.location?.search ?? "").get("handdebug") === "1" ?
+        import("./stats.mjs").then(({createHandStats, mountHandStatsOverlay}) => {
+            const stats = createHandStats();
+            mountHandStatsOverlay(stats, toggle.ownerDocument);
+            return stats;
+        }) : null;
 
     function describe(message) {
         if (status.textContent !== message) status.textContent = message;
@@ -48,6 +59,7 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
         menu?.reset();
         run.lifecycle.abort();
         run.cancelFrame?.();
+        if (run.drawing) host.cancelAnimationFrame(run.drawing);
         host.clearInterval(run.watchdog);
         host.clearTimeout(run.setupTimeout);
         stopStream(run.stream);
@@ -74,12 +86,35 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
         toggle.disabled = !stage;
     }
 
+    function drawCursor(point) {
+        cursor.style.left = `${point.x * 100}%`;
+        cursor.style.top = `${point.y * 100}%`;
+    }
+
+    // Between results, draw the cursor every display frame from a short
+    // extrapolation of the last two results (see smoothing.mjs).
+    function animateCursor(run) {
+        if (run.drawing || typeof host.requestAnimationFrame !== "function") return;
+        run.drawing = host.requestAnimationFrame(function draw(time) {
+            run.drawing = null;
+            if (active !== run || cursor.hidden) return;
+            const point = run.predictor.at(time);
+            if (point) {
+                drawCursor(point);
+                run.stats?.draw(time);
+            }
+            run.drawing = host.requestAnimationFrame(draw);
+        });
+    }
+
     function updateGesture(run, landmarks) {
         const point = run.tracker.update(landmarks);
         if (!validPoint(point)) {
             release(run);
             menu?.clear();
             run.contact.reset();
+            run.smoother.reset();
+            run.predictor.reset();
             cursor.hidden = true;
             cursor.removeAttribute("data-grabbed");
             describe(readyMessage);
@@ -117,8 +152,10 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
                 run.feedbackUntil = now + 1000;
             }
         }
-        cursor.style.left = `${point.x * 100}%`;
-        cursor.style.top = `${point.y * 100}%`;
+        const shown = run.smoother.filter(point, now);
+        run.predictor.push(shown, now);
+        drawCursor(shown);
+        animateCursor(run);
         cursor.toggleAttribute("data-grabbed", run.grabbed);
         cursor.hidden = false;
         if (run.grabbed) describe("손가락을 펴면 캐릭터를 놓아요.");
@@ -126,24 +163,36 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
         else describe(now < run.feedbackUntil ? run.feedback : readyMessage);
     }
 
-    async function detect(run, now) {
+    async function detect(run, now, captured) {
         const mediaVersion = run.mediaVersion;
         run.detecting = true;
         run.lastDetection = now;
         try {
             const landmarks = await run.detector.detect(video, now);
+            const result = run.stats && host.performance.now();
             if (active === run && getStage() === run.stage && run.mediaVersion === mediaVersion) {
                 updateGesture(run, landmarks ?? null);
+                if (run.stats) {
+                    const {send, infer} = run.detector.timing ?? {};
+                    run.stats.record({frame: captured, send, result, apply: host.performance.now(), infer, hand: Boolean(landmarks)});
+                }
             }
         } catch {
             if (active === run) stop("손동작을 인식하지 못했어요. 다시 켜 주세요.");
         } finally {
             run.detecting = false;
         }
+        // A frame arrived while the model was busy: process the newest one now
+        // instead of waiting for the next camera frame. Older frames are dropped.
+        const next = run.waiting;
+        run.waiting = null;
+        if (next && active === run && run.mediaVersion === mediaVersion && getStage() === run.stage) {
+            void detect(run, host.performance.now(), next.captured);
+        }
     }
 
     function schedule(run) {
-        function frame(now, identity) {
+        function frame(now, identity, captured = now) {
             if (active !== run) return;
             if (getStage() !== run.stage) {
                 sync();
@@ -153,10 +202,16 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
             if (run.track.muted || video.readyState < 2 || !Number.isFinite(identity) || identity === run.lastFrame) return;
             run.lastFrame = identity;
             run.lastFrameAt = now;
-            if (!run.detecting && now - run.lastDetection >= interval) void detect(run, now);
+            run.stats?.frame();
+            if (!run.detecting) void detect(run, now, captured);
+            else {
+                if (run.waiting) run.stats?.drop();
+                run.waiting = {captured};
+            }
         }
         if (typeof video.requestVideoFrameCallback === "function") {
-            const handle = video.requestVideoFrameCallback((now, metadata) => frame(now, metadata.presentedFrames ?? metadata.mediaTime));
+            const handle = video.requestVideoFrameCallback((now, metadata) => frame(now,
+                metadata.presentedFrames ?? metadata.mediaTime, metadata.captureTime ?? metadata.receiveTime ?? now));
             run.cancelFrame = () => video.cancelVideoFrameCallback(handle);
         } else {
             const handle = host.requestAnimationFrame(now => {
@@ -175,7 +230,9 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
             describe("카메라는 localhost 또는 HTTPS에서 사용할 수 있어요.");
             return;
         }
-        const run = {stage, contact: createContactTracker(), lifecycle: new AbortController(), grabbed: false, lastDetection: -Infinity, mediaVersion: 0};
+        const run = {stage, contact: createContactTracker({holdMs: config.petHoldMs, strokeMs: config.petStrokeMs}),
+            smoother: createPointSmoother({minCutoff: config.cursorMinCutoff, beta: config.cursorBeta}),
+            predictor: createCursorPredictor({maxAheadMs: config.cursorMaxAheadMs}), lifecycle: new AbortController(), grabbed: false, lastDetection: -Infinity, mediaVersion: 0};
         active = run;
         toggle.setAttribute("aria-pressed", "true");
         describe("카메라 연결 중…");
@@ -211,11 +268,19 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
             if (active !== run) return;
             describe("손동작 인식 준비 중…");
             loadingModel = true;
-            const pipeline = await load(signal);
+            const pipeline = await load(signal, config);
             if (active !== run) {
                 closeDetector(pipeline.detector);
                 return;
             }
+            run.stats = debugStats && await debugStats;
+            if (active !== run) {
+                closeDetector(pipeline.detector);
+                return;
+            }
+            run.stats?.reset();
+            if (run.stats) Object.assign(run.stats.info, {delegate: pipeline.detector.timing?.delegate ?? null,
+                delegateFallback: pipeline.detector.timing?.fallback ?? null, config});
             host.clearTimeout(run.setupTimeout);
             Object.assign(run, pipeline, {lastFrameAt: host.performance.now()});
             run.watchdog = host.setInterval(() => {
@@ -246,6 +311,8 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
         }
         active.mediaVersion++;
         active.contact.reset();
+        active.smoother.reset();
+        active.predictor.reset();
         active.tracker?.reset?.();
         menu?.reset();
         cursor.removeAttribute("data-grabbed");

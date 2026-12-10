@@ -25,14 +25,19 @@ function fingerPose(landmarks, palm) {
     return "partial";
 }
 
-export function createPinchTracker() {
+// A fist must be held fistHoldMs (first to last fist sample) before opening
+// the hand counts as "spread"; a gap longer than fistGapMs forgets the fist.
+// Both are times, so the decision no longer depends on the frame rate.
+export const FIST_TIMING = Object.freeze({fistHoldMs: 100, fistGapMs: 650});
+
+export function createPinchTracker({fistHoldMs = FIST_TIMING.fistHoldMs, fistGapMs = FIST_TIMING.fistGapMs} = {}) {
     let armed = false;
     let pinching = false;
     let open = false;
-    let fistSamples = 0, lastFist = -Infinity;
+    let fistSince = null, lastFist = -Infinity;
 
     function reset() {
-        fistSamples = 0;
+        fistSince = null;
         lastFist = -Infinity;
         open = false;
         armed = false;
@@ -59,17 +64,17 @@ export function createPinchTracker() {
         open = ratio >= RELEASE_RATIO;
         let phase = "hover";
         const pose = fingerPose(landmarks, palm);
-        if (!pose || now - lastFist > 650) fistSamples = 0;
+        if (!pose || now - lastFist > fistGapMs) fistSince = null;
         if (pose === "fist") {
             lastFist = now;
-            fistSamples++;
+            fistSince ??= now;
             phase = "fist";
             armed = pinching = open = false;
-        } else if (fistSamples && pose === "palm" && open) {
-            phase = fistSamples >= 2 ? "spread" : "hover";
-            fistSamples = 0;
+        } else if (fistSince != null && pose === "palm" && open) {
+            phase = lastFist - fistSince >= fistHoldMs ? "spread" : "hover";
+            fistSince = null;
             armed = true;
-        } else if (fistSamples) {
+        } else if (fistSince != null) {
             phase = "fist";
             open = false;
         } else if (pinching) {
