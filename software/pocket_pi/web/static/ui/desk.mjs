@@ -1,6 +1,6 @@
 import {mountChat} from "./chat.mjs";
 import {mountAmbient} from "./ambient.mjs";
-import {actionControls, isEditable, isInView, joystickAction, scrollByStep, stepChoice, stepPanel} from "./joystick.mjs";
+import {actionControls, isEditable, isInView, joystickAction, scrollByStep, sideAction, stepChoice, stepPanel} from "./joystick.mjs";
 
 const element = (id) => document.getElementById(id);
 const desk = element("desk");
@@ -398,6 +398,14 @@ function handleJoystick(event, client) {
     if (!action) return;
     lastJoystickSeq = event.seq;
     desk.setAttribute("data-joystick-navigation", "");
+    const side = sideAction(action, panel, activeTool);
+    if (side) {
+        if (side.panel) showPanel(side.panel);
+        else if (side.character && state.activity === "idle") {
+            selectCharacter(stepChoice(characterOrder, state.stage_character || state.character_id, side.character), event.generation);
+        }
+        return;
+    }
     const step = action === "previous" ? -1 : action === "next" ? 1 : 0;
     if (panel === "none") {
         if (action === "back") showPanel("tools");

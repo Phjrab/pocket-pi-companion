@@ -1,6 +1,6 @@
 import {strict as assert} from "node:assert";
 import {test} from "node:test";
-import {actionControls, isInView, joystickAction, stepChoice, stepPanel} from "../pocket_pi/web/static/ui/joystick.mjs";
+import {actionControls, isInView, joystickAction, sideAction, stepChoice, stepPanel} from "../pocket_pi/web/static/ui/joystick.mjs";
 
 test("only current, ordered joystick events resolve to a screen action", () => {
     const state = {session_id: "desk", generation: 3};
@@ -12,6 +12,16 @@ test("only current, ordered joystick events resolve to a screen action", () => {
     assert.equal(joystickAction(event, {...state, session_id: "other"}, 7, 41), null);
     assert.equal(joystickAction({...event, value: {action: "activate"}}, state, 7, 41), null);
     assert.equal(joystickAction({...event, value: {...event.value, action: "submit"}}, state, 7, 41), null);
+    assert.equal(joystickAction({...event, value: {...event.value, action: "left"}}, state, 7, 41), "left");
+});
+
+test("horizontal pushes switch characters at home and panels in the menu", () => {
+    assert.deepEqual(sideAction("right", "none", null), {character: 1});
+    assert.deepEqual(sideAction("left", "none", null), {character: -1});
+    assert.deepEqual(sideAction("left", "chat", null), {panel: "tools"});
+    assert.deepEqual(sideAction("right", "tools", null), {panel: "chat"});
+    assert.deepEqual(sideAction("right", "tools", "timer"), {});
+    assert.equal(sideAction("next", "none", null), null);
 });
 
 test("choice order wraps in both directions and follows the supplied controls", () => {

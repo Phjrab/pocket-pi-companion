@@ -6,7 +6,7 @@ from uuid import uuid4
 
 from ...sensor_input import Device, SOURCES, TTL_MS, number, reject_constant, validate
 from .climate import ClimateMood
-from .joystick import NavigationAxis
+from .joystick import NavigationStick
 from .light_advice import RelativeLight
 
 
@@ -104,7 +104,7 @@ class Inputs:
         self.readings = {}
         self.states = {}
         self.gestures = defaultdict(Device)
-        self.joystick_axes = defaultdict(NavigationAxis)
+        self.joystick_axes = defaultdict(NavigationStick)
         self.joystick_streams = defaultdict(lambda: uuid4().hex)
         self.joystick_not_before = None
         self.question = Switch()
