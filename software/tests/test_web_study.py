@@ -345,6 +345,15 @@ class StudyTransportTests(unittest.TestCase):
             provider = OpenAIStudy(key, "synthetic-vision-model", connection_factory=lambda *a, **kw: connection)
             return list(provider.stream([{"role": "user", "content": "2+2=?"}], cancel or threading.Event()))
 
+    def test_exhausted_credit_is_reported_without_upstream_message(self):
+        failure = dict(code="credit_balance_exhausted", message="private upstream details")
+        for record in (event("error", error=failure), event("error", **failure),
+                       event("response.failed", response=dict(error=failure))):
+            with self.subTest(record=record), self.assertRaises(StudyProviderError) as error:
+                self.stream(FakeConnection(Response(record)))
+            self.assertEqual(error.exception.code, "billing")
+            self.assertNotIn(failure["message"], str(error.exception))
+
     def test_sse_accepts_only_complete_matching_text(self):
         completion = dict(status="completed", output=[dict(
             type="message", role="assistant", status="completed", content=[dict(type="output_text", text="4")]
