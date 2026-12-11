@@ -186,6 +186,17 @@ button:not(:disabled), select:not(:disabled) { cursor: pointer; }
 #character-name { font-weight: 750; }
 #character-activity { color: var(--muted); font-size: .85rem; }
 .scene-settings { gap: 5px; min-inline-size: 0; flex-wrap: wrap; }
+.music-volume { display: inline-flex; align-items: center; gap: .4rem; min-height: 32px; font-size: .85rem; }
+.music-volume input { width: clamp(4rem, 9vw, 8rem); accent-color: var(--accent); }
+.music-volume output { min-width: 3.5ch; font-variant-numeric: tabular-nums; }
+.desk[data-panel="tools"]:has(#main-music [data-music-stage]:not([hidden])) .scene-controls {
+    display: flex;
+    max-width: calc(100% - var(--panel-width) - 2 * var(--side-edge));
+}
+.desk:has(#main-music [data-music-stage]:not([hidden])) .scene-controls > :not(.music-volume) { display: none; }
+@media (max-width: 700px) {
+    .desk[data-panel="tools"]:has(#main-music [data-music-stage]:not([hidden])) .scene-controls { max-width: calc(100% - 2 * var(--side-edge)); }
+}
 .scene-settings .desk-button { max-inline-size: 100%; font-size: .875rem; padding-inline: 8px; }
 #theme-choice { inline-size: clamp(104px, 21vw, 170px); text-overflow: ellipsis; }
 #animation-choice[aria-pressed="false"] { background: transparent; color: var(--muted); }

@@ -75,6 +75,50 @@ async function request(path, data, options = {}) {
     return response.json();
 }
 
+const volumeSlider = element("music-volume");
+const volumeValue = element("music-volume-value");
+let volumeTimer, pendingVolume, writingVolume = false;
+
+async function loadMusicVolume() {
+    try {
+        const {level} = await request("/api/devices/music-volume");
+        if (!Number.isInteger(level) || pendingVolume || writingVolume) return;
+        volumeSlider.value = String(level);
+        volumeValue.textContent = level + "%";
+        volumeSlider.disabled = false;
+    } catch { /* Retry after returning to the window. */ }
+}
+
+async function sendMusicVolume() {
+    clearTimeout(volumeTimer);
+    volumeTimer = null;
+    if (writingVolume || !pendingVolume) return;
+    const update = pendingVolume;
+    pendingVolume = null;
+    writingVolume = true;
+    try {
+        await request("/api/devices/music-volume", update);
+    } catch {
+        showError("음악 부저 음량을 적용하지 못했어요.");
+    } finally {
+        writingVolume = false;
+        if (pendingVolume) void sendMusicVolume();
+        else if (update.save) void loadMusicVolume();
+    }
+}
+
+function setMusicVolume(save) {
+    const level = Number(volumeSlider.value);
+    volumeValue.textContent = level + "%";
+    pendingVolume = {level, save};
+    if (save) void sendMusicVolume();
+    else if (!volumeTimer) volumeTimer = setTimeout(sendMusicVolume, 55);
+}
+volumeSlider.addEventListener("input", () => setMusicVolume(false));
+volumeSlider.addEventListener("change", () => setMusicVolume(true));
+window.addEventListener("focus", loadMusicVolume);
+void loadMusicVolume();
+
 const context = {
     onMusicStage(active) {
         if (musicStageActive === active) return;

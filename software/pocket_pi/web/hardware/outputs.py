@@ -42,6 +42,9 @@ class Outputs:
         self.audio_lock = audio_lock
         self.queue = deque(maxlen=5)
         self.playing = None
+        self.music_volume = 100
+        self.applied_music_volume = None
+        self.music_pitches = ()
         self.frame_due = self.led_until = 0
         self.led_owner = None
         self.hand_led = None
@@ -162,7 +165,10 @@ class Outputs:
                 self._audio_done(live, now)
             else:
                 pitches, duration = frame
-                duty = .5 if kind == "music" else .3
+                duty = self.music_volume / 200 if kind == "music" else .3
+                if kind == "music":
+                    self.music_pitches = pitches
+                    self.applied_music_volume = self.music_volume
                 try:
                     for index, buzzer in enumerate(buzzers):
                         pitch = pitches[index] if index < len(pitches) else 0
@@ -173,6 +179,16 @@ class Outputs:
                 except Exception as exc:
                     live.fail("buzzer", now, exc)
                     self._audio_done(live, now)
+
+        elif (self.playing and self.playing[1] == "music"
+              and self.music_volume != self.applied_music_volume):
+            try:
+                for buzzer, pitch in zip(buzzers, self.music_pitches):
+                    buzzer.value = self.music_volume / 200 if pitch else 0
+                self.applied_music_volume = self.music_volume
+            except Exception as exc:
+                live.fail("buzzer", now, exc)
+                self._audio_done(live, now)
 
         tree = self.tree
         elapsed = now - tree.started if tree else 0

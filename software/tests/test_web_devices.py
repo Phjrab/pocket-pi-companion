@@ -529,6 +529,12 @@ class DeviceRouteTests(unittest.TestCase):
         output.enqueue(owner, "music", notes, notes)
         output.advance(device, 1)
         self.assertEqual(.5, buzzer.value)
+        output.music_volume = 0
+        output.advance(device, 1.02)
+        self.assertEqual(0, buzzer.value)
+        output.music_volume = 60
+        output.advance(device, 1.05)
+        self.assertEqual(.3, buzzer.value)
         output.advance(device, 1.11)
         self.assertEqual(0, buzzer.value)
         output.advance(device, 1.22)

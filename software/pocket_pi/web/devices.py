@@ -4,6 +4,8 @@ import threading
 import time
 from collections import deque
 from dataclasses import dataclass
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 from uuid import uuid4
 
 from flask import jsonify, render_template, request
@@ -59,6 +61,15 @@ class DeviceService:
         self.error = ""
         self.inputs = Inputs()
         self.outputs = Outputs(desk.audio_lock)
+        settings = app.config.get("POCKET_SETTINGS")
+        self.volume_file = Path(settings).expanduser().with_name("music-buzzer-volume") if settings else None
+        if self.volume_file:
+            try:
+                level = int(self.volume_file.read_text())
+                if 0 <= level <= 100:
+                    self.outputs.music_volume = level
+            except (OSError, ValueError):
+                pass
         self.live = None
         self.light_calibration = None
         self.light_calibration_default = None
@@ -447,6 +458,20 @@ class DeviceService:
 
     def command(self, owner, path, data):
         with self.lock:
+            if path == "music-volume":
+                level, save = data.get("level"), data.get("save", True)
+                if type(level) is not int or not 0 <= level <= 100 or type(save) is not bool:
+                    raise ValueError("Invalid music volume")
+                if save and self.volume_file:
+                    self.volume_file.parent.mkdir(parents=True, exist_ok=True)
+                    with NamedTemporaryFile(mode="w", dir=self.volume_file.parent, delete=False) as tmp:
+                        tmp.write(str(level))
+                    try:
+                        Path(tmp.name).replace(self.volume_file)
+                    finally:
+                        Path(tmp.name).unlink(missing_ok=True)
+                self.outputs.music_volume = level
+                return dict(level=level)
             if path == "hand-effect":
                 return self._hand_effect(owner, data)
             if path == "favorite":
@@ -643,7 +668,11 @@ def register(app, desk):
             return jsonify(error="모의 입력의 형식을 확인해 주세요."), 400
         return jsonify(accepted=True)
 
-    @app.post('/api/devices/<any(keypad,drawing,music,stop,led,favorite,"light-calibration","hand-effect"):path>')
+    @app.get("/api/devices/music-volume")
+    def music_volume():
+        return jsonify(level=service.outputs.music_volume)
+
+    @app.post('/api/devices/<any(keypad,drawing,music,stop,led,favorite,"light-calibration","hand-effect","music-volume"):path>')
     def command(path):
         data = request.get_json()
         if not isinstance(data, dict):
