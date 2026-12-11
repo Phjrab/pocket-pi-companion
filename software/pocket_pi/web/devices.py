@@ -11,6 +11,7 @@ from uuid import uuid4
 from flask import jsonify, render_template, request
 
 from ..persona_speech import Expression, choose_expression
+from .hardware.frames import CHARACTER_IMAGES, character_frame
 from .hardware.input import Inputs, LogReplay, validate_sample
 from .hardware.keypad import KEYPAD_FACE, MODES, VOICES, KeypadConsole, piano_notes
 from .hardware.light_advice import LightAdvice, calibrated_percent
@@ -40,6 +41,15 @@ SENSOR_INTENTS = {
 }
 
 
+REACTION_REASONS = {
+    "greeting": "터치가 느껴졌어요.", "agreement": "버튼을 길게 눌렀어요.",
+    "surprise": "기기가 기울었어요.", "sleepy": "주변이 어두워요.",
+    "joy": "주변이 밝아요.", "hot": "한동안 기온이 높았어요.",
+    "humid": "한동안 습도가 높았어요.", "cold": "한동안 기온이 낮았어요.",
+    "comfort": "온습도 센서에 반응했어요.",
+}
+
+
 @dataclass(frozen=True)
 class StageReaction:
     action_id: int
@@ -53,6 +63,16 @@ class StageReaction:
                 and state["reaction"] == (self.expression.text or None))
 
 
+def save_setting(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as tmp:
+        tmp.write(value)
+    try:
+        Path(tmp.name).replace(path)
+    finally:
+        Path(tmp.name).unlink(missing_ok=True)
+
+
 class DeviceService:
     def __init__(self, app, desk):
         self.desk = desk
@@ -63,6 +83,18 @@ class DeviceService:
         self.outputs = Outputs(desk.audio_lock)
         settings = app.config.get("POCKET_SETTINGS")
         self.volume_file = Path(settings).expanduser().with_name("music-buzzer-volume") if settings else None
+        self.oled_file = Path(settings).expanduser().with_name("oled-idle-view") if settings else None
+        self.oled_idle = "climate"
+        if self.oled_file:
+            try:
+                selected = self.oled_file.read_text().strip()
+                if selected in CHARACTER_IMAGES:
+                    self.outputs.idle_character = character_frame(selected)
+                    self.oled_idle = selected
+            except FileNotFoundError:
+                pass
+            except OSError:
+                LOG.warning("Could not restore OLED character")
         if self.volume_file:
             try:
                 level = int(self.volume_file.read_text())
@@ -289,7 +321,8 @@ class DeviceService:
                     return
                 action = state["actionId"] + 1
                 text = expression.text or None
-                if self.desk.apply(sid, generation, emotion=expression.emotion, reaction=text, actionId=action):
+                if self.desk.apply(sid, generation, emotion=expression.emotion, reaction=text,
+                                   reaction_reason=REACTION_REASONS.get(intent) if text else None, actionId=action):
                     self.cooldowns[owner, intent] = now + 1
                     self.reactions[owner] = StageReaction(action, expression, now + expression.duration, priority)
                     if intent:
@@ -401,7 +434,7 @@ class DeviceService:
                     reading[device] = hardware
             return dict(mode=self.mode, error=self.error or None, hardware=self.hardware.copy(),
                         readings=reading, input_session=self.inputs.matrix.session,
-                        owns_input=owns_input,
+                        owns_input=owns_input, oled_idle=self.oled_idle,
                         events=events,
                         cursor=self.event_id, keypad=self._console(owner).snapshot(),
                         keypad_face=KEYPAD_FACE, light_calibration=self.light_calibration,
@@ -458,18 +491,27 @@ class DeviceService:
 
     def command(self, owner, path, data):
         with self.lock:
+            if path == "oled-idle":
+                mode = data.get("mode")
+                if mode != "climate" and mode not in CHARACTER_IMAGES:
+                    raise ValueError("Invalid OLED mode")
+                if self.hardware["oled"]["state"] != "ready":
+                    raise PermissionError("OLED를 사용할 수 없어요.")
+                try:
+                    frame = None if mode == "climate" else character_frame(mode)
+                    if self.oled_file:
+                        save_setting(self.oled_file, mode)
+                except OSError as exc:
+                    raise ValueError("OLED 그림이나 설정 파일을 확인해 주세요.") from exc
+                self.outputs.idle_character = frame
+                self.oled_idle = mode
+                return dict(oled_idle=mode)
             if path == "music-volume":
                 level, save = data.get("level"), data.get("save", True)
                 if type(level) is not int or not 0 <= level <= 100 or type(save) is not bool:
                     raise ValueError("Invalid music volume")
                 if save and self.volume_file:
-                    self.volume_file.parent.mkdir(parents=True, exist_ok=True)
-                    with NamedTemporaryFile(mode="w", dir=self.volume_file.parent, delete=False) as tmp:
-                        tmp.write(str(level))
-                    try:
-                        Path(tmp.name).replace(self.volume_file)
-                    finally:
-                        Path(tmp.name).unlink(missing_ok=True)
+                    save_setting(self.volume_file, str(level))
                 self.outputs.music_volume = level
                 return dict(level=level)
             if path == "hand-effect":
@@ -672,7 +714,7 @@ def register(app, desk):
     def music_volume():
         return jsonify(level=service.outputs.music_volume)
 
-    @app.post('/api/devices/<any(keypad,drawing,music,stop,led,favorite,"light-calibration","hand-effect","music-volume"):path>')
+    @app.post('/api/devices/<any(keypad,drawing,music,stop,led,favorite,"light-calibration","hand-effect","music-volume","oled-idle"):path>')
     def command(path):
         data = request.get_json()
         if not isinstance(data, dict):

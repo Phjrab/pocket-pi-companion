@@ -49,6 +49,7 @@ class Outputs:
         self.led_owner = None
         self.hand_led = None
         self.hand_score = None
+        self.idle_character = None
         self.drawing = None
         self.led_on = False
         self.shown = None
@@ -226,6 +227,8 @@ class Outputs:
             frame = self.hand_score[2]
         elif show_drawing and self.drawing is not None:
             frame = self.drawing
+        elif self.idle_character is not None:
+            frame = self.idle_character
         else:
             values = climate or {}
             frame = climate_frame(values.get("temperature_c"), values.get("humidity_percent"))

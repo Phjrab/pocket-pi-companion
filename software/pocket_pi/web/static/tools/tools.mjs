@@ -9,7 +9,7 @@ const modes = {piano: "피아노", mole: "두더지", math: "계산 두더지", 
 const pitches = ["도", "도♯", "레", "레♯", "미", "파", "파♯", "솔", "솔♯", "라", "라♯", "시", "높은 도"];
 const face = Array.from({length: 16}, (_, i) => 4 * (3 - i % 4) + Math.floor(i / 4));
 const kinds = {timer: "timer", focus: "timer", calculator: "calculator", keypad: "keypad", piano: "keypad", games: "keypad",
-    drawing: "drawing", music: "music", sensors: "sensors", lighting: "sensors"};
+    oled: "oled", drawing: "drawing", music: "music", sensors: "sensors", lighting: "sensors"};
 const labels = {
     adc: "MCP3008", dht11: "DHT11", question_button: "문제 버튼", joystick_button: "조이스틱 버튼",
     keypad: "키패드", buzzer: "부저", led: "LED", oled: "OLED", bh1750: "BH1750", adxl345: "ADXL345",
@@ -119,6 +119,17 @@ export function mountTools(element, context) {
                 <p class="music-score-help">사용 권한이 있는 데이터만 선택하세요. 제목과 음표를 담은 JSON 파일을 사용하며, 0은 쉼표입니다.</p>
             </div>
             <p role="status" data-music-info></p>
+        </section>
+        <section data-view="oled" hidden>
+            <label>OLED 대기 화면
+                <select data-oled-choice disabled>
+                    <option value="climate">온도 · 습도</option>
+                    <option value="chiikawa">치이카와</option>
+                    <option value="usagi">우사기</option>
+                    <option value="hachiware">하치와레</option>
+                </select>
+            </label>
+            <p data-oled-status role="status"></p>
         </section>
         <section data-view="sensors" hidden>
             <p data-device-mode></p>
@@ -467,6 +478,28 @@ export function mountTools(element, context) {
         by("led").disabled = result.hardware.led.state !== "ready";
     }
 
+    let savingOled = false;
+    function renderOled(result) {
+        if (savingOled) return;
+        const ready = result.hardware.oled.state === "ready";
+        by("oled-choice").disabled = !ready;
+        by("oled-choice").value = result.oled_idle || "climate";
+        by("oled-status").textContent = ready ? "도구 사용을 마치면 선택한 화면으로 돌아와요." : "OLED 연결을 확인해 주세요.";
+    }
+    on(by("oled-choice"), "change", async () => {
+        savingOled = true;
+        const choice = by("oled-choice");
+        choice.disabled = true;
+        try {
+            await send("oled-idle", {mode: choice.value}, result => {
+                if (device) device.oled_idle = result.oled_idle;
+            });
+        } finally {
+            savingOled = false;
+            if (device) renderOled(device);
+        }
+    });
+
     function renderDrawingControls(result) {
         const ready = result.hardware.oled.state === "ready";
         const display = by("drawing-display");
@@ -508,6 +541,7 @@ export function mountTools(element, context) {
                 const ownsInput = result.owns_input && foreground && context.deviceInputContext().foreground;
                 if (!pendingKeys) renderKeypad(result.keypad, {play: Boolean(ownsInput)});
                 if (kinds[active] === "sensors") renderSensors(result);
+                if (active === "oled") renderOled(result);
                 if (active === "drawing") renderDrawingControls(result);
                 if (active === "music" && result.output_feedback) by("music-info").textContent = result.output_feedback;
                 if (active && result.error) error(result.error);
@@ -851,6 +885,7 @@ export function mountTools(element, context) {
             if (tool === "lighting") by("calibration").open = true;
             if (device) renderSensors(device);
         }
+        if (tool === "oled" && device) renderOled(device);
         if (tool === "drawing" && device) renderDrawingControls(device);
         if (kinds[tool] === "keypad") {
             if (consoleState) renderKeypad(consoleState);

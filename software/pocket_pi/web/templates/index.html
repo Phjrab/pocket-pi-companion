@@ -32,7 +32,7 @@
                     </div>
                 </div>
                 <video class="hand-capture" id="hand-camera" autoplay muted playsinline aria-hidden="true"></video>
-                <p class="scene-reaction" id="character-reaction" hidden></p>
+                <p class="scene-reaction" id="character-reaction" hidden><span id="reaction-text"></span><small id="reaction-reason" hidden></small></p>
                 <p class="scene-notice" id="stage-notice" role="status" hidden></p>
                 <div class="scene-controls">
                     <div class="scene-caption">
@@ -147,6 +147,7 @@
                         <section class="tool-group" aria-labelledby="room-tools-title">
                             <h3 id="room-tools-title">책상 환경</h3>
                             <button class="desk-button" type="button" data-tool="sensors">센서</button>
+                            <button class="desk-button" type="button" data-tool="oled">OLED 화면</button>
                             <button class="desk-button" type="button" data-tool="lighting">조명 보정</button>
                         </section>
                     </nav>

@@ -163,6 +163,7 @@ button:not(:disabled), select:not(:disabled) { cursor: pointer; }
     overflow-wrap: anywhere;
     pointer-events: none;
 }
+.scene-reaction small:not([hidden]) { display: block; margin-top: .2rem; font-size: .76rem; color: #d0ded4; }
 .scene-notice {
     position: absolute;
     inset: 31% 12px auto;

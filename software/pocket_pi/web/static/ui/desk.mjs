@@ -7,6 +7,7 @@ const desk = element("desk");
 const stageSlot = element("character-stage");
 const stageNotice = element("stage-notice");
 const stageReaction = element("character-reaction");
+const reactionText = element("reaction-text"), reactionReason = element("reaction-reason");
 const toolsList = element("tools-list");
 const toolsScroll = element("tools-scroll"), chatHistory = element("chat-history");
 const shortcuts = element("dock-shortcuts");
@@ -220,7 +221,10 @@ function applyState(next) {
     }
     if (previous?.activity !== next.activity) activity.textContent = activityLabels[next.activity] || "대기 중";
     const reaction = next.activity === "idle" && typeof next.reaction === "string" ? next.reaction.trim() : "";
-    if (stageReaction.textContent !== reaction) stageReaction.textContent = reaction;
+    const reason = reaction ? next.reaction_reason || "" : "";
+    if (reactionText.textContent !== reaction) reactionText.textContent = reaction;
+    if (reactionReason.textContent !== reason) reactionReason.textContent = reason;
+    reactionReason.hidden = !reason;
     stageReaction.hidden = !reaction;
     if (!previous || Object.keys(next).some((key) => previous[key] !== next[key])) stage?.update(next);
     if (panel === "none" && !pocketCharacters.has(stageCharacter) && next.emotion === "hop" &&

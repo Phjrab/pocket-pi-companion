@@ -1,12 +1,16 @@
 """Display buffer and winter/tree artwork adapted from Desk Mate oled.py."""
 import random
 from functools import lru_cache
+from pathlib import Path
 
 from PIL import Image, ImageDraw
 
 WIDTH = 128
 HEIGHT = 64
 PAGES = HEIGHT // 8
+CHARACTER_IMAGES = {"chiikawa": "standing.png", "usagi": "standing.png", "hachiware": "idle.png"}
+
+
 def pixel(frame, x, y):
     if 0 <= x < WIDTH and 0 <= y < HEIGHT:
         frame[(y // 8) * WIDTH + x] |= 1 << (y % 8)
@@ -26,12 +30,28 @@ def climate_frame(temperature, humidity):
         ImageDraw.Draw(number).text((0, 0), f"{value} {unit}", fill=1)
         image.paste(number.resize((92, 32), Image.Resampling.NEAREST), (36, top))
     draw.line((0, 31, WIDTH - 1, 31), fill=1)
+    return pack_image(image)
+
+
+def pack_image(image):
     frame = bytearray(WIDTH * PAGES)
     for y in range(HEIGHT):
         for x in range(WIDTH):
             if image.getpixel((x, y)):
                 pixel(frame, x, y)
     return bytes(frame)
+
+
+@lru_cache(maxsize=3)
+def character_frame(character):
+    assets = Path(__file__).resolve().parents[3] / "assets" / "private_characters"
+    with Image.open(assets / character / CHARACTER_IMAGES[character]) as source:
+        sprite = source.convert("RGBA")
+    sprite = sprite.crop(sprite.getchannel("A").getbbox())
+    sprite.thumbnail((WIDTH - 4, HEIGHT - 2), Image.Resampling.LANCZOS)
+    canvas = Image.new("RGB", (WIDTH, HEIGHT))
+    canvas.paste(sprite, ((WIDTH - sprite.width) // 2, (HEIGHT - sprite.height) // 2), sprite)
+    return pack_image(canvas.convert("L").point(lambda level: 255 if level >= 132 else 0))
 
 
 def winter_background():

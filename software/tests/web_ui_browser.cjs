@@ -42,7 +42,7 @@ async function checkInitialDock(page) {
             }), `${name} fits in the dock at first paint`);
         }
     }
-    for (const name of [...dockTools, "calculator", "drawing", "music", "lighting"]) {
+    for (const name of [...dockTools, "calculator", "drawing", "music", "lighting", "oled"]) {
         assert.equal(await page.locator(`[data-tool='${name}']`).count(), 1);
     }
 }
@@ -190,8 +190,10 @@ async function check(browser) {
         assert.equal(await page.locator("dialog").count(), 0);
         const reaction = page.locator("#character-reaction");
         state.reaction = "<b>센서 반응</b>";
+        state.reaction_reason = "주변이 어두워요.";
         await reaction.waitFor();
-        assert.equal(await reaction.textContent(), state.reaction);
+        assert.equal(await reaction.locator("span").textContent(), state.reaction);
+        assert.equal(await reaction.locator("small").innerText(), state.reaction_reason);
         assert.equal(await reaction.locator("b").count(), 0);
         state.activity = "thinking";
         await reaction.waitFor({state: "hidden"});

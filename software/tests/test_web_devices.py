@@ -54,6 +54,33 @@ class DeviceRouteTests(unittest.TestCase):
     def status(client, token="one", since=0):
         return client.get(f"/api/devices/status?foreground=1&client={token}&since={since}").json
 
+    def test_oled_characters_persist_and_yield_to_tool_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config = dict(POCKET_SETTINGS=str(Path(tmp) / "settings.json"))
+            client, service, _ = self.make_service(**config)
+            route = "/api/devices/oled-idle"
+            self.assertEqual(409, client.post(route, json={"mode": "usagi"}).status_code)
+            service.hardware["oled"]["state"] = "ready"
+            self.assertEqual(400, client.post(route, json={"mode": "../other"}).status_code)
+            live = Mock()
+            live.output.side_effect = lambda name: object() if name == "oled" else None
+            frames = []
+            for selected in ("chiikawa", "usagi", "hachiware"):
+                self.assertEqual(selected, client.post(route, json={"mode": selected}).json["oled_idle"])
+                frame = service.outputs.advance(live, 1)
+                self.assertEqual(len(frame), 1024)
+                self.assertTrue(any(frame))
+                frames.append(frame)
+            self.assertEqual(len(set(frames)), 3)
+            other, restored, _ = self.make_service(**config)
+            self.assertEqual(self.status(other)["oled_idle"], "hachiware")
+            self.assertEqual(restored.outputs.advance(live, 2), frames[-1])
+            restored.outputs.drawing = bytes([85]) * 1024
+            self.assertEqual(restored.outputs.advance(live, 3), restored.outputs.drawing)
+            self.assertEqual(restored.outputs.advance(live, 3, show_drawing=False), frames[-1])
+            self.assertEqual(client.post(route, json={"mode": "climate"}).status_code, 200)
+            self.assertIsNone(service.outputs.idle_character)
+
     def test_idle_oled_returns_to_current_climate_after_drawing(self):
         _, service, _ = self.make_service("none")
         live = Mock()
@@ -194,6 +221,7 @@ class DeviceRouteTests(unittest.TestCase):
         )) as choose:
             service._react(owner, [("light", 5)], service.clock())
             self.assertEqual(("sleepy", "우나…"), self.read_reaction(client))
+            self.assertEqual("주변이 어두워요.", client.get("/test-state").json["reaction_reason"])
             choose.assert_called_once_with("usagi", "sleepy", recent=(), allow_silent=True)
             service.clock.advance(.5)
             service._react(owner, [("light_relative", True)], service.clock())
@@ -210,6 +238,7 @@ class DeviceRouteTests(unittest.TestCase):
             service.clock.advance(.21)
             service.tick()
             self.assertEqual((None, None), self.read_reaction(client))
+            self.assertIsNone(client.get("/test-state").json["reaction_reason"])
             self.status(client)
             service._react(owner, [("light_relative", True)], service.clock())
             choose.assert_called_with("usagi", "sleepy", recent=("우나…",), allow_silent=True)
