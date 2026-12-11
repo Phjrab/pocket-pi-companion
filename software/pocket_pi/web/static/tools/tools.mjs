@@ -98,19 +98,6 @@ export function mountTools(element, context) {
             <p role="status" data-drawing-info></p>
         </section>
         <section data-view="music" hidden>
-            <div class="tool-music-stage" data-music-stage hidden>
-                <div class="music-stage-header"><span>POCKET PI · LIVE ROOM</span><span data-music-source></span></div>
-                <div class="music-stage-scene" data-music-scene aria-hidden="true">
-                    <canvas class="music-stage-ascii" data-music-ascii hidden></canvas>
-                    <span class="music-stage-note">♪</span>
-                    <div class="music-stage-cast" data-music-cast>
-                        <span class="music-stage-mascot"><span></span></span>
-                    </div>
-                    <span class="music-stage-note">♫</span>
-                </div>
-                <div class="music-stage-track"><strong data-music-title></strong><span data-music-time></span></div>
-                <progress data-music-progress aria-label="곡 재생 진행률" value="0" max="1"></progress>
-            </div>
             <div class="tool-fields">
                 <label>곡 <select data-song>
                     <option value="twinkle-trio">반짝반짝 작은 별</option><option value="airplane-song">떴다 떴다 비행기</option>
@@ -166,7 +153,8 @@ export function mountTools(element, context) {
         <p class="tool-error" role="status" data-error hidden></p>`;
     element.append(stylesheet, view);
     const find = selector => view.querySelector(selector);
-    const by = name => find(`[data-${name}]`);
+    const mainMusic = doc.getElementById("main-music");
+    const by = name => find(`[data-${name}]`) ?? mainMusic.querySelector(`[data-${name}]`);
     const on = (node, name, run) => node.addEventListener(name, run, {signal: lifetime.signal});
     let active, panelAbort, stage, device, cursor, pollTimer, pollAbort;
     let consoleState, keyLayout, pending = Promise.resolve(), pendingKeys = 0, playbackId, stoppingPlaybackId, later;
@@ -235,10 +223,9 @@ export function mountTools(element, context) {
         const scene = by("music-scene");
         delete scene.dataset.pulse;
         scene.dataset.playing = "false";
-        asciiDraw?.();
         asciiDraw = undefined;
+        by("music-stage").hidden = true;
         if (hide) {
-            by("music-stage").hidden = true;
             musicStage?.destroy();
             musicStage = undefined;
         } else {

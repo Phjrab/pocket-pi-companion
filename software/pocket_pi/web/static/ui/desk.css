@@ -120,6 +120,8 @@ button:not(:disabled), select:not(:disabled) { cursor: pointer; }
     background-size: cover;
 }
 .scene-stage { overflow: hidden; }
+#main-music { pointer-events: none; }
+#main-music:has([data-music-stage][hidden]) { display: none; }
 .desk:not([data-panel="none"]) .scene-stage { inset-inline-end: calc(var(--panel-width) + var(--side-edge)); }
 .scene-stage > iframe { display: block; inline-size: 100%; block-size: 100%; border: 0; }
 .hand-capture { position: absolute; inset: 0 auto auto 0; width: 1px; height: 1px; opacity: .001; pointer-events: none; }

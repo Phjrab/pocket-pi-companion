@@ -229,5 +229,20 @@ div.tool-timing { display: grid; gap: 10px; }
 
 .music-stage-ascii { display: block; width: 100%; height: auto; border-radius: 8px; }
 .music-stage-ascii[hidden] { display: none; }
+#main-music .tool-music-stage {
+    height: 100%;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    padding: var(--gap);
+    padding-bottom: var(--panel-bottom);
+    border: 0;
+    border-radius: 0;
+}
+#main-music .music-stage-scene { min-height: 0; }
+#main-music .music-stage-ascii { height: 100%; object-fit: contain; background: #f8f3e8; }
+@media (max-width: 700px) {
+    #main-music .tool-music-stage { padding: 4px var(--side-edge); gap: 2px; }
+    #main-music .music-stage-header { display: none; }
+    #main-music .tool-music-stage { grid-template-rows: minmax(0, 1fr) auto auto; }
+}
 .music-stage-scene[data-ascii="true"] { display: block; min-height: 0; overflow: hidden; }
 .music-stage-scene[data-ascii="true"] :is(.music-stage-cast,.music-stage-note) { display: none; }

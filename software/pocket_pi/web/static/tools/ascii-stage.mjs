@@ -40,12 +40,18 @@ export function mountAscii(canvas, art, reduced = false) {
     const cellWidth=ctx.measureText("M").width, cellHeight=14, pad=16;
     const width=canvas.width=Math.ceil(art.width*cellWidth)+pad*2;
     const height=canvas.height=art.height*cellHeight+pad*2;
+    // Reuse rasterized frames for short loops; bound memory for large user uploads.
+    const cache = width * height * 4 * art.frames.length <= 64 * 1024 * 1024 ? [] : null;
     let last=-1;
     const draw=(elapsed=0)=>{
         const index=reduced ? 0 : frameAt(art.starts, elapsed);
         if(index===last) return;
         last=index;
         canvas.dataset.asciiFrame=String(index);
+        if (cache?.[index]) {
+            ctx.drawImage(cache[index], 0, 0);
+            return;
+        }
         ctx.fillStyle="#f8f3e8"; ctx.fillRect(0,0,width,height);
         ctx.font=font; ctx.textBaseline="top";
         const {rows,colors}=art.frames[index];
@@ -61,6 +67,13 @@ export function mountAscii(canvas, art, reduced = false) {
                 start=x;
             }
         });
+        if (cache) {
+            const copy = canvas.ownerDocument.createElement("canvas");
+            copy.width = width;
+            copy.height = height;
+            copy.getContext("2d").drawImage(canvas, 0, 0);
+            cache[index] = copy;
+        }
     };
     draw();
     return draw;
