@@ -11,7 +11,8 @@ from uuid import uuid4
 from flask import jsonify, render_template, request
 
 from ..persona_speech import Expression, choose_expression
-from .hardware.frames import CHARACTER_IMAGES, character_frame
+from .state import CHARACTERS
+from .hardware.frames import character_frame
 from .hardware.input import Inputs, LogReplay, validate_sample
 from .hardware.keypad import KEYPAD_FACE, MODES, VOICES, KeypadConsole, piano_notes
 from .hardware.light_advice import LightAdvice, calibrated_percent
@@ -84,12 +85,14 @@ class DeviceService:
         settings = app.config.get("POCKET_SETTINGS")
         self.volume_file = Path(settings).expanduser().with_name("music-buzzer-volume") if settings else None
         self.oled_file = Path(settings).expanduser().with_name("oled-idle-view") if settings else None
-        self.oled_idle = "climate"
+        self.oled_idle = "follow"
+        self.oled_character = None
         if self.oled_file:
             try:
                 selected = self.oled_file.read_text().strip()
-                if selected in CHARACTER_IMAGES:
-                    self.outputs.idle_character = character_frame(selected)
+                if selected in (*CHARACTERS, "climate", "follow"):
+                    if selected in CHARACTERS:
+                        self._display_character(selected)
                     self.oled_idle = selected
             except FileNotFoundError:
                 pass
@@ -157,6 +160,11 @@ class DeviceService:
         if self.mode != "none" and not self.error and not self.manual:
             self.worker = threading.Thread(target=self.run, name="pocket-pi-web-devices", daemon=True)
             self.worker.start()
+
+    def _display_character(self, character):
+        frame = character_frame(character) if character else None
+        self.outputs.idle_character = frame
+        self.oled_character = character
 
     def invalidate(self, sid, generation):
         key = (sid, generation)
@@ -398,7 +406,7 @@ class DeviceService:
             return None
         return lambda frames, mono: self.outputs.enqueue(owner, "piano", frames, mono)
 
-    def status(self, owner, since, client, context_epoch=0, oled_view=None):
+    def status(self, owner, since, client, context_epoch=0, oled_view=None, stage_character=None):
         with self.lock:
             now = self.clock()
             active = self._owner(now)
@@ -416,6 +424,9 @@ class DeviceService:
                     self.oled_view = oled_view
             owns_input = bool(client and self._owner(now) == owner and self.lease_client == client
                               and context_epoch == self.context_epoch)
+            if (owns_input and self.oled_idle == "follow" and stage_character
+                    and self.hardware["oled"]["state"] == "ready" and self.oled_character != stage_character):
+                self._display_character(stage_character)
             reading = self.inputs.snapshot(now)
             events = [event for key, event in self.events if key == owner and owns_input
                       and event["seq"] > max(since, self.lease_floor)
@@ -435,6 +446,8 @@ class DeviceService:
             return dict(mode=self.mode, error=self.error or None, hardware=self.hardware.copy(),
                         readings=reading, input_session=self.inputs.matrix.session,
                         owns_input=owns_input, oled_idle=self.oled_idle,
+                        oled_showing_character=(self.oled_character if self.oled_character and
+                            self.outputs.shown == self.outputs.idle_character else None),
                         events=events,
                         cursor=self.event_id, keypad=self._console(owner).snapshot(),
                         keypad_face=KEYPAD_FACE, light_calibration=self.light_calibration,
@@ -493,17 +506,21 @@ class DeviceService:
         with self.lock:
             if path == "oled-idle":
                 mode = data.get("mode")
-                if mode != "climate" and mode not in CHARACTER_IMAGES:
+                if mode not in (*CHARACTERS, "climate", "follow"):
                     raise ValueError("Invalid OLED mode")
                 if self.hardware["oled"]["state"] != "ready":
                     raise PermissionError("OLED를 사용할 수 없어요.")
                 try:
-                    frame = None if mode == "climate" else character_frame(mode)
+                    selected = self.oled_character if mode == "follow" else mode
+                    if mode == "climate":
+                        selected = None
+                    frame = character_frame(selected) if selected else None
                     if self.oled_file:
                         save_setting(self.oled_file, mode)
                 except OSError as exc:
                     raise ValueError("OLED 그림이나 설정 파일을 확인해 주세요.") from exc
                 self.outputs.idle_character = frame
+                self.oled_character = selected
                 self.oled_idle = mode
                 return dict(oled_idle=mode)
             if path == "music-volume":
@@ -667,7 +684,7 @@ def register(app, desk):
         def claim():
             nonlocal result
             result = service.status(key, since if since is not None else service.event_id, client, int(epoch),
-                                    request.args.get("oled_view"))
+                                    request.args.get("oled_view"), desk.snapshot(key[0])["stage_character"])
 
         if not desk.when_current(*key, claim):
             return jsonify(error="캐릭터가 변경됐어요."), 409

@@ -28,6 +28,16 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || "playwright");
         await page.getByRole("button", {name:"정지",exact:true}).click();
         assert.ok((await stop).ok());
         await stage.waitFor({state:"hidden"});
+        for (const key of ["hitorigoto", "pajama"]) {
+            await page.locator("[data-song]").selectOption(key);
+            const submitted = page.waitForResponse(r => r.url().endsWith("/api/devices/music"));
+            await page.locator("[data-music]").click();
+            assert.ok((await submitted).ok());
+            await stage.waitFor({state:"visible"});
+            assert.equal(await page.locator("[data-music-ascii]").isVisible(), key === "hitorigoto");
+            await page.locator("[data-stop]").click();
+            await stage.waitFor({state:"hidden"});
+        }
         await page.locator("[data-song]").selectOption("score");
         const upload = page.locator("[data-music-score]");
         await upload.setInputFiles({name:"invalid.json", mimeType:"application/json", buffer:Buffer.from('{"title":"invalid","notes":[[120,200]]}')});

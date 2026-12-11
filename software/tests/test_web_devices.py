@@ -54,6 +54,28 @@ class DeviceRouteTests(unittest.TestCase):
     def status(client, token="one", since=0):
         return client.get(f"/api/devices/status?foreground=1&client={token}&since={since}").json
 
+    def test_oled_follows_only_the_foreground_stage_including_desk_mate(self):
+        from pocket_pi.web.state import STAGE_CHARACTERS
+        client, service, desk = self.make_service()
+        service.hardware["oled"]["state"] = "ready"
+        sid = client.get("/test-state").json["session_id"]
+        spectator = client.application.test_client()
+        frames = set()
+        for character in STAGE_CHARACTERS:
+            desk.change(sid, {"stage_character": character})
+            self.assertEqual(self.status(client)["oled_idle"], "follow")
+            frames.add(service.outputs.idle_character)
+            service.outputs.shown = service.outputs.idle_character
+            self.assertEqual(self.status(spectator, token="other")["oled_showing_character"], character)
+        self.assertEqual(len(frames), len(STAGE_CHARACTERS))
+        client.post("/api/devices/oled-idle", json={"mode": "climate"})
+        desk.change(sid, {"stage_character": "usagi"})
+        self.status(client)
+        self.assertIsNone(service.outputs.idle_character)
+        client.post("/api/devices/oled-idle", json={"mode": "follow"})
+        self.status(client)
+        self.assertEqual(service.oled_character, "usagi")
+
     def test_oled_characters_persist_and_yield_to_tool_output(self):
         with tempfile.TemporaryDirectory() as tmp:
             config = dict(POCKET_SETTINGS=str(Path(tmp) / "settings.json"))

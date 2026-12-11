@@ -385,6 +385,7 @@ function showToolMenu() {
 }
 
 function useMenuButton(button, fromJoystick = false) {
+    if (fromJoystick && button?.matches("a[href]")) button.click();
     if (button?.hasAttribute("data-quick-chat")) showPanel("chat");
     if (button?.hasAttribute("data-hand-game")) {
         showPanel("none");
@@ -409,8 +410,8 @@ function selectJoystick(control) {
 function joystickControls() {
     if (panel === "chat") return actionControls(chatPanel, "#chat-mic, #chat-cancel, #chat-send");
     if (panel === "tools") {
-        if (!activeTool) return actionControls(toolsList, "button");
-        if (activeTool !== "timer") return actionControls(slots[toolType(activeTool)], "button, summary");
+        if (!activeTool) return actionControls(toolsList, "button, a[href]");
+        if (activeTool !== "timer") return actionControls(slots[toolType(activeTool)], "button, summary, select");
     }
     return [];
 }
@@ -507,7 +508,14 @@ function handleJoystick(event, client) {
         }
     } else if (controls.includes(joystickSelection) && isInView(joystickSelection, panel === "chat" ? chatPanel : toolsScroll)) {
         if (panel === "tools" && !activeTool) useMenuButton(joystickSelection, true);
-        else joystickSelection.click();
+        else if (joystickSelection.matches("select")) {
+            const options = Array.from(joystickSelection.options).filter(option => !option.hidden && !option.matches(":disabled"));
+            const next = stepChoice(options, joystickSelection.selectedOptions[0], 1);
+            if (next) {
+                joystickSelection.selectedIndex = next.index;
+                joystickSelection.dispatchEvent(new Event("change", {bubbles: true}));
+            }
+        } else joystickSelection.click();
     }
 }
 

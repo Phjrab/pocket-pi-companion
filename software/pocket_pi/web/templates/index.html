@@ -148,11 +148,13 @@
                             <h3 id="room-tools-title">책상 환경</h3>
                             <button class="desk-button" type="button" data-tool="sensors">센서</button>
                             <button class="desk-button" type="button" data-tool="oled">OLED 화면</button>
+                            <a class="desk-button" href="/selftest">하드웨어 자가진단</a>
                             <button class="desk-button" type="button" data-tool="lighting">조명 보정</button>
                         </section>
                     </nav>
                     <p class="tool-notice" id="tool-notice" role="status" hidden></p>
                     <div id="study-slot" hidden></div>
+                    <template id="installed-scores">{% for key, label in installed_scores %}<option value="{{ key }}" data-score-url="{{ url_for('installed_score', key=key) }}">{{ label }}</option>{% endfor %}</template>
                     <div id="tools-slot" hidden></div>
                 </div>
             </aside>

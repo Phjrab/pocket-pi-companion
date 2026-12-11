@@ -123,6 +123,7 @@ export function mountTools(element, context) {
         <section data-view="oled" hidden>
             <label>OLED 대기 화면
                 <select data-oled-choice disabled>
+                    <option value="follow">메인 화면 캐릭터 따라가기</option>
                     <option value="climate">온도 · 습도</option>
                     <option value="chiikawa">치이카와</option>
                     <option value="usagi">우사기</option>
@@ -167,10 +168,12 @@ export function mountTools(element, context) {
     const mainMusic = doc.getElementById("main-music");
     const by = name => find(`[data-${name}]`) ?? mainMusic.querySelector(`[data-${name}]`);
     const on = (node, name, run) => node.addEventListener(name, run, {signal: lifetime.signal});
+    const installedScores = doc.getElementById("installed-scores");
+    if (installedScores) by("song").querySelector('[value="custom"]').before(installedScores.content.cloneNode(true));
     let active, panelAbort, stage, device, cursor, pollTimer, pollAbort;
     let consoleState, keyLayout, pending = Promise.resolve(), pendingKeys = 0, playbackId, stoppingPlaybackId, later;
     let audio, preview = new Set(), musicEnds = 0;
-    let musicVisual, musicRender, musicStage, asciiDraw, previewTimer, musicBusy = false;
+    let musicVisual, musicRender, musicStage, asciiDraw, previewTimer, musicBusy = false, musicRequest = 0;
     let deadline = 0, remaining = null, timerHandle;
     let renderedCountdownPhase = "setup";
     let focusStart = null, focusElapsed = 0, focusHandle;
@@ -483,7 +486,7 @@ export function mountTools(element, context) {
         if (savingOled) return;
         const ready = result.hardware.oled.state === "ready";
         by("oled-choice").disabled = !ready;
-        by("oled-choice").value = result.oled_idle || "climate";
+        by("oled-choice").value = result.oled_idle || "follow";
         by("oled-status").textContent = ready ? "도구 사용을 마치면 선택한 화면으로 돌아와요." : "OLED 연결을 확인해 주세요.";
     }
     on(by("oled-choice"), "change", async () => {
@@ -782,13 +785,20 @@ export function mountTools(element, context) {
             return;
         }
         const panel = panelAbort;
+        const version = ++musicRequest;
         musicBusy = true;
         by("music").disabled = true;
         try {
             let song = {preset}, art;
             if (preset === "custom") song = {notes: input.split(/\s+/).map(pair => pair.split(":").map(Number))};
-            if (preset === "score") {
-                const file = by("music-score").files?.[0];
+            const scoreUrl = by("song").selectedOptions[0]?.dataset.scoreUrl;
+            if (preset === "score" || scoreUrl) {
+                let file = by("music-score").files?.[0];
+                if (scoreUrl) {
+                    const response = await fetch(scoreUrl, {signal: panel.signal});
+                    if (!response.ok) throw new Error("설치된 곡 파일을 열 수 없어요.");
+                    file = await response.blob();
+                }
                 if (!file || file.size > maxScoreBytes) throw new Error("4 MiB 이하의 곡 JSON 파일을 선택해 주세요.");
                 try {
                     const scoreText = await file.text();
@@ -801,10 +811,10 @@ export function mountTools(element, context) {
                     throw cause;
                 }
             }
-            if (panel.signal.aborted) return;
+            if (panel.signal.aborted || version !== musicRequest) return;
             const previous = playbackId;
             if (previous) await send("stop", {playback_id: previous});
-            if (panel.signal.aborted) return;
+            if (panel.signal.aborted || version !== musicRequest) return;
             stopPreview();
             clearMusicStage();
             const id = host.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2);
@@ -824,6 +834,7 @@ export function mountTools(element, context) {
         }
     });
     on(by("stop"), "click", () => {
+        musicRequest++;
         if (!playbackId) return;
         const id = playbackId;
         playbackId = null;

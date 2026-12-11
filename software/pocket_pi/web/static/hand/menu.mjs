@@ -1,5 +1,5 @@
 // Hand clicks target the same enabled controls and handlers as mouse clicks.
-const controls = "button, select, textarea, summary, input:not([type=file]):not([type=hidden])";
+const controls = "a[href], button, select, textarea, summary, input:not([type=file]):not([type=hidden])";
 
 export function handMenu(desk) {
     const doc = desk.ownerDocument;

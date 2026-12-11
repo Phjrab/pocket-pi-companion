@@ -5,10 +5,12 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+from ..state import STAGE_CHARACTERS
+
 WIDTH = 128
 HEIGHT = 64
 PAGES = HEIGHT // 8
-CHARACTER_IMAGES = {"chiikawa": "standing.png", "usagi": "standing.png", "hachiware": "idle.png"}
+OLED_ART = Path(__file__).resolve().parents[1] / "static" / "oled"
 
 
 def pixel(frame, x, y):
@@ -42,16 +44,12 @@ def pack_image(image):
     return bytes(frame)
 
 
-@lru_cache(maxsize=3)
+@lru_cache(maxsize=10)
 def character_frame(character):
-    assets = Path(__file__).resolve().parents[3] / "assets" / "private_characters"
-    with Image.open(assets / character / CHARACTER_IMAGES[character]) as source:
-        sprite = source.convert("RGBA")
-    sprite = sprite.crop(sprite.getchannel("A").getbbox())
-    sprite.thumbnail((WIDTH - 4, HEIGHT - 2), Image.Resampling.LANCZOS)
-    canvas = Image.new("RGB", (WIDTH, HEIGHT))
-    canvas.paste(sprite, ((WIDTH - sprite.width) // 2, (HEIGHT - sprite.height) // 2), sprite)
-    return pack_image(canvas.convert("L").point(lambda level: 255 if level >= 132 else 0))
+    if character not in STAGE_CHARACTERS:
+        raise ValueError("Unknown OLED character")
+    with Image.open(OLED_ART / f"{character}.png") as sprite:
+        return pack_image(sprite)
 
 
 def winter_background():
