@@ -210,15 +210,20 @@ button:not(:disabled), select:not(:disabled) { cursor: pointer; }
     border-radius: 7px;
     background: #18241ff5;
 }
-.hand-status {
-    max-inline-size: 340px;
-    margin: 0;
-    padding: 5px 8px;
+.hand-guide {
+    pointer-events: auto;
+    max-inline-size: min(23rem, calc(100vw - 2 * var(--side-edge)));
     border-radius: 7px;
     background: #18241ff5;
     font-size: .85rem;
-    text-align: end;
 }
+.hand-guide summary { padding: 7px 10px; cursor: pointer; text-align: end; }
+.hand-guide summary strong { color: var(--accent); }
+.hand-guide summary span:not([hidden]) { margin-inline-end: .6em; }
+.hand-guide-list { max-block-size: min(42dvh, 23rem); overflow-y: auto; overscroll-behavior: contain; padding: 0 14px 12px; }
+.hand-guide-list dl { margin: 0; }
+.hand-guide-list dt { padding-top: .65em; border-top: 1px solid var(--line); font-weight: 700; }
+.hand-guide-list dd { margin: .15em 0 .65em; }
 .home-environment {
     display: flex;
     flex-wrap: wrap;

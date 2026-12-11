@@ -1,10 +1,10 @@
 const actions = new Set(["previous", "next", "left", "right", "activate", "back"]);
 
-// What a horizontal push does: switch characters at home, switch panels in the menu.
+// Horizontal pushes cycle backgrounds at home and switch panels in the menu.
 export function sideAction(action, panel, activeTool) {
     if (action !== "left" && action !== "right") return null;
     const step = action === "left" ? -1 : 1;
-    if (panel === "none") return {character: step};
+    if (panel === "none") return {theme: step};
     // A tool keeps the panel; leaving it stays on the long-press back action.
     if (panel === "tools" && activeTool) return {};
     return {panel: panel === "chat" ? "tools" : "chat"};

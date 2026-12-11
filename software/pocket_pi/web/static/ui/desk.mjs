@@ -368,7 +368,7 @@ function syncJoystickHints() {
     const timerHint = phase === "running" ? "클릭 일시정지 · 길게 목록" : phase === "paused"
         ? "클릭 계속 · 길게 목록" : "↑ +1분 · ↓ −1분 · 클릭 시작 · 길게 목록";
     element("home-joystick-hint").textContent = editing ? paused
-        : (sidewaysJoystick ? "↑↓←→ 캐릭터" : "↑↓ 캐릭터") + " · 클릭 반응 · 길게 메뉴";
+        : (sidewaysJoystick ? "↑↓ 캐릭터 · ←→ 배경" : "↑↓ 캐릭터") + " · 클릭 반응 · 길게 메뉴";
     element("chat-joystick-hint").textContent = editing ? paused : "↑↓ 기록/조작 · 클릭 선택 · 길게 접기" + side("←→ 도구");
     element("tools-joystick-hint").textContent = editing ? paused : activeTool === "timer" ? timerHint : activeTool
         ? "↑↓ 스크롤/조작 · 클릭 선택 · 길게 목록" : "↑↓ 이동 · 클릭 열기 · 길게 닫기" + side("←→ 대화");
@@ -415,8 +415,9 @@ function handleJoystick(event, client) {
     const side = sideAction(action, panel, activeTool);
     if (side) {
         if (side.panel) showPanel(side.panel);
-        else if (side.character && state.activity === "idle") {
-            selectCharacter(stepChoice(characterOrder, state.stage_character || state.character_id, side.character), event.generation);
+        else if (side.theme && state.activity === "idle") {
+            const themes = Array.from(themeChoice.options, option => option.value);
+            changeSettings({theme: stepChoice(themes, state.theme, side.theme)}, event.generation);
         }
         return;
     }

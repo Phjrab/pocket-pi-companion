@@ -163,7 +163,23 @@
                 </div>
             </aside>
             <div class="home-status">
-                <p class="hand-status" id="hand-status" role="status" hidden></p>
+                <details class="hand-guide" id="hand-guide">
+                    <summary aria-label="손동작 안내"><span id="hand-status" role="status" hidden></span><strong>손동작 안내</strong></summary>
+                    <div class="hand-guide-list" tabindex="0" role="region" aria-label="손동작과 캐릭터 반응">
+                        <dl>
+                            <dt>쓰다듬기</dt><dd>손을 펴고 캐릭터 위에 잠시 머물거나 살살 쓸어 보세요. 애정을 표현해요.</dd>
+                            <dt>손 흔들기</dt><dd>손바닥을 펴고 좌우로 흔들면 반갑게 인사해요.</dd>
+                            <dt>주먹 쥐었다 펴기</dt><dd>주먹을 잠깐 쥐었다 활짝 펴면 깜짝 놀라요.</dd>
+                            <dt>검지로 콕</dt><dd>검지만 펴서 캐릭터 위에 잠깐 멈추면 궁금해해요. 5초 안에 세 번 콕 하면 답답해하고, 치이카와는 수줍어해요.</dd>
+                            <dt>엄지 척 · 브이</dt><dd>엄지만 올리면 칭찬받아 뿌듯해해요. 검지와 중지로 브이를 만들면 장난스러워져요.</dd>
+                            <dt>하이파이브</dt><dd>편 손바닥을 카메라 쪽으로 빠르게 내밀면 신이 나요.</dd>
+                            <dt>잡고 흔들기</dt><dd>캐릭터 위에서 엄지와 검지를 모아 잡으세요. 잡은 채 좌우나 위아래로 여러 번 흔들면 어지러워하며 걱정스러운 표정을 지어요.</dd>
+                            <dt>던지기</dt><dd>잡은 손을 빠르게 옮기며 손가락을 펴면 캐릭터가 미끄러지며 놀라요. 우사기는 장난스럽게 반응해요.</dd>
+                            <dt>손 다시 보여 주기</dt><dd>손을 화면 밖으로 2초 넘게 뺐다가 다시 보여 주면 호기심을 보여요.</dd>
+                            <dt>가위바위보</dt><dd>가위바위보를 열고 카운트에 맞춰 손 모양을 내세요. 캐릭터가 이기면 뿌듯해하고 비기면 놀라요. 지면 치이카와는 슬퍼하고 하치와레와 우사기는 아쉬워해요.</dd>
+                        </dl>
+                    </div>
+                </details>
                 <dl class="home-environment" id="home-environment" aria-label="책상 환경">
                     <div><dt>밝기</dt><dd data-environment-light>—</dd></div>
                     <div><dt>온도</dt><dd data-environment-temperature>—</dd></div>
@@ -172,7 +188,7 @@
                         <dt class="visually-hidden">캐릭터 상태</dt><dd></dd>
                     </div>
                 </dl>
-                <p class="joystick-hint scene-joystick-hint" id="home-joystick-hint">↑↓ 캐릭터 · 클릭 반응 · 길게 메뉴</p>
+                <p class="joystick-hint scene-joystick-hint" id="home-joystick-hint">↑↓ 캐릭터 · ←→ 배경 · 클릭 반응 · 길게 메뉴</p>
             </div>
         </div>
         <p class="desk-error" id="desk-error" role="status" hidden></p>
