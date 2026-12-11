@@ -225,6 +225,7 @@ export function mountTools(element, context) {
         scene.dataset.playing = "false";
         asciiDraw = undefined;
         by("music-stage").hidden = true;
+        context.onMusicStage?.(false);
         if (hide) {
             musicStage?.destroy();
             musicStage = undefined;
@@ -252,6 +253,7 @@ export function mountTools(element, context) {
         const end = Math.max(total, chime.at(-1) ? chimeAt : 0);
         if (!(end > 0)) return source;
         panel.hidden = false;
+        context.onMusicStage?.(true);
         scene.dataset.playing = "true";
         by("music-source").textContent = source;
         by("music-title").textContent = result.label;

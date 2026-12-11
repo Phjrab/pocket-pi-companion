@@ -49,6 +49,7 @@ let stage = null;
 let mountStage = null;
 let hand = null;
 let studyCameraActive = false;
+let musicStageActive = false;
 let panel = "none";
 let activeTool = null;
 let toolVersion = 0;
@@ -75,6 +76,11 @@ async function request(path, data, options = {}) {
 }
 
 const context = {
+    onMusicStage(active) {
+        if (musicStageActive === active) return;
+        musicStageActive = active;
+        pauseStage();
+    },
     getState: () => state,
     mountStage: (slot, options) => mountStage?.(slot, options),
     refresh,
@@ -467,7 +473,7 @@ function resize() {
 }
 
 function pauseStage() {
-    stage?.pause(suspended || document.hidden);
+    stage?.pause(suspended || document.hidden || musicStageActive);
 }
 
 function startStage() {
