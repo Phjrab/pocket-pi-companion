@@ -520,10 +520,19 @@ class DeviceRouteTests(unittest.TestCase):
         output.advance(device, .1)
         self.assertTrue(lock.locked())
         self.assertEqual(440, buzzer.frequency)
+        self.assertEqual(.3, buzzer.value)
         output.cancel(owner)
         output.advance(device, .11)
         self.assertFalse(lock.locked())
         buzzer.off.assert_called_once()
+        notes = [((440,), .1), ((0,), .1)]
+        output.enqueue(owner, "music", notes, notes)
+        output.advance(device, 1)
+        self.assertEqual(.5, buzzer.value)
+        output.advance(device, 1.11)
+        self.assertEqual(0, buzzer.value)
+        output.advance(device, 1.22)
+        self.assertFalse(lock.locked())
 
 
 if __name__ == "__main__":

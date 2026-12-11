@@ -162,12 +162,13 @@ class Outputs:
                 self._audio_done(live, now)
             else:
                 pitches, duration = frame
+                duty = .5 if kind == "music" else .3
                 try:
                     for index, buzzer in enumerate(buzzers):
                         pitch = pitches[index] if index < len(pitches) else 0
                         if pitch:
                             buzzer.frequency = pitch
-                        buzzer.value = .3 if pitch else 0
+                        buzzer.value = duty if pitch else 0
                     self.frame_due = due + duration
                 except Exception as exc:
                     live.fail("buzzer", now, exc)
