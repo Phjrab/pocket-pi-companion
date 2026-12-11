@@ -72,9 +72,14 @@ def _completed_text(response):
 
 
 class OpenAIStudy:
-    def __init__(self, key, model, *, timeout=90, connection_factory=None):
+    def __init__(self, key, model, *, gateway="openai", timeout=90, connection_factory=None):
         validate_key(key)
         validate_selection("openai", model)
+        endpoints = {"openai": ("api.openai.com", "/v1/responses"),
+                     "baze": ("factchat-cloud.mindlogic.ai", "/v1/gateway/responses")}
+        if gateway not in endpoints:
+            raise ValueError("Unknown study gateway")
+        self.host, self.path = endpoints[gateway]
         if type(timeout) not in (int, float) or not 0 < timeout <= 120:
             raise ValueError("Invalid Study timeout")
         self._key = key
@@ -103,7 +108,7 @@ class OpenAIStudy:
         connect_failed = False
         response = watcher = None
         connection = self._connect(
-            "api.openai.com", 443, timeout=min(3, self.timeout), context=ssl.create_default_context(),
+            self.host, 443, timeout=min(8, self.timeout), context=ssl.create_default_context(),
         )
 
         def check():
@@ -144,7 +149,7 @@ class OpenAIStudy:
             connection.sock.settimeout(max(.001, deadline - time.monotonic()))
             watcher = threading.Thread(target=interrupt, args=(connection.sock,), name="study-deadline", daemon=True)
             watcher.start()
-            connection.request("POST", "/v1/responses", payload, {
+            connection.request("POST", self.path, payload, {
                 "Authorization": "Bearer " + self._key,
                 "Content-Type": "application/json",
                 "Accept": "text/event-stream",

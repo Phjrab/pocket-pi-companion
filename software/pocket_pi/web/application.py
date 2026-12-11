@@ -22,6 +22,9 @@ def create_app(config=None):
         POCKET_SETTINGS=os.getenv("POCKET_SETTINGS"), DEVICE_MODE="none", DEVICE_PROFILE=None,
         CAMERA_DEVICE=None, REPLAY_PATH=None,
         STUDY_API_KEY=os.getenv("STUDY_API_KEY") or os.getenv("OPENAI_API_KEY"),
+        STUDY_GATEWAY=os.getenv("STUDY_GATEWAY", "openai"),
+        BAZE_API_KEY=os.getenv("BAZE_API_KEY"),
+        BAZE_STUDY_MODELS=os.getenv("BAZE_STUDY_MODELS", ""),
         STUDY_MODEL=os.getenv("STUDY_MODEL") or os.getenv("POCKET_STUDY_MODEL"),
         STUDY_OCR_LANG=os.getenv("POCKET_STUDY_OCR_LANG"),
     )
