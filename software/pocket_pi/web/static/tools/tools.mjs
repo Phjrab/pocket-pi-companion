@@ -1,3 +1,4 @@
+import {mountAscii, parseAsciiStage} from "./ascii-stage.mjs";
 import {answerArithmetic} from "./arithmetic.mjs";
 import {paintDrawing} from "./drawing.mjs";
 import {clockText, lightMode, lightPercent} from "./focus-sensors.mjs";
@@ -100,6 +101,7 @@ export function mountTools(element, context) {
             <div class="tool-music-stage" data-music-stage hidden>
                 <div class="music-stage-header"><span>POCKET PI · LIVE ROOM</span><span data-music-source></span></div>
                 <div class="music-stage-scene" data-music-scene aria-hidden="true">
+                    <canvas class="music-stage-ascii" data-music-ascii hidden></canvas>
                     <span class="music-stage-note">♪</span>
                     <div class="music-stage-cast" data-music-cast>
                         <span class="music-stage-mascot"><span></span></span>
@@ -169,7 +171,7 @@ export function mountTools(element, context) {
     let active, panelAbort, stage, device, cursor, pollTimer, pollAbort;
     let consoleState, keyLayout, pending = Promise.resolve(), pendingKeys = 0, playbackId, stoppingPlaybackId, later;
     let audio, preview = new Set(), musicEnds = 0;
-    let musicVisual, musicRender, musicStage, previewTimer, musicBusy = false;
+    let musicVisual, musicRender, musicStage, asciiDraw, previewTimer, musicBusy = false;
     let deadline = 0, remaining = null, timerHandle;
     let renderedCountdownPhase = "setup";
     let focusStart = null, focusElapsed = 0, focusHandle;
@@ -230,6 +232,8 @@ export function mountTools(element, context) {
         const scene = by("music-scene");
         delete scene.dataset.pulse;
         scene.dataset.playing = "false";
+        asciiDraw?.();
+        asciiDraw = undefined;
         if (hide) {
             by("music-stage").hidden = true;
             musicStage?.destroy();
@@ -239,7 +243,7 @@ export function mountTools(element, context) {
         }
     }
 
-    function startMusicStage(result) {
+    function startMusicStage(result, art) {
         const notes = result.notes;
         const starts = noteStarts(notes), total = starts.at(-1);
         const panel = by("music-stage"), scene = by("music-scene");
@@ -265,7 +269,14 @@ export function mountTools(element, context) {
         progress.value = 0;
         counter.textContent = `0초 / ${Math.ceil(end / 1000)}초`;
         const state = context.getState();
-        if (state) {
+        const canvas = by("music-ascii");
+        canvas.hidden = !art;
+        scene.dataset.ascii = String(Boolean(art));
+        if (art) {
+            musicStage?.pause(true);
+            asciiDraw = mountAscii(canvas, art, host.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+        }
+        if (state && !art) {
             musicStage ??= context.mountStage?.(by("music-cast"), {interactive: false});
             const character = ["chiikawa", "hachiware", "usagi"].includes(state.stage_character)
                 ? state.stage_character : state.character_id;
@@ -300,6 +311,7 @@ export function mountTools(element, context) {
                 }
                 last = index;
             }
+            asciiDraw?.(time);
             progress.value = Math.min(end, time);
             const second = Math.min(Math.ceil(end / 1000), Math.floor(time / 1000));
             if (second !== lastSecond) {
@@ -747,12 +759,17 @@ export function mountTools(element, context) {
         musicBusy = true;
         by("music").disabled = true;
         try {
-            let song = {preset};
+            let song = {preset}, art;
             if (preset === "custom") song = {notes: input.split(/\s+/).map(pair => pair.split(":").map(Number))};
             if (preset === "score") {
                 const file = by("music-score").files?.[0];
-                if (!file || file.size > maxScoreBytes) throw new Error("128 KiB 이하의 곡 JSON 파일을 선택해 주세요.");
-                try { song = {score: parseScore(await file.text())}; }
+                if (!file || file.size > maxScoreBytes) throw new Error("4 MiB 이하의 곡 JSON 파일을 선택해 주세요.");
+                try {
+                    const scoreText = await file.text();
+                    song = {score: parseScore(scoreText)};
+                    const local = JSON.parse(scoreText);
+                    if (local.ascii != null) art = parseAsciiStage(local.ascii);
+                }
                 catch (cause) {
                     if (cause instanceof SyntaxError) throw new Error("곡 파일이 올바른 JSON 형식이 아니에요.");
                     throw cause;
@@ -768,7 +785,7 @@ export function mountTools(element, context) {
             playbackId = id;
             await send("music", {...song, playback_id: id}, result => {
                 if (id !== playbackId) return;
-                const source = startMusicStage(result);
+                const source = startMusicStage(result, art);
                 by("music-info").textContent = `${result.label} · ${source}`;
             });
         } catch (cause) {

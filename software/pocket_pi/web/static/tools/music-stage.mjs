@@ -1,5 +1,5 @@
 // A note timeline shared by the visual stage and browser audio preview.
-export const maxScoreBytes = 128 * 1024;
+export const maxScoreBytes = 4 * 1024 * 1024;
 export function parseScore(text) {
     const score = JSON.parse(text);
     if (!score || typeof score.title !== "string" || !score.title.trim() ||

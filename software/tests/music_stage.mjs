@@ -5,7 +5,7 @@ import {fillPreview, maxScoreBytes, noteIndex, noteStarts, parseScore} from "../
 test("import preserves notes and rests, trims the title, and drops unused keys", () => {
     const notes = [[60, 40], [0, 10000], [84, 240]];
     assert.deepEqual(parseScore(JSON.stringify({title: " 내 곡 ", notes, flag: 42})), {title: "내 곡", notes});
-    assert.equal(maxScoreBytes, 131072);
+    assert.equal(maxScoreBytes, 4 * 1024 * 1024);
 });
 
 test("score rejects invalid shapes and out-of-range values", () => {

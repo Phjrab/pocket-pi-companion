@@ -226,3 +226,8 @@ div.tool-timing { display: grid; gap: 10px; }
     border-block-end: 2px solid #213c32;
     border-radius: 50%;
 }
+
+.music-stage-ascii { display: block; width: 100%; height: auto; border-radius: 8px; }
+.music-stage-ascii[hidden] { display: none; }
+.music-stage-scene[data-ascii="true"] { display: block; min-height: 0; overflow: hidden; }
+.music-stage-scene[data-ascii="true"] :is(.music-stage-cast,.music-stage-note) { display: none; }
