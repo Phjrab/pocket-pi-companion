@@ -41,3 +41,12 @@ export function fillPreview(events, cursor, clockMs, lookAheadMs, play) {
     }
     return cursor;
 }
+
+// A gentler browser audition. Pi GPIO still receives the same note timing.
+export function shapePreviewGain(param,start,duration) {
+    const attack=Math.min(.012,duration*.24), release=Math.min(.032,duration*.28);
+    param.setValueAtTime(.0001,start);
+    param.linearRampToValueAtTime(.035,start+attack);
+    param.exponentialRampToValueAtTime(.014,start+duration-release);
+    param.exponentialRampToValueAtTime(.0001,start+duration);
+}

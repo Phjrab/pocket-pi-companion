@@ -3,7 +3,7 @@ import {answerArithmetic} from "./arithmetic.mjs";
 import {paintDrawing} from "./drawing.mjs";
 import {clockText, lightMode, lightPercent} from "./focus-sensors.mjs";
 import {lightBandLabel} from "../ui/ambient.mjs";
-import {fillPreview, maxScoreBytes, noteIndex, noteStarts, parseScore} from "./music-stage.mjs";
+import {fillPreview, maxScoreBytes, noteIndex, noteStarts, parseScore, shapePreviewGain} from "./music-stage.mjs";
 
 const modes = {piano: "피아노", mole: "두더지", math: "계산 두더지", quiz: "영단어 퀴즈"};
 const pitches = ["도", "도♯", "레", "레♯", "미", "파", "파♯", "솔", "솔♯", "라", "라♯", "시", "높은 도"];
@@ -207,13 +207,16 @@ export function mountTools(element, context) {
         void audio.resume().catch(() => {});
     }
 
-    function tone(midi, start, duration) {
+    function tone(midi, start, duration, gentle = false) {
         if (!audio || audio.state !== "running" || !midi) return;
         const oscillator = audio.createOscillator();
         const gain = audio.createGain();
         oscillator.frequency.value = 440 * 2 ** ((midi - 69) / 12);
-        gain.gain.setValueAtTime(.035, start);
-        gain.gain.exponentialRampToValueAtTime(.0001, start + duration);
+        if (gentle) shapePreviewGain(gain.gain, start, duration);
+        else {
+            gain.gain.setValueAtTime(.035, start);
+            gain.gain.exponentialRampToValueAtTime(.0001, start + duration);
+        }
         oscillator.connect(gain).connect(audio.destination);
         preview.add(oscillator);
         oscillator.onended = () => {
@@ -285,13 +288,13 @@ export function mountTools(element, context) {
                 action: null, actionId: null, composite: false, animation: false, theme: "classic"});
         }
         if (virtual) {
-            const events = notes.map(([pitch, length], index) => ({start: starts[index], length: length * .85, pitch}))
+            const events = notes.map(([pitch, length], index) => ({start: starts[index], length: length * .91, pitch}))
                 .concat(chime.map(event => ({...event, length: event.length * .84}))).sort((a, b) => a.start - b.start);
             let cursor = 0;
             const schedule = () => {
                 if (audio.state !== "running") return;
                 cursor = fillPreview(events, cursor, elapsed(), 140, (pitch, start, length) =>
-                    tone(pitch, (stageStart + start) / 1000, length / 1000));
+                    tone(pitch, (stageStart + start) / 1000, length / 1000, true));
             };
             schedule();
             previewTimer = host.setInterval(schedule, 45);

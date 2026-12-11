@@ -7,8 +7,8 @@ export function parseAsciiStage(data) {
         !Array.isArray(palette) || !palette.length || palette.length > 32 ||
         palette.some(color => typeof color !== "string" || !/^#[0-9a-f]{6}$/i.test(color))) fail();
     const height = frames[0]?.rows?.length, width = frames[0]?.rows?.[0]?.length;
-    if (!Number.isInteger(height) || height < 8 || height > 56 ||
-        !Number.isInteger(width) || width < 16 || width > 120 ||
+    if (!Number.isInteger(height) || height < 8 || height > 64 ||
+        !Number.isInteger(width) || width < 16 || width > 176 ||
         width * height * frames.length > 2_000_000) fail();
     const starts = [0];
     for (const frame of frames) {

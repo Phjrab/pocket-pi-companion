@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {fillPreview, maxScoreBytes, noteIndex, noteStarts, parseScore} from "../pocket_pi/web/static/tools/music-stage.mjs";
+import {fillPreview, maxScoreBytes, noteIndex, noteStarts, parseScore, shapePreviewGain} from "../pocket_pi/web/static/tools/music-stage.mjs";
 
 test("import preserves notes and rests, trims the title, and drops unused keys", () => {
     const notes = [[60, 40], [0, 10000], [84, 240]];
@@ -40,4 +40,16 @@ test("preview schedules bounded-ahead tones and drops elapsed on delayed callbac
     assert.deepEqual(calls,[[60,0,180]]);
     assert.equal(fillPreview(notes,cursor,515,140,play),4);
     assert.deepEqual(calls,[[60,0,180],[60,515,65],[60,600,180]]);
+});
+
+test("gentle audition schedules an ordered attack, hold and release for short notes", () => {
+    const calls=[];
+    const param=Object.fromEntries(["setValueAtTime","linearRampToValueAtTime","exponentialRampToValueAtTime"]
+        .map(name=>[name,(value,time)=>calls.push({name,value,time})]));
+    shapePreviewGain(param,1,.036);
+    assert.equal(calls.length,4);
+    assert.equal(calls[0].value,.0001);
+    assert.equal(calls.at(-1).time,1.036);
+    assert.equal(calls.at(-1).value,.0001);
+    assert.ok(calls.every(({value,time},i)=>value>0 && (!i || time>calls[i-1].time)));
 });
