@@ -117,3 +117,112 @@ div.tool-timing { display: grid; gap: 10px; }
 
 .tool-readings dd { margin: 0; color: var(--muted, inherit); }
 .pocket-tools .tool-error { color: #ffbaad; overflow-wrap: anywhere; }
+
+.tool-music-stage {
+    display: grid;
+    gap: .6rem;
+    min-inline-size: 0;
+    padding: .65rem;
+    border: 1px solid #53615b;
+    border-radius: 16px;
+    background: #13211e;
+    color: #f5f4e8;
+}
+.tool-music-stage[hidden] { display: none; }
+.music-stage-header, .music-stage-track {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    column-gap: .6rem;
+    overflow-wrap: anywhere;
+}
+.music-stage-header {
+    color: #a5d4c1;
+    font: .72rem var(--tool-clock);
+    letter-spacing: .07em;
+}
+.music-stage-track { font-size: .9rem; }
+.music-stage-track span { color: #b6c6be; font: .75rem var(--tool-clock); }
+.tool-music-stage progress { inline-size: 100%; block-size: .55rem; accent-color: #acdfab; }
+.music-stage-scene {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 3fr) 1fr;
+    place-items: center;
+    min-block-size: clamp(108px, 21vh, 168px);
+    overflow: hidden;
+    border-radius: 10px;
+    background: radial-gradient(ellipse at 50% 17%, #47554d, transparent 71%),
+        linear-gradient(175deg, #172a27 0 76%, #263d35 76% 100%);
+}
+.music-stage-cast { position: absolute; z-index: 1; inset: 0 17%; }
+.music-stage-cast :is(.pocket-character-stage, iframe) { border-radius: 10px; }
+.music-stage-note {
+    position: relative;
+    z-index: 2;
+    color: #c2e7c0;
+    font: 1.55rem var(--tool-clock);
+}
+.music-stage-note:last-child { grid-column: 3; }
+.music-stage-scene[data-playing="false"] .music-stage-note { opacity: .48; }
+.music-stage-scene[data-pulse="0"] :is(.music-stage-cast, .music-stage-note) {
+    animation: music-stage-left var(--music-pulse, 230ms) ease-out both;
+}
+.music-stage-scene[data-pulse="1"] :is(.music-stage-cast, .music-stage-note) {
+    animation: music-stage-right var(--music-pulse, 230ms) ease-out both;
+}
+@keyframes music-stage-left { 25% { transform: translate(-2px, -5px) rotate(-2deg); } }
+@keyframes music-stage-right { 25% { transform: translate(2px, -5px) rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) {
+    .music-stage-scene[data-pulse] :is(.music-stage-cast, .music-stage-note) { animation: none; }
+}
+.pocket-tools [data-score-file-panel]:not([hidden]) { display: grid; gap: .4rem; }
+.music-score-help { color: var(--tool-muted); font-size: .85rem; }
+
+/* An original, CSS-only mascot keeps this stage usable without a local ASCII pack. */
+.music-stage-cast { display: grid; place-items: center; }
+.music-stage-cast .pocket-character-stage { position: absolute !important; inset: 0; }
+.music-stage-cast .pocket-character-stage:not([data-stage-status="ready"]) { opacity: 0; }
+.music-stage-cast:has([data-stage-status="ready"]) .music-stage-mascot { display: none; }
+.music-stage-mascot {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: clamp(50px, 12vh, 76px);
+    aspect-ratio: 1.2;
+    margin-block-start: .55rem;
+    border: 2px solid #254631;
+    border-radius: 43% 43% 42% 42%;
+    background: #acdba7;
+    box-shadow: 0 6px 0 -2px #1a3934, 0 12px 24px #0e1d1b9c;
+}
+.music-stage-mascot::before {
+    content: "";
+    position: absolute;
+    inset: -12% 17% auto;
+    block-size: .92em;
+    border-radius: 50% 50% 0 0;
+    border: 3px solid #efc880;
+    border-block-end: 0;
+}
+.music-stage-mascot::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 35%;
+    inline-size: 5px;
+    block-size: 6px;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: .77em 0 #213c32, -.77em 0 #213c32;
+    transform: scaleX(.95);
+    clip-path: inset(0 -1em 0 -1em);
+}
+.music-stage-mascot > span {
+    inline-size: .87em;
+    block-size: .3em;
+    margin-block-start: 22%;
+    border-block-end: 2px solid #213c32;
+    border-radius: 50%;
+}

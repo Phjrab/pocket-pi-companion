@@ -2,6 +2,7 @@ import {answerArithmetic} from "./arithmetic.mjs";
 import {paintDrawing} from "./drawing.mjs";
 import {clockText, lightMode, lightPercent} from "./focus-sensors.mjs";
 import {lightBandLabel} from "../ui/ambient.mjs";
+import {fillPreview, maxScoreBytes, noteIndex, noteStarts, parseScore} from "./music-stage.mjs";
 
 const modes = {piano: "피아노", mole: "두더지", math: "계산 두더지", quiz: "영단어 퀴즈"};
 const pitches = ["도", "도♯", "레", "레♯", "미", "파", "파♯", "솔", "솔♯", "라", "라♯", "시", "높은 도"];
@@ -96,12 +97,26 @@ export function mountTools(element, context) {
             <p role="status" data-drawing-info></p>
         </section>
         <section data-view="music" hidden>
+            <div class="tool-music-stage" data-music-stage hidden>
+                <div class="music-stage-header"><span>POCKET PI · LIVE ROOM</span><span data-music-source></span></div>
+                <div class="music-stage-scene" data-music-scene aria-hidden="true">
+                    <span class="music-stage-note">♪</span>
+                    <div class="music-stage-cast" data-music-cast>
+                        <span class="music-stage-mascot"><span></span></span>
+                    </div>
+                    <span class="music-stage-note">♫</span>
+                </div>
+                <div class="music-stage-track"><strong data-music-title></strong><span data-music-time></span></div>
+                <progress data-music-progress aria-label="곡 재생 진행률" value="0" max="1"></progress>
+            </div>
             <div class="tool-fields">
                 <label>곡 <select data-song>
                     <option value="twinkle-trio">반짝반짝 작은 별</option><option value="airplane-song">떴다 떴다 비행기</option>
                     <option value="carol">징글벨</option><option value="classical">환희의 송가</option>
                     <option value="tree">겨울 트리</option>
+                    <option value="mini-stage-demo">미니 무대 데모 (오리지널)</option>
                     <option value="custom">나만의 멜로디</option>
+                    <option value="score">내 곡 파일 (JSON)</option>
                 </select></label>
                 <button type="button" class="desk-button desk-primary" data-music>재생</button>
                 <button type="button" class="desk-button" data-stop>정지</button>
@@ -109,6 +124,11 @@ export function mountTools(element, context) {
             <label data-custom-notes hidden>음표 (MIDI:길이 ms)
                 <input data-melody maxlength="240" value="60:240 64:240 67:240 72:480" spellcheck="false">
             </label>
+            <div data-score-file-panel hidden>
+                <label for="music-score-file">내 곡 파일</label>
+                <input id="music-score-file" type="file" accept=".json,application/json" data-music-score>
+                <p class="music-score-help">사용 권한이 있는 데이터만 선택하세요. 제목과 음표를 담은 JSON 파일을 사용하며, 0은 쉼표입니다.</p>
+            </div>
             <p role="status" data-music-info></p>
         </section>
         <section data-view="sensors" hidden>
@@ -147,8 +167,9 @@ export function mountTools(element, context) {
     const by = name => find(`[data-${name}]`);
     const on = (node, name, run) => node.addEventListener(name, run, {signal: lifetime.signal});
     let active, panelAbort, stage, device, cursor, pollTimer, pollAbort;
-    let consoleState, keyLayout, pending = Promise.resolve(), pendingKeys = 0, playbackId, later;
+    let consoleState, keyLayout, pending = Promise.resolve(), pendingKeys = 0, playbackId, stoppingPlaybackId, later;
     let audio, preview = new Set(), musicEnds = 0;
+    let musicVisual, musicRender, musicStage, previewTimer, musicBusy = false;
     let deadline = 0, remaining = null, timerHandle;
     let renderedCountdownPhase = "setup";
     let focusStart = null, focusElapsed = 0, focusHandle;
@@ -169,6 +190,8 @@ export function mountTools(element, context) {
     }
 
     function stopPreview() {
+        host.clearInterval(previewTimer);
+        previewTimer = undefined;
         for (const oscillator of preview) {
             try { oscillator.stop(); } catch { /* already stopped */ }
         }
@@ -198,6 +221,102 @@ export function mountTools(element, context) {
         };
         oscillator.start(start);
         oscillator.stop(start + duration);
+    }
+
+    function clearMusicStage(hide = false) {
+        host.cancelAnimationFrame(musicRender);
+        musicRender = undefined;
+        musicVisual = undefined;
+        const scene = by("music-scene");
+        delete scene.dataset.pulse;
+        scene.dataset.playing = "false";
+        if (hide) {
+            by("music-stage").hidden = true;
+            musicStage?.destroy();
+            musicStage = undefined;
+        } else {
+            musicStage?.pause(true);
+        }
+    }
+
+    function startMusicStage(result) {
+        const notes = result.notes;
+        const starts = noteStarts(notes), total = starts.at(-1);
+        const panel = by("music-stage"), scene = by("music-scene");
+        const progress = by("music-progress"), counter = by("music-time");
+        const virtual = !result.buzzer && audio?.state === "running";
+        const source = result.buzzer ? "실제 부저" : virtual ? "브라우저 소리" : "화면만";
+        const stageStart = virtual ? audio.currentTime * 1000 + 45 : host.performance.now();
+        const elapsed = () => (virtual ? audio.currentTime * 1000 : host.performance.now()) - stageStart;
+        const chime = [];
+        let chimeAt = (result.starAt ?? 0) * 1000;
+        for (const [hz, seconds] of result.chime ?? []) {
+            const length = seconds * 1000;
+            chime.push({start: chimeAt, length, pitch: 69 + 12 * Math.log2(hz / 440)});
+            chimeAt += length;
+        }
+        const end = Math.max(total, chime.at(-1) ? chimeAt : 0);
+        if (!(end > 0)) return source;
+        panel.hidden = false;
+        scene.dataset.playing = "true";
+        by("music-source").textContent = source;
+        by("music-title").textContent = result.label;
+        progress.max = end;
+        progress.value = 0;
+        counter.textContent = `0초 / ${Math.ceil(end / 1000)}초`;
+        const state = context.getState();
+        if (state) {
+            musicStage ??= context.mountStage?.(by("music-cast"), {interactive: false});
+            const character = ["chiikawa", "hachiware", "usagi"].includes(state.stage_character)
+                ? state.stage_character : state.character_id;
+            musicStage?.pause(doc.hidden);
+            musicStage?.update({...state, character_id: character, activity: "idle", emotion: "happy",
+                action: null, actionId: null, composite: false, animation: false, theme: "classic"});
+        }
+        if (virtual) {
+            const events = notes.map(([pitch, length], index) => ({start: starts[index], length: length * .85, pitch}))
+                .concat(chime.map(event => ({...event, length: event.length * .84}))).sort((a, b) => a.start - b.start);
+            let cursor = 0;
+            const schedule = () => {
+                if (audio.state !== "running") return;
+                cursor = fillPreview(events, cursor, elapsed(), 140, (pitch, start, length) =>
+                    tone(pitch, (stageStart + start) / 1000, length / 1000));
+            };
+            schedule();
+            previewTimer = host.setInterval(schedule, 45);
+            musicEnds = (stageStart + end) / 1000;
+        }
+        musicVisual = true;
+        let last = -2, lastSecond = 0;
+        function draw() {
+            if (!musicVisual) return;
+            const time = Math.max(0, elapsed());
+            const index = noteIndex(starts, time);
+            if (index !== last) {
+                if (index < 0 || !notes[index][0]) delete scene.dataset.pulse;
+                else {
+                    scene.dataset.pulse = String(index % 2);
+                    scene.style.setProperty("--music-pulse", `${Math.min(360, notes[index][1])}ms`);
+                }
+                last = index;
+            }
+            progress.value = Math.min(end, time);
+            const second = Math.min(Math.ceil(end / 1000), Math.floor(time / 1000));
+            if (second !== lastSecond) {
+                counter.textContent = `${second}초 / ${Math.ceil(end / 1000)}초`;
+                lastSecond = second;
+            }
+            if (time >= end) {
+                counter.textContent = `${Math.ceil(end / 1000)}초 / ${Math.ceil(end / 1000)}초`;
+                clearMusicStage();
+                stopPreview();
+                by("music-info").textContent = `${result.label} · 재생 끝`;
+                return;
+            }
+            musicRender = host.requestAnimationFrame(draw);
+        }
+        draw();
+        return source;
     }
 
     function piano(key, result) {
@@ -613,40 +732,64 @@ export function mountTools(element, context) {
     }));
     on(by("song"), "change", () => {
         by("custom-notes").hidden = by("song").value !== "custom";
+        by("score-file-panel").hidden = by("song").value !== "score";
     });
-    on(by("music"), "click", () => {
+    on(by("music"), "click", async () => {
+        if (musicBusy || !context.getState() || !panelAbort) return;
         unlockAudio();
-        stopPreview();
         const preset = by("song").value;
         const input = by("melody").value.trim();
         if (preset === "custom" && !/^\d+:\d+(?:\s+\d+:\d+){3,23}$/.test(input)) {
             error("음표를 MIDI:길이(ms) 형식으로 4–24개 입력해 주세요.");
             return;
         }
-        const song = preset === "custom" ? {notes: input.split(/\s+/).map(pair => pair.split(":").map(Number))} : {preset};
-        playbackId = host.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2);
-        void send("music", {...song, playback_id: playbackId}, result => {
-            if (!result.buzzer && audio?.state === "running") {
-                let at = audio.currentTime;
-                for (const [pitch, duration] of result.notes) {
-                    tone(pitch, at, duration * .00085);
-                    at += duration / 1000;
+        const panel = panelAbort;
+        musicBusy = true;
+        by("music").disabled = true;
+        try {
+            let song = {preset};
+            if (preset === "custom") song = {notes: input.split(/\s+/).map(pair => pair.split(":").map(Number))};
+            if (preset === "score") {
+                const file = by("music-score").files?.[0];
+                if (!file || file.size > maxScoreBytes) throw new Error("128 KiB 이하의 곡 JSON 파일을 선택해 주세요.");
+                try { song = {score: parseScore(await file.text())}; }
+                catch (cause) {
+                    if (cause instanceof SyntaxError) throw new Error("곡 파일이 올바른 JSON 형식이 아니에요.");
+                    throw cause;
                 }
-                let star = audio.currentTime + (result.starAt ?? 0);
-                for (const [hz, duration] of result.chime ?? []) {
-                    tone(69 + 12 * Math.log2(hz / 440), star, duration * .84);
-                    star += duration;
-                }
-                musicEnds = at;
             }
-            by("music-info").textContent = `${result.label} · ${result.buzzer ? "부저" : "브라우저 미리듣기"}`;
-        });
+            if (panel.signal.aborted) return;
+            const previous = playbackId;
+            if (previous) await send("stop", {playback_id: previous});
+            if (panel.signal.aborted) return;
+            stopPreview();
+            clearMusicStage();
+            const id = host.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2);
+            playbackId = id;
+            await send("music", {...song, playback_id: id}, result => {
+                if (id !== playbackId) return;
+                const source = startMusicStage(result);
+                by("music-info").textContent = `${result.label} · ${source}`;
+            });
+        } catch (cause) {
+            if (!panel.signal.aborted) error(cause.message);
+        } finally {
+            if (panel === panelAbort) {
+                musicBusy = false;
+                by("music").disabled = false;
+            }
+        }
     });
     on(by("stop"), "click", () => {
+        if (!playbackId) return;
+        const id = playbackId;
+        playbackId = null;
+        stoppingPlaybackId = id;
         stopPreview();
-        void send("stop", {playback_id: playbackId}, () => {
-            by("music-info").textContent = "재생을 멈췄어요.";
-            playbackId = null;
+        clearMusicStage();
+        void send("stop", {playback_id: id}, () => {
+            if (stoppingPlaybackId === id) stoppingPlaybackId = null;
+            if (!playbackId) by("music-info").textContent = "재생을 멈췄어요.";
         });
     });
     on(by("led"), "click", () => void send("led", {}, result => {
@@ -654,6 +797,7 @@ export function mountTools(element, context) {
     }));
     on(doc, "visibilitychange", () => {
         stage?.pause(doc.hidden || consoleState?.mode !== "piano");
+        musicStage?.pause(doc.hidden || !musicVisual);
         if (doc.hidden) pollAbort?.abort();
     });
     on(host, "pocket-pi:ambient", () => {
@@ -661,12 +805,18 @@ export function mountTools(element, context) {
     });
 
     function close() {
-        if (active === "music" && playbackId) {
+        if (active === "music") {
             const state = context.getState();
-            if (state) void endpoint("stop", {data: {generation: state.generation, playback_id: playbackId},
-                keepalive: true, signal: AbortSignal.timeout(1500)}).catch(() => {});
+            for (const id of new Set([playbackId, stoppingPlaybackId].filter(Boolean))) {
+                if (state) void endpoint("stop", {data: {generation: state.generation, playback_id: id},
+                    keepalive: true, signal: AbortSignal.timeout(1500)}).catch(() => {});
+            }
         }
-        playbackId = null;
+        playbackId = stoppingPlaybackId = null;
+        clearMusicStage(true);
+        musicBusy = false;
+        by("music").disabled = false;
+        by("music-info").textContent = "";
         if (active === "music" || kinds[active] === "keypad") stopPreview();
         panelAbort?.abort();
         panelAbort = null;

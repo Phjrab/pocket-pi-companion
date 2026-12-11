@@ -104,6 +104,37 @@ class DeviceRouteTests(unittest.TestCase):
         self.assertEqual(400, client.post("/api/devices/keypad", json={"key": True}).status_code)
         self.assertEqual(409, client.post("/api/devices/keypad", json={"generation": 0, "key": 3}).status_code)
 
+    def test_imported_music_uses_existing_endpoint_and_stop_contract(self):
+        client, service, _ = self.make_service("none")
+        notes = [[64, 250], [0, 100], [67, 150]] * 360
+        score = {"title": "연습곡", "notes": notes}
+        endpoint = "/api/devices/music"
+        res = client.post(endpoint, json={"score": score, "playback_id": "file"})
+        self.assertEqual(200, res.status_code)
+        self.assertEqual({"label": "연습곡", "notes": notes, "duration": 180,
+                          "buzzer": False, "oled": False}, res.json)
+        self.assertFalse(service.outputs.queue)
+        self.assertEqual(200, client.post("/api/devices/stop", json={"playback_id": "file"}).status_code)
+        self.assertEqual(409, client.post(endpoint, json={"score": score, "playback_id": "file"}).status_code)
+        self.assertEqual(400, client.post(endpoint, json={"score": score, "preset": "carol"}).status_code)
+        self.assertEqual(400, client.post(endpoint, json={"notes": notes}).status_code)
+        self.assertEqual(200, client.post(endpoint, json={"preset": "mini-stage-demo"}).status_code)
+
+    def test_old_keyed_stop_does_not_cancel_a_newer_song(self):
+        client, service, _ = self.make_service("none")
+        service.hardware["buzzer"]["state"] = "ready"
+        music, stop = "/api/devices/music", "/api/devices/stop"
+        for playback_id in ("previous", "current"):
+            result = client.post(music, json={"preset": "mini-stage-demo", "playback_id": playback_id})
+            self.assertTrue(result.json["buzzer"])
+            if playback_id == "previous":
+                self.assertTrue(client.post(stop, json={"playback_id": playback_id}).json["stopped"])
+        self.assertEqual(1, len(service.outputs.queue))
+        self.assertFalse(client.post(stop, json={"playback_id": "previous"}).json["stopped"])
+        self.assertEqual(1, len(service.outputs.queue))
+        self.assertTrue(client.post(stop, json={"playback_id": "current"}).json["stopped"])
+        self.assertFalse(service.outputs.queue)
+
     def test_fake_problem_button_has_baseline_debounce_and_one_tab_delivery(self):
         client, service, _ = self.make_service()
         self.assertTrue(self.status(client)["owns_input"])

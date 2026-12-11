@@ -149,7 +149,15 @@ class Outputs:
                 self.feedback = "음성 재생 중이에요."
                 self.queue.clear()
         if self.playing and now >= self.frame_due:
-            frame = next(self.playing[2], None)
+            _, kind, frames = self.playing
+            # Anchor successive music frames to the first tick rather than
+            # accumulating polling delays over a whole song. If a tick is
+            # late, discard expired slices instead of shifting the score.
+            due = self.frame_due if kind == "music" and self.frame_due else now
+            frame = next(frames, None)
+            while kind == "music" and buzzers and frame is not None and due + frame[1] <= now:
+                due += frame[1]
+                frame = next(frames, None)
             if frame is None or not buzzers:
                 self._audio_done(live, now)
             else:
@@ -160,7 +168,7 @@ class Outputs:
                         if pitch:
                             buzzer.frequency = pitch
                         buzzer.value = .3 if pitch else 0
-                    self.frame_due = now + duration
+                    self.frame_due = due + duration
                 except Exception as exc:
                     live.fail("buzzer", now, exc)
                     self._audio_done(live, now)

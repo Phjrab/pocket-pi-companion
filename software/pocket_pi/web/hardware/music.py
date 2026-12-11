@@ -1,4 +1,4 @@
-"""Short melodies for the browser and arrangements for the Pi piezo buzzers."""
+"""Melodies for the browser and arrangements for the Pi piezo buzzers."""
 
 TWINKLE_BEAT_MS = 340
 TWINKLE_BARS = (
@@ -14,7 +14,16 @@ TWINKLE_MELODY = tuple(
     for notes, _ in TWINKLE_BARS for index, pitch in enumerate(notes)
 )
 
+# Original, rights-clear miniature written for the Pocket Pi stage.
+STAGE_DEMO = (
+    (67, 180), (72, 180), (76, 360), (74, 180), (71, 180), (74, 360),
+    (69, 180), (72, 180), (77, 360), (76, 180), (74, 180), (79, 360),
+    (0, 180), (72, 180), (76, 180), (74, 180), (69, 360), (71, 180),
+    (74, 180), (67, 360), (69, 180), (71, 180), (72, 540), (0, 180),
+)
+
 PRESETS = {
+    "mini-stage-demo": ("별빛 무대 (오리지널 데모)", STAGE_DEMO),
     "twinkle-trio": ("반짝반짝 작은 별", TWINKLE_MELODY),
     "airplane-song": ("떴다 떴다 비행기", (
         (64, 330), (62, 330), (60, 330), (62, 330), (64, 330), (64, 330), (64, 660),
@@ -57,6 +66,45 @@ def parse_melody(plan):
     if sum(duration for _, duration in result) > 12_000 or len({pitch for pitch, _ in result if pitch}) < 2:
         raise ValueError("Melody has no variety or exceeds 12 seconds")
     return result
+
+
+SCORE_MAX_NOTES = 4096
+SCORE_MAX_DURATION_MS = 600_000
+
+
+def parse_score(score):
+    """Validate an explicitly selected, local monophonic score.
+
+    Separate from parse_melody: machine-generated short melodies retain their
+    existing limits. A local file can contain repeats, rests and long notes.
+    """
+    if not isinstance(score, dict) or set(score) != {"title", "notes"}:
+        raise ValueError("Invalid score")
+    title, notes = score["title"], score["notes"]
+    if not isinstance(title, str):
+        raise ValueError("Invalid score title")
+    title = title.strip()
+    if not 1 <= len(title) <= 80 or not title.isprintable():
+        raise ValueError("Invalid score title")
+    if not isinstance(notes, list) or not 1 <= len(notes) <= SCORE_MAX_NOTES:
+        raise ValueError("Invalid score length")
+    total = 0
+    result = []
+    audible = False
+    for pair in notes:
+        if not isinstance(pair, list) or len(pair) != 2 or any(type(value) is not int for value in pair):
+            raise ValueError("Invalid score note")
+        pitch, milliseconds = pair
+        if (pitch != 0 and not 48 <= pitch <= 84) or not 40 <= milliseconds <= 10_000:
+            raise ValueError("Score note out of range")
+        total += milliseconds
+        if total > SCORE_MAX_DURATION_MS:
+            raise ValueError("Score exceeds ten minutes")
+        audible = audible or pitch != 0
+        result.append((pitch, milliseconds))
+    if not audible:
+        raise ValueError("Score has no audible notes")
+    return title, result
 
 
 def pitch_frequency(pitch):

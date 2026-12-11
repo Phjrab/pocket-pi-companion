@@ -13,7 +13,7 @@ from .hardware.input import Inputs, LogReplay, validate_sample
 from .hardware.keypad import KEYPAD_FACE, MODES, VOICES, KeypadConsole, piano_notes
 from .hardware.light_advice import LightAdvice, calibrated_percent
 from .hardware.live import LiveDevices
-from .hardware.music import PRESETS, TREE_STAR_BEAT, parse_melody, tree_star_notes
+from .hardware.music import PRESETS, TREE_STAR_BEAT, parse_melody, parse_score, tree_star_notes
 from .hardware.observations import hardware_observations
 from .hardware.oled_art import prepare_geometry, preset_drawing, render_oled_drawing
 from .hardware.outputs import Outputs, rps_score_frame
@@ -76,6 +76,7 @@ class DeviceService:
         self.context_epoch = 0
         self.consoles = {}
         self.stopped_music = {}
+        self.music_playback = {}
         self.tree_playback = None
         self.oled_view = "idle"
         self.events = deque(maxlen=32)
@@ -127,6 +128,7 @@ class DeviceService:
                 self.expression_history.pop(sid, None)
             self.consoles.pop(key, None)
             self.stopped_music.pop(key, None)
+            self.music_playback.pop(key, None)
             if self.tree_playback and self.tree_playback[0] == key:
                 self.tree_playback = None
             self.outputs.cancel(key)
@@ -512,7 +514,11 @@ class DeviceService:
                 if playback_id is not None and playback_id in self.stopped_music.get(owner, ()):
                     raise BlockingIOError("재생이 취소됐어요.")
                 preset = data.get("preset")
-                if preset == "tree":
+                if "score" in data:
+                    if preset is not None or "notes" in data:
+                        raise ValueError("Select exactly one music source")
+                    label, melody = parse_score(data["score"])
+                elif preset == "tree":
                     label, melody = "겨울 트리", TREE_MELODY
                 elif isinstance(preset, str) and preset in PRESETS:
                     label, melody = PRESETS[preset]
@@ -535,18 +541,31 @@ class DeviceService:
                     result.update(starAt=sum(length for _, length in melody[:TREE_STAR_BEAT]) / 1000,
                                   chime=tree_star_notes(melody[TREE_STAR_BEAT][1] / 1000),
                                   led=self.hardware["led"]["state"] == "ready")
+                else:
+                    self.music_playback[owner] = playback_id
                 return result
             if path == "stop":
                 target = data.get("target")
                 if target not in (None, "tree"):
                     raise ValueError("Invalid stop target")
                 playback_id = data.get("playback_id")
-                if isinstance(playback_id, str) and 1 <= len(playback_id) <= 64:
+                if playback_id is not None:
+                    if not isinstance(playback_id, str) or not 1 <= len(playback_id) <= 64:
+                        raise ValueError("Invalid playback ID")
                     self.stopped_music.setdefault(owner, deque(maxlen=16)).append(playback_id)
-                    if target == "tree" and self.tree_playback != (owner, playback_id):
-                        return dict(stopped=False)
+                    if self.tree_playback == (owner, playback_id):
+                        self.tree_playback = None
+                        self.outputs.cancel(owner, kind="tree")
+                        return dict(stopped=True)
+                    if target is None and self.music_playback.get(owner) == playback_id:
+                        self.music_playback.pop(owner, None)
+                        self.outputs.cancel(owner, kind="music")
+                        return dict(stopped=True)
+                    return dict(stopped=False)
                 if self.tree_playback and self.tree_playback[0] == owner:
                     self.tree_playback = None
+                if target is None:
+                    self.music_playback.pop(owner, None)
                 self.outputs.cancel(owner, kind=target)
                 return dict(stopped=True)
             if path == "led":
