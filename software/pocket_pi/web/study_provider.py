@@ -175,6 +175,9 @@ class OpenAIStudy:
                     check()
                     return
                 elif kind in {"response.failed", "response.incomplete", "error"}:
+                    failure = (event.get("response") or {}).get("error") or event.get("error") or event
+                    if isinstance(failure, dict) and failure.get("code") == "credit_balance_exhausted":
+                        raise StudyProviderError("billing", "풀이 API의 크레딧을 모두 사용했어요. 연결된 API 계정의 잔액을 확인해 주세요.")
                     raise _incomplete()
                 elif kind in {"response.refusal.delta", "response.refusal.done"}:
                     raise StudyProviderError("refused", "풀이 API가 이 문제에 대한 답을 제공하지 않았어요.")

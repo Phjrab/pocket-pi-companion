@@ -100,7 +100,7 @@ export function handMenu(desk) {
         const control = top?.closest(controls) ?? top?.closest("label")?.control;
         let enabled = control && control.matches(controls) && desk.contains(control) && !control.matches(":disabled, [aria-disabled=true]") ? control : null;
         if (picker && !picker.contains(enabled)) enabled = top === picker ? picker : null;
-        const scroll = top?.closest(".tools-scroll, .chat-history, .dock-shortcuts, .hand-picker-list");
+        const scroll = top?.closest(".tools-scroll, .chat-history, .dock-shortcuts, .hand-picker-list, .hand-guide-list");
         const horizontal = scroll?.matches(".dock-shortcuts");
         let direction = 0;
         if (scroll && point.phase === "hover") {

@@ -15,9 +15,9 @@ test("only current, ordered joystick events resolve to a screen action", () => {
     assert.equal(joystickAction({...event, value: {...event.value, action: "left"}}, state, 7, 41), "left");
 });
 
-test("horizontal pushes switch characters at home and panels in the menu", () => {
-    assert.deepEqual(sideAction("right", "none", null), {character: 1});
-    assert.deepEqual(sideAction("left", "none", null), {character: -1});
+test("horizontal pushes switch backgrounds at home and panels in the menu", () => {
+    assert.deepEqual(sideAction("right", "none", null), {theme: 1});
+    assert.deepEqual(sideAction("left", "none", null), {theme: -1});
     assert.deepEqual(sideAction("left", "chat", null), {panel: "tools"});
     assert.deepEqual(sideAction("right", "tools", null), {panel: "chat"});
     assert.deepEqual(sideAction("right", "tools", "timer"), {});
