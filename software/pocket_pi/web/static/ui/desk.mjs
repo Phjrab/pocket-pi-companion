@@ -417,6 +417,7 @@ function handleJoystick(event, client) {
         if (side.panel) showPanel(side.panel);
         else if (side.theme && state.activity === "idle") {
             const themes = Array.from(themeChoice.options, option => option.value);
+            rearmJoystick();
             changeSettings({theme: stepChoice(themes, state.theme, side.theme)}, event.generation);
         }
         return;
