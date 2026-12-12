@@ -113,6 +113,17 @@ class ReviewTest(unittest.TestCase):
         self.assertEqual(self.post(form).status_code, 409)
         self.save.assert_called_once_with(self.work, "first", "새 후보")
 
+    def test_browser_form_preserves_local_origin(self):
+        page = self.client.get("/", base_url=BASE_URL)
+        self.assertEqual(page.headers["Referrer-Policy"], "same-origin")
+        form = self.form("1")
+        headers = {"Sec-Fetch-Site": "same-origin", "Origin": "null"}
+        self.assertEqual(self.post(form, headers=headers).status_code, 403)
+        self.save.assert_not_called()
+        headers["Origin"] = BASE_URL
+        self.assertEqual(self.post(form, headers=headers).status_code, 303)
+        self.save.assert_called_once_with(self.work, "first", "응…")
+
     def test_rejects_untrusted_requests_and_tokens(self):
         form = self.form("1")
         self.assertEqual(self.client.get("/").status_code, 403)
