@@ -10,7 +10,7 @@ from uuid import uuid4
 from pocket_pi import dialogue
 from pocket_pi.app import App
 from pocket_pi.device_facts import device_fact_reply
-from pocket_pi.persona_speech import USAGI_CALLS, USAGI_REPLY_GRAMMAR
+from pocket_pi.persona_speech import USAGI_REPLY_GRAMMAR, is_usagi_call
 from pocket_pi.render import Renderer
 from pocket_pi.settings import Settings
 from pocket_pi.voice import CancelToken
@@ -154,6 +154,31 @@ class DialogueWiringTests(unittest.TestCase):
             self.assertEqual(self.memory.snapshot()[-1], ('assistant', USAGI_REPLY))
             self.assertEqual(spoken, [self.fact, USAGI_REPLY])
 
+    def test_local_voice_preserves_combined_usagi_calls_in_display_and_tts(self):
+        answer = '우나? 야하, 우라…'
+        original_emit = self.app.emit
+
+        def emit(event, value, generation):
+            if event == 'audio_on':
+                value.set()
+            original_emit(event, value, generation)
+
+        with (patch.object(self.app, 'emit', side_effect=emit),
+              patch('pocket_pi.app.CommandRunner.run'),
+              patch('pocket_pi.app.WhisperASR.transcribe', return_value=ORDINARY),
+              patch('pocket_pi.app.CommandTTS.synthesize',
+                    side_effect=lambda text, path, token: make_wav(path)) as tts,
+              patch('pocket_pi.voice.http.client.HTTPConnection') as http):
+            self.mock_model_response(http, answer)
+            self.assertTrue(is_usagi_call(answer), answer)
+            self.app.talk()
+            self.finish()
+            self.assert_model_request(http, ORDINARY, self.initial_history, 'usagi')
+            tts.assert_called_once()
+            self.assertEqual(tts.call_args.args[0], answer)
+            self.assertEqual(self.app.state.message, answer)
+            self.assertEqual(self.memory.snapshot()[-1], ('assistant', answer))
+
     def test_output_failure_preserves_synthesized_turn_as_visible_text(self):
         from pocket_pi.voice import VoiceError
         from time import monotonic, sleep
@@ -294,7 +319,7 @@ class DialogueWiringTests(unittest.TestCase):
                         self.finish()
                         answer = self.app.chat_reply
                         if character == 'usagi' and not dialogue.recall_field(question):
-                            self.assertIn(answer, USAGI_CALLS)
+                            self.assertTrue(is_usagi_call(answer), answer)
                         elif expected is not None:
                             self.assertIn(expected, answer)
                         self.assertEqual(dialogue.spoken_reply(question, answer, character), answer)
@@ -367,7 +392,7 @@ class DialogueWiringTests(unittest.TestCase):
                 self.assertTrue(self.app.submit_text('안녕!'))
                 self.finish()
                 greetings.append(self.app.chat_reply)
-            self.assertTrue(all(reply in USAGI_CALLS for reply in greetings))
+            self.assertTrue(all(is_usagi_call(reply) for reply in greetings), greetings)
             self.assertEqual(len(set(greetings)), 3)
             local.assert_not_called()
             cloud.assert_not_called()

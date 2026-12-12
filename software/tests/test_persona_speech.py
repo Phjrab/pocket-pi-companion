@@ -1,19 +1,91 @@
+from functools import lru_cache
+from itertools import product
 import json
+from pathlib import Path
+import random
+import re
 import unittest
 
 from pocket_pi.persona_speech import (
-    USAGI_CALLS, USAGI_REPLY_GRAMMAR, choose_expression, immediate_intent, speech_text,
+    AUTHORED_USAGI_CALLS, USAGI_REPLY_GRAMMAR, choose_expression, expression_emotion,
+    immediate_intent, is_usagi_call, speech_text,
 )
+from pocket_pi.usagi_calls import CallGrammar
+
+PACKAGE = Path(__file__).resolve().parents[1] / 'pocket_pi'
+
+
+def expand_gbnf(grammar):
+    """Independently expand the emitted finite subset: named rules, sequences, JSON literals."""
+    rules = dict(line.split(' ::= ') for line in grammar.splitlines())
+
+    @lru_cache(None)
+    def expand(name):
+        if name.startswith('"'):
+            return {json.loads(name)}
+        values = set()
+        for alternative in rules[name].split(' | '):
+            tokens = re.findall(r'"[^"]*"|[a-z0-9-]+', alternative)
+            assert ' '.join(tokens) == alternative
+            values.update(''.join(parts) for parts in product(*(expand(token) for token in tokens)))
+        return values
+
+    return expand('root')
 
 
 class SpeechTextTest(unittest.TestCase):
-    def test_grammar_and_validator_accept_identical_complete_phrases(self):
-        grammar = USAGI_REPLY_GRAMMAR.removeprefix("root ::= ")
-        literals = {json.loads(item) for item in grammar.split(" | ")}
-        self.assertEqual(literals, USAGI_CALLS)
-        self.assertTrue({"우나", "야하", "푸르르르", "야하, 우라!"} <= literals)
-        for call in literals:
+    def test_all_authored_emotions_including_ambiguous_lines_are_preserved(self):
+        expressions = json.loads((PACKAGE / 'config/expressions.json').read_text())
+        meanings = {}
+        for situation in expressions.values():
+            for text, _, emotion in situation['usagi']['choices']:
+                if text:
+                    meanings.setdefault(text, set()).add(emotion)
+        self.assertEqual(len(meanings), 15)
+        self.assertEqual(set(meanings), AUTHORED_USAGI_CALLS)
+        for call, moods in meanings.items():
             self.assertEqual(speech_text("usagi", call), call)
+            self.assertEqual(expression_emotion(call), next(iter(moods)) if len(moods) == 1 else None)
+
+    def test_combinations_and_emotions(self):
+        for call, mood in [('우라라', 'playful'), ('우라라, 야하?', 'curious'),
+                           ('야하! 우나…', 'calm'), ('우나, 우라라!', 'excited'),
+                           ('우라라 우나, 야하.', 'happy')]:
+            self.assertEqual(speech_text('usagi', call), call)
+            self.assertEqual(expression_emotion(call), mood)
+        for text in ('하아', '후응!', '야하,우나', '우라!!', '우나  야하', '푸르르르!, 푸르르르!, 푸르르르!'):
+            self.assertFalse(is_usagi_call(text))
+
+    def test_generated_language_matches_validator(self):
+        language = expand_gbnf(USAGI_REPLY_GRAMMAR)
+        self.assertTrue(AUTHORED_USAGI_CALLS <= language)
+        self.assertTrue(all(map(is_usagi_call, language)))
+        rng = random.Random(42)
+        words = ['우나', '야하', '우라', '푸르르르', '우라라', '후응', '가짜']
+        hits = 0
+        for _ in range(3000):
+            sep = rng.choice([' ', ', ', ', ', ',', '  ', ''])
+            phrase = sep.join(rng.choice(words) + rng.choice(['', '!', '?', '…', '.', '!!'])
+                              for _ in range(rng.randint(1, 4)))
+            self.assertEqual(is_usagi_call(phrase), phrase in language, phrase)
+            hits += phrase in language
+        self.assertTrue(0 < hits < 3000)
+
+    def test_vocabulary_controls_emotions_endings_and_both_length_limits(self):
+        vocab = json.loads((PACKAGE / 'config/usagi_vocab.json').read_text())
+        stage = (PACKAGE / 'web/static/characters/stage.mjs').read_text().split('const emotions = new Set([')[1].split(']);')[0]
+        palette = set(re.findall(r'"([a-z]+)"', stage))
+        self.assertTrue({row['emotion'] for row in vocab['calls']} <= palette)
+        self.assertTrue(set(vocab['ending_emotions'].values()) - {None} <= palette)
+        vocab['max_chars'] = 6
+        vocab['calls'][0]['endings'] = '?'
+        grammar = CallGrammar(vocab)
+        language = expand_gbnf(grammar.gbnf)
+        self.assertIn('우나, 우나', language)
+        self.assertNotIn('우나!', language)
+        self.assertNotIn('우나, 우나?', language)
+        self.assertIsNone(grammar.match('우나, 우나?'))
+        self.assertTrue(all(grammar.match(text) for text in language))
 
     def test_other_characters_keep_meaning(self):
         for character in ("chiikawa", "hachiware"):
@@ -78,6 +150,7 @@ class AppSpeechRoutingTest(unittest.TestCase):
             self.addCleanup(app.close)
             for character, reply, expected in (
                 ('usagi', '야하!', '야하!'),
+                ('usagi', '우라라, 우나?', '우라라, 우나?'),
                 ('chiikawa', '안녕 (반가워)', '안녕 (반가워)'),
                 ('hachiware', '힘내 (같이 해 보자!)', '힘내 (같이 해 보자!)'),
                 ('usagi', '야하! (누락', None),

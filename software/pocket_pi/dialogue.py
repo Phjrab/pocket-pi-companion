@@ -206,7 +206,7 @@ def wants_explanation(text):
 def _guide_text(answer):
     if (not isinstance(answer, str) or not answer.strip() or len(answer.encode('utf-8')) > 16384
             or not re.search(r'[가-힣0-9]', answer)
-            or re.split(r'[（(]', answer, maxsplit=1)[0].strip() in persona_speech.USAGI_CALLS):
+            or persona_speech.is_usagi_call(re.split(r'[（(]', answer, maxsplit=1)[0].strip())):
         raise ProviderError('설명 본문을 완성하지 못했어요. 다시 물어봐 주세요.')
     return answer.strip()
 

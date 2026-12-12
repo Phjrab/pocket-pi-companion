@@ -55,13 +55,13 @@ class ClimateMoodTests(unittest.TestCase):
 
 class ClimateExpressionTests(unittest.TestCase):
     def test_every_character_has_an_authored_climate_reaction(self):
-        from pocket_pi.persona_speech import USAGI_CALLS, choose_expression
+        from pocket_pi.persona_speech import choose_expression, is_usagi_call
         for intent in ("hot", "humid", "cold"):
             for character in ("chiikawa", "hachiware", "usagi"):
                 expression = choose_expression(character, intent, seed=1, allow_silent=True)
                 self.assertGreater(expression.duration, 0)
                 if character == "usagi" and expression.text:
-                    self.assertIn(expression.text, USAGI_CALLS)
+                    self.assertTrue(is_usagi_call(expression.text), expression.text)
 
     def test_device_service_maps_named_climate_to_its_intent(self):
         from unittest.mock import patch

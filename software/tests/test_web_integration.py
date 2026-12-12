@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import unittest
 
-from pocket_pi.persona_speech import USAGI_CALLS
+from pocket_pi.persona_speech import is_usagi_call
 from pocket_pi.voice import VoiceError
 
 from web_integration_fixture import (
@@ -152,9 +152,9 @@ class IntegrationTest(unittest.TestCase):
             self.assertEqual(result.status_code, 200, result.json)
             return result.json['reply']
 
-        self.assertIn(ask(1, f'앞으로 나를 “{COMPANION_MARKER}”라고 불러 줘.'), USAGI_CALLS)
+        self.assertTrue(is_usagi_call(ask(1, f'앞으로 나를 “{COMPANION_MARKER}”라고 불러 줘.')))
         self.assertIn(COMPANION_MARKER, ask(2, '내 별명을 다시 알려줘.'))
-        self.assertIn(ask(3, f'내 별명은 “{COMPANION_MARKER}”가 아니야.'), USAGI_CALLS)
+        self.assertTrue(is_usagi_call(ask(3, f'내 별명은 “{COMPANION_MARKER}”가 아니야.')))
         self.assertNotIn(COMPANION_MARKER, ask(4, '내 별명이 뭐였지?'))
         before = history(client)
         fx.local_answer = '우나(산책하자는 뜻이야!)'
