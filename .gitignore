@@ -21,3 +21,7 @@ hardware/rev-e/assembly/reference/raspberry-pi-5-official-step.zip
 
 # Private locally prepared art; never stage this or other derived art.
 .ascii-cache/
+
+# Local persona drafting, human review and training bundles
+/training/persona/work/
+/training/persona/dist/

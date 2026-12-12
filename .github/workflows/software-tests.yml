@@ -24,7 +24,9 @@ jobs:
         with:
           node-version: '24'
       - name: Install software
-        run: python -m pip install -e "./software[web]"
+        run: python -m pip install -e "./software[web]" -r training/persona/requirements-review.txt
+      - name: Test persona data tools offline
+        run: python -m unittest discover -s training/persona/tests -v
       - name: Run Node unit tests
         run: node --test software/tests/*.mjs software/tests/test_*.cjs
       - name: Run all regression tests with original assets
