@@ -1,7 +1,8 @@
-"""Load and validate the reviewed schema for persona research sheets."""
+"""Load and validate persona research sheets."""
 
 import argparse
 from pathlib import Path
+import re
 import sys
 from urllib.parse import urlsplit
 
@@ -9,7 +10,8 @@ import yaml
 
 
 SHEETS = Path(__file__).resolve().with_name("sheets")
-TRAINING_TARGETS = {"chiikawa": True, "hachiware": True, "usagi": False}
+TRAINING_TARGETS = {"chiikawa": True, "hachiware": True, "usagi": True}
+REQUIRED_USAGI_CALLS = {"우나", "우라", "야하", "푸르르르"}
 TRAIT_SECTIONS = ("personality", "likes", "dislikes", "relationships", "reactions")
 SPEECH_SECTIONS = ("original", "endings", "interjections", "avoid")
 CONFIDENCE_LEVELS = {
@@ -67,6 +69,26 @@ def _entries(value, field, sources, text_fields):
             raise ValueError(f"{label}.sources: use at least two distinct sources for {confidence}")
 
 
+def _usagi_calls(calls, sources):
+    _entries(calls, "calls", sources, ("form", "text"))
+    forms = set()
+    for index, call in enumerate(calls, 1):
+        form = call["form"]
+        if not re.fullmatch(r"[가-힣]+", form):
+            raise ValueError(f"calls[{index}].form: expected one unpunctuated Hangul call")
+        if form in forms:
+            raise ValueError(f"calls[{index}].form: duplicate call {form!r}")
+        forms.add(form)
+        if not isinstance(call.get("enabled"), bool):
+            raise ValueError(f"calls[{index}].enabled: expected a boolean")
+    enabled = {call["form"] for call in calls if call["enabled"]}
+    missing = REQUIRED_USAGI_CALLS - enabled
+    if missing:
+        raise ValueError(f"calls: required calls must be enabled: {', '.join(sorted(missing))}")
+    if len(forms) < 5:
+        raise ValueError("calls: document at least five distinct calls")
+
+
 def load_sheet(path: Path) -> dict:
     """Return a validated sheet, with any error qualified by its file path."""
     try:
@@ -85,6 +107,8 @@ def load_sheet(path: Path) -> dict:
         speech = _mapping(sheet.get("speech"), "speech")
         for field in SPEECH_SECTIONS:
             _entries(speech.get(field), f"speech.{field}", sources, ("text",))
+        if character == "usagi":
+            _usagi_calls(sheet.get("calls"), sources)
 
         forbidden = _items(sheet.get("forbidden"), "forbidden")
         for item in forbidden:
@@ -101,7 +125,7 @@ def load_sheet(path: Path) -> dict:
 
 
 def validate_sheets(directory: Path = SHEETS) -> dict[str, dict]:
-    """Load all required sheets, including the non-training reference."""
+    """Load all required character sheets."""
     return {character: load_sheet(directory / f"{character}.yaml") for character in TRAINING_TARGETS}
 
 
