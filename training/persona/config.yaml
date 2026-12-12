@@ -1,0 +1,16 @@
+model_name: Qwen/Qwen3-1.7B
+revision: 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e
+r: 16
+alpha: 32
+dropout: 0.0
+learning_rate: 0.0002
+epochs: 2
+max_seq_len: 1024
+batch_size: 4
+grad_accum: 4
+bf16: true
+seed: 3407
+save_steps: 10
+# Optional local Korean conversations, as a fraction of the final training set.
+general_ratio: 0.0
+general_path: data/general.jsonl
