@@ -59,12 +59,18 @@
               <kbd>E</kbd> 수정 <kbd>X</kbd> 거절
             </p>
           </div>
+          {% if item.character == "usagi" %}
+            <p>외침 1~3개만 채택하세요. 활성 어휘는 {{ call_forms|join(" · ") }}입니다.</p>
+          {% endif %}
           <ol class="candidates">
             {% for candidate in item.candidates %}
               <li class="panel candidate" data-candidate>
                 <span class="candidate-number" aria-hidden="true">{{ loop.index }}</span>
                 <p class="candidate-text">{{ candidate }}</p>
                 <div class="candidate-actions">
+                  {% if item.character == "usagi" %}
+                    <small>{{ call_emotion(candidate) or '상황에 따라 결정' }}</small>
+                  {% endif %}
                   <button class="button edit-candidate" type="button" data-edit aria-label="후보 {{ loop.index }} 수정" hidden>수정</button>
                   <button class="button choose" type="submit" name="choice" value="{{ loop.index }}" aria-label="후보 {{ loop.index }} 채택" aria-keyshortcuts="{{ loop.index }}">채택</button>
                 </div>
@@ -107,14 +113,14 @@
         <h3>캐릭터별 채택 목표</h3>
         {% for character, name in characters.items() %}
           <div class="target {{ character }}">
-            <p><span>{{ name }}</span><span><strong>{{ character_counts[character] }}</strong> / {{ target }}</span></p>
-            <progress max="{{ target }}" value="{{ character_counts[character] }}" aria-label="{{ name }} 채택 {{ character_counts[character] }} / {{ target }}"></progress>
+            <p><span>{{ name }}</span><span><strong>{{ character_counts[character] }}</strong> / {{ target[character] }}</span></p>
+            <progress max="{{ target[character] }}" value="{{ character_counts[character] }}" aria-label="{{ name }} 채택 {{ character_counts[character] }} / {{ target[character] }}"></progress>
           </div>
         {% endfor %}
       </div>
 
       <table class="category-table">
-        <caption>카테고리별 채택 <small>캐릭터당 각 {{ category_min }}개 이상</small></caption>
+        <caption>카테고리별 채택 <small>{% for key, label in characters.items() %}{{ label }} {{ category_min[key] }}개{% if not loop.last %} · {% endif %}{% endfor %} 이상</small></caption>
         <thead>
           <tr>
             <th scope="col">카테고리</th>

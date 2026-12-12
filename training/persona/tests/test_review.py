@@ -33,10 +33,10 @@ class ReviewTest(unittest.TestCase):
         self.items = [item("first", "chiikawa", "greeting"), item("second", "hachiware", "sensor")]
         self.decisions = {}
         self.enterContext(patch.object(review, "settings", return_value={
-            "target_per_character": 400,
+            "target_per_character": {"chiikawa": 400, "hachiware": 400, "usagi": 250},
             "k": 3,
             "max_chars": 96,
-            "category_min": 30,
+            "category_min": {"chiikawa": 30, "hachiware": 30, "usagi": 20},
         }))
         self.enterContext(patch.object(review, "load_review", side_effect=self.load_review))
         self.save = self.enterContext(patch.object(review, "save_decision", side_effect=self.save_decision))
@@ -133,6 +133,14 @@ class ReviewTest(unittest.TestCase):
         self.assertEqual(self.post(form, headers={"Sec-Fetch-Site": "cross-site"}).status_code, 403)
         self.assertEqual(self.post({**form, "token": "유효하지 않음"}).status_code, 409)
         self.save.assert_not_called()
+
+    def test_usagi_target_and_call_hints(self):
+        self.items[:] = [dict(item("third", "usagi", "joy"), candidates=["우나", "우라라!", "우나?"])]
+        page = self.page()
+        self.assertIn("우사기 채택 0 / 250", page)
+        self.assertIn("우라라", page)
+        self.assertIn("curious", page)
+        self.assertIn("최대 16자", page)
 
     def test_empty_queue_explains_how_to_continue(self):
         self.items.clear()

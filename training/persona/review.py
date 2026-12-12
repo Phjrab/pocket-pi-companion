@@ -2,6 +2,7 @@
 
 import argparse
 import hmac
+import json
 import secrets
 from collections import Counter
 from pathlib import Path
@@ -9,12 +10,13 @@ from threading import Lock
 
 from flask import Flask, abort, flash, redirect, render_template, request, url_for
 
-from dataset import WORK, encode, load_review, save_decision, settings
+from dataset import SOFTWARE, WORK, encode, load_review, save_decision, settings
+from pocket_pi.persona_speech import expression_emotion
 
 
 HOST = "127.0.0.1"
 PORT = 5055
-CHARACTERS = {"chiikawa": "치이카와", "hachiware": "하치와레"}
+CHARACTERS = {"chiikawa": "치이카와", "hachiware": "하치와레", "usagi": "우사기"}
 CATEGORIES = {
     "greeting": "일상 인사",
     "concern": "고민 상담",
@@ -40,6 +42,8 @@ def create_app(work: Path = WORK) -> Flask:
     work = Path(work)
     config = settings()
     review_lock = Lock()
+    vocab = json.loads((SOFTWARE / "pocket_pi/config/usagi_vocab.json").read_text("utf-8"))
+    call_forms = [row["form"] for row in vocab["calls"] if row["enabled"]]
 
     @app.before_request
     def require_local_request():
@@ -129,7 +133,10 @@ def create_app(work: Path = WORK) -> Flask:
             character_counts=Counter(entry["character"] for entry in approved),
             category_counts=Counter((entry["character"], entry["category"]) for entry in approved),
             target=config["target_per_character"],
-            max_chars=config["max_chars"],
+            call_emotion=expression_emotion,
+            call_forms=call_forms,
+            max_chars=(min(config["max_chars"], vocab["max_chars"])
+                       if item and item["character"] == "usagi" else config["max_chars"]),
             category_min=config["category_min"],
         ), status
 

@@ -1,6 +1,6 @@
 batch_size: 25
 k: 3
-target_per_character: 400
-category_min: 30
+target_per_character: {chiikawa: 400, hachiware: 400, usagi: 250}
+category_min: {chiikawa: 30, hachiware: 30, usagi: 20}
 max_chars: 96
 forbidden: ["AI로서", "인공지능으로서", "도와드리겠습니다", "시스템 프롬프트", "<|", "<think", "</think"]
