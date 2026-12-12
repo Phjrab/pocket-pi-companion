@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>페르소나 답변 검수 · Pocket Pi</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='review.css') }}">
+  <script src="{{ url_for('static', filename='review.js') }}" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <h1>페르소나 답변 검수</h1>
+      {% if item %}<p>결정하면 자동으로 저장됩니다.</p>{% endif %}
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="workspace" aria-label="검수">
+      {% for message in get_flashed_messages() %}
+        <p class="notice" role="status">{{ message }}</p>
+      {% endfor %}
+      {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+
+      {% if item %}
+        <div class="panel context">
+          <div class="item-meta">
+            <span class="character {{ item.character }}">{{ characters[item.character] }}</span>
+            <span>{{ categories[item.category] }}</span>
+            <span class="position">{{ judged + 1 }} / {{ total }} 항목</span>
+          </div>
+          <h2 class="small-heading">사용자 발화</h2>
+          <p class="user-text">{{ item.user }}</p>
+          <div class="observation">
+            <h3 class="small-heading">관측 정보</h3>
+            <p class="{% if not item.observation %}muted{% endif %}">{{ item.observation or '관측 정보 없음' }}</p>
+          </div>
+          <details class="context-details"{% if item.category == "memory" %} open{% endif %}>
+            <summary>이전 대화와 시스템 프롬프트</summary>
+            <h3 class="small-heading">이전 대화</h3>
+            {% for turn in item.history %}
+              <p class="turn"><strong>{{ roles.get(turn.role, turn.role) }}</strong> {{ turn.content }}</p>
+            {% else %}
+              <p class="muted">이전 대화 없음</p>
+            {% endfor %}
+            <h3 class="small-heading">시스템 프롬프트</h3>
+            <pre class="system">{{ item.system }}</pre>
+            <p class="item-id">{{ item.id }}</p>
+          </details>
+        </div>
+
+        <form id="review-form" method="post" action="{{ url_for('index') }}">
+          <input type="hidden" name="item_id" value="{{ item.id }}">
+          <input type="hidden" name="token" value="{{ token }}">
+          <div class="candidate-heading">
+            <h2>답변 후보</h2>
+            <p id="shortcuts" class="shortcuts muted" hidden>
+              <kbd>1</kbd>–<kbd>{{ item.candidates|length }}</kbd> 채택
+              <kbd>E</kbd> 수정 <kbd>X</kbd> 거절
+            </p>
+          </div>
+          <ol class="candidates">
+            {% for candidate in item.candidates %}
+              <li class="panel candidate" data-candidate>
+                <span class="candidate-number" aria-hidden="true">{{ loop.index }}</span>
+                <p class="candidate-text">{{ candidate }}</p>
+                <div class="candidate-actions">
+                  <button class="button edit-candidate" type="button" data-edit aria-label="후보 {{ loop.index }} 수정" hidden>수정</button>
+                  <button class="button choose" type="submit" name="choice" value="{{ loop.index }}" aria-label="후보 {{ loop.index }} 채택" aria-keyshortcuts="{{ loop.index }}">채택</button>
+                </div>
+              </li>
+            {% endfor %}
+          </ol>
+          <details class="panel editor" id="editor"{% if pending_edit is not none %} open{% endif %}>
+            <summary aria-keyshortcuts="E">답변 직접 수정</summary>
+            <label for="edited">저장할 답변</label>
+            <textarea id="edited" name="edited" rows="3" aria-describedby="character-limit">{{ pending_edit or '' }}</textarea>
+            <div class="editor-actions">
+              <p class="muted" id="character-limit">
+                <span id="character-count" hidden>0자 · </span>최대 {{ max_chars }}자
+              </p>
+              <button class="button choose" type="submit" name="choice" value="edit">수정 답변 채택</button>
+            </div>
+          </details>
+          <div class="reject-row">
+            <button class="button reject" type="submit" name="choice" value="reject" aria-keyshortcuts="X">후보 모두 거절</button>
+          </div>
+        </form>
+      {% else %}
+        <div class="panel empty">
+          <h2>{{ '대기 중인 검수가 없습니다' if total else '검수할 후보가 없습니다' }}</h2>
+          {% if total %}
+            <p>현재 배치의 {{ total }}개 항목을 모두 검수했습니다.</p>
+          {% endif %}
+          <p class="muted">새 배치가 <code>check_batch.py</code>를 통과하면 이 페이지를 새로고침하세요.</p>
+        </div>
+      {% endif %}
+    </section>
+
+    <aside class="progress-panel panel" aria-labelledby="progress-heading">
+      <h2 id="progress-heading">검수 진행률</h2>
+      <p class="progress-total"><strong>{{ judged }}</strong> / {{ total }} 완료</p>
+      <progress class="overall-progress" max="{{ total or 1 }}" value="{{ judged }}" aria-label="검수 완료 {{ judged }} / {{ total }}"></progress>
+      <p class="muted split">채택 {{ approved }} · 거절 {{ judged - approved }}</p>
+
+      <div class="targets">
+        <h3>캐릭터별 채택 목표</h3>
+        {% for character, name in characters.items() %}
+          <div class="target {{ character }}">
+            <p><span>{{ name }}</span><span><strong>{{ character_counts[character] }}</strong> / {{ target }}</span></p>
+            <progress max="{{ target }}" value="{{ character_counts[character] }}" aria-label="{{ name }} 채택 {{ character_counts[character] }} / {{ target }}"></progress>
+          </div>
+        {% endfor %}
+      </div>
+
+      <table class="category-table">
+        <caption>카테고리별 채택 <small>캐릭터당 각 {{ category_min }}개 이상</small></caption>
+        <thead>
+          <tr>
+            <th scope="col">카테고리</th>
+            {% for name in characters.values() %}<th scope="col">{{ name }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for category, label in categories.items() %}
+            <tr>
+              <th scope="row">{{ label }}</th>
+              {% for character in characters %}
+                <td>{{ category_counts[(character, category)] }}</td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </aside>
+  </main>
+</body>
+</html>
