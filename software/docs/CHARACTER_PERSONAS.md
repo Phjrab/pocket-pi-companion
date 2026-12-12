@@ -31,6 +31,30 @@
 ## 대화·기기 연결
 
 - 패키지와 편집용 설정에는 같은 프롬프트를 둔다. 한국어 문장의 길이, 표현 습관, 관측·실행을 지어내지 않는 규칙을 담는다. 상황별 창작 대사와 무언 후보는 패키지 데이터 한 곳에서 읽는다. [패키지 설정](../pocket_pi/config/personas.json) · [편집용 설정](../config/personas.json)
-- 일반 우사기 응답은 허용 목록에 든 완전한 발성 하나다. 로컬 문법과 앱 검사가 같은 목록을 사용한다. 예를 들어 `야하, 우라!`는 그대로 표시·기억·합성하고, `우나(좋아)`나 후문이 붙은 출력은 전체를 거절한다. 실패한 턴은 기록하지 않는다. 장치 사실·명시적 설명은 대화 엔진이 요청에서 먼저 구분해 읽을 수 있는 한국어로 제공한다. [발성 선택과 검증](../pocket_pi/persona_speech.py) · [공통 대화·TTS 분기](../pocket_pi/dialogue.py)
+- 일반 우사기 응답은 활성 외침 1~3개를 조합한다. [어휘와 끝 부호](../pocket_pi/config/usagi_vocab.json)에서 로컬 문법과 앱 검증 규칙을 함께 만든다. 예를 들어 `야하, 우라!`는 그대로 표시·기억·합성하고, `우나(좋아)`나 후문이 붙은 출력은 전체를 거절한다. 실패한 턴은 기록하지 않는다. 장치 사실·명시적 설명은 대화 엔진이 요청에서 먼저 구분해 읽을 수 있는 한국어로 제공한다. [발성 선택과 검증](../pocket_pi/persona_speech.py) · [공통 대화·TTS 분기](../pocket_pi/dialogue.py)
 - 인사 등 짧은 입력에는 상황에 맞는 가중 선택을 쓴다. 최근 반응은 캐릭터별로 전달하며, 기본 대화는 항상 텍스트를 반환한다. 센서·제스처 반응은 무언 후보를 허용한다. 이때 결과의 감정과 시간을 사용하고 TTS와 대화 기록은 생략한다. 입력 재생과 실제 관측을 구분하는 책임은 앱에 있다. [입력 연결](../pocket_pi/app.py)
 - 음성 입력과 출력은 명시적으로 구성한 로컬 인식기·한국어 TTS 래퍼를 사용한다. 기본 HDMI 프로필은 음성을 끈다. 모의 검사에서 확인한 것은 합성기에 전달되는 문자열까지다. ‘푸르르르’의 실제 음색, 발음, 녹음·재생은 실물에서 따로 확인해야 한다. [음성 설정과 WAV 규약](VOICE_BACKENDS.md)
+
+
+## 우사기 외침 조합 검증
+
+[조사 시트](../../training/persona/sheets/usagi.yaml)의 야하·우라·우나·푸르르르·우라라를 사용한다. [TV 애니 공식 사이트](https://www.anime-chiikawa.jp/)의 일본어 말풍선을 한국어로 옮긴 우라라를 포함했다. 하아와 후응은 한국어 어감 확인 전이라 꺼 두었다. 켜려면 어휘 JSON에서 해당 항목의 enabled를 true로 바꾸고 서버를 재시작한다. 조합은 공백 또는 쉼표 뒤 공백으로 잇는다. 각 단위에는 해당 항목이 허용하는 끝 부호를 하나까지 붙인다. 구분자와 부호를 포함해 기본 16자까지 허용한다.
+
+기존 고정 반응 15개의 감정은 그대로 유지한다. 맥락에 따라 여러 감정을 갖던 발성은 여전히 단일 감정으로 확정하지 않는다. 새 조합은 마지막 외침의 기본 감정을 쓰며, 물음표는 호기심, 말줄임표는 차분함, 느낌표는 신남으로 바꾼다. 마침표는 기본 감정을 유지한다. [검증기](../pocket_pi/usagi_calls.py)는 [llama.cpp GBNF](https://github.com/ggml-org/llama.cpp/blob/master/grammars/README.md)의 리터럴, 연결, 선택 규칙만 쓴다.
+
+저장소 루트에서 오프라인 검사와 CPU 검사를 구분해 실행한다. 아래 CPU 명령은 [C1 기준](verification/persona-quality-20261125/C1-PERSONA-PROMPT-V2.md)의 llama.cpp b13132 (756aea708)와 해당 GGUF를 준비한 맥북용이다. 모델 파일 경로를 실제 위치로 바꾼다. 오프라인 검사는 수 초, 실제 모델은 CPU에 따라 수 분 이상 걸릴 수 있다.
+
+```sh
+python3 software/scripts/check_usagi_grammar.py --offline
+export MODEL="$HOME/models/Qwen3-1.7B-Q4_K_M.gguf"
+echo "d2387ca2dbfee2ffabce7120d3770dadca0b293052bc2f0e138fdc940d9bc7b5  $MODEL" | shasum -a 256 -c - &&
+llama-server -m "$MODEL" --host 127.0.0.1 --port 18181 -ngl 0 -t 4 -tb 6 -c 2048 -np 1 --jinja
+```
+
+모델이 로드되면 다른 터미널에서 같은 저장소 루트로 이동한다. 스크립트는 요청마다 non-thinking, seed 42, 프롬프트 캐시, 응답 상한 96토큰과 우사기 문법을 적용한다.
+
+```sh
+python3 software/scripts/check_usagi_grammar.py --endpoint http://127.0.0.1:18181/v1/chat/completions
+```
+
+11개 요청의 pass_rate가 1.0인지 확인하고 trials의 reply와 tts_preview를 대조한다. 토큰 한도·취소·재시도 검사는 boundary에서 별도로 확인한다. 오프라인 문법 테스트만으로 모델의 통과율이나 실제 발음을 판단할 수 없다.

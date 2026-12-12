@@ -10,7 +10,7 @@ import time
 from evaluate_persona_dialogue import LOCAL_CONFIG, PERSONAS
 from pocket_pi.dialogue import persona_prompt
 from pocket_pi.memory import ConversationMemory
-from pocket_pi.persona_speech import USAGI_CALLS, USAGI_REPLY_GRAMMAR, choose_expression, speech_text
+from pocket_pi.persona_speech import AUTHORED_USAGI_CALLS, choose_expression, is_usagi_call, speech_text
 from pocket_pi.voice import CancelToken, LocalLLM, VoiceError
 
 # Raw adapter tests intentionally bypass dialogue routing; explicit information
@@ -23,25 +23,30 @@ SEQUENCES = (
 
 
 def check_offline():
-    literals = {json.loads(item) for item in USAGI_REPLY_GRAMMAR.removeprefix('root ::= ').split(' | ')}
-    valid = literals == USAGI_CALLS and all(speech_text('usagi', call) == call for call in literals)
+    literals = AUTHORED_USAGI_CALLS
+    valid = all(speech_text('usagi', call) == call for call in literals)
     examples = {}
     for intent in ('greeting', 'agreement', 'surprise', 'joy', 'curiosity', 'comfort', 'sleepy'):
         recent = []
         for _ in range(6):
             item = choose_expression('usagi', intent, seed=7, recent=recent)
-            valid = valid and item.text in literals and (not recent or item.text != recent[-1])
+            valid = valid and is_usagi_call(item.text) and (not recent or item.text != recent[-1])
             recent.append(item.text)
         examples[intent] = recent
     return {'mode': 'offline_catalog', 'literals': len(literals), 'examples': examples, 'passed': valid}
 
 
 def run(endpoint):
+    class Probe(LocalLLM):
+        def request_payload(self, text):
+            return dict(super().request_payload(text), seed=42, cache_prompt=True,
+                        chat_template_kwargs={'enable_thinking': False})
+
     config = json.loads(LOCAL_CONFIG.read_text(encoding='utf-8'))['text_chat']
     system_prompt = persona_prompt(json.loads(PERSONAS.read_text(encoding='utf-8')), 'usagi')
     options = dict(endpoint=endpoint, model=config['model'], timeout=config['timeout'],
-                   max_tokens=config['max_tokens'], system_prompt=system_prompt, character='usagi')
-    LocalLLM(**options)  # Validate the endpoint before running any requests.
+                   max_tokens=96, system_prompt=system_prompt, character='usagi')
+    Probe(**options)  # Validate the endpoint before running any requests.
     results = []
     for sequence in SEQUENCES:
         memory = ConversationMemory()
@@ -49,7 +54,7 @@ def run(endpoint):
             row = {'question': question, 'passed': False}
             started = time.monotonic()
             try:
-                reply = LocalLLM(**options, history=memory.snapshot()).reply(question, CancelToken())
+                reply = Probe(**options, history=memory.snapshot()).reply(question, CancelToken())
                 row['reply'] = reply
                 row['tts_preview'] = speech_text('usagi', reply)
                 memory.remember(question, reply)
@@ -60,7 +65,7 @@ def run(endpoint):
             results.append(row)
 
     boundary = {}
-    tiny = LocalLLM(**dict(options, max_tokens=1))
+    tiny = Probe(**dict(options, max_tokens=1))
     try:
         tiny.reply('한국어로 따뜻한 인사를 부탁해.', CancelToken())
     except VoiceError as exc:
@@ -78,7 +83,7 @@ def run(endpoint):
 
     def request():
         try:
-            LocalLLM(**options, connection_factory=TrackedConnection).reply(
+            Probe(**options, connection_factory=TrackedConnection).reply(
                 '기분이 지친 친구를 응원하는 재미있는 이야기 하나를 들려 줘.', token,
             )
             outcome.append('reply delivered')
@@ -98,12 +103,13 @@ def run(endpoint):
     boundary['outcome'] = outcome
     if not worker.is_alive():
         try:
-            retry = LocalLLM(**options).reply('다시 만나서 반갑다고 한 문장만 말해 줘.', CancelToken())
+            retry = Probe(**options).reply('다시 만나서 반갑다고 한 문장만 말해 줘.', CancelToken())
             boundary['retry'] = retry
             boundary['retry_tts_preview'] = speech_text('usagi', retry)
         except (VoiceError, ValueError) as exc:
             boundary['retry_error'] = str(exc)
-    return {'endpoint': endpoint, 'trials': results, 'valid': sum(row['passed'] for row in results),
+    valid = sum(row['passed'] for row in results)
+    return {'endpoint': endpoint, 'trials': results, 'valid': valid, 'pass_rate': valid / len(results),
             'boundary': boundary}
 
 

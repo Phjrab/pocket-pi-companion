@@ -202,5 +202,5 @@ class PersonaValidationTests(unittest.TestCase):
                                  '확인할 수 없는 장치 동작', '사용자가 말한 사실만 기억', '두 문장 이내'):
                     self.assertIn(required, prompt)
         usagi = self.personas['usagi']['system_prompt']
-        self.assertIn('허용된 발성 하나만', usagi)
+        self.assertIn('허용된 외침 1~3개만', usagi)
         self.assertIn('괄호·번역·행동 설명을 덧붙이지 마', usagi)

@@ -5,6 +5,8 @@ import json
 import random
 import unicodedata
 
+from .usagi_calls import CallGrammar
+
 
 _EXPRESSIONS = json.loads(
     files("pocket_pi").joinpath("config/expressions.json").read_text(encoding="utf-8")
@@ -13,13 +15,22 @@ _INTENTS = {
     utterance: intent for intent, situation in _EXPRESSIONS.items()
     for utterance in situation["utterances"]
 }
-USAGI_CALLS = frozenset(
+AUTHORED_USAGI_CALLS = frozenset(
     text for situation in _EXPRESSIONS.values()
     for text, _, _ in situation["usagi"]["choices"] if text
 )
-USAGI_REPLY_GRAMMAR = "root ::= " + " | ".join(
-    json.dumps(call, ensure_ascii=False) for call in sorted(USAGI_CALLS)
-)
+_CALLS = CallGrammar(json.loads(
+    files("pocket_pi").joinpath("config/usagi_vocab.json").read_text(encoding="utf-8")
+))
+USAGI_REPLY_GRAMMAR = _CALLS.gbnf
+
+
+def is_usagi_call(text):
+    return _CALLS.match(text) is not None
+
+
+if not all(map(is_usagi_call, AUTHORED_USAGI_CALLS)):
+    raise ValueError("Usagi vocabulary must cover the authored stage reactions")
 
 
 def _unambiguous_expression_emotions():
@@ -36,8 +47,10 @@ _REPLY_EMOTIONS = _unambiguous_expression_emotions()
 
 
 def expression_emotion(text):
-    """Only reuse a displayed line's emotion if every matching stage choice agrees."""
-    return _REPLY_EMOTIONS.get(text)
+    """Preserve ambiguous authored emotions, including None, before new combinations."""
+    if text in AUTHORED_USAGI_CALLS or text in _REPLY_EMOTIONS:
+        return _REPLY_EMOTIONS.get(text)
+    return _CALLS.emotion(text)
 
 
 @dataclass(frozen=True)
@@ -76,6 +89,6 @@ def speech_text(character, reply):
     """Validate the full ordinary reply before display, memory or synthesis."""
     if character != "usagi":
         return reply
-    if not isinstance(reply, str) or reply not in USAGI_CALLS:
-        raise ValueError("Usagi reply must be one of the configured vocalizations")
+    if not is_usagi_call(reply):
+        raise ValueError("Usagi reply must be a valid combination of enabled calls")
     return reply

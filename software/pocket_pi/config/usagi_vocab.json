@@ -1,0 +1,13 @@
+{
+  "max_chars": 16,
+  "ending_emotions": {"!": "excited", "?": "curious", "…": "calm", ".": null},
+  "calls": [
+    {"form": "우나", "emotion": "calm", "endings": "!?….", "enabled": true},
+    {"form": "우라", "emotion": "surprised", "endings": "!?….", "enabled": true},
+    {"form": "우라라", "emotion": "playful", "endings": "!?….", "enabled": true},
+    {"form": "야하", "emotion": "happy", "endings": "!?….", "enabled": true},
+    {"form": "푸르르르", "emotion": "playful", "endings": "!?….", "enabled": true},
+    {"form": "하아", "emotion": "worried", "endings": "?….", "enabled": false},
+    {"form": "후응", "emotion": "curious", "endings": "?….", "enabled": false}
+  ]
+}

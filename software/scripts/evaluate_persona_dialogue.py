@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from pocket_pi import dialogue
 from pocket_pi.chat_provider import ProviderError
 from pocket_pi.memory import ConversationMemory
-from pocket_pi.persona_speech import USAGI_CALLS
+from pocket_pi.persona_speech import is_usagi_call
 from pocket_pi.state import CHARACTERS
 from pocket_pi.voice import CancelToken, LocalLLM, VoiceError
 
@@ -117,7 +117,7 @@ def evaluate(endpoint, model_label, suite='core'):
                 row['reply'] = reply
                 row['tts_input_preview'] = dialogue.spoken_reply(question, reply, character, cfg)
                 expect_call = character == 'usagi' and question_id in ('greeting', 'ordinary', 'remember')
-                format_ok = (reply in USAGI_CALLS) == expect_call
+                format_ok = is_usagi_call(reply) == expect_call
                 row['passed'] = format_ok and (question_id != 'recall' or reply.count(MARKER) == 1)
                 memory.remember(question, reply)
             except (ProviderError, VoiceError, ValueError) as exc:

@@ -14,7 +14,7 @@ import wave
 from flask import Flask
 
 from pocket_pi.chat_provider import ChatProviderStore
-from pocket_pi.persona_speech import USAGI_CALLS, USAGI_REPLY_GRAMMAR
+from pocket_pi.persona_speech import USAGI_REPLY_GRAMMAR, is_usagi_call
 from pocket_pi.voice import VoiceError
 from pocket_pi.web.companion import register
 from pocket_pi.web.state import DeskState
@@ -274,8 +274,8 @@ class WebCompanionTests(unittest.TestCase):
         first = self.send("text", "greet-first", "안녕").json["reply"]
         self.fake.transcripts.append("안녕")
         second = self.send("voice", "greet-second").json["reply"]
-        self.assertIn(first, USAGI_CALLS)
-        self.assertIn(second, USAGI_CALLS)
+        self.assertTrue(is_usagi_call(first), first)
+        self.assertTrue(is_usagi_call(second), second)
         self.assertNotEqual(first, second)
         self.assertEqual(self.fake.spoken, [second])
 
