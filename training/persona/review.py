@@ -59,7 +59,8 @@ def create_app(work: Path = WORK) -> Flask:
             "default-src 'none'; script-src 'self'; style-src 'self'; "
             "form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
         )
-        response.headers["Referrer-Policy"] = "no-referrer"
+        # no-referrer turns even a local form POST's Origin into "null".
+        response.headers["Referrer-Policy"] = "same-origin"
         response.headers["X-Content-Type-Options"] = "nosniff"
         return response
 
