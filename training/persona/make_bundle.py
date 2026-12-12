@@ -10,8 +10,9 @@ import warnings
 import zipfile
 
 from check_batch import check
-from dataset import (CATEGORIES, CHARACTERS, ROOT, WORK, atomic_write, c1, encode, jsonl,
+from dataset import (SOFTWARE, CATEGORIES, CHARACTERS, ROOT, WORK, atomic_write, c1, encode, jsonl,
                      load_review, problem, prompts, sensor_block, settings, split_rows)
+from pocket_pi.persona_speech import USAGI_REPLY_GRAMMAR
 
 TRAIN_FILES = ('train_lora.py', 'eval.py', 'export_gguf.sh', 'check_env.py',
                'config.yaml', 'requirements.txt', 'README_TRAIN.md')
@@ -47,8 +48,8 @@ def approved(work):
             categories[item['category']] += 1
             recent.append(answer)
         counts[name] = {key: categories[key] for key in CATEGORIES}
-        short = [key for key in CATEGORIES if categories[key] < cfg['category_min']]
-        if short or len(recent) < cfg['target_per_character']:
+        short = [key for key in CATEGORIES if categories[key] < cfg['category_min'][name]]
+        if short or len(recent) < cfg['target_per_character'][name]:
             warnings.warn(f'{name} 채택 {len(recent)}개, 최소 수 미달 카테고리 {short}')
     data = split_rows(items, decisions)
     if not all(data.values()):
@@ -64,6 +65,9 @@ def build(work, source, dist, commit, timestamp):
         if path.is_symlink() or not path.is_file():
             raise ValueError(f'T6 학습 파일을 확인하세요. {name}')
         files[name] = path.read_bytes()
+    files['eval/usagi.gbnf'] = USAGI_REPLY_GRAMMAR.encode()
+    files['eval/usagi_vocab.json'] = (SOFTWARE / 'pocket_pi/config/usagi_vocab.json').read_bytes()
+    files['eval/usagi_calls.py'] = (SOFTWARE / 'pocket_pi/usagi_calls.py').read_bytes()
     suite = dict(core=c1.QUESTIONS, holdout=c1.HOLDOUT, standard=c1.STANDARD_CASES,
                  extended=c1.CASES, prompts=prompts(), observation=sensor_block())
     files['eval/persona-quality/questions.json'] = (encode(suite) + '\n').encode()

@@ -4,6 +4,14 @@ import json
 
 from dataset import WORK, atomic_write, encode, jsonl, problem, read_rows, settings
 from prepare_batches import plan
+from pocket_pi.persona_speech import AUTHORED_USAGI_CALLS, is_usagi_call
+
+
+def diversity(rows):
+    calls = [answer for row in rows for answer in row['candidates'] if is_usagi_call(answer)]
+    authored = sum(call in AUTHORED_USAGI_CALLS for call in calls)
+    return dict(valid=len(calls), unique=len(set(calls)), authored=authored,
+                new=len(calls) - authored, only_authored=bool(calls) and authored == len(calls))
 
 
 def validate(rows, expected, prior, cfg):
@@ -17,8 +25,14 @@ def validate(rows, expected, prior, cfg):
         answers = row['candidates']
         if not isinstance(answers, list) or len(answers) != cfg['k']:
             raise ValueError(f"후보 수 불일치 {item['id']}")
+        combinations = set()
         for index, answer in enumerate(answers, 1):
             reason = problem(item, answer, prior + local, cfg)
+            if not reason and item['character'] == 'usagi':
+                combination = answer.replace(', ', ' ')
+                if combination in combinations:
+                    reason = 'duplicate'
+                combinations.add(combination)
             if reason:
                 errors.append(dict(id=item['id'], candidate=index, reason=reason))
             else:
@@ -51,6 +65,8 @@ def check(work=WORK):
         except (ValueError, OSError) as error:
             report.update(status='invalid', error=str(error))
             continue
+        if name == 'usagi':
+            report['diversity'] = diversity(rows)
         if errors:
             report.update(status='failed', rejected=len(errors), errors=errors)
         else:
@@ -68,6 +84,8 @@ if __name__ == '__main__':
     result = check()
     print(encode({key: val for key, val in result.items() if key != 'batches'}))
     for number, batch in result['batches'].items():
+        if 'diversity' in batch:
+            print(number, '우사기 조합', encode(batch['diversity']))
         if batch['status'] in ('invalid', 'failed'):
             print(number, encode(batch))
     raise SystemExit(int(bool({'invalid', 'failed'} & result['statuses'].keys())))

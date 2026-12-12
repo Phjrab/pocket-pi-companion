@@ -35,7 +35,7 @@ class DatasetTest(unittest.TestCase):
         rows = [item for batch in self.plan.values() for item in batch]
         self.assertEqual(len({row['id'] for row in rows}), len(rows))
         self.assertEqual(set(row['character'] for row in rows), set(ds.CHARACTERS))
-        self.assertGreaterEqual(len(rows), 2 * self.cfg['target_per_character'])
+        self.assertGreaterEqual(len(rows), sum(self.cfg['target_per_character'].values()))
         for name in ds.CHARACTERS:
             counts = Counter(row['category'] for row in rows if row['character'] == name)
             self.assertEqual(set(counts), set(ds.CATEGORIES))
@@ -55,6 +55,39 @@ class DatasetTest(unittest.TestCase):
                 model.return_value.reply.return_value = '우리 나란히 걷자.'
                 dialogue.reply('우리 꽃길을 걷자.', CancelToken(), row['character'], (), style, cfg)
             self.assertEqual(model.call_args.kwargs['system_prompt'], row['system'])
+
+    def test_usagi_append_only_runtime_prompt_and_history(self):
+        self.assertEqual([self.plan[key][0]['character'] for key in ('001', '002', '003', '044', '045')],
+                         ['chiikawa', 'hachiware', 'chiikawa', 'hachiware', 'usagi'])
+        style = dialogue.persona_prompt(json.loads(ds.c1.PERSONAS.read_text('utf-8')), 'usagi')
+        for batch in self.plan.values():
+            for row in batch:
+                if row['character'] == 'usagi':
+                    self.assertEqual(row['system'], style + ('\n' + row['observation'] if row['observation'] else ''))
+                    if row['history']:
+                        self.assertTrue(ds.is_usagi_call(row['history'][-1]['content']))
+
+    def test_usagi_batch_filters_and_diversity(self):
+        rows = self.plan['045'][:1]
+        self.enterContext(patch.object(check_batch, 'plan', return_value={'045': rows}))
+        ds.atomic_write(self.dir / '045.todo.jsonl', ds.jsonl(rows))
+
+        def inspect(answers):
+            ds.atomic_write(self.dir / '045.done.jsonl', ds.jsonl([dict(id=rows[0]['id'], candidates=answers)]))
+            return check_batch.check(self.work)['batches']['045']
+
+        first = inspect(['야하!', '우라라, 우나?', '우라! 야하! 우나라'])
+        self.assertEqual(first['errors'][0]['reason'], 'usagi_grammar')
+        self.assertFalse(ds.load_review(self.work)[0])
+        duplicate = inspect(['야하!', '우나 우라', '우나, 우라'])
+        self.assertEqual(duplicate['errors'][0]['reason'], 'duplicate')
+        good = inspect(['우나', '우라라! 야하! 우라!', '우라라, 우나?'])
+        self.assertEqual(good['status'], 'done')
+        self.assertEqual(good['diversity'], dict(valid=3, unique=3, authored=1, new=2, only_authored=False))
+        with self.assertRaises(ValueError):
+            ds.save_decision(self.work, rows[0]['id'], '우나! (반가워)')
+        ds.save_decision(self.work, rows[0]['id'], '우라라? 우나…')
+        self.assertEqual(ds.load_review(self.work)[1][rows[0]['id']], '우라라? 우나…')
 
     def test_preparation_preserves_done_and_rejects_drift(self):
         self.assertEqual(prepare_batches.prepare(self.work), len(self.plan))
@@ -157,6 +190,9 @@ class DatasetTest(unittest.TestCase):
             self.assertTrue(any('최소 수' in str(notice.message) for notice in notices))
         self.assertEqual(path.with_suffix('.sha256').read_text().split()[0], hashlib.sha256(content).hexdigest())
         with zipfile.ZipFile(path) as archive:
+            self.assertEqual(archive.read('eval/usagi.gbnf').decode(), dialogue.persona_speech.USAGI_REPLY_GRAMMAR)
+            self.assertEqual(archive.read('eval/usagi_vocab.json'),
+                             (ds.SOFTWARE / 'pocket_pi/config/usagi_vocab.json').read_bytes())
             manifest = json.loads(archive.read('manifest.json'))
             self.assertEqual(archive.read('manifest.json'), (dist / 'manifest.json').read_bytes())
             self.assertEqual(set(archive.namelist()), set(manifest['files']) | {'manifest.json'})

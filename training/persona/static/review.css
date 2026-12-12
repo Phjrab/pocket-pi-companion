@@ -59,6 +59,7 @@ button, summary { cursor: pointer; }
 .notice-error { background: #fcecea; color: #862d28; }
 .item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1.25rem; color: var(--muted); font-size: .875rem; }
 .character { padding: .25rem .625rem; border-radius: 999px; font-weight: 700; }
+.character.usagi { background: #fff0bb; color: #694909; }
 .character.chiikawa { background: #f9e8ef; color: #78405b; }
 .character.hachiware { background: #e4eef8; color: #325981; }
 .position { margin-left: auto; font-variant-numeric: tabular-nums; }
@@ -106,6 +107,7 @@ progress { display: block; width: 100%; height: .375rem; accent-color: var(--acc
 .split { margin-top: .375rem; font-size: .8125rem; }
 .targets { display: grid; gap: .625rem; margin: 1rem 0; padding-top: .875rem; border-top: 1px solid var(--line); }
 .target p { display: flex; justify-content: space-between; gap: .5rem; margin-bottom: .25rem; font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.target.usagi progress { accent-color: #a5720c; }
 .target.chiikawa progress { accent-color: #95546f; }
 .target.hachiware progress { accent-color: #4c76a3; }
 .category-table { width: 100%; border-collapse: collapse; font-size: .8125rem; }

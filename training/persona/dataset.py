@@ -21,9 +21,11 @@ sys.path.insert(0, str(SOFTWARE))
 
 import evaluate_persona_v2 as c1
 from pocket_pi import dialogue
+from pocket_pi.persona_speech import is_usagi_call
 from validate_sheets import load_sheet
 
-CHARACTERS = ('chiikawa', 'hachiware')
+CHARACTERS = ('chiikawa', 'hachiware', 'usagi')
+ACK = {'chiikawa': '응… 기억해 둘게.', 'hachiware': '응, 기억할게!', 'usagi': '우나'}
 CATEGORIES = ('greeting', 'concern', 'joy', 'knowledge', 'sensor', 'device', 'memory', 'friends', 'refusal')
 SPLITS = ('train', 'val', 'heldout')
 WRITE_LOCK = Lock()
@@ -31,7 +33,12 @@ WRITE_LOCK = Lock()
 
 def settings():
     cfg = yaml.safe_load((ROOT / 'dataset.yaml').read_text('utf-8'))
-    for key in ('batch_size', 'k', 'target_per_character', 'max_chars', 'category_min'):
+    for key in ('target_per_character', 'category_min'):
+        values = cfg[key]
+        if (not isinstance(values, dict) or set(values) != set(CHARACTERS)
+                or any(type(n) is not int or n <= 0 for n in values.values())):
+            raise ValueError(key)
+    for key in ('batch_size', 'k', 'max_chars'):
         if type(cfg[key]) is not int or cfg[key] <= 0:
             raise ValueError(key)
     return cfg
@@ -78,7 +85,7 @@ def sensor_block(index=0):
 
 
 def batches(seeds, size):
-    """Same situations for both characters, interleaved by category and batch."""
+    """Share situations across all characters while keeping the original batch numbers."""
     per_character = defaultdict(list)
     styles = prompts()
     for index in range(max(map(len, seeds.values()))):
@@ -94,15 +101,16 @@ def batches(seeds, size):
                 for name, style in styles.items():
                     history = []
                     if scenario == 'known':
-                        ack = '응… 기억해 둘게.' if name == 'chiikawa' else '응, 기억할게!'
-                        history = [dict(role='user', content=seed['fact']), dict(role='assistant', content=ack)]
+                        history = [dict(role='user', content=seed['fact']), dict(role='assistant', content=ACK[name])]
                     per_character[name].append(dict(
                         id=f'{name}-{situation}-{scenario}', character=name, category=category,
                         situation_id=situation, scenario=scenario, user=user, history=history,
                         system='\n'.join(filter(None, (style, observation))), observation=observation))
-    for start in range(0, len(per_character[CHARACTERS[0]]), size):
-        for name in CHARACTERS:
-            yield per_character[name][start:start + size]
+    # Keep all existing two-character assignment IDs and filenames stable.
+    for roster in (('chiikawa', 'hachiware'), ('usagi',)):
+        for start in range(0, len(per_character[roster[0]]), size):
+            for name in roster:
+                yield per_character[name][start:start + size]
 
 
 def normalize(text):
@@ -118,7 +126,10 @@ def forbidden(name):
 def problem(item, answer, recent, cfg):
     if not isinstance(answer, str) or not answer.strip() or answer != answer.strip() or '\n' in answer:
         return 'format'
-    if len([part for part in re.split(r'[.!?]+(?:\s+|$)', answer) if part.strip()]) > 2:
+    if item['character'] == 'usagi':
+        if not is_usagi_call(answer):
+            return 'usagi_grammar'
+    elif len([part for part in re.split(r'[.!?]+(?:\s+|$)', answer) if part.strip()]) > 2:
         return 'sentences'
     if len(answer) > cfg['max_chars']:
         return 'length'
@@ -177,6 +188,8 @@ def save_decision(work, item_id, answer):
             recent = [decisions[row['id']] for row in items
                       if row['character'] == item['character'] and decisions.get(row['id'])]
             reason = problem(item, answer, recent, settings())
+            if reason == 'usagi_grammar':
+                raise ValueError('활성 외침 1~3개를 공백 또는 쉼표와 공백으로 이어 주세요. 끝 부호와 길이도 확인하세요.')
             if reason:
                 raise ValueError(f'수정 답변을 확인하세요 ({reason}).')
         decisions[item_id] = answer
