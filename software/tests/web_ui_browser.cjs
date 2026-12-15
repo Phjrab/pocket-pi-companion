@@ -135,6 +135,18 @@ async function check(browser) {
         await page.goto(base);
         await page.locator("#character-stage [data-character='chiikawa']").waitFor();
         await checkInitialDock(page);
+        const studyButton = page.locator('[data-dock-tool="study"]');
+        const pressStudy = () => page.evaluate(() => window.dispatchEvent(new CustomEvent("pocket-pi:open-study")));
+        await studyButton.tap();
+        await page.getByText("study:chiikawa", {exact: true}).waitFor();
+        assert.equal(await studyButton.getAttribute("aria-pressed"), "true");
+        await studyButton.tap();
+        assert.equal(await page.locator("#desk").getAttribute("data-panel"), "none");
+        await page.locator("#open-chat").tap();
+        await pressStudy();
+        await pressStudy();
+        assert.ok(await chat.isVisible());
+        await page.locator("#open-chat").tap();
         assert.equal(await page.locator("#theme-choice").inputValue(), "auto");
         assert.equal(await page.locator("#desk").getAttribute("data-theme"), "morning");
         for (const name of dockTools) {
@@ -276,6 +288,9 @@ async function check(browser) {
         await page.getByText("study:chiikawa", {exact: true}).waitFor();
         assert.equal(await chat.isVisible(), false);
         assert.equal(await stage.isVisible(), true);
+        await pressStudy();
+        await page.getByText("piano:chiikawa", {exact: true}).waitFor();
+        await pressStudy();
         await page.locator("#open-chat").tap();
         assert.equal(await page.getByText("study:chiikawa", {exact: true}).count(), 0);
 

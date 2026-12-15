@@ -44,7 +44,7 @@
 | MCP3008 CH1 조이스틱 Y | `live.py:178` (raw_y, y) | 50ms | ① 화면 이동 previous/next: `input.py:212` → `joystick.py` NavigationStick → `devices.py:232` 이벤트 → `static/ui/desk.mjs` handleJoystick<br>② 센서 보기: `tools.mjs:297`<br>③ 자가진단 |
 | MCP3008 CH2 조이스틱 X | `live.py:178` (raw_x, x) | 50ms | ① **이 브랜치 전에는 Y가 있으면 무시됐습니다.** 지금은 left/right로 씁니다. 홈에서는 캐릭터를 전환하고, 대화·도구 패널에서는 서로 전환합니다 (`static/ui/joystick.mjs` sideAction).<br>② 센서 보기<br>③ 자가진단 |
 | 조이스틱 버튼 GPIO27 | `live.py:186` | 20ms | ① 클릭은 activate (홈에서는 즐겨찾기 반응), 길게 누르면 back/메뉴: `input.py:219` → `sensor_input.py:95` Device.react<br>② 자가진단 |
-| 문제 버튼 GPIO5 | `live.py:186` | 20ms | ① 공부 도구 열기: `input.py:193` → `devices.py:224` open-study → `desk.mjs:513`<br>② 자가진단 |
+| 문제 버튼 GPIO5 | `live.py:186` | 20ms | ① 문제 모드 열기와 이전 화면 복귀 · `input.py` → `devices.py`의 `open-study` → `desk.mjs`<br>② 자가진단 |
 | 키패드 4×4 (행 6,16,20,21 / 열 22,26,18,25) | `live.py:190` (고스팅 검사 `live.py:27`) | 20ms | ① 키패드 콘솔 (피아노, 두더지, 산수, 퀴즈): `input.py:191` → `devices.py:226`, `web/hardware/keypad.py:141`<br>② 키패드 도구 열기: `tools.mjs:395`<br>③ 자가진단 |
 | DHT11 GPIO17 | 별도 프로세스 `web/hardware/dht_worker.py`가 3초마다 읽고, `live.py:48`이 폴링하며 12초 동안 값이 없으면 오류 | 3초 | ① **덥다·습하다·춥다 반응 (이 브랜치)**: `input.py:209` → `web/hardware/climate.py` → `devices.py:243` → `config/expressions.json` hot/humid/cold<br>② 대기 중 OLED 온습도 화면: `devices.py:190`, `outputs.py:159`<br>③ 홈 화면 온습도 표시: `ambient.mjs:21`<br>④ 대화 관측과 센서 블록: `observations.py:11`<br>⑤ 센서 보기: `tools.mjs:294`<br>⑥ 자가진단 |
 | 부저 GPIO12, 13, 19 | 출력 | – | 피아노, 음악, 트리 멜로디, 자가진단 (`outputs.py` 큐, 최대 5개) |
@@ -63,7 +63,7 @@
 | `SENSOR_INTENTS`의 `touch` / `longpress` | 웹 프로필에 터치 장치가 없어 `touch`는 쓰이지 않습니다. `longpress`는 조이스틱 버튼에서 back으로 먼저 처리됩니다. | 제거 후보입니다. Tk 레거시와 공유하므로 레거시를 분리한 뒤에 정리합니다. |
 | MCP3008 CH3–CH7 | 배정되지 않았습니다. 읽는 코드도 없습니다. | 비워 둡니다. 새 아날로그 센서를 붙일 때 프로필에 채널을 추가하는 방식으로 씁니다. |
 | BH1750 대 LDR | 같은 역할(밝기)을 합니다. 배포 프로필에서는 LDR만 켜져 있습니다. | Desk Mate는 LDR만 씁니다. BH1750은 위 행과 같이 코드만 유지합니다. |
-| 문제 버튼 | 공부 도구를 열 때만 씁니다. | 유지합니다. 자가진단으로 배선만 확인합니다. |
+| 문제 버튼 | 한 번 누르면 문제 모드가 열리고, 다시 누르면 문제 모드 카메라가 꺼지고 이전 화면으로 돌아갑니다. | 유지합니다. 자가진단으로 배선만 확인합니다. |
 
 ## 자가진단 `/selftest`
 

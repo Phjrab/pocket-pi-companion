@@ -10,6 +10,8 @@ const stageReaction = element("character-reaction");
 const toolsList = element("tools-list");
 const toolsScroll = element("tools-scroll"), chatHistory = element("chat-history");
 const shortcuts = element("dock-shortcuts");
+const studyShortcut = shortcuts.querySelector('[data-dock-tool="study"]');
+studyShortcut.setAttribute("aria-pressed", "false");
 const toolNotice = element("tool-notice");
 const slots = {study: element("study-slot"), tools: element("tools-slot")};
 const chatPanel = element("chat-panel"), toolsPanel = element("tools-panel");
@@ -51,6 +53,7 @@ let hand = null;
 let studyCameraActive = false;
 let panel = "none";
 let activeTool = null;
+let studyReturn = null;
 let toolVersion = 0;
 let suspended = false;
 let ended = false;
@@ -238,6 +241,8 @@ function closeTool() {
     if (activeTool) modules[toolType(activeTool)]?.instance?.close();
     for (const slot of Object.values(slots)) slot.hidden = true;
     activeTool = null;
+    studyReturn = null;
+    studyShortcut.setAttribute("aria-pressed", "false");
     toolNotice.hidden = true;
     toolsList.hidden = false;
     toolsTitle.textContent = menuTitle;
@@ -289,8 +294,22 @@ function reportTool(message) {
 
 async function openTool(name, fromJoystick = false) {
     if (!toolNames.has(name)) return;
+    // The GPIO button and the dock share this path, including during lazy loading.
+    if (name === "study" && activeTool === "study") {
+        const previous = studyReturn;
+        if (previous.panel !== "tools") showPanel(previous.panel);
+        else if (previous.tool) return openTool(previous.tool);
+        else {
+            showToolMenu();
+            toolsScroll.scrollTop = previous.scroll;
+        }
+        return;
+    }
+    const origin = name === "study" ? {panel, tool: activeTool, scroll: toolsScroll.scrollTop} : null;
     showPanel("tools", false);
     closeTool();
+    studyReturn = origin;
+    if (origin) studyShortcut.setAttribute("aria-pressed", "true");
     const version = toolVersion;
     const type = toolType(name);
     activeTool = name;

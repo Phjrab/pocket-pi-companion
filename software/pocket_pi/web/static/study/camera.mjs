@@ -2,7 +2,11 @@ import {openWebcam} from "../ui/webcam.mjs";
 
 const SIDE = 64;
 const STABLE_MS = 1250;
-const FRAME_INTERVAL = 250;
+// Video elements already play at the track's native rate. The Pi preview
+// fetches individual JPEGs, so give it a separate, bounded frame budget.
+const PREVIEW_MS = 50;
+const SAMPLE_MS = 250;
+const RETRY_MS = 500;
 
 export function imageFile(blob) {
     return new Promise((resolve, reject) => {
@@ -95,13 +99,15 @@ export function createStudyCamera({ video, image, status, onCapture, onChange, c
 
     function consider(lease) {
         if (!automatic || lease.captured || lease.capturing) return;
+        const now = performance.now();
+        if (lease.anchor && now - lease.sampledAt < SAMPLE_MS) return;
+        lease.sampledAt = now;
         sampleCanvas ??= Object.assign(document.createElement("canvas"), { width: SIDE, height: SIDE });
         const ctx = sampleCanvas.getContext("2d", { willReadFrequently: true, alpha: false });
         ctx.drawImage(lease.frame, 0, 0, SIDE, SIDE);
         const { data } = ctx.getImageData(0, 0, SIDE, SIDE);
         const gray = Uint8Array.from({ length: SIDE * SIDE }, (_, i) =>
             (data[i * 4] * 77 + data[i * 4 + 1] * 150 + data[i * 4 + 2] * 29) >> 8);
-        const now = performance.now();
         if (!stableFrame(lease.anchor, gray)) {
             lease.anchor = gray;
             lease.stableSince = now;
@@ -120,11 +126,11 @@ export function createStudyCamera({ video, image, status, onCapture, onChange, c
         });
         if (!owns(lease)) return;
         if (response.status === 202 || response.status === 503) {
+            if (lease.frame) onChange(true, false);
             lease.frame = lease.anchor = null;
             image.hidden = true;
-            onChange(true, false);
             status.textContent = "웹캠 연결을 기다리는 중이에요.";
-            return;
+            return response.status === 503 ? RETRY_MS : PREVIEW_MS;
         }
         if (!response.ok) {
             const data = await response.json().catch(() => ({}));
@@ -143,7 +149,8 @@ export function createStudyCamera({ video, image, status, onCapture, onChange, c
             if (lease.url) URL.revokeObjectURL(lease.url);
             lease.url = url;
             lease.frame = frame;
-            status.textContent = "서버 카메라 연결됨";
+            if (status.textContent !== "서버 카메라 연결됨") status.textContent = "서버 카메라 연결됨";
+            return PREVIEW_MS;
         } finally {
             if (lease.url !== url) URL.revokeObjectURL(url);
         }
@@ -152,14 +159,19 @@ export function createStudyCamera({ video, image, status, onCapture, onChange, c
     async function poll(lease) {
         if (!owns(lease)) return;
         try {
-            if (lease.server) await serverFrame(lease);
-            else if (video.readyState >= 2 && !video.paused) lease.frame = video;
+            const started = performance.now();
+            const hadFrame = Boolean(lease.frame);
+            const budget = lease.server ? await serverFrame(lease) : SAMPLE_MS;
+            if (!lease.server && video.readyState >= 2 && !video.paused) lease.frame = video;
             if (!owns(lease)) return;
             if (lease.frame) {
-                onChange(true, true);
+                if (!hadFrame) onChange(true, true);
                 consider(lease);
             }
-            lease.timer = setTimeout(() => poll(lease), FRAME_INTERVAL);
+            // Only one fetch/decode in flight. Drop missed ticks instead of
+            // queuing frames or sleeping for a full period after decoding.
+            const delay = Math.max(0, budget - (performance.now() - started));
+            lease.timer = setTimeout(() => poll(lease), delay);
         } catch (error) {
             if (owns(lease)) stop(error.name === "TimeoutError" ? "카메라 응답 시간이 초과됐어요." : error.message);
         }

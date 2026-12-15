@@ -46,9 +46,12 @@ def camera_commands(device):
             start = [program, "-nostdin", "-hide_banner", "-loglevel", "error", "-f", "v4l2"]
             source = ["-i", str(Path(device)), "-an"]
             output = ["-f", "image2pipe", "pipe:1"]
+            # Request native 720p MJPEG. Probe a single packet and flush each
+            # JPEG as soon as it arrives. Keep the CPU encoder as a fallback.
             return (
-                [*start, "-input_format", "mjpeg", "-video_size", "1280x720", "-framerate", "5",
-                 *source, "-c:v", "copy", "-bsf:v", "mjpeg2jpeg", *output],
+                [*start, "-probesize", "32", "-analyzeduration", "1", "-fpsprobesize", "0",
+                 "-input_format", "mjpeg", "-video_size", "1280x720", "-framerate", "30",
+                 *source, "-c:v", "copy", "-bsf:v", "mjpeg2jpeg", "-flush_packets", "1", *output],
                 [*start, *source, "-vf", "fps=5", "-c:v", "mjpeg", "-q:v", "3", *output],
             )
     return ()

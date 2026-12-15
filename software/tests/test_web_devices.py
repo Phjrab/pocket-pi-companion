@@ -115,6 +115,12 @@ class DeviceRouteTests(unittest.TestCase):
         self.assertEqual(["open-study"], [event["type"] for event in fired["events"]])
         self.assertEqual([], self.status(client, "same-cookie-tab")["events"])
         self.assertEqual([], self.status(client, since=fired["cursor"])["events"])
+        # A second physical press must reach the UI once, even when held.
+        for pressed in (False, False, True, True, True, True):
+            self.assertEqual(200, self.fake(client, "question_button", "button", pressed=pressed).status_code)
+            service.clock.advance(.06)
+        second = self.status(client, since=fired["cursor"])
+        self.assertEqual(["open-study"], [event["type"] for event in second["events"]])
         # A failed input stays blocked until an explicit ready sample.
         self.fake(client, "question_button", "status", state="error", reason="disconnected")
         self.fake(client, "question_button", "button", pressed=False)

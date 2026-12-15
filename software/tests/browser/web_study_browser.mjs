@@ -135,10 +135,35 @@ try {
     await page.evaluate(() => {
         window.testCameraTracks = document.querySelector("[data-study='video']").srcObject.getTracks();
     });
-    await page.locator("#back-tools").click();
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent("pocket-pi:open-study")));
+    await expectVisible(tool);
     await page.waitForFunction(() => window.testCameraTracks.every(track => track.readyState === "ended"));
     await openStudy();
     assert.equal(await ui("camera").textContent(), "카메라 켜기");
+
+    await page.locator("#back-tools").click();
+    await expectVisible(tool);
+    await page.evaluate(async () => {
+        const {handMenu} = await import("/static/hand/menu.mjs");
+        const desk = document.querySelector("#desk"), menu = handMenu(desk);
+        const button = document.querySelector("[data-tool=study]");
+        const box = desk.getBoundingClientRect(), r = button.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        const locate = (px, py, phase = "hover") => menu.locate({
+            x: (px - box.left) / (box.width - 1), y: (py - box.top) / (box.height - 1), phase,
+        }, performance.now());
+        const near = locate(x, r.top - 3);
+        if (near.button !== button || near.armed || Math.abs(near.cursor.x * box.width + box.left - x) > 1)
+            throw Error("Near miss should snap to the center before arming");
+        const pinch = locate(x, r.top - 3, "grab");
+        if (!pinch.armed || pinch.button !== button) throw Error("Pinch should confirm the highlighted button");
+        if (locate(x, r.top - 3, "drag").cursor) throw Error("Drag must stay free");
+        menu.reset();
+        button.disabled = true;
+        if (locate(x, r.top + 1).button) throw Error("Disabled button must not attract or activate");
+        button.disabled = false;
+        menu.reset();
+    });
 
     const noKey = await browser.newPage({ viewport: { width: 390, height: 720 } });
     noKey.setDefaultTimeout(6500);

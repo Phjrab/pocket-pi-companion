@@ -9,7 +9,7 @@ from unittest.mock import patch
 from flask import Flask, jsonify
 from PIL import Image
 
-from pocket_pi.web.camera import ServerCamera, _jpeg_frames
+from pocket_pi.web.camera import ServerCamera, _jpeg_frames, camera_commands
 from pocket_pi.web.ocr import available_language
 from pocket_pi.web.state import DeskState
 from pocket_pi.web.study import register
@@ -390,6 +390,16 @@ class StudyTransportTests(unittest.TestCase):
         with self.assertRaises(CancelledError):
             self.stream(connection, token)
         self.assertIsNone(connection.sent)
+
+    @patch("pocket_pi.web.camera.shutil.which", return_value="/usr/bin/ffmpeg")
+    def test_native_preview_uses_720p_without_reencoding(self, _which):
+        fast, fallback = camera_commands("/dev/video0")
+        for flag, value in [("-input_format", "mjpeg"), ("-video_size", "1280x720"),
+                            ("-framerate", "30"), ("-c:v", "copy"), ("-flush_packets", "1")]:
+            self.assertEqual(fast[fast.index(flag) + 1], value)
+        self.assertEqual(fast[-1], "pipe:1")
+        self.assertNotIn("-input_format", fallback)
+        self.assertEqual(fallback[fallback.index("-c:v") + 1], "mjpeg")
 
     def test_camera_frame_boundaries_can_span_reads(self):
         pending = bytearray()
