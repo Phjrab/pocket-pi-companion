@@ -339,20 +339,27 @@ def register(app, desk):
     blue = Blueprint("study", __name__, url_prefix="/api/study")
     provider = app.config.get("STUDY_PROVIDER")
     key, model = app.config.get("STUDY_API_KEY"), app.config.get("STUDY_MODEL")
+    gateway = app.config.get("STUDY_GATEWAY", "openai")
+    choices = ("gpt-6.2-sol", "gpt-6.2-astra", model)
+    if gateway == "baze":
+        key = app.config.get("BAZE_API_KEY")
+        choices = tuple(app.config.get("BAZE_STUDY_MODELS", "").split())
+        model = next(iter(choices), None)
     models = {}
     setup_error = None
     if provider is None:
         if key and model:
             try:
                 models = {
-                    name: OpenAIStudy(key, name, timeout=app.config.get("STUDY_TIMEOUT", 90))
-                    for name in dict.fromkeys(("gpt-6.2-sol", "gpt-6.2-astra", model))
+                    name: OpenAIStudy(key, name, gateway=gateway, timeout=app.config.get("STUDY_TIMEOUT", 90))
+                    for name in dict.fromkeys(choices)
                 }
                 provider = models[model]
             except ValueError:
                 setup_error = "서버의 풀이 API 키, 모델 또는 시간 제한 설정을 확인해 주세요."
         else:
-            setup_error = "서버에서 STUDY_API_KEY와 STUDY_MODEL을 설정하면 풀이를 요청할 수 있어요."
+            setup_error = ("서버에서 BAZE_API_KEY와 BAZE_STUDY_MODELS를 설정해 주세요." if gateway == "baze"
+                           else "서버에서 STUDY_API_KEY와 STUDY_MODEL을 설정하면 풀이를 요청할 수 있어요.")
     camera = app.config.get("STUDY_CAMERA")
     device = app.config.get("CAMERA_DEVICE")
     if camera is None and device:

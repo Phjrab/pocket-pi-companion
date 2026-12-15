@@ -16,8 +16,23 @@
             <section class="scene" aria-label="캐릭터 무대">
                 <div id="character-stage" class="scene-stage">
                 </div>
+                <div class="scene-stage" id="main-music">
+                    <div class="tool-music-stage" data-music-stage hidden>
+                        <div class="music-stage-header"><span>POCKET PI · LIVE ROOM</span><span data-music-source></span></div>
+                        <div class="music-stage-scene" data-music-scene aria-hidden="true">
+                            <canvas class="music-stage-ascii" data-music-ascii hidden></canvas>
+                            <span class="music-stage-note">♪</span>
+                            <div class="music-stage-cast" data-music-cast>
+                                <span class="music-stage-mascot"><span></span></span>
+                            </div>
+                            <span class="music-stage-note">♫</span>
+                        </div>
+                        <div class="music-stage-track"><strong data-music-title></strong><span data-music-time></span></div>
+                        <progress data-music-progress aria-label="곡 재생 진행률" value="0" max="1"></progress>
+                    </div>
+                </div>
                 <video class="hand-capture" id="hand-camera" autoplay muted playsinline aria-hidden="true"></video>
-                <p class="scene-reaction" id="character-reaction" hidden></p>
+                <p class="scene-reaction" id="character-reaction" hidden><span id="reaction-text"></span><small id="reaction-reason" hidden></small></p>
                 <p class="scene-notice" id="stage-notice" role="status" hidden></p>
                 <div class="scene-controls">
                     <div class="scene-caption">
@@ -63,6 +78,10 @@
                         <button class="desk-button" type="button" id="animation-choice" aria-label="애니메이션" aria-pressed="true" disabled>동작</button>
                         <button class="desk-button" type="button" id="hand-toggle" aria-pressed="false" aria-describedby="hand-status" disabled>손동작</button>
                     </div>
+                    <label class="music-volume" for="music-volume">음악 부저
+                        <input id="music-volume" type="range" min="0" max="100" value="100" disabled>
+                        <output for="music-volume" id="music-volume-value">100%</output>
+                    </label>
                 </div>
             </section>
 
@@ -115,7 +134,7 @@
                             <button class="desk-button" type="button" data-tool="games">게임 모드</button>
                             <button class="desk-button" type="button" data-hand-game aria-describedby="hand-status">가위바위보</button>
                             <button class="desk-button" type="button" data-tool="drawing">그림</button>
-                            <button class="desk-button" type="button" data-tool="music">음악</button>
+                            <button class="desk-button" type="button" data-tool="music">음악 · 미니 무대</button>
                         </section>
                         <section class="tool-group" aria-labelledby="stage-tools-title">
                             <h3 id="stage-tools-title">무대</h3>
@@ -128,11 +147,14 @@
                         <section class="tool-group" aria-labelledby="room-tools-title">
                             <h3 id="room-tools-title">책상 환경</h3>
                             <button class="desk-button" type="button" data-tool="sensors">센서</button>
+                            <button class="desk-button" type="button" data-tool="oled">OLED 화면</button>
+                            <a class="desk-button" href="/selftest">하드웨어 자가진단</a>
                             <button class="desk-button" type="button" data-tool="lighting">조명 보정</button>
                         </section>
                     </nav>
                     <p class="tool-notice" id="tool-notice" role="status" hidden></p>
                     <div id="study-slot" hidden></div>
+                    <template id="installed-scores">{% for key, label in installed_scores %}<option value="{{ key }}" data-score-url="{{ url_for('installed_score', key=key) }}">{{ label }}</option>{% endfor %}</template>
                     <div id="tools-slot" hidden></div>
                 </div>
             </aside>

@@ -1,5 +1,5 @@
 // Hand clicks target the same enabled controls and handlers as mouse clicks.
-const controls = "button, select, textarea, summary, input:not([type=file]):not([type=hidden])";
+const controls = "a[href], button, select, textarea, summary, input:not([type=file]):not([type=hidden])";
 
 // Distances are measured from the visible control's edge in CSS pixels.
 const SNAP_PX = 16;

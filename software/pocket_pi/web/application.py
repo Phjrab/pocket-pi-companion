@@ -6,7 +6,7 @@ import secrets
 import signal
 from urllib.parse import urlsplit
 
-from flask import Flask, abort, jsonify, render_template, request, session
+from flask import Flask, abort, jsonify, render_template, request, send_file, session
 
 from ..settings import Settings
 from .state import DeskState, StaleGeneration
@@ -22,6 +22,9 @@ def create_app(config=None):
         POCKET_SETTINGS=os.getenv("POCKET_SETTINGS"), DEVICE_MODE="none", DEVICE_PROFILE=None,
         CAMERA_DEVICE=None, REPLAY_PATH=None,
         STUDY_API_KEY=os.getenv("STUDY_API_KEY") or os.getenv("OPENAI_API_KEY"),
+        STUDY_GATEWAY=os.getenv("STUDY_GATEWAY", "openai"),
+        BAZE_API_KEY=os.getenv("BAZE_API_KEY"),
+        BAZE_STUDY_MODELS=os.getenv("BAZE_STUDY_MODELS", ""),
         STUDY_MODEL=os.getenv("STUDY_MODEL") or os.getenv("POCKET_STUDY_MODEL"),
         STUDY_OCR_LANG=os.getenv("POCKET_STUDY_OCR_LANG"),
     )
@@ -44,10 +47,21 @@ def create_app(config=None):
             if not request.is_json:
                 abort(415)
 
+    score_dir = Path(__file__).resolve().parents[3] / "docs/demos/mini-stage"
+    scores = {"hitorigoto": ("혼잣말 v2", "hachiware-hitorigoto-stage.json"),
+              "pajama": ("파자마 파티스 (초기 추출본)", "pajama-parties-score.json")}
+
+    @app.get("/api/music-library/<key>")
+    def installed_score(key):
+        if key not in scores or not (path := score_dir / scores[key][1]).is_file():
+            abort(404)
+        return send_file(path, mimetype="application/json")
+
     @app.get("/")
     def index():
         desk.session_id()
-        return render_template("index.html")
+        return render_template("index.html", installed_scores=[(key, label) for key, (label, filename) in scores.items()
+                                                               if (score_dir / filename).is_file()])
 
     @app.route("/api/state", methods=["GET", "POST"])
     def state():

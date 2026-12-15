@@ -7,6 +7,7 @@ const desk = element("desk");
 const stageSlot = element("character-stage");
 const stageNotice = element("stage-notice");
 const stageReaction = element("character-reaction");
+const reactionText = element("reaction-text"), reactionReason = element("reaction-reason");
 const toolsList = element("tools-list");
 const toolsScroll = element("tools-scroll"), chatHistory = element("chat-history");
 const shortcuts = element("dock-shortcuts");
@@ -51,6 +52,7 @@ let stage = null;
 let mountStage = null;
 let hand = null;
 let studyCameraActive = false;
+let musicStageActive = false;
 let panel = "none";
 let activeTool = null;
 let studyReturn = null;
@@ -77,7 +79,56 @@ async function request(path, data, options = {}) {
     return response.json();
 }
 
+const volumeSlider = element("music-volume");
+const volumeValue = element("music-volume-value");
+let volumeTimer, pendingVolume, writingVolume = false;
+
+async function loadMusicVolume() {
+    try {
+        const {level} = await request("/api/devices/music-volume");
+        if (!Number.isInteger(level) || pendingVolume || writingVolume) return;
+        volumeSlider.value = String(level);
+        volumeValue.textContent = level + "%";
+        volumeSlider.disabled = false;
+    } catch { /* Retry after returning to the window. */ }
+}
+
+async function sendMusicVolume() {
+    clearTimeout(volumeTimer);
+    volumeTimer = null;
+    if (writingVolume || !pendingVolume) return;
+    const update = pendingVolume;
+    pendingVolume = null;
+    writingVolume = true;
+    try {
+        await request("/api/devices/music-volume", update);
+    } catch {
+        showError("음악 부저 음량을 적용하지 못했어요.");
+    } finally {
+        writingVolume = false;
+        if (pendingVolume) void sendMusicVolume();
+        else if (update.save) void loadMusicVolume();
+    }
+}
+
+function setMusicVolume(save) {
+    const level = Number(volumeSlider.value);
+    volumeValue.textContent = level + "%";
+    pendingVolume = {level, save};
+    if (save) void sendMusicVolume();
+    else if (!volumeTimer) volumeTimer = setTimeout(sendMusicVolume, 55);
+}
+volumeSlider.addEventListener("input", () => setMusicVolume(false));
+volumeSlider.addEventListener("change", () => setMusicVolume(true));
+window.addEventListener("focus", loadMusicVolume);
+void loadMusicVolume();
+
 const context = {
+    onMusicStage(active) {
+        if (musicStageActive === active) return;
+        musicStageActive = active;
+        pauseStage();
+    },
     getState: () => state,
     mountStage: (slot, options) => mountStage?.(slot, options),
     refresh,
@@ -173,7 +224,10 @@ function applyState(next) {
     }
     if (previous?.activity !== next.activity) activity.textContent = activityLabels[next.activity] || "대기 중";
     const reaction = next.activity === "idle" && typeof next.reaction === "string" ? next.reaction.trim() : "";
-    if (stageReaction.textContent !== reaction) stageReaction.textContent = reaction;
+    const reason = reaction ? next.reaction_reason || "" : "";
+    if (reactionText.textContent !== reaction) reactionText.textContent = reaction;
+    if (reactionReason.textContent !== reason) reactionReason.textContent = reason;
+    reactionReason.hidden = !reason;
     stageReaction.hidden = !reaction;
     if (!previous || Object.keys(next).some((key) => previous[key] !== next[key])) stage?.update(next);
     if (panel === "none" && !pocketCharacters.has(stageCharacter) && next.emotion === "hop" &&
@@ -350,6 +404,7 @@ function showToolMenu() {
 }
 
 function useMenuButton(button, fromJoystick = false) {
+    if (fromJoystick && button?.matches("a[href]")) button.click();
     if (button?.hasAttribute("data-quick-chat")) showPanel("chat");
     if (button?.hasAttribute("data-hand-game")) {
         showPanel("none");
@@ -374,8 +429,8 @@ function selectJoystick(control) {
 function joystickControls() {
     if (panel === "chat") return actionControls(chatPanel, "#chat-mic, #chat-cancel, #chat-send");
     if (panel === "tools") {
-        if (!activeTool) return actionControls(toolsList, "button");
-        if (activeTool !== "timer") return actionControls(slots[toolType(activeTool)], "button, summary");
+        if (!activeTool) return actionControls(toolsList, "button, a[href]");
+        if (activeTool !== "timer") return actionControls(slots[toolType(activeTool)], "button, summary, select");
     }
     return [];
 }
@@ -472,7 +527,14 @@ function handleJoystick(event, client) {
         }
     } else if (controls.includes(joystickSelection) && isInView(joystickSelection, panel === "chat" ? chatPanel : toolsScroll)) {
         if (panel === "tools" && !activeTool) useMenuButton(joystickSelection, true);
-        else joystickSelection.click();
+        else if (joystickSelection.matches("select")) {
+            const options = Array.from(joystickSelection.options).filter(option => !option.hidden && !option.matches(":disabled"));
+            const next = stepChoice(options, joystickSelection.selectedOptions[0], 1);
+            if (next) {
+                joystickSelection.selectedIndex = next.index;
+                joystickSelection.dispatchEvent(new Event("change", {bubbles: true}));
+            }
+        } else joystickSelection.click();
     }
 }
 
@@ -486,7 +548,7 @@ function resize() {
 }
 
 function pauseStage() {
-    stage?.pause(suspended || document.hidden);
+    stage?.pause(suspended || document.hidden || musicStageActive);
 }
 
 function startStage() {

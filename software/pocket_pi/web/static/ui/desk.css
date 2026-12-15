@@ -122,6 +122,9 @@ button:not(:disabled), select:not(:disabled) { cursor: pointer; }
     background-size: cover;
 }
 .scene-stage { overflow: hidden; }
+#main-music { pointer-events: none; }
+#main-music:has([data-music-stage][hidden]) { display: none; }
+.scene:has(#main-music [data-music-stage]:not([hidden])) > #character-stage { visibility: hidden; }
 .desk:not([data-panel="none"]) .scene-stage { inset-inline-end: calc(var(--panel-width) + var(--side-edge)); }
 .scene-stage > iframe { display: block; inline-size: 100%; block-size: 100%; border: 0; }
 .hand-capture { position: absolute; inset: 0 auto auto 0; width: 1px; height: 1px; opacity: .001; pointer-events: none; }
@@ -162,6 +165,7 @@ button:not(:disabled), select:not(:disabled) { cursor: pointer; }
     overflow-wrap: anywhere;
     pointer-events: none;
 }
+.scene-reaction small:not([hidden]) { display: block; margin-top: .2rem; font-size: .76rem; color: #d0ded4; }
 .scene-notice {
     position: absolute;
     inset: 31% 12px auto;
@@ -185,6 +189,17 @@ button:not(:disabled), select:not(:disabled) { cursor: pointer; }
 #character-name { font-weight: 750; }
 #character-activity { color: var(--muted); font-size: .85rem; }
 .scene-settings { gap: 5px; min-inline-size: 0; flex-wrap: wrap; }
+.music-volume { display: inline-flex; align-items: center; gap: .4rem; min-height: 32px; font-size: .85rem; }
+.music-volume input { width: clamp(4rem, 9vw, 8rem); accent-color: var(--accent); }
+.music-volume output { min-width: 3.5ch; font-variant-numeric: tabular-nums; }
+.desk[data-panel="tools"]:has(#main-music [data-music-stage]:not([hidden])) .scene-controls {
+    display: flex;
+    max-width: calc(100% - var(--panel-width) - 2 * var(--side-edge));
+}
+.desk:has(#main-music [data-music-stage]:not([hidden])) .scene-controls > :not(.music-volume) { display: none; }
+@media (max-width: 700px) {
+    .desk[data-panel="tools"]:has(#main-music [data-music-stage]:not([hidden])) .scene-controls { max-width: calc(100% - 2 * var(--side-edge)); }
+}
 .scene-settings .desk-button { max-inline-size: 100%; font-size: .875rem; padding-inline: 8px; }
 #theme-choice { inline-size: clamp(104px, 21vw, 170px); text-overflow: ellipsis; }
 #animation-choice[aria-pressed="false"] { background: transparent; color: var(--muted); }

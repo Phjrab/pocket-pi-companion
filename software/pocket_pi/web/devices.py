@@ -4,16 +4,20 @@ import threading
 import time
 from collections import deque
 from dataclasses import dataclass
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 from uuid import uuid4
 
 from flask import jsonify, render_template, request
 
 from ..persona_speech import Expression, choose_expression
+from .state import CHARACTERS
+from .hardware.frames import character_frame
 from .hardware.input import Inputs, LogReplay, validate_sample
 from .hardware.keypad import KEYPAD_FACE, MODES, VOICES, KeypadConsole, piano_notes
 from .hardware.light_advice import LightAdvice, calibrated_percent
 from .hardware.live import LiveDevices
-from .hardware.music import PRESETS, TREE_STAR_BEAT, parse_melody, tree_star_notes
+from .hardware.music import PRESETS, TREE_STAR_BEAT, parse_melody, parse_score, tree_star_notes
 from .hardware.observations import hardware_observations
 from .hardware.oled_art import prepare_geometry, preset_drawing, render_oled_drawing
 from .hardware.outputs import Outputs, rps_score_frame
@@ -38,6 +42,15 @@ SENSOR_INTENTS = {
 }
 
 
+REACTION_REASONS = {
+    "greeting": "터치가 느껴졌어요.", "agreement": "버튼을 길게 눌렀어요.",
+    "surprise": "기기가 기울었어요.", "sleepy": "주변이 어두워요.",
+    "joy": "주변이 밝아요.", "hot": "한동안 기온이 높았어요.",
+    "humid": "한동안 습도가 높았어요.", "cold": "한동안 기온이 낮았어요.",
+    "comfort": "온습도 센서에 반응했어요.",
+}
+
+
 @dataclass(frozen=True)
 class StageReaction:
     action_id: int
@@ -51,6 +64,16 @@ class StageReaction:
                 and state["reaction"] == (self.expression.text or None))
 
 
+def save_setting(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as tmp:
+        tmp.write(value)
+    try:
+        Path(tmp.name).replace(path)
+    finally:
+        Path(tmp.name).unlink(missing_ok=True)
+
+
 class DeviceService:
     def __init__(self, app, desk):
         self.desk = desk
@@ -59,6 +82,29 @@ class DeviceService:
         self.error = ""
         self.inputs = Inputs()
         self.outputs = Outputs(desk.audio_lock)
+        settings = app.config.get("POCKET_SETTINGS")
+        self.volume_file = Path(settings).expanduser().with_name("music-buzzer-volume") if settings else None
+        self.oled_file = Path(settings).expanduser().with_name("oled-idle-view") if settings else None
+        self.oled_idle = "follow"
+        self.oled_character = None
+        if self.oled_file:
+            try:
+                selected = self.oled_file.read_text().strip()
+                if selected in (*CHARACTERS, "climate", "follow"):
+                    if selected in CHARACTERS:
+                        self._display_character(selected)
+                    self.oled_idle = selected
+            except FileNotFoundError:
+                pass
+            except OSError:
+                LOG.warning("Could not restore OLED character")
+        if self.volume_file:
+            try:
+                level = int(self.volume_file.read_text())
+                if 0 <= level <= 100:
+                    self.outputs.music_volume = level
+            except (OSError, ValueError):
+                pass
         self.live = None
         self.light_calibration = None
         self.light_calibration_default = None
@@ -76,6 +122,7 @@ class DeviceService:
         self.context_epoch = 0
         self.consoles = {}
         self.stopped_music = {}
+        self.music_playback = {}
         self.tree_playback = None
         self.oled_view = "idle"
         self.events = deque(maxlen=32)
@@ -114,6 +161,11 @@ class DeviceService:
             self.worker = threading.Thread(target=self.run, name="pocket-pi-web-devices", daemon=True)
             self.worker.start()
 
+    def _display_character(self, character):
+        frame = character_frame(character) if character else None
+        self.outputs.idle_character = frame
+        self.oled_character = character
+
     def invalidate(self, sid, generation):
         key = (sid, generation)
         try:
@@ -127,6 +179,7 @@ class DeviceService:
                 self.expression_history.pop(sid, None)
             self.consoles.pop(key, None)
             self.stopped_music.pop(key, None)
+            self.music_playback.pop(key, None)
             if self.tree_playback and self.tree_playback[0] == key:
                 self.tree_playback = None
             self.outputs.cancel(key)
@@ -276,7 +329,8 @@ class DeviceService:
                     return
                 action = state["actionId"] + 1
                 text = expression.text or None
-                if self.desk.apply(sid, generation, emotion=expression.emotion, reaction=text, actionId=action):
+                if self.desk.apply(sid, generation, emotion=expression.emotion, reaction=text,
+                                   reaction_reason=REACTION_REASONS.get(intent) if text else None, actionId=action):
                     self.cooldowns[owner, intent] = now + 1
                     self.reactions[owner] = StageReaction(action, expression, now + expression.duration, priority)
                     if intent:
@@ -352,7 +406,7 @@ class DeviceService:
             return None
         return lambda frames, mono: self.outputs.enqueue(owner, "piano", frames, mono)
 
-    def status(self, owner, since, client, context_epoch=0, oled_view=None):
+    def status(self, owner, since, client, context_epoch=0, oled_view=None, stage_character=None):
         with self.lock:
             now = self.clock()
             active = self._owner(now)
@@ -370,6 +424,9 @@ class DeviceService:
                     self.oled_view = oled_view
             owns_input = bool(client and self._owner(now) == owner and self.lease_client == client
                               and context_epoch == self.context_epoch)
+            if (owns_input and self.oled_idle == "follow" and stage_character
+                    and self.hardware["oled"]["state"] == "ready" and self.oled_character != stage_character):
+                self._display_character(stage_character)
             reading = self.inputs.snapshot(now)
             events = [event for key, event in self.events if key == owner and owns_input
                       and event["seq"] > max(since, self.lease_floor)
@@ -388,7 +445,9 @@ class DeviceService:
                     reading[device] = hardware
             return dict(mode=self.mode, error=self.error or None, hardware=self.hardware.copy(),
                         readings=reading, input_session=self.inputs.matrix.session,
-                        owns_input=owns_input,
+                        owns_input=owns_input, oled_idle=self.oled_idle,
+                        oled_showing_character=(self.oled_character if self.oled_character and
+                            self.outputs.shown == self.outputs.idle_character else None),
                         events=events,
                         cursor=self.event_id, keypad=self._console(owner).snapshot(),
                         keypad_face=KEYPAD_FACE, light_calibration=self.light_calibration,
@@ -445,6 +504,33 @@ class DeviceService:
 
     def command(self, owner, path, data):
         with self.lock:
+            if path == "oled-idle":
+                mode = data.get("mode")
+                if mode not in (*CHARACTERS, "climate", "follow"):
+                    raise ValueError("Invalid OLED mode")
+                if self.hardware["oled"]["state"] != "ready":
+                    raise PermissionError("OLED를 사용할 수 없어요.")
+                try:
+                    selected = self.oled_character if mode == "follow" else mode
+                    if mode == "climate":
+                        selected = None
+                    frame = character_frame(selected) if selected else None
+                    if self.oled_file:
+                        save_setting(self.oled_file, mode)
+                except OSError as exc:
+                    raise ValueError("OLED 그림이나 설정 파일을 확인해 주세요.") from exc
+                self.outputs.idle_character = frame
+                self.oled_character = selected
+                self.oled_idle = mode
+                return dict(oled_idle=mode)
+            if path == "music-volume":
+                level, save = data.get("level"), data.get("save", True)
+                if type(level) is not int or not 0 <= level <= 100 or type(save) is not bool:
+                    raise ValueError("Invalid music volume")
+                if save and self.volume_file:
+                    save_setting(self.volume_file, str(level))
+                self.outputs.music_volume = level
+                return dict(level=level)
             if path == "hand-effect":
                 return self._hand_effect(owner, data)
             if path == "favorite":
@@ -512,7 +598,11 @@ class DeviceService:
                 if playback_id is not None and playback_id in self.stopped_music.get(owner, ()):
                     raise BlockingIOError("재생이 취소됐어요.")
                 preset = data.get("preset")
-                if preset == "tree":
+                if "score" in data:
+                    if preset is not None or "notes" in data:
+                        raise ValueError("Select exactly one music source")
+                    label, melody = parse_score(data["score"])
+                elif preset == "tree":
                     label, melody = "겨울 트리", TREE_MELODY
                 elif isinstance(preset, str) and preset in PRESETS:
                     label, melody = PRESETS[preset]
@@ -535,18 +625,31 @@ class DeviceService:
                     result.update(starAt=sum(length for _, length in melody[:TREE_STAR_BEAT]) / 1000,
                                   chime=tree_star_notes(melody[TREE_STAR_BEAT][1] / 1000),
                                   led=self.hardware["led"]["state"] == "ready")
+                else:
+                    self.music_playback[owner] = playback_id
                 return result
             if path == "stop":
                 target = data.get("target")
                 if target not in (None, "tree"):
                     raise ValueError("Invalid stop target")
                 playback_id = data.get("playback_id")
-                if isinstance(playback_id, str) and 1 <= len(playback_id) <= 64:
+                if playback_id is not None:
+                    if not isinstance(playback_id, str) or not 1 <= len(playback_id) <= 64:
+                        raise ValueError("Invalid playback ID")
                     self.stopped_music.setdefault(owner, deque(maxlen=16)).append(playback_id)
-                    if target == "tree" and self.tree_playback != (owner, playback_id):
-                        return dict(stopped=False)
+                    if self.tree_playback == (owner, playback_id):
+                        self.tree_playback = None
+                        self.outputs.cancel(owner, kind="tree")
+                        return dict(stopped=True)
+                    if target is None and self.music_playback.get(owner) == playback_id:
+                        self.music_playback.pop(owner, None)
+                        self.outputs.cancel(owner, kind="music")
+                        return dict(stopped=True)
+                    return dict(stopped=False)
                 if self.tree_playback and self.tree_playback[0] == owner:
                     self.tree_playback = None
+                if target is None:
+                    self.music_playback.pop(owner, None)
                 self.outputs.cancel(owner, kind=target)
                 return dict(stopped=True)
             if path == "led":
@@ -581,7 +684,7 @@ def register(app, desk):
         def claim():
             nonlocal result
             result = service.status(key, since if since is not None else service.event_id, client, int(epoch),
-                                    request.args.get("oled_view"))
+                                    request.args.get("oled_view"), desk.snapshot(key[0])["stage_character"])
 
         if not desk.when_current(*key, claim):
             return jsonify(error="캐릭터가 변경됐어요."), 409
@@ -624,7 +727,11 @@ def register(app, desk):
             return jsonify(error="모의 입력의 형식을 확인해 주세요."), 400
         return jsonify(accepted=True)
 
-    @app.post('/api/devices/<any(keypad,drawing,music,stop,led,favorite,"light-calibration","hand-effect"):path>')
+    @app.get("/api/devices/music-volume")
+    def music_volume():
+        return jsonify(level=service.outputs.music_volume)
+
+    @app.post('/api/devices/<any(keypad,drawing,music,stop,led,favorite,"light-calibration","hand-effect","music-volume","oled-idle"):path>')
     def command(path):
         data = request.get_json()
         if not isinstance(data, dict):

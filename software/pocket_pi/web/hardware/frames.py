@@ -1,12 +1,18 @@
 """Display buffer and winter/tree artwork adapted from Desk Mate oled.py."""
 import random
 from functools import lru_cache
+from pathlib import Path
 
 from PIL import Image, ImageDraw
+
+from ..state import STAGE_CHARACTERS
 
 WIDTH = 128
 HEIGHT = 64
 PAGES = HEIGHT // 8
+OLED_ART = Path(__file__).resolve().parents[1] / "static" / "oled"
+
+
 def pixel(frame, x, y):
     if 0 <= x < WIDTH and 0 <= y < HEIGHT:
         frame[(y // 8) * WIDTH + x] |= 1 << (y % 8)
@@ -26,12 +32,24 @@ def climate_frame(temperature, humidity):
         ImageDraw.Draw(number).text((0, 0), f"{value} {unit}", fill=1)
         image.paste(number.resize((92, 32), Image.Resampling.NEAREST), (36, top))
     draw.line((0, 31, WIDTH - 1, 31), fill=1)
+    return pack_image(image)
+
+
+def pack_image(image):
     frame = bytearray(WIDTH * PAGES)
     for y in range(HEIGHT):
         for x in range(WIDTH):
             if image.getpixel((x, y)):
                 pixel(frame, x, y)
     return bytes(frame)
+
+
+@lru_cache(maxsize=10)
+def character_frame(character):
+    if character not in STAGE_CHARACTERS:
+        raise ValueError("Unknown OLED character")
+    with Image.open(OLED_ART / f"{character}.png") as sprite:
+        return pack_image(sprite)
 
 
 def winter_background():

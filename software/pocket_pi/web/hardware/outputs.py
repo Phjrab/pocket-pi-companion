@@ -42,10 +42,14 @@ class Outputs:
         self.audio_lock = audio_lock
         self.queue = deque(maxlen=5)
         self.playing = None
+        self.music_volume = 100
+        self.applied_music_volume = None
+        self.music_pitches = ()
         self.frame_due = self.led_until = 0
         self.led_owner = None
         self.hand_led = None
         self.hand_score = None
+        self.idle_character = None
         self.drawing = None
         self.led_on = False
         self.shown = None
@@ -149,21 +153,43 @@ class Outputs:
                 self.feedback = "음성 재생 중이에요."
                 self.queue.clear()
         if self.playing and now >= self.frame_due:
-            frame = next(self.playing[2], None)
+            _, kind, frames = self.playing
+            # Anchor successive music frames to the first tick rather than
+            # accumulating polling delays over a whole song. If a tick is
+            # late, discard expired slices instead of shifting the score.
+            due = self.frame_due if kind == "music" and self.frame_due else now
+            frame = next(frames, None)
+            while kind == "music" and buzzers and frame is not None and due + frame[1] <= now:
+                due += frame[1]
+                frame = next(frames, None)
             if frame is None or not buzzers:
                 self._audio_done(live, now)
             else:
                 pitches, duration = frame
+                duty = self.music_volume / 200 if kind == "music" else .3
+                if kind == "music":
+                    self.music_pitches = pitches
+                    self.applied_music_volume = self.music_volume
                 try:
                     for index, buzzer in enumerate(buzzers):
                         pitch = pitches[index] if index < len(pitches) else 0
                         if pitch:
                             buzzer.frequency = pitch
-                        buzzer.value = .3 if pitch else 0
-                    self.frame_due = now + duration
+                        buzzer.value = duty if pitch else 0
+                    self.frame_due = due + duration
                 except Exception as exc:
                     live.fail("buzzer", now, exc)
                     self._audio_done(live, now)
+
+        elif (self.playing and self.playing[1] == "music"
+              and self.music_volume != self.applied_music_volume):
+            try:
+                for buzzer, pitch in zip(buzzers, self.music_pitches):
+                    buzzer.value = self.music_volume / 200 if pitch else 0
+                self.applied_music_volume = self.music_volume
+            except Exception as exc:
+                live.fail("buzzer", now, exc)
+                self._audio_done(live, now)
 
         tree = self.tree
         elapsed = now - tree.started if tree else 0
@@ -201,6 +227,8 @@ class Outputs:
             frame = self.hand_score[2]
         elif show_drawing and self.drawing is not None:
             frame = self.drawing
+        elif self.idle_character is not None:
+            frame = self.idle_character
         else:
             values = climate or {}
             frame = climate_frame(values.get("temperature_c"), values.get("humidity_percent"))

@@ -54,6 +54,55 @@ class DeviceRouteTests(unittest.TestCase):
     def status(client, token="one", since=0):
         return client.get(f"/api/devices/status?foreground=1&client={token}&since={since}").json
 
+    def test_oled_follows_only_the_foreground_stage_including_desk_mate(self):
+        from pocket_pi.web.state import STAGE_CHARACTERS
+        client, service, desk = self.make_service()
+        service.hardware["oled"]["state"] = "ready"
+        sid = client.get("/test-state").json["session_id"]
+        spectator = client.application.test_client()
+        frames = set()
+        for character in STAGE_CHARACTERS:
+            desk.change(sid, {"stage_character": character})
+            self.assertEqual(self.status(client)["oled_idle"], "follow")
+            frames.add(service.outputs.idle_character)
+            service.outputs.shown = service.outputs.idle_character
+            self.assertEqual(self.status(spectator, token="other")["oled_showing_character"], character)
+        self.assertEqual(len(frames), len(STAGE_CHARACTERS))
+        client.post("/api/devices/oled-idle", json={"mode": "climate"})
+        desk.change(sid, {"stage_character": "usagi"})
+        self.status(client)
+        self.assertIsNone(service.outputs.idle_character)
+        client.post("/api/devices/oled-idle", json={"mode": "follow"})
+        self.status(client)
+        self.assertEqual(service.oled_character, "usagi")
+
+    def test_oled_characters_persist_and_yield_to_tool_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config = dict(POCKET_SETTINGS=str(Path(tmp) / "settings.json"))
+            client, service, _ = self.make_service(**config)
+            route = "/api/devices/oled-idle"
+            self.assertEqual(409, client.post(route, json={"mode": "usagi"}).status_code)
+            service.hardware["oled"]["state"] = "ready"
+            self.assertEqual(400, client.post(route, json={"mode": "../other"}).status_code)
+            live = Mock()
+            live.output.side_effect = lambda name: object() if name == "oled" else None
+            frames = []
+            for selected in ("chiikawa", "usagi", "hachiware"):
+                self.assertEqual(selected, client.post(route, json={"mode": selected}).json["oled_idle"])
+                frame = service.outputs.advance(live, 1)
+                self.assertEqual(len(frame), 1024)
+                self.assertTrue(any(frame))
+                frames.append(frame)
+            self.assertEqual(len(set(frames)), 3)
+            other, restored, _ = self.make_service(**config)
+            self.assertEqual(self.status(other)["oled_idle"], "hachiware")
+            self.assertEqual(restored.outputs.advance(live, 2), frames[-1])
+            restored.outputs.drawing = bytes([85]) * 1024
+            self.assertEqual(restored.outputs.advance(live, 3), restored.outputs.drawing)
+            self.assertEqual(restored.outputs.advance(live, 3, show_drawing=False), frames[-1])
+            self.assertEqual(client.post(route, json={"mode": "climate"}).status_code, 200)
+            self.assertIsNone(service.outputs.idle_character)
+
     def test_idle_oled_returns_to_current_climate_after_drawing(self):
         _, service, _ = self.make_service("none")
         live = Mock()
@@ -103,6 +152,37 @@ class DeviceRouteTests(unittest.TestCase):
         self.assertEqual(4, len(quiz["choices"]))
         self.assertEqual(400, client.post("/api/devices/keypad", json={"key": True}).status_code)
         self.assertEqual(409, client.post("/api/devices/keypad", json={"generation": 0, "key": 3}).status_code)
+
+    def test_imported_music_uses_existing_endpoint_and_stop_contract(self):
+        client, service, _ = self.make_service("none")
+        notes = [[64, 250], [0, 100], [67, 150]] * 360
+        score = {"title": "연습곡", "notes": notes}
+        endpoint = "/api/devices/music"
+        res = client.post(endpoint, json={"score": score, "playback_id": "file"})
+        self.assertEqual(200, res.status_code)
+        self.assertEqual({"label": "연습곡", "notes": notes, "duration": 180,
+                          "buzzer": False, "oled": False}, res.json)
+        self.assertFalse(service.outputs.queue)
+        self.assertEqual(200, client.post("/api/devices/stop", json={"playback_id": "file"}).status_code)
+        self.assertEqual(409, client.post(endpoint, json={"score": score, "playback_id": "file"}).status_code)
+        self.assertEqual(400, client.post(endpoint, json={"score": score, "preset": "carol"}).status_code)
+        self.assertEqual(400, client.post(endpoint, json={"notes": notes}).status_code)
+        self.assertEqual(200, client.post(endpoint, json={"preset": "mini-stage-demo"}).status_code)
+
+    def test_old_keyed_stop_does_not_cancel_a_newer_song(self):
+        client, service, _ = self.make_service("none")
+        service.hardware["buzzer"]["state"] = "ready"
+        music, stop = "/api/devices/music", "/api/devices/stop"
+        for playback_id in ("previous", "current"):
+            result = client.post(music, json={"preset": "mini-stage-demo", "playback_id": playback_id})
+            self.assertTrue(result.json["buzzer"])
+            if playback_id == "previous":
+                self.assertTrue(client.post(stop, json={"playback_id": playback_id}).json["stopped"])
+        self.assertEqual(1, len(service.outputs.queue))
+        self.assertFalse(client.post(stop, json={"playback_id": "previous"}).json["stopped"])
+        self.assertEqual(1, len(service.outputs.queue))
+        self.assertTrue(client.post(stop, json={"playback_id": "current"}).json["stopped"])
+        self.assertFalse(service.outputs.queue)
 
     def test_fake_problem_button_has_baseline_debounce_and_one_tab_delivery(self):
         client, service, _ = self.make_service()
@@ -169,6 +249,7 @@ class DeviceRouteTests(unittest.TestCase):
         )) as choose:
             service._react(owner, [("light", 5)], service.clock())
             self.assertEqual(("sleepy", "우나…"), self.read_reaction(client))
+            self.assertEqual("주변이 어두워요.", client.get("/test-state").json["reaction_reason"])
             choose.assert_called_once_with("usagi", "sleepy", recent=(), allow_silent=True)
             service.clock.advance(.5)
             service._react(owner, [("light_relative", True)], service.clock())
@@ -185,6 +266,7 @@ class DeviceRouteTests(unittest.TestCase):
             service.clock.advance(.21)
             service.tick()
             self.assertEqual((None, None), self.read_reaction(client))
+            self.assertIsNone(client.get("/test-state").json["reaction_reason"])
             self.status(client)
             service._react(owner, [("light_relative", True)], service.clock())
             choose.assert_called_with("usagi", "sleepy", recent=("우나…",), allow_silent=True)
@@ -495,10 +577,25 @@ class DeviceRouteTests(unittest.TestCase):
         output.advance(device, .1)
         self.assertTrue(lock.locked())
         self.assertEqual(440, buzzer.frequency)
+        self.assertEqual(.3, buzzer.value)
         output.cancel(owner)
         output.advance(device, .11)
         self.assertFalse(lock.locked())
         buzzer.off.assert_called_once()
+        notes = [((440,), .1), ((0,), .1)]
+        output.enqueue(owner, "music", notes, notes)
+        output.advance(device, 1)
+        self.assertEqual(.5, buzzer.value)
+        output.music_volume = 0
+        output.advance(device, 1.02)
+        self.assertEqual(0, buzzer.value)
+        output.music_volume = 60
+        output.advance(device, 1.05)
+        self.assertEqual(.3, buzzer.value)
+        output.advance(device, 1.11)
+        self.assertEqual(0, buzzer.value)
+        output.advance(device, 1.22)
+        self.assertFalse(lock.locked())
 
 
 if __name__ == "__main__":
