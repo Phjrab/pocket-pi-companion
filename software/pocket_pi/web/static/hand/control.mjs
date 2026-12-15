@@ -197,7 +197,13 @@ export function mountHandControls({toggle, status, cursor, video, getStage, menu
                 run.feedbackUntil = now + 1000;
             }
         }
-        const shown = run.smoother.filter(point, now);
+        // Keep gesture and scroll coordinates raw. Never extrapolate past a
+        // snapped button or carry a jump in velocity into the next free frame.
+        const snap = target?.cursor;
+        if (snap || run.snapped) run.predictor.reset();
+        run.snapped = Boolean(snap);
+        const filtered = run.smoother.filter(point, now);
+        const shown = snap ?? filtered;
         run.predictor.push(shown, now);
         drawCursor(shown);
         animateCursor(run);

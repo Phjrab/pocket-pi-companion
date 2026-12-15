@@ -1,6 +1,11 @@
 // Hand clicks target the same enabled controls and handlers as mouse clicks.
 const controls = "button, select, textarea, summary, input:not([type=file]):not([type=hidden])";
 
+// Distances are measured from the visible control's edge in CSS pixels.
+const SNAP_PX = 16;
+const HOLD_PX = 8;
+const magnetic = "button, select, summary, input[type=checkbox], input[type=radio]";
+
 export function handMenu(desk) {
     const doc = desk.ownerDocument;
     let highlighted, edge, scrollElement, since, edgeX, edgeY, picker, source, slider;
@@ -90,6 +95,31 @@ export function handMenu(desk) {
         } else if (control.matches("textarea, input:not([type=checkbox]):not([type=radio])")) control.focus();
         else control.click();
     }
+    function available(control) {
+        return control && desk.contains(control) && !control.matches(":disabled, [aria-disabled=true]") &&
+            (!picker || picker.contains(control));
+    }
+    function magnet(top, direct, x, y, box) {
+        // A direct hit wins, including disabled controls and free-position inputs.
+        if (direct && (!available(direct) || !direct.matches(magnetic))) return null;
+        const scope = picker || top?.closest(".desk-panel, .desk-dock, .scene-controls, .home-overlays") || desk;
+        let best = null, distance = SNAP_PX;
+        for (const button of direct ? [direct] : scope.querySelectorAll(magnetic)) {
+            if (!available(button)) continue;
+            const r = button.getBoundingClientRect();
+            if (!r.width || !r.height) continue;
+            const dx = Math.max(r.left - x, x - r.right, 0);
+            const dy = Math.max(r.top - y, y - r.bottom, 0);
+            const score = Math.hypot(dx, dy) - (button === highlighted ? HOLD_PX : 0);
+            if (!direct && score > distance) continue;
+            const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+            // Ignore clipped or covered targets, including controls behind a picker.
+            if (!button.contains(doc.elementFromPoint(cx, cy))) continue;
+            best = {button, cursor: {x: (cx - box.left) / box.width, y: (cy - box.top) / box.height}};
+            distance = score;
+        }
+        return best;
+    }
     function locate(point, now) {
         if (picker && (!source.isConnected || !source.getClientRects().length || source.disabled)) closePicker();
         const box = desk.getBoundingClientRect();
@@ -98,8 +128,10 @@ export function handMenu(desk) {
         if (point.phase !== "drag") slider = null;
         const top = doc.elementFromPoint(x, y);
         const control = top?.closest(controls) ?? top?.closest("label")?.control;
-        let enabled = control && control.matches(controls) && desk.contains(control) && !control.matches(":disabled, [aria-disabled=true]") ? control : null;
-        if (picker && !picker.contains(enabled)) enabled = top === picker ? picker : null;
+        const snap = (point.phase === "hover" || point.phase === "grab") && top && desk.contains(top)
+            ? magnet(top, control, x, y, box) : null;
+        let enabled = snap?.button ?? (available(control) && control.matches(controls) ? control : null);
+        if (!enabled && top === picker) enabled = picker;
         const scroll = top?.closest(".tools-scroll, .chat-history, .dock-shortcuts, .hand-picker-list, .hand-guide-list");
         const horizontal = scroll?.matches(".dock-shortcuts");
         let direction = 0;
@@ -122,7 +154,7 @@ export function handMenu(desk) {
         else if (now - since >= 400) scroll.scrollBy(horizontal ? direction * 22 : 0, horizontal ? 0 : direction * 22);
         const armed = enabled && enabled === highlighted;
         highlight(enabled);
-        return {button: enabled, armed, x, onStage: !picker && desk.dataset.panel === "none" && Boolean(top?.closest("#character-stage"))};
+        return {button: enabled, armed, x, cursor: snap?.cursor, onStage: !picker && desk.dataset.panel === "none" && Boolean(top?.closest("#character-stage"))};
     }
     return {clear, reset: closePicker, locate, activate};
 }

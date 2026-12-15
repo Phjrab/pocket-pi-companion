@@ -48,7 +48,7 @@ function fixture() {
             close() { closes++; },
         },
     };
-    const make = (load = async () => pipeline) => mountHandControls({toggle, status, cursor, video, getStage: () => stage}, load);
+    const make = (load = async () => pipeline, menu) => mountHandControls({toggle, status, cursor, video, menu, getStage: () => stage}, load);
     return {make, host, toggle, status, cursor, video, camera, calls, options, pipeline, frames,
         setStage(value) { stage = value; },
         click() { toggle.dispatchEvent(new Event("click")); },
@@ -221,5 +221,32 @@ test("one async worker inference is in flight and close may reject it with Abort
         assert.equal(ui.cursor.hidden, true);
         assert.equal(ui.status.textContent, "손동작을 껐어요.");
         assert.deepEqual(ui.calls, []);
+    } finally { hand.stop(); }
+});
+
+test("magnetic cursor stays centered while a pinch confirms the original button once", async () => {
+    const ui = fixture(), activated = [], button = {};
+    const phases = ["hover", "hover", "grab", "drag", null];
+    const hand = ui.make(undefined, {
+        locate: p => ({button, armed: true, onStage: false, x: p.x, cursor: {x: .6, y: .4}}),
+        activate: (control, x) => activated.push([control, x]), reset() {}, clear() {},
+    });
+    try {
+        ui.pipeline.detector.detect = () => {
+            const phase = phases.shift();
+            return phase && point(phase);
+        };
+        ui.click();
+        await settle();
+        await ui.frame(100, 1);
+        await ui.frame(150, 2);
+        assert.equal(ui.cursor.style.left, "60%");
+        assert.equal(ui.cursor.style.top, "40%");
+        assert.deepEqual(activated, []);
+        await ui.frame(200, 3);
+        await ui.frame(250, 4);
+        assert.deepEqual(activated, [[button, .25]]);
+        await ui.frame(300, 5);
+        assert.ok(ui.cursor.hidden);
     } finally { hand.stop(); }
 });
