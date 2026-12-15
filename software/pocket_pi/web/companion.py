@@ -78,6 +78,7 @@ class _Turn:
     history: tuple
     recent_replies: tuple
     fingerprint: bytes
+    events: dict
     token: CancelToken = field(default_factory=CancelToken)
     finished: Event = field(default_factory=Event)
 
@@ -154,7 +155,7 @@ class _Companion:
             character = self.desk.snapshot(sid)["character_id"]
             memory = self.memories.setdefault(sid, {}).setdefault(character, ConversationMemory())
             result = self.active = _Turn(sid, generation, request_id, character, memory.snapshot(),
-                                         memory.recent_replies(), fingerprint)
+                                         memory.recent_replies(), fingerprint, memory.events())
             if kind == "text":
                 self._set_stage(sid, generation, "thinking")
 
@@ -177,7 +178,7 @@ class _Companion:
         # Get a fresh observation snapshot after capture/transcription, immediately
         # before dialogue. The shared engine interprets sensor origin and age.
         cfg = dict(self.local, provider="local", observations=self.desk.observations(),
-                   recent_replies=turn.recent_replies)
+                   recent_replies=turn.recent_replies, events=turn.events)
         prompt = dialogue.persona_prompt(self.personas, turn.character)
         reply = dialogue.reply(text, turn.token, turn.character, turn.history, prompt, cfg)
         if for_voice:

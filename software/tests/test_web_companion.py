@@ -13,7 +13,7 @@ import wave
 
 from flask import Flask
 
-from pocket_pi.chat_provider import ChatProviderStore
+from pocket_pi.chat_provider import ChatProviderStore, ProviderError
 from pocket_pi.persona_speech import USAGI_REPLY_GRAMMAR, is_usagi_call
 from pocket_pi.voice import VoiceError
 from pocket_pi.web.companion import register
@@ -23,6 +23,8 @@ from pocket_pi.web.state import DeskState
 FOLLOW_UP = "우리 이야기 계속하자."
 EXPLANATION = "종이비행기가 뜨는 원리를 설명해 줘."
 LIGHT = "지금 방 안 조도는 몇 lx야?"
+MADE_FOOD = "오늘 처음으로 혼자 김밥을 만들었어!"
+RECALL_FOOD = "아까 내가 만든 음식이 뭐였지?"
 
 
 def write_wav(path, rate=16000):
@@ -170,6 +172,65 @@ class WebCompanionTests(unittest.TestCase):
         self.assertEqual(len(self.fake.spoken), 18)
         self.assertEqual(len(self.fake.played), 18)
         self.assertTrue(all(not path.parent.exists() for path in self.fake.captures + self.fake.played))
+
+    def recall_food(self, request_id, *, client=None):
+        with patch("pocket_pi.voice.http.client.HTTPConnection") as http:
+            response = self.send("text", request_id, RECALL_FOOD, client=client)
+            http.assert_not_called()
+        self.assertEqual(response.status_code, 200, response.json)
+        return response.json["reply"]
+
+    def test_food_recall_outlives_four_turns_only_for_the_same_character_and_session(self):
+        with patch("pocket_pi.voice.http.client.HTTPConnection") as http:
+            model_response(http, "직접 만들었다니 멋지다!")
+            self.assertEqual(self.send("text", "cook", MADE_FOOD).status_code, 200)
+        for i in range(5):
+            self.assertEqual(self.send("text", f"hi-{i}", "안녕!").status_code, 200)
+        self.assertEqual(len(self.history()), 8)
+        self.assertNotIn(MADE_FOOD, [entry["content"] for entry in self.history()])
+        self.assertIn("김밥", self.recall_food("original"))
+
+        other = self.app.test_client()
+        self.assertEqual(self.history(other), [])
+        self.assertNotIn("김밥", self.recall_food("other-session", client=other))
+        self.desk.change(self.sid, {"character_id": "hachiware"})
+        self.assertNotIn("김밥", self.recall_food("other-character"))
+        self.desk.change(self.sid, {"character_id": "chiikawa"})
+        self.assertIn("김밥", self.recall_food("back"))
+
+    def test_food_correction_and_withdrawal_apply_across_text_and_voice(self):
+        with patch("pocket_pi.voice.http.client.HTTPConnection") as http:
+            model_response(http, "알겠어!")
+            self.assertEqual(self.send("text", "cook", MADE_FOOD).status_code, 200)
+            self.fake.transcripts.append("아니, 김밥이 아니라 주먹밥을 만들었어.")
+            self.assertEqual(self.send("voice", "correct").status_code, 200)
+            reply = self.recall_food("corrected")
+            self.assertIn("주먹밥", reply)
+            self.assertNotIn("김밥", reply)
+            self.assertEqual(self.send("text", "forget-food", "내가 만든 음식은 잊어 줘.").status_code, 200)
+            forgotten = self.recall_food("forgotten")
+            self.assertNotIn("주먹밥", forgotten)
+            self.assertNotIn("김밥", forgotten)
+
+    def test_food_recall_ignores_assistant_claims_and_failed_or_cancelled_turns(self):
+        with patch("pocket_pi.voice.http.client.HTTPConnection") as http:
+            model_response(http, MADE_FOOD)
+            self.assertEqual(self.send("text", "invent", FOLLOW_UP).json["reply"], MADE_FOOD)
+            self.assertNotIn("김밥", self.recall_food("after-invention"))
+            model_response(http, "맛있겠다!")
+            self.fake.transcripts.extend([MADE_FOOD, MADE_FOOD])
+            with patch("pocket_pi.dialogue.spoken_reply", side_effect=ProviderError("fixture")):
+                self.assertEqual(self.send("voice", "failed").status_code, 502)
+            self.assertNotIn("김밥", self.recall_food("after-failure"))
+
+            # Cancel after the model has answered but before the turn is committed.
+            synthesized = Event()
+            with patch.object(self.fake, "synthesize", side_effect=lambda *args: synthesized.set()):
+                with self.pending("voice", "cook", display_first=True) as responses:
+                    self.assertTrue(synthesized.wait(2))
+                    self.assertTrue(self.send("cancel", "cook").json["cancelled"])
+            self.assertEqual(responses[0].status_code, 409)
+            self.assertNotIn("김밥", self.recall_food("after-cancel"))
 
     def test_loopback_error_and_saved_openai_selection_have_no_external_fallback(self):
         with TemporaryDirectory() as directory:

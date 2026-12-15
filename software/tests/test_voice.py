@@ -186,6 +186,21 @@ while not pathlib.Path(sys.argv[2]).exists():
             make_wav(path)
             self.assertEqual(WhisperASR("whisper-cli", "/model.bin", runner).transcribe(path, CancelToken()), "안녕")
 
+    def test_whisper_thread_override_is_bounded(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'input.wav'
+            make_wav(path)
+            for value in ('3', '0', '8', '-t 99'):
+                with self.subTest(value=value), patch.dict('os.environ', POCKET_WHISPER_THREADS=value):
+                    def run(argv, token, **options):
+                        if value == '3':
+                            self.assertEqual(argv[argv.index('-t') + 1], value)
+                        else:
+                            self.assertNotIn('-t', argv)
+                        Path(argv[argv.index('-of') + 1] + '.txt').write_text('안녕', encoding='utf-8')
+                    asr = WhisperASR('whisper-cli', 'model.bin', Mock(run=run))
+                    self.assertEqual(asr.transcribe(path, CancelToken()), '안녕')
+
     def test_whisper_vad_short_turn_rejects_noise_transcript(self):
         runner = Mock()
         result = [' ', 'PNNNNNNNNNNNNN', '비 오는 날 학교에 뭘 가져갈까?']

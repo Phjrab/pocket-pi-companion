@@ -6,6 +6,7 @@ import re
 import unicodedata
 
 from . import persona_speech
+from .recall import event_query, event_reply, event_update
 from .chat_provider import OpenAIResponses, ProviderError
 from .device_facts import device_fact_reply, model_history, observation_block
 from .memory import DEFAULT_RECENT_REPLIES, memory_update, recall_field, recall_reply
@@ -227,7 +228,8 @@ def spoken_reply(text, reply, character, cfg=None):
         if fact.text != reply:
             raise ProviderError('현재 확인할 수 있는 장치 정보가 달라졌어요. 다시 물어봐 주세요.')
         return fact.text
-    if wants_explanation(text):
+    event = event_update(text)
+    if event_query(text) or (event and event.value is None) or wants_explanation(text):
         return _guide_text(reply)
     return _character_text(character, reply)
 
@@ -262,6 +264,15 @@ def reply(text, token, character, history, system_prompt, cfg):
 
     transcript = history
     history = model_history(transcript, character)
+    if 'events' in cfg:
+        answer = event_reply(text, cfg['events'])
+        if answer:
+            token.check()
+            return answer
+        event = event_update(text)
+        if event and event.value is None:
+            token.check()
+            return '알겠어요. 그 기억은 지울게요.'
     field = recall_field(text)
     if field:
         answer = recall_reply(field, history)
@@ -291,6 +302,13 @@ def reply(text, token, character, history, system_prompt, cfg):
         prompt += '\n' + observation_block(cfg.get('observations'))
     if any(content == text for role, content in history if role == 'user'):
         prompt += '\n' + _REPEAT_PROMPT
+    # Keep the visible transcript intact, but stop forwarding earlier
+    # messages (including replies quoting a withdrawn value) to providers.
+    for index in range(len(history) - 2, -1, -2):
+        previous = event_update(history[index][1])
+        if previous and previous.value is None:
+            history = history[index + 2:]
+            break
     options = dict(system_prompt=prompt, history=history)
     try:
         if provider == 'openai':

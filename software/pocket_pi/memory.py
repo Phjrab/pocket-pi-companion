@@ -3,6 +3,8 @@ from collections import deque
 from dataclasses import dataclass
 import re
 
+from .recall import event_update
+
 
 DEFAULT_RECENT_REPLIES = 5
 MAX_RECENT_REPLIES = 20
@@ -132,6 +134,7 @@ class ConversationMemory:
             raise ValueError('Invalid conversation memory bounds')
         self.max_turns, self.max_bytes = max_turns, max_bytes
         self._turns = deque()
+        self._events = {}
         self._bytes = 0
         self._recent = deque()
         self._recent_bytes = 0
@@ -142,6 +145,12 @@ class ConversationMemory:
         size = len(user.encode('utf-8')) + len(assistant.encode('utf-8'))
         if size > self.max_bytes:
             return False  # Never truncate Korean or leave half of a turn.
+        event = event_update(user)
+        if event:
+            if event.value is None:
+                self._events.pop(event.key, None)
+            else:
+                self._events[event.key] = event.value
         self._turns.append((user, assistant, size)); self._bytes += size
         while len(self._turns) > self.max_turns or self._bytes > self.max_bytes:
             self._bytes -= self._turns.popleft()[2]
@@ -152,6 +161,10 @@ class ConversationMemory:
             self._recent_bytes -= self._recent.popleft()[1]
         return True
 
+    def events(self):
+        """Return a detached snapshot for the in-flight turn."""
+        return self._events.copy()
+
     def snapshot(self):
         return tuple((role, text) for user, assistant, _ in self._turns
                      for role, text in (('user', user), ('assistant', assistant)))
@@ -161,6 +174,7 @@ class ConversationMemory:
         return tuple(text for text, _ in self._recent)
 
     def clear(self):
+        self._events.clear()
         self._turns.clear(); self._bytes = 0
         self._recent.clear()
         self._recent_bytes = 0

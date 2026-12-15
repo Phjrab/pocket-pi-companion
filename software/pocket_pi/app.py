@@ -150,6 +150,7 @@ class App:
         character=self.state.character
         memory = self.memories[character]
         cfg['recent_replies'] = memory.recent_replies()
+        cfg['events'] = memory.events()
         args=(gen,self.token,character,self.chat_prompt,memory.snapshot(),
               dialogue.persona_prompt(self.personas, character),cfg)
         self.thread=threading.Thread(target=self.text_chat_turn,args=args,daemon=True)
@@ -186,6 +187,7 @@ class App:
         character = self.state.character
         if provider_cfg is not None:
             provider_cfg['recent_replies'] = self.memories[character].recent_replies()
+            provider_cfg['events'] = self.memories[character].events()
         self.thread = threading.Thread(target=self.voice_turn,
             args=(gen, self.token, character, self.memories[character].snapshot(), provider_cfg), daemon=True)
         self.thread.start()

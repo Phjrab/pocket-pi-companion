@@ -329,6 +329,9 @@ class WhisperASR:
             text_path = prefix.with_suffix(".txt")
             command = [self.executable, "-m", self.model, "-f", str(Path(wav).resolve()),
                        "-l", self.language, "-otxt", "-of", str(prefix)]
+            threads = os.environ.get("POCKET_WHISPER_THREADS")
+            if threads and threads in {"1", "2", "3", "4"}:
+                command.extend(["-t", threads])
             if self.vad_model:
                 with wave.open(str(wav), "rb") as stream:
                     duration = stream.getnframes() / stream.getframerate()

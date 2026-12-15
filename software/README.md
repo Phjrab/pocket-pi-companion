@@ -198,7 +198,7 @@ Six reviewed APNG cutouts are listed in the active legacy 2D asset index. Origin
 
 ### Short conversation memory
 
-Successful local voice turns now retain up to four turns / 8 KiB of UTF-8 content per character in RAM only. SETTINGS → CLEAR_MEMORY clears the current character and cancels its pending dialogue. See [CONVERSATION_MEMORY.md](docs/CONVERSATION_MEMORY.md) for privacy, byte limits, and VM tests. See the dated device report for measured recall and latency by model.
+Text and voice share a four-turn, 8 KiB transcript per character. Five short Korean event values can also be recalled within the same session. Both stay in RAM. SETTINGS → CLEAR_MEMORY clears the current character and cancels its pending dialogue. See [CONVERSATION_MEMORY.md](docs/CONVERSATION_MEMORY.md) for privacy, byte limits, and VM tests. See the dated device report for measured recall and latency by model.
 
 ### Prepare an optional ASCII fallback cache
 
