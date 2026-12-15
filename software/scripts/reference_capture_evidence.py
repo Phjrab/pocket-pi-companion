@@ -18,6 +18,56 @@ class EvidenceError(RuntimeError):
     """A bounded audit reason safe to put into the result JSON."""
 
 
+class InspectableSubprocess:
+    """Delegate the subprocess API and expose CDP for the harness's loopback app browser."""
+
+    def __init__(self, subprocess_module):
+        self._subprocess = subprocess_module
+
+    def __getattr__(self, name):
+        return getattr(self._subprocess, name)
+
+    def Popen(self, args, *positional, **kwargs):
+        if isinstance(args, (list, tuple)) and any(
+            isinstance(item, str) and item.startswith('--app=http://127.0.0.1:') for item in args
+        ):
+            args = [*args, '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0']
+        return self._subprocess.Popen(args, *positional, **kwargs)
+
+
+def browser_startup_reason(error):
+    """Map product error text to a fixed code without copying private details."""
+    if error is None:
+        return None
+    detail = error.lower()
+    if detail.startswith(('original ascii:', '3d viewer:', '3d:')):
+        return 'web_renderer_error'
+    if 'has no attribute' in detail and any(name in detail for name in ('devnull', 'timeoutexpired', 'popen')):
+        return 'subprocess_attribute_missing'
+    for prefix, reason in (
+        ('chromium not found', 'chromium_missing'),
+        ('x11 embedding failed:', 'x11_embedding_failed'),
+        ('x11 embedding lost:', 'x11_embedding_lost'),
+        ('x11 display failed:', 'x11_display_failed'),
+        ('[errno 2]', 'startup_file_missing'),
+        ('[errno 13]', 'startup_permission_denied'),
+        ('invalid asset:', 'asset_validation_failed'),
+        ('invalid original ascii stage wrapper', 'asset_validation_failed'),
+        ('invalid private reference path:', 'asset_validation_failed'),
+        ('creator zip sha-256', 'asset_validation_failed'),
+        ('original ascii file differs', 'asset_validation_failed'),
+    ):
+        if detail.startswith(prefix):
+            return reason
+    if 'requires linux x11/xwayland display' in detail:
+        return 'display_unavailable'
+    if 'chromium exited' in detail:
+        return 'chromium_exited'
+    if 'startup timed out' in detail:
+        return 'browser_startup_timeout'
+    return 'unclassified_browser_error'
+
+
 def window_focus(x11, window, canvas, child, title):
     """Read the owned Tk/Chromium relationship and live X11 keyboard focus."""
     state = {'reason': 'x11_probe_failed'}

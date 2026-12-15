@@ -44,7 +44,7 @@ from urllib.parse import urlsplit
 from urllib.parse import urljoin
 
 from reference_capture_evidence import (
-    EvidenceError, ReferenceCapture, attach, compare_pixels,
+    EvidenceError, InspectableSubprocess, ReferenceCapture, attach, browser_startup_reason, compare_pixels,
     original_script_hashes, reference_capture_coverage, window_focus,
 )
 
@@ -423,7 +423,8 @@ class Acceptance:
                 if browser.error:
                     # Never include raw Chromium arguments, token URLs or profile paths.
                     problems.append({'view': browser.view_label,
-                                     'reason': startup_reason(browser.error)})
+                                     'reason': startup_reason(browser.error),
+                                     'code': browser_startup_reason(browser.error)})
         self.check(f'{attr} web frame for {self.app.state.character}', shown,
                    required=True, startup_errors=problems)
         view = getattr(self.display, attr)
@@ -549,16 +550,7 @@ class Acceptance:
             return
         from pocket_pi import three_d
 
-        launcher = subprocess.Popen
-
-        def inspectable(command, *args, **kwargs):
-            if any(item.startswith('--app=http://127.0.0.1:') for item in command):
-                command = [*command, '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0']
-            return launcher(command, *args, **kwargs)
-
-        # Change only the browser launch in this disposable test process.
-        proxy = SimpleNamespace(**vars(subprocess))
-        proxy.Popen = inspectable
+        proxy = InspectableSubprocess(subprocess)
         with patch.object(three_d, 'subprocess', proxy):
             yield
 

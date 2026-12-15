@@ -11,6 +11,8 @@ import unittest
 
 from PIL import Image, ImageDraw
 
+from pocket_pi import three_d
+
 SCRIPT = Path(__file__).resolve().parents[1] / 'scripts/reference_capture_evidence.py'
 spec = importlib.util.spec_from_file_location('reference_capture_evidence', SCRIPT)
 evidence = importlib.util.module_from_spec(spec)
@@ -19,6 +21,70 @@ spec.loader.exec_module(evidence)
 
 with patch.object(sys, 'path', [str(SCRIPT.parent), *sys.path]):
     import check_reference_app_session as harness
+
+
+class BrowserInspectionTests(unittest.TestCase):
+    def test_3d_browser_launch_uses_subprocess_api_through_inspection(self):
+        with patch.object(three_d, 'assets', return_value={}):
+            self.assert_browser_launch(three_d.ThreeDView(None, None, None))
+
+    @unittest.skipUnless(hasattr(three_d, 'EmbeddedBrowserView'), 'Requires a product with an embedded original view')
+    def test_reference_browser_launch_uses_subprocess_api_through_inspection(self):
+        from pocket_pi.reference_view import ReferenceView
+
+        view = ReferenceView(None, None, None, character='chiikawa')
+        with patch.object(view, '_load_routes', return_value={}):
+            self.assert_browser_launch(view)
+
+    def assert_browser_launch(self, view):
+        session = harness.Acceptance.__new__(harness.Acceptance)
+        session.args = SimpleNamespace(no_capture=False)
+        server = Mock(server_port=12345)
+        process = Mock(pid=456)
+        process.wait.side_effect = [subprocess.TimeoutExpired('chromium', 2), 0]
+        fake_os = SimpleNamespace(environ={'DISPLAY': ':42'}, killpg=Mock())
+        launcher = Mock(return_value=process)
+        service = SimpleNamespace(BaseHTTPRequestHandler=three_d.http.server.BaseHTTPRequestHandler,
+                                  ThreadingHTTPServer=Mock(return_value=server))
+        with (patch.object(three_d, 'sys', SimpleNamespace(platform='linux')),
+              patch.object(three_d, 'os', fake_os),
+              patch.object(three_d, 'shutil', SimpleNamespace(which=Mock(return_value='/fake/chromium'))),
+              patch.object(three_d, 'http', SimpleNamespace(server=service)),
+              patch.object(subprocess, 'Popen', launcher)):
+            with session.browser_inspection():
+                view._launch()
+                try:
+                    self.assertIsNone(view.error)
+                    self.assertIs(view._process, process)
+                    self.assertIs(three_d.subprocess.DEVNULL, subprocess.DEVNULL)
+                    self.assertIs(three_d.subprocess.TimeoutExpired, subprocess.TimeoutExpired)
+                    self.assertIs(three_d.subprocess.PIPE, subprocess.PIPE)
+                    command, = launcher.call_args.args
+                    self.assertEqual(command[-2:], ['--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0'])
+                    self.assertEqual(launcher.call_args.kwargs, {
+                        'stdin': subprocess.DEVNULL, 'stdout': subprocess.DEVNULL,
+                        'stderr': subprocess.DEVNULL, 'start_new_session': True,
+                    })
+                finally:
+                    view._dispose(view._server, view._process, view._profile)
+                self.assertEqual(process.wait.call_count, 2)
+            self.assertIs(three_d.subprocess, subprocess)
+
+    def test_other_subprocess_commands_are_preserved(self):
+        module = Mock()
+        proxy = evidence.InspectableSubprocess(module)
+        for command in (('tool', '--option'), ('chromium', '--app=https://example.invalid/'), 'tool', (b'tool',)):
+            self.assertIs(proxy.Popen(command), module.Popen.return_value)
+            self.assertIs(module.Popen.call_args.args[0], command)
+
+
+    def test_startup_diagnostics_do_not_expose_private_details(self):
+        for msg, code in (("X11 embedding failed:", "x11_embedding_failed"),
+                          ("object has no attribute 'DEVNULL'", "subprocess_attribute_missing"),
+                          ("unknown", "unclassified_browser_error")):
+            error = msg + ' http://127.0.0.1:12345/private-token /private/profile'
+            self.assertEqual(evidence.browser_startup_reason(error), code)
+            self.assertNotIn('private', harness.startup_reason(error))
 
 
 class CaptureFocusTests(unittest.TestCase):
