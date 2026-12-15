@@ -8,6 +8,30 @@
 
 ---
 
+# Latest continuation: v14
+
+31 additional visible project messages, 2026-11-14 18:46:26–2026-11-15 19:22:08 KST, numbered 430–460 (9 user / 22 assistant). Previous archives remain unchanged. Private text-only continuation; attachment binaries not reproduced.
+
+- [v14 Text](raspberry_pi_conversation_v14_addendum.txt)
+- [v14 HTML](raspberry_pi_conversation_v14_addendum.html)
+- [Coverage and exclusions](ARCHIVE_COVERAGE_V14.md)
+
+This independent documentation branch extends v13, not the latest executable application. Code/asset feature branches remain untouched.
+
+---
+
+# Latest continuation: v13
+
+52 additional messages, 2026-11-14 15:48:23–18:46:02 KST, numbered 378–429. Prior v11 and v12 are unchanged. Private archive; attachment binaries not reproduced.
+
+- [v13 Text](raspberry_pi_conversation_v13_addendum.txt)
+- [v13 HTML](raspberry_pi_conversation_v13_addendum.html)
+- [Coverage, gaps and current decisions](ARCHIVE_COVERAGE_V13.md)
+
+This independent documentation branch is based on the previous archive, not the latest executable application. Code/asset feature branches remain untouched.
+
+---
+
 # Latest continuation: v12 (2026-11-14)
 
 The unchanged v11 archive below is followed by **148 additional visible messages** (55 user / 93 assistant), numbered 230–377, from 2026-10-21 23:31:19 through 2026-11-14 15:41:18 KST. This continuation is stored in the existing **private** repository, not published as a public transcript.
