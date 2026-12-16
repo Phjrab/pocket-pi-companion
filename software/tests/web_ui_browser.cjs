@@ -55,7 +55,7 @@ async function check(browser) {
     const state = {session_id: "fixture", generation: 1, character_id: "chiikawa", stage_character: "chiikawa", theme: "auto", local_period: "morning",
         animation: true, activity: "idle", actionId: 0, inputEpoch: 0};
     const histories = {chiikawa: [], hachiware: [], usagi: []};
-    const chats = [], cancels = [], waiters = new Map();
+    const chats = [], cancels = [], displayed = [], waiters = new Map();
 
     await context.route("**/*", async (route) => {
         const url = new URL(route.request().url());
@@ -83,6 +83,10 @@ async function check(browser) {
             return route.fulfill({json: {...state}});
         }
         if (endpoint === "/api/companion/history") return route.fulfill({json: {messages: histories[state.character_id]}});
+        if (endpoint === "/api/companion/displayed") {
+            displayed.push(route.request().postDataJSON());
+            return route.fulfill({json: {displayed: true}});
+        }
         if (endpoint === "/api/companion/cancel") {
             const data = route.request().postDataJSON();
             cancels.push(data);
@@ -255,6 +259,17 @@ async function check(browser) {
         await waitForStatus("음성을 글로 옮기는 중");
         assert.equal(chats[2].endpoint, "/api/companion/voice");
         assert.ok(!Object.hasOwn(chats[2].data, "text"));
+        state.activity = "thinking";
+        state.voice_preview = {request_id: chats[2].data.request_id, transcript: "음성 합성 시험"};
+        const pending = page.locator("#chat-turns [data-pending]");
+        await pending.getByText("음성 합성 시험", {exact: true}).waitFor();
+        assert.equal(await pending.count(), 1);
+        assert.equal(displayed.length, 0);
+        state.voice_preview.reply = "음성 답변";
+        await Promise.all([page.waitForResponse(res => res.url().endsWith("/api/companion/displayed")),
+            pending.getByText("음성 답변", {exact: true}).waitFor()]);
+        assert.equal(displayed[0].request_id, chats[2].data.request_id);
+        delete state.voice_preview;
         const playbackWarning = "답변을 글로 표시했어요. 스피커 연결과 소리 출력을 확인해 주세요.";
         complete(2, {transcript: "음성 합성 시험", reply: "음성 답변", save: true, warning: playbackWarning});
         await page.locator("#chat-turns").getByText("음성 답변", {exact: true}).waitFor();

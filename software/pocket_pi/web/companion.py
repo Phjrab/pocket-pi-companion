@@ -194,7 +194,7 @@ class _Companion:
     def acknowledge(self, sid, generation, request_id):
         with self.lock:
             turn = self.active
-            if not turn or turn.sid != sid or turn.key != (generation, request_id) or not turn.preview:
+            if not turn or turn.sid != sid or turn.key != (generation, request_id) or not (turn.preview or {}).get("reply"):
                 return _CANCELLED
             turn.displayed.set()
             return {"displayed": True}, 200
@@ -209,6 +209,10 @@ class _Companion:
                 payload = dict(request_id=request_id, generation=generation)
                 if kind == "voice":
                     def prepare_reply(transcript):
+                        if display_first:
+                            with self.lock:
+                                turn.token.check()
+                                turn.preview = dict(request_id=request_id, transcript=transcript)
                         reply, spoken = self._reply(turn, transcript, for_voice=True)
                         if display_first:
                             with self.lock:

@@ -1,5 +1,6 @@
 """Use the Pocket Pi audio adapters for one explicit browser microphone request."""
 import array
+import os
 from dataclasses import dataclass
 from pathlib import Path
 import sys
@@ -14,6 +15,38 @@ class VoiceInputError(RuntimeError):
     """An input stage failed before there was a reply to display."""
 
 
+class SpeechEnd:
+    """Conservative end detector for 16 kHz mono S16_LE in 50 ms frames.
+
+    Require a clear onset and a sustained quiet tail. Quiet voices without
+    a clear onset and noisy rooms keep the original maximum recording time.
+    Silero still decides whether the captured clip contains speech.
+    """
+    FRAME = 1600
+
+    def __init__(self, seconds):
+        self.limit = seconds * 32000
+        self.audio = bytearray()
+        self.offset = self.voiced = self.quiet = 0
+
+    def __call__(self, block):
+        if len(self.audio) + len(block) > self.limit:
+            raise VoiceError("Microphone exceeded recording limit")
+        self.audio.extend(block)
+        while self.offset + self.FRAME <= len(self.audio):
+            samples = array.array("h", self.audio[self.offset:self.offset + self.FRAME])
+            self.offset += self.FRAME
+            if sys.byteorder != "little":
+                samples.byteswap()
+            energy = sum(x * x for x in samples) / len(samples)
+            if energy >= 300 ** 2:
+                self.voiced += 1
+            self.quiet = self.quiet + 1 if energy < 120 ** 2 else 0
+            if self.quiet >= 20 and self.voiced >= 7 and self.offset >= 64000:
+                return True
+        return False
+
+
 class LocalVoice:
     def __init__(self, voice, audio, volume):
         self.capture_device = audio.get("capture_device", "default")
@@ -21,7 +54,14 @@ class LocalVoice:
         self.record_seconds = audio.get("record_seconds", 5)
         self.volume = volume
         self.runner = CommandRunner()
-        self.asr = WhisperASR(voice["whisper_executable"], voice["whisper_model"],
+        model = Path(voice["whisper_model"])
+        expanded = model.with_suffix(".expanded.bin")
+        self.preload = (
+            os.environ.get("POCKET_WHISPER_FAST") == "1" and voice.get("whisper_vad_model") is not None
+            and model.is_file() and expanded.is_file() and expanded.stat().st_size > model.stat().st_size
+            and expanded.stat().st_mtime_ns >= model.stat().st_mtime_ns
+        )
+        self.asr = WhisperASR(voice["whisper_executable"], expanded if self.preload else model,
                               runner=self.runner, vad_model=voice.get("whisper_vad_model"))
         self.tts = CommandTTS(voice["tts_command"], voice["tts_voice"], runner=self.runner)
 
@@ -31,6 +71,18 @@ class LocalVoice:
 
     def capture(self, target, token, on_started):
         seconds = self.record_seconds
+        if self.preload and os.environ.get("POCKET_VOICE_EARLY_STOP") == "1":
+            detector = SpeechEnd(seconds)
+            self.runner.run(
+                ["arecord", "-q", "-D", self.capture_device, "-t", "raw", "-f", "S16_LE",
+                 "-r", "16000", "-c", "1", "-d", str(seconds)],
+                token, timeout=seconds + 5, on_started=on_started, stream=detector)
+            if not detector.audio or len(detector.audio) % 2:
+                raise VoiceError("Invalid microphone data")
+            with wave.open(str(target), "wb") as wav:
+                wav.setparams((1, 2, 16000, 0, "NONE", ""))
+                wav.writeframes(detector.audio)
+            return
         self.runner.run(
             ["arecord", "-q", "-D", self.capture_device, "-t", "wav", "-f", "S16_LE",
              "-r", "16000", "-c", "1", "-d", str(seconds), str(target)],
@@ -38,8 +90,8 @@ class LocalVoice:
             on_started=on_started,
         )
 
-    def transcribe(self, source, token):
-        return self.asr.transcribe(source, token)
+    def transcribe(self, source, token, *, capture=None):
+        return self.asr.transcribe(source, token, capture=capture, seconds=self.record_seconds)
 
     def synthesize(self, text, target, token):
         self.tts.synthesize(text, target, token)
@@ -99,13 +151,22 @@ def run_voice(backend, token, audio_lock, stage, respond, await_display=None):
     warning = None
     with TemporaryDirectory(prefix="pocket-web-voice-") as directory:
         capture, output = Path(directory) / "input.wav", Path(directory) / "reply.wav"
+        def record():
+            try:
+                measure("recording", backend.capture, capture, token, lambda: stage("listening"))
+            except _AUDIO_FAILURES:
+                raise VoiceInputError("마이크를 열거나 녹음하지 못했어요. 연결과 음성 설정을 확인해 주세요.") from None
+            stage("transcribing")
+
         try:
-            measure("recording", backend.capture, capture, token, lambda: stage("listening"))
-        except _AUDIO_FAILURES:
-            raise VoiceInputError("마이크를 열거나 녹음하지 못했어요. 연결과 음성 설정을 확인해 주세요.") from None
-        stage("transcribing")
-        try:
-            transcript = measure("asr", backend.transcribe, capture, token)
+            if getattr(backend, "preload", False):
+                before = monotonic()
+                transcript = backend.transcribe(capture, token, capture=record)
+                token.check()
+                timings["asr"] = round(monotonic() - before - timings["recording"], 3)
+            else:
+                record()
+                transcript = measure("asr", backend.transcribe, capture, token)
             if not isinstance(transcript, str) or not transcript.strip():
                 raise VoiceError("Empty transcription")
             transcript = transcript.strip()

@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event, Thread
-from time import monotonic
+from time import monotonic, sleep
 import unittest
 from unittest.mock import patch
 import wave
@@ -114,6 +114,34 @@ class WebCompanionTests(unittest.TestCase):
         finally:
             thread.join(3)
             self.assertFalse(thread.is_alive())
+
+    def test_transcript_visible_before_reply_without_playback_ack(self):
+        service = self.app.extensions["companion"]
+        generation = self.desk.snapshot(self.sid)["generation"]
+        self.fake.transcripts.append("안녕")
+        entered = Event()
+
+        def blocked(turn, *args, **kwargs):
+            entered.set()
+            deadline = monotonic() + 2
+            while monotonic() < deadline:
+                turn.token.check()
+                sleep(.01)
+            raise AssertionError("Cancellation did not reach the dialogue")
+
+        with patch.object(service, "_reply", side_effect=blocked):
+            with self.pending("voice", "early", display_first=True):
+                self.assertTrue(entered.wait(2))
+                self.assertEqual(service.voice_preview(self.sid, generation),
+                                 {"request_id": "early", "transcript": "안녕"})
+                self.assertIsNone(service.voice_preview(self.sid, generation + 1))
+                self.assertIsNone(service.voice_preview("other", generation))
+                self.assertEqual(self.send("displayed", "early").status_code, 409)
+                self.assertFalse(service.active.displayed.is_set())
+                self.assertEqual(self.send("cancel", "early").status_code, 200)
+        self.assertIsNone(service.voice_preview(self.sid, generation))
+        self.assertFalse(self.history())
+        self.assertFalse(self.fake.played)
 
     def test_browser_voice_waits_for_its_display_ack_before_playback(self):
         synthesized = Event()

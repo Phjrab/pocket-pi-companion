@@ -225,17 +225,18 @@ class CommandRunner:
         except (AttributeError, OSError):
             return False
 
-    def run(self, argv, token, timeout=60, watched_files=(), *, on_started=None):
+    def run(self, argv, token, timeout=60, watched_files=(), *, on_started=None, input_factory=None, stream=None):
         """Run an owned subprocess and optionally notify after a successful spawn.
 
         watched_files is an iterable of (Path, maximum bytes) pairs.
-        on_started takes no arguments and runs inside the cleanup scope.
+        on_started and input_factory run inside the cleanup scope. Stream
+        callbacks consume raw stdout and return True for an early stop.
         """
         if isinstance(argv, str) or not argv or timeout <= 0:
             raise ValueError("Expected an argument list and a positive timeout")
         token.check()
-        process = subprocess.Popen(list(argv), stdin=subprocess.DEVNULL,
-                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        process = subprocess.Popen(list(argv), stdin=subprocess.PIPE if input_factory else subprocess.DEVNULL,
+                                   stdout=subprocess.PIPE, stderr=subprocess.DEVNULL if stream else subprocess.STDOUT,
                                    start_new_session=True, shell=False)
         output = bytearray()
         deadline = time.monotonic() + timeout
@@ -245,6 +246,11 @@ class CommandRunner:
                 on_started()
             with selectors.DefaultSelector() as selector:
                 selector.register(process.stdout, selectors.EVENT_READ)
+                if input_factory:
+                    data = memoryview(input_factory())
+                    token.check()
+                    os.set_blocking(process.stdin.fileno(), False)
+                    selector.register(process.stdin, selectors.EVENT_WRITE)
                 while selector.get_map():
                     token.check()
                     if time.monotonic() >= deadline:
@@ -253,9 +259,19 @@ class CommandRunner:
                         if Path(path).exists() and Path(path).stat().st_size > maximum:
                             raise VoiceError("Backend output file exceeded limit")
                     for key, _ in selector.select(0.05):
+                        if key.fileobj is process.stdin:
+                            data = data[os.write(key.fd, data[:4096]):]
+                            if not data:
+                                selector.unregister(process.stdin)
+                                process.stdin.close()
+                            continue
                         block = os.read(key.fileobj.fileno(), 4096)
                         if not block:
                             selector.unregister(key.fileobj)
+                        elif stream:
+                            if stream(block):
+                                token.check()
+                                return ""
                         else:
                             output.extend(block)
                             if len(output) > self.max_output_bytes:
@@ -283,6 +299,8 @@ class CommandRunner:
         finally:
             self._stop(process)
             process.stdout.close()
+            if process.stdin:
+                process.stdin.close()
 
 
 def _bounded_text(path, limit=16384):
@@ -322,19 +340,32 @@ class WhisperASR:
         self.runner = runner or CommandRunner()
         self.language, self.timeout = language, timeout
 
-    def transcribe(self, wav, token):
-        _validate_wav(wav, asr=True)
+    def transcribe(self, wav, token, *, capture=None, seconds=None):
+        # whisper-cli loads weights before it reads stdin. For an explicit
+        # microphone turn this overlaps model loading with the one recording.
+        options = {}
+        if capture:
+            def recorded_wav():
+                capture()
+                _validate_wav(wav, asr=True)
+                return Path(wav).read_bytes()
+            options["input_factory"] = recorded_wav
+        else:
+            _validate_wav(wav, asr=True)
         with tempfile.TemporaryDirectory(prefix="pocket-asr-") as temp:
             prefix = Path(temp) / "transcript"
             text_path = prefix.with_suffix(".txt")
-            command = [self.executable, "-m", self.model, "-f", str(Path(wav).resolve()),
+            command = [self.executable, "-m", self.model, "-f", "-" if capture else str(Path(wav).resolve()),
                        "-l", self.language, "-otxt", "-of", str(prefix)]
             threads = os.environ.get("POCKET_WHISPER_THREADS")
             if threads and threads in {"1", "2", "3", "4"}:
                 command.extend(["-t", threads])
             if self.vad_model:
-                with wave.open(str(wav), "rb") as stream:
-                    duration = stream.getnframes() / stream.getframerate()
+                if capture:
+                    duration = seconds
+                else:
+                    with wave.open(str(wav), "rb") as stream:
+                        duration = stream.getnframes() / stream.getframerate()
                 # Whisper encoder positions are 20 ms apart. Retain a margin for
                 # the speech boundaries without encoding 30 seconds for a short turn.
                 context = min(1500, max(320, int(duration * 50) + 20))
@@ -342,8 +373,12 @@ class WhisperASR:
                 # fall half a second inside the first spoken Korean word.
                 command.extend(["--vad", "-vm", str(self.vad_model), "-vt", "0.30",
                                 "-vp", "700", "-vsd", "400", "-nf", "-bs", "2",
-                                "-bo", "2", "-sns", "-nt", "-ac", str(context)])
-            self.runner.run(command, token, timeout=self.timeout, watched_files=[(text_path, 16384)])
+                                "-bo", "2", "-sns", "-ac", str(context)])
+                # Keep timestamp decoding for short live speech to avoid loops.
+                # The -otxt output still contains only the recognized words.
+                if not capture:
+                    command.append("-nt")
+            self.runner.run(command, token, timeout=self.timeout, watched_files=[(text_path, 16384)], **options)
             token.check()
             if not text_path.is_file():
                 raise VoiceError("말소리를 듣지 못했어요. 마이크를 누른 뒤 다시 말해 주세요.")

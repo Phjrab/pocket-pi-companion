@@ -49,7 +49,7 @@ export function mountChat(root, {getState, refresh, request, characterNames}) {
         const list = [...messages];
         const prompt = active?.preview?.transcript || active?.text;
         if (prompt) list.push({role: "user", content: prompt, pending: true});
-        if (active?.preview) list.push({role: "assistant", content: active.preview.reply, pending: true});
+        if (active?.preview?.reply) list.push({role: "assistant", content: active.preview.reply, pending: true});
         const character = characterNames[state?.character_id] || "캐릭터";
         const items = list.map(({role, content, pending}) => {
             const item = document.createElement("li");
@@ -74,13 +74,14 @@ export function mountChat(root, {getState, refresh, request, characterNames}) {
     function displayVoicePreview() {
         const job = active, preview = state?.voice_preview;
         if (!job || job.mode !== "voice" || preview?.request_id !== job.request_id ||
-            typeof preview.reply !== "string" || !open || document.hidden) return;
-        if (!job.preview) {
+            typeof preview.transcript !== "string" || !open || document.hidden) return;
+        const hasReply = typeof preview.reply === "string" && Boolean(preview.reply.trim());
+        if (!job.preview || (hasReply && !job.preview.reply)) {
             job.preview = preview;
             follow = true;
             render();
         }
-        if (job.acknowledging) return;
+        if (!hasReply || job.acknowledging) return;
         job.acknowledging = true;
         // Wait for a paint opportunity with the transcript and reply already in the DOM.
         requestAnimationFrame(() => requestAnimationFrame(async () => {
