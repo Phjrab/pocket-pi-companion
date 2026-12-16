@@ -1,7 +1,7 @@
 # Local voice backends
 
-This is an initial integration layer, not a bundled speech model or a tested
-Raspberry Pi performance claim. No backend is downloaded, installed, started, or
+For the C920, Korean Piper voice, and desktop icon on the configured Pi, see the [Pi voice installation and measurements](../../docs/software_refresh/VOICE_ON_PI.md). The earlier text-only measurements below describe a separate setup.
+No backend is downloaded, installed, started, or
 paid for automatically. Python 3.11 standard library only; process management
 requires Linux/POSIX with `waitid(WNOWAIT)` (the Raspberry Pi target is Linux).
 
@@ -20,7 +20,15 @@ multilingual model file. English-only `.en` models are unsuitable for Korean.
 `-otxt` requests a text file and `-of` supplies the output basename, so the
 adapter reads `transcript.txt`, not console logging. The app contract deliberately
 requires mono, 16-bit PCM WAV at 16 kHz, at most 120 seconds. Convert/capture audio
-before calling it. ASR output is limited to 16 KiB UTF-8.
+before calling it. ASR output is limited to 16 KiB UTF-8. An optional local
+`voice.whisper_vad_model` enables Silero voice activity detection with the
+whisper.cpp CLI. Empty and pathological repeated-character transcripts raise a
+retry message before the dialogue model is called.
+
+On Raspberry Pi OS, `audio.playback_device: "auto-hdmi"` checks the vc4 HDMI
+cards for an audio-capable sink on each reply. An explicit ALSA device name
+continues to select that device. When synthesis succeeds but HDMI playback
+fails, the recognized question and generated answer remain visible in chat.
 
 Official flag reference, checked 2026-10-21:
 https://github.com/ggml-org/whisper.cpp/blob/master/examples/cli/README.md
@@ -83,12 +91,20 @@ The wrapper must read UTF-8 text from `{text_file}`, use the specified locally
 installed Korean voice/model, and write a complete PCM WAV to `{output_wav}`.
 The wrapper must not use a cloud service or download models. This is a wrapper
 contract, not a claim that any particular TTS engine supports these flags.
+The general `CommandTTS` adapter accepts validated PCM WAV sample widths; the
+companion app's volume/playback path specifically requires **16-bit PCM WAV**.
+Configure an app TTS wrapper to produce 16-bit output. Other adapter callers
+retain the existing general PCM contract.
 `CommandTTS(command, voice="your-installed-korean-voice", language="ko")`
 requires explicit configuration; a language tag cannot verify voice quality or
 model provenance. Use a voice you are licensed/authorized to use, not an
 unauthorized imitation of a real person's voice. Output is validated, then
 atomically moved into place; failed generation does not replace existing output.
 The destination directory must already exist.
+Preflight and `CommandTTS` share placeholder validation: `{text_file:}`,
+`{output_wav:}` and `{voice:}` are accepted as empty-format equivalents of the
+plain placeholders. Nonempty format specifications, conversions, attribute
+lookups and unknown fields are rejected before command execution.
 
 An eSpeak NG setup, if separately configured by the user, is only a robotic
 speech demonstration. It is not a character voice or a promise of Korean neural
@@ -169,3 +185,119 @@ not a real-device or language-model benchmark. No hardware deployment was perfor
 accepts at most four complete alternating turns totaling 8,192 UTF-8 content
 bytes. The adapter copies the snapshot and rejects malformed roles, odd-length
 history, or oversized content before connecting. Omit history for stateless use.
+
+### Staged acceptance without models or audio devices
+
+1. Keep `voice.enabled` set to the JSON boolean `false` for the UI baseline.
+   `--mode demo` exports simulated frames; interactive desktop/HDMI speech also
+   remains a labelled simulation while voice is disabled. Neither demonstrates
+   microphone capture, inference, or speaker playback.
+2. Run `test_voice.py` for generated WAVs, mocked ASR/LLM/TTS, bounded worker
+   submission and disposable subprocess cleanup. TTS cancellation during WAV
+   validation must preserve an existing destination and remove temporary files.
+3. Run `test_voice_http_lifecycle.py` for stalled/trickling loopback HTTP,
+   cancellation and deadline cleanup. It starts no model server and sends only
+   fixture text. The host must permit loopback binding and child-process signals;
+   permission errors are test-environment failures, not passing checks.
+4. Run `test_conversation_memory.py` for mocked recording/playback and per-character
+   context. Require successful playback before committing memory; cancellation,
+   failed stages, character changes and late events must not commit a turn.
+   This suite does not open a microphone or play audio.
+5. Before enabling real speech, separately confirm an actual ALSA capture device
+   and playback device. An HDMI playback device alone does not provide a microphone.
+   If capture is absent, keep real speech disabled and report capture acceptance
+   as blocked. Model selection, installation and device tests are separate steps.
+
+From `software/`, the model-free checks above can be run together:
+
+```sh
+PYTHONPATH=.:tests python -B -m unittest test_voice test_voice_http_lifecycle test_conversation_memory -v
+```
+
+Further app-level fault injection should cover invalid voice configuration before
+recording, cancellation at each stage (including audio-enable acknowledgement),
+shutdown with a still-running worker, and the TTS/playback PCM format boundary.
+Passing adapter tests alone does not establish those app-level behaviors.
+
+### Configuration preflight integration
+
+`validate_voice_config(voice, audio)` performs no I/O, does not mutate its inputs,
+and returns a strict boolean indicating whether real voice is enabled. Empty
+objects or `enabled: false` need no models. Any supplied `enabled` must be a JSON
+boolean. Enabled configurations require nonempty whisper executable/model and TTS
+voice strings, a JSON command array with the three supported placeholders, a
+numeric-loopback endpoint, integer recording duration 1..15, and nonempty audio
+device strings. Omitted endpoint/model/audio fields retain the app defaults.
+Paths need not exist on the validation host; this does not validate installation,
+capture availability, Korean quality, model licensing or wrapper network access.
+
+App integration must call this before recording. In `App.voice_turn`, immediately
+after obtaining `cfg` and inside its existing exception handler, replace the
+truthiness test with:
+
+```python
+acfg = self.config.get('audio', {})
+enabled = validate_voice_config(cfg, acfg)
+if not enabled:
+    # existing labelled demo branch
+    ...
+```
+
+Import the function from `.voice`. Reuse `acfg` below and read recording duration
+as `seconds = acfg.get('record_seconds', 5)` after successful validation. This
+rejects strings and booleans rather than coercing them with `int()`. A second
+call from `main`, immediately after JSON loading and before hardware/App creation,
+can reject invalid configuration at startup through `p.error(str(exc))`.
+Until the app call is integrated, the helper alone does not prevent recording.
+
+Run its I/O-free checks with:
+
+```sh
+PYTHONPATH=.:tests python -B -m unittest test_voice_config -v
+```
+
+### Pi text-only model acceptance
+
+With an already verified local llama-server executable and GGUF, run from
+`software/` (the output directory must be new):
+
+```sh
+python -B scripts/check_local_llm.py \
+  --server /absolute/path/llama-server \
+  --model /absolute/path/Qwen3-1.7B-Q4_K_M.gguf \
+  --output /absolute/path/new-text-acceptance
+```
+
+The script refuses an occupied `127.0.0.1:18080`, starts its own CPU server with
+three generation and batch threads (`-t 3 -tb 3`), context 2048, one slot,
+GPU layers zero and thinking disabled,
+then waits at most 120 seconds for health readiness. It calls the real
+`LocalLLM` adapter twice with the same fixed Korean prompt (initial/warm), a
+20-second request budget and 96 output tokens. `result.json` contains replies,
+elapsed times, request/server configuration, errors and Linux process RSS/high
+water mark in KiB where available; `server.log` contains server output. Prompt
+cache reuse may affect the warm measurement. Success means both requests
+completed and cleanup succeeded; a human must still assess Korean quality.
+
+The script closes its server with TERM, waits up to five seconds, then uses KILL
+and another bounded wait if needed. Failures produce a nonzero exit and JSON
+when the new output directory can be created. It installs nothing, downloads no
+models, starts no service and opens no microphone/speaker. The application can
+keep `voice.enabled=false`. The first readiness includes model loading; this is
+a text-only diagnostic, not a measured speech round-trip acceptance.
+
+On 2026-11-14, A0 ran this script on the Debian 13 aarch64 Pi 8GB with the
+existing UI running. The verified official b12375 ARM64 binary (MIT) and
+Qwen3-1.7B Q4_K_M GGUF (Apache-2.0) completed two actual adapter requests:
+readiness 4.629761 s; initial 4.705039 s; warm 4.688073 s. The request budget was
+20 s, output cap 96 tokens, and no history was sent. Server peak RSS was
+2,398,160 KiB, final RSS 2,376,512 KiB; these exclude UI/OS memory. Shutdown used
+TERM with exit code 0, and no service was registered. The UI kept voice disabled.
+
+See [raw result](verification/pi-20261114/llm-text-1/result.json),
+[server log](verification/pi-20261114/llm-text-1/server.log), and
+[model provenance, hashes and measurement limits](LOCAL_LLM_RECOMMENDATIONS.md).
+The first reply was awkward Korean; successful API requests do not establish
+language-quality acceptance. Two repeated-prompt samples do not establish p95,
+TTFT or general throughput. Microphone capture, ASR, Korean TTS, playback and
+end-to-end speech remain unverified; the device has no microphone/speaker.

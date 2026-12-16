@@ -1,0 +1,146 @@
+.study-tool,
+.study-tool form,
+.study-tool [data-study="prepare"] {
+    display: grid;
+    min-inline-size: 0;
+    gap: .65rem;
+}
+
+.study-tool label {
+    display: grid;
+    gap: .3rem;
+}
+
+.study-tool .study-start {
+    justify-self: start;
+}
+
+.study-camera-controls,
+.study-actions {
+    display: flex;
+    align-items: end;
+    gap: .5rem;
+    flex-wrap: wrap;
+}
+
+.study-tool .study-check {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    accent-color: var(--accent);
+}
+
+.study-tool .study-file {
+    position: relative;
+    align-items: center;
+}
+
+.study-tool .study-file:hover:not(:has(input:disabled)) {
+    border-color: var(--accent);
+}
+
+.study-tool .study-file:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.study-tool .study-file:has(input:disabled) {
+    color: var(--muted);
+    opacity: .65;
+}
+
+.study-tool .study-file input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    opacity: 0;
+}
+
+.study-tool .study-file input:not(:disabled) {
+    cursor: pointer;
+}
+
+.study-tool textarea {
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding: 7px 10px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--surface), black 28%);
+    color: var(--ink);
+    resize: vertical;
+}
+
+.study-tool textarea::placeholder {
+    color: var(--muted);
+}
+
+.study-tool img,
+.study-tool video {
+    display: block;
+    width: 100%;
+    max-height: min(22rem, 50vh);
+    object-fit: contain;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--surface), black 35%);
+}
+
+.study-tool .study-status {
+    margin: 0;
+    color: var(--muted);
+    font-size: .9rem;
+}
+
+.study-tool .study-status:empty {
+    display: none;
+}
+
+.study-tool .study-answer,
+.study-tool .study-question {
+    margin: 0;
+    padding: .6rem .75rem;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--surface), var(--line) 35%);
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.study-tool .study-question {
+    justify-self: end;
+    max-inline-size: 92%;
+    background: color-mix(in srgb, var(--surface), var(--accent) 15%);
+}
+
+.study-tool [data-study="answers"],
+.study-tool [data-study="answers"] article,
+.study-tool .study-example {
+    display: grid;
+    gap: .55rem;
+}
+
+.study-tool .study-example h3 {
+    margin: 0;
+    color: var(--muted);
+    font-size: .9rem;
+}
+
+.study-tool [data-study="partial"] {
+    opacity: .78;
+}
+
+.study-tool .study-formula-block {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+    text-align: center;
+}
+
+.study-tool [hidden],
+.study-tool[hidden] {
+    display: none;
+}

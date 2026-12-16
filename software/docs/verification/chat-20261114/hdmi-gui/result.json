@@ -1,0 +1,912 @@
+{
+  "status": "passed",
+  "input": "synthetic Tk events and widget invokes, not physical touch confirmation",
+  "environment": {
+    "DISPLAY": ":0",
+    "WAYLAND_DISPLAY": "wayland-0",
+    "XDG_RUNTIME_DIR": "/run/user/1000",
+    "XAUTHORITY": "/home/pi/.Xauthority"
+  },
+  "python": "3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0]",
+  "steps": [
+    {
+      "name": "1000x600 letterbox",
+      "passed": true,
+      "canvas": [
+        1000,
+        600
+      ],
+      "viewport": {
+        "x": 100,
+        "y": 0,
+        "width": 800,
+        "height": 600
+      }
+    },
+    {
+      "name": "menu opens",
+      "passed": true
+    },
+    {
+      "name": "character menu input",
+      "passed": true,
+      "before": "usagi",
+      "after": "chiikawa"
+    },
+    {
+      "name": "menu closes",
+      "passed": true
+    },
+    {
+      "name": "F11 fullscreen",
+      "passed": true
+    },
+    {
+      "name": "fullscreen root matches screen",
+      "passed": true,
+      "root": [
+        1280,
+        800
+      ],
+      "screen": [
+        1280,
+        800
+      ]
+    },
+    {
+      "name": "native wide active",
+      "passed": true
+    },
+    {
+      "name": "scene letterbox",
+      "passed": true,
+      "viewport": {
+        "x": 67,
+        "y": 0,
+        "width": 773,
+        "height": 580
+      },
+      "scene": [
+        24,
+        100,
+        908,
+        580
+      ]
+    },
+    {
+      "name": "native home frame header",
+      "passed": true
+    },
+    {
+      "name": "native home frame panel",
+      "passed": true
+    },
+    {
+      "name": "native home frame caption",
+      "passed": true
+    },
+    {
+      "name": "native home frame scene",
+      "passed": true
+    },
+    {
+      "name": "native home button bounds/height/font: \uc571 \uc885\ub8cc",
+      "passed": true
+    },
+    {
+      "name": "native home button bounds/height/font: \uc804\uccb4\ud654\uba74 \uc804\ud658",
+      "passed": true
+    },
+    {
+      "name": "native home button bounds/height/font: \uc6b0\uc0ac\uae30",
+      "passed": true
+    },
+    {
+      "name": "native home button bounds/height/font: \uce58\uc774\uce74\uc640",
+      "passed": true
+    },
+    {
+      "name": "native home button bounds/height/font: \uc2a4\ud53c\ud0a4",
+      "passed": true
+    },
+    {
+      "name": "native home button bounds/height/font: \uc990\uaca8\ucc3e\uae30 \uc7ac\uc0dd",
+      "passed": true
+    },
+    {
+      "name": "native home button bounds/height/font: \uc74c\uc131 \ub370\ubaa8 \u00b7 \ubaa8\uc758 \ub300\ud654",
+      "passed": true
+    },
+    {
+      "name": "native home button bounds/height/font: \ucde8\uc18c / \uae68\uc6b0\uae30",
+      "passed": true
+    },
+    {
+      "name": "native home button bounds/height/font: \uc124\uc815 \uc5f4\uae30",
+      "passed": true
+    },
+    {
+      "name": "native home geometry",
+      "passed": true,
+      "frames": {
+        "header": [
+          24,
+          16,
+          1232,
+          64
+        ],
+        "panel": [
+          956,
+          100,
+          300,
+          676
+        ],
+        "caption": [
+          24,
+          696,
+          908,
+          80
+        ],
+        "scene": [
+          24,
+          100,
+          908,
+          580
+        ]
+      },
+      "buttons": [
+        {
+          "text": "\uc571 \uc885\ub8cc",
+          "box": [
+            1086,
+            20,
+            170,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\uc804\uccb4\ud654\uba74 \uc804\ud658",
+          "box": [
+            908,
+            20,
+            170,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\uc6b0\uc0ac\uae30",
+          "box": [
+            972,
+            144,
+            268,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\uce58\uc774\uce74\uc640",
+          "box": [
+            972,
+            208,
+            268,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\uc2a4\ud53c\ud0a4",
+          "box": [
+            972,
+            272,
+            268,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\uc990\uaca8\ucc3e\uae30 \uc7ac\uc0dd",
+          "box": [
+            972,
+            336,
+            268,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\uc74c\uc131 \ub370\ubaa8 \u00b7 \ubaa8\uc758 \ub300\ud654",
+          "box": [
+            972,
+            400,
+            268,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\ucde8\uc18c / \uae68\uc6b0\uae30",
+          "box": [
+            972,
+            464,
+            268,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\uc124\uc815 \uc5f4\uae30",
+          "box": [
+            972,
+            528,
+            268,
+            56
+          ],
+          "font_size": 16
+        }
+      ]
+    },
+    {
+      "name": "native character selection",
+      "passed": true,
+      "before": "chiikawa",
+      "after": "usagi"
+    },
+    {
+      "name": "native button available: \uc124\uc815 \uc5f4\uae30",
+      "passed": true
+    },
+    {
+      "name": "native menu opens",
+      "passed": true
+    },
+    {
+      "name": "native settings page 0",
+      "passed": true
+    },
+    {
+      "name": "settings page 0 frame header",
+      "passed": true
+    },
+    {
+      "name": "settings page 0 frame panel",
+      "passed": true
+    },
+    {
+      "name": "settings page 0 frame caption",
+      "passed": true
+    },
+    {
+      "name": "settings page 0 frame scene",
+      "passed": true
+    },
+    {
+      "name": "settings page 0 button bounds/height/font: \uc571 \uc885\ub8cc",
+      "passed": true
+    },
+    {
+      "name": "settings page 0 button bounds/height/font: \uc804\uccb4\ud654\uba74 \uc804\ud658",
+      "passed": true
+    },
+    {
+      "name": "settings page 0 button bounds/height/font: \uce90\ub9ad\ud130 \ubcc0\uacbd   \uc6b0\uc0ac\uae30",
+      "passed": true
+    },
+    {
+      "name": "settings page 0 button bounds/height/font: \uc74c\ub7c9   60",
+      "passed": true
+    },
+    {
+      "name": "settings page 0 button bounds/height/font: \ubaa8\ub2c8\ud130 \ubc1d\uae30   \ubaa8\ub2c8\ud130\uc5d0\uc11c \uc870\uc808",
+      "passed": true
+    },
+    {
+      "name": "settings page 0 button bounds/height/font: \uc560\ub2c8\uba54\uc774\uc158   \ucf1c\uc9d0",
+      "passed": true
+    },
+    {
+      "name": "settings page 0 button bounds/height/font: \ub300\ud654   \ucf1c\uc9d0",
+      "passed": true
+    },
+    {
+      "name": "settings page 0 button bounds/height/font: \ud53d\uc140 \ud45c\ud604   \uaebc\uc9d0",
+      "passed": true
+    },
+    {
+      "name": "settings page 0 button bounds/height/font: \ub2e4\uc74c \uc124\uc815  \u2192",
+      "passed": true
+    },
+    {
+      "name": "settings page 0 button bounds/height/font: \uc124\uc815 \ub2eb\uae30",
+      "passed": true
+    },
+    {
+      "name": "settings page 0 geometry",
+      "passed": true,
+      "frames": {
+        "header": [
+          24,
+          16,
+          1232,
+          64
+        ],
+        "panel": [
+          956,
+          100,
+          300,
+          676
+        ],
+        "caption": [
+          24,
+          696,
+          908,
+          80
+        ],
+        "scene": [
+          24,
+          100,
+          908,
+          580
+        ]
+      },
+      "buttons": [
+        {
+          "text": "\uc571 \uc885\ub8cc",
+          "box": [
+            1086,
+            20,
+            170,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\uc804\uccb4\ud654\uba74 \uc804\ud658",
+          "box": [
+            908,
+            20,
+            170,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\uce90\ub9ad\ud130 \ubcc0\uacbd   \uc6b0\uc0ac\uae30",
+          "box": [
+            972,
+            160,
+            268,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\uc74c\ub7c9   60",
+          "box": [
+            972,
+            224,
+            268,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\ubaa8\ub2c8\ud130 \ubc1d\uae30   \ubaa8\ub2c8\ud130\uc5d0\uc11c \uc870\uc808",
+          "box": [
+            972,
+            288,
+            268,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\uc560\ub2c8\uba54\uc774\uc158   \ucf1c\uc9d0",
+          "box": [
+            972,
+            352,
+            268,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\ub300\ud654   \ucf1c\uc9d0",
+          "box": [
+            972,
+            416,
+            268,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\ud53d\uc140 \ud45c\ud604   \uaebc\uc9d0",
+          "box": [
+            972,
+            480,
+            268,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\ub2e4\uc74c \uc124\uc815  \u2192",
+          "box": [
+            972,
+            544,
+            268,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\uc124\uc815 \ub2eb\uae30",
+          "box": [
+            972,
+            608,
+            268,
+            56
+          ],
+          "font_size": 16
+        }
+      ]
+    },
+    {
+      "name": "native button available: \ub2e4\uc74c \uc124\uc815  \u2192",
+      "passed": true
+    },
+    {
+      "name": "native settings page 1",
+      "passed": true
+    },
+    {
+      "name": "settings page 1 frame header",
+      "passed": true
+    },
+    {
+      "name": "settings page 1 frame panel",
+      "passed": true
+    },
+    {
+      "name": "settings page 1 frame caption",
+      "passed": true
+    },
+    {
+      "name": "settings page 1 frame scene",
+      "passed": true
+    },
+    {
+      "name": "settings page 1 button bounds/height/font: \uc571 \uc885\ub8cc",
+      "passed": true
+    },
+    {
+      "name": "settings page 1 button bounds/height/font: \uc804\uccb4\ud654\uba74 \uc804\ud658",
+      "passed": true
+    },
+    {
+      "name": "settings page 1 button bounds/height/font: \ubc18\uc751 \uac15\ub3c4   70",
+      "passed": true
+    },
+    {
+      "name": "settings page 1 button bounds/height/font: \ud45c\uc815 \ubbf8\ub9ac\ubcf4\uae30   ",
+      "passed": true
+    },
+    {
+      "name": "settings page 1 button bounds/height/font: \uc790\ub3d9 \ud734\uc2dd   120",
+      "passed": true
+    },
+    {
+      "name": "settings page 1 button bounds/height/font: \uc990\uaca8\ucc3e\uae30 \uc120\ud0dd   \uc5c6\uc74c",
+      "passed": true
+    },
+    {
+      "name": "settings page 1 button bounds/height/font: \uc990\uaca8\ucc3e\uae30 \uc7ac\uc0dd   ",
+      "passed": true
+    },
+    {
+      "name": "settings page 1 button bounds/height/font: \ud654\uba74 \ub2e6\uae30 \u00b7 15\ucd08   ",
+      "passed": true
+    },
+    {
+      "name": "settings page 1 button bounds/height/font: \ub2e4\uc74c \uc124\uc815  \u2192",
+      "passed": true
+    },
+    {
+      "name": "settings page 1 button bounds/height/font: \uc124\uc815 \ub2eb\uae30",
+      "passed": true
+    },
+    {
+      "name": "settings page 1 geometry",
+      "passed": true,
+      "frames": {
+        "header": [
+          24,
+          16,
+          1232,
+          64
+        ],
+        "panel": [
+          956,
+          100,
+          300,
+          676
+        ],
+        "caption": [
+          24,
+          696,
+          908,
+          80
+        ],
+        "scene": [
+          24,
+          100,
+          908,
+          580
+        ]
+      },
+      "buttons": [
+        {
+          "text": "\uc571 \uc885\ub8cc",
+          "box": [
+            1086,
+            20,
+            170,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\uc804\uccb4\ud654\uba74 \uc804\ud658",
+          "box": [
+            908,
+            20,
+            170,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\ubc18\uc751 \uac15\ub3c4   70",
+          "box": [
+            972,
+            160,
+            268,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\ud45c\uc815 \ubbf8\ub9ac\ubcf4\uae30   ",
+          "box": [
+            972,
+            224,
+            268,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\uc790\ub3d9 \ud734\uc2dd   120",
+          "box": [
+            972,
+            288,
+            268,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\uc990\uaca8\ucc3e\uae30 \uc120\ud0dd   \uc5c6\uc74c",
+          "box": [
+            972,
+            352,
+            268,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\uc990\uaca8\ucc3e\uae30 \uc7ac\uc0dd   ",
+          "box": [
+            972,
+            416,
+            268,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\ud654\uba74 \ub2e6\uae30 \u00b7 15\ucd08   ",
+          "box": [
+            972,
+            480,
+            268,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\ub2e4\uc74c \uc124\uc815  \u2192",
+          "box": [
+            972,
+            544,
+            268,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\uc124\uc815 \ub2eb\uae30",
+          "box": [
+            972,
+            608,
+            268,
+            56
+          ],
+          "font_size": 16
+        }
+      ]
+    },
+    {
+      "name": "native button available: \ub2e4\uc74c \uc124\uc815  \u2192",
+      "passed": true
+    },
+    {
+      "name": "native settings page 2",
+      "passed": true
+    },
+    {
+      "name": "settings page 2 frame header",
+      "passed": true
+    },
+    {
+      "name": "settings page 2 frame panel",
+      "passed": true
+    },
+    {
+      "name": "settings page 2 frame caption",
+      "passed": true
+    },
+    {
+      "name": "settings page 2 frame scene",
+      "passed": true
+    },
+    {
+      "name": "settings page 2 button bounds/height/font: \uc571 \uc885\ub8cc",
+      "passed": true
+    },
+    {
+      "name": "settings page 2 button bounds/height/font: \uc804\uccb4\ud654\uba74 \uc804\ud658",
+      "passed": true
+    },
+    {
+      "name": "settings page 2 button bounds/height/font: \ud604\uc7ac \ub300\ud654 \uae30\uc5b5 \uc9c0\uc6b0\uae30   ",
+      "passed": true
+    },
+    {
+      "name": "settings page 2 button bounds/height/font: \ucc3d \ubaa8\ub4dc   ",
+      "passed": true
+    },
+    {
+      "name": "settings page 2 button bounds/height/font: \uc571 \uc885\ub8cc   ",
+      "passed": true
+    },
+    {
+      "name": "settings page 2 button bounds/height/font: AI \uc124\uc815 \u00b7 API \ud0a4   ",
+      "passed": true
+    },
+    {
+      "name": "settings page 2 button bounds/height/font: AI \ub300\ud654   ",
+      "passed": true
+    },
+    {
+      "name": "settings page 2 button bounds/height/font: \ub2e4\uc74c \uc124\uc815  \u2192",
+      "passed": true
+    },
+    {
+      "name": "settings page 2 button bounds/height/font: \uc124\uc815 \ub2eb\uae30",
+      "passed": true
+    },
+    {
+      "name": "settings page 2 geometry",
+      "passed": true,
+      "frames": {
+        "header": [
+          24,
+          16,
+          1232,
+          64
+        ],
+        "panel": [
+          956,
+          100,
+          300,
+          676
+        ],
+        "caption": [
+          24,
+          696,
+          908,
+          80
+        ],
+        "scene": [
+          24,
+          100,
+          908,
+          580
+        ]
+      },
+      "buttons": [
+        {
+          "text": "\uc571 \uc885\ub8cc",
+          "box": [
+            1086,
+            20,
+            170,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\uc804\uccb4\ud654\uba74 \uc804\ud658",
+          "box": [
+            908,
+            20,
+            170,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\ud604\uc7ac \ub300\ud654 \uae30\uc5b5 \uc9c0\uc6b0\uae30   ",
+          "box": [
+            972,
+            160,
+            268,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\ucc3d \ubaa8\ub4dc   ",
+          "box": [
+            972,
+            224,
+            268,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\uc571 \uc885\ub8cc   ",
+          "box": [
+            972,
+            288,
+            268,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "AI \uc124\uc815 \u00b7 API \ud0a4   ",
+          "box": [
+            972,
+            352,
+            268,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "AI \ub300\ud654   ",
+          "box": [
+            972,
+            416,
+            268,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\ub2e4\uc74c \uc124\uc815  \u2192",
+          "box": [
+            972,
+            480,
+            268,
+            56
+          ],
+          "font_size": 16
+        },
+        {
+          "text": "\uc124\uc815 \ub2eb\uae30",
+          "box": [
+            972,
+            544,
+            268,
+            56
+          ],
+          "font_size": 16
+        }
+      ]
+    },
+    {
+      "name": "native button available: \uc124\uc815 \ub2eb\uae30",
+      "passed": true
+    },
+    {
+      "name": "native menu closes",
+      "passed": true
+    },
+    {
+      "name": "Escape exits fullscreen",
+      "passed": true
+    },
+    {
+      "name": "large to compact resize",
+      "passed": true
+    },
+    {
+      "name": "native wide restored",
+      "passed": true
+    },
+    {
+      "name": "native button available: \uc124\uc815 \uc5f4\uae30",
+      "passed": true
+    },
+    {
+      "name": "native WINDOWED available",
+      "passed": true
+    },
+    {
+      "name": "native WINDOWED exits fullscreen",
+      "passed": true
+    },
+    {
+      "name": "native QUIT available",
+      "passed": true
+    },
+    {
+      "name": "close cleanup",
+      "passed": true
+    }
+  ],
+  "captures": [
+    {
+      "name": "initial",
+      "status": "captured",
+      "region": "140,131 1000x600"
+    },
+    {
+      "name": "menu",
+      "status": "captured",
+      "region": "140,131 1000x600"
+    },
+    {
+      "name": "fullscreen-native",
+      "status": "captured",
+      "region": "0,0 1280x800"
+    },
+    {
+      "name": "native-settings-0",
+      "status": "captured",
+      "region": "0,0 1280x800"
+    },
+    {
+      "name": "native-settings-1",
+      "status": "captured",
+      "region": "0,0 1280x800"
+    },
+    {
+      "name": "native-settings-2",
+      "status": "captured",
+      "region": "0,0 1280x800"
+    },
+    {
+      "name": "compact-resized",
+      "status": "captured",
+      "region": "140,131 1000x600"
+    }
+  ]
+}

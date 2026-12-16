@@ -1,0 +1,15 @@
+{
+  "browser": "151.0.7922.34",
+  "input": "two photos in a 640x480 canvas video stream",
+  "initial": {
+    "x": 0,
+    "y": 0
+  },
+  "released": {
+    "x": 130.99554443359375,
+    "y": 20.594478607177734
+  },
+  "modelRequests": 1,
+  "unexpectedRequests": 0,
+  "cameraStopped": true
+}

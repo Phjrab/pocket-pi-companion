@@ -1,0 +1,677 @@
+[
+  {
+    "character": "chiikawa",
+    "clip": "Idle",
+    "samples": [
+      "chiikawa-Idle-a.png",
+      "chiikawa-Idle-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      463,
+      73,
+      817,
+      492
+    ]
+  },
+  {
+    "character": "chiikawa",
+    "clip": "Wave",
+    "samples": [
+      "chiikawa-Wave-a.png",
+      "chiikawa-Wave-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      459,
+      65,
+      825,
+      492
+    ]
+  },
+  {
+    "character": "chiikawa",
+    "clip": "Hop",
+    "samples": [
+      "chiikawa-Hop-a.png",
+      "chiikawa-Hop-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      463,
+      39,
+      817,
+      504
+    ]
+  },
+  {
+    "character": "chiikawa",
+    "clip": "Listen",
+    "samples": [
+      "chiikawa-Listen-a.png",
+      "chiikawa-Listen-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      456,
+      71,
+      810,
+      492
+    ]
+  },
+  {
+    "character": "chiikawa",
+    "clip": "Talk",
+    "samples": [
+      "chiikawa-Talk-a.png",
+      "chiikawa-Talk-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      462,
+      68,
+      817,
+      492
+    ]
+  },
+  {
+    "character": "chiikawa",
+    "clip": "Sleep",
+    "samples": [
+      "chiikawa-Sleep-a.png",
+      "chiikawa-Sleep-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      460,
+      59,
+      819,
+      493
+    ]
+  },
+  {
+    "character": "chiikawa",
+    "morph": "Blink",
+    "samples": [
+      "chiikawa-morph-Blink-0.png",
+      "chiikawa-morph-Blink-1.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      559,
+      168,
+      721,
+      222
+    ]
+  },
+  {
+    "character": "chiikawa",
+    "morph": "Talk",
+    "samples": [
+      "chiikawa-morph-Talk-0.png",
+      "chiikawa-morph-Talk-1.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      608,
+      225,
+      672,
+      295
+    ]
+  },
+  {
+    "character": "chiikawa",
+    "morph": "Smile",
+    "samples": [
+      "chiikawa-morph-Smile-0.png",
+      "chiikawa-morph-Smile-1.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      608,
+      243,
+      672,
+      280
+    ]
+  },
+  {
+    "character": "usagi",
+    "clip": "Idle",
+    "samples": [
+      "usagi-Idle-a.png",
+      "usagi-Idle-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      525,
+      74,
+      753,
+      483
+    ]
+  },
+  {
+    "character": "usagi",
+    "clip": "Wave",
+    "samples": [
+      "usagi-Wave-a.png",
+      "usagi-Wave-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      522,
+      72,
+      772,
+      483
+    ]
+  },
+  {
+    "character": "usagi",
+    "clip": "Hop",
+    "samples": [
+      "usagi-Hop-a.png",
+      "usagi-Hop-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      525,
+      31,
+      753,
+      499
+    ]
+  },
+  {
+    "character": "usagi",
+    "clip": "Listen",
+    "samples": [
+      "usagi-Listen-a.png",
+      "usagi-Listen-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      520,
+      72,
+      746,
+      483
+    ]
+  },
+  {
+    "character": "usagi",
+    "clip": "Talk",
+    "samples": [
+      "usagi-Talk-a.png",
+      "usagi-Talk-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      525,
+      68,
+      754,
+      483
+    ]
+  },
+  {
+    "character": "usagi",
+    "clip": "Sleep",
+    "samples": [
+      "usagi-Sleep-a.png",
+      "usagi-Sleep-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      524,
+      60,
+      755,
+      484
+    ]
+  },
+  {
+    "character": "usagi",
+    "morph": "Blink",
+    "samples": [
+      "usagi-morph-Blink-0.png",
+      "usagi-morph-Blink-1.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      591,
+      273,
+      688,
+      302
+    ]
+  },
+  {
+    "character": "usagi",
+    "morph": "Talk",
+    "samples": [
+      "usagi-morph-Talk-0.png",
+      "usagi-morph-Talk-1.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      617,
+      309,
+      662,
+      356
+    ]
+  },
+  {
+    "character": "usagi",
+    "morph": "Smile",
+    "samples": [
+      "usagi-morph-Smile-0.png",
+      "usagi-morph-Smile-1.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      617,
+      319,
+      662,
+      343
+    ]
+  },
+  {
+    "character": "speaki",
+    "clip": "Idle",
+    "samples": [
+      "speaki-Idle-a.png",
+      "speaki-Idle-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      476,
+      48,
+      805,
+      490
+    ]
+  },
+  {
+    "character": "speaki",
+    "clip": "Wave",
+    "samples": [
+      "speaki-Wave-a.png",
+      "speaki-Wave-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      472,
+      50,
+      872,
+      490
+    ]
+  },
+  {
+    "character": "speaki",
+    "clip": "Hop",
+    "samples": [
+      "speaki-Hop-a.png",
+      "speaki-Hop-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      476,
+      17,
+      805,
+      511
+    ]
+  },
+  {
+    "character": "speaki",
+    "clip": "Listen",
+    "samples": [
+      "speaki-Listen-a.png",
+      "speaki-Listen-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      464,
+      51,
+      810,
+      492
+    ]
+  },
+  {
+    "character": "speaki",
+    "clip": "Talk",
+    "samples": [
+      "speaki-Talk-a.png",
+      "speaki-Talk-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      476,
+      48,
+      805,
+      490
+    ]
+  },
+  {
+    "character": "speaki",
+    "clip": "Sleep",
+    "samples": [
+      "speaki-Sleep-a.png",
+      "speaki-Sleep-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      474,
+      46,
+      806,
+      490
+    ]
+  },
+  {
+    "character": "speaki",
+    "morph": "Blink",
+    "samples": [
+      "speaki-morph-Blink-0.png",
+      "speaki-morph-Blink-1.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      570,
+      184,
+      763,
+      410
+    ]
+  },
+  {
+    "character": "speaki",
+    "morph": "Talk",
+    "samples": [
+      "speaki-morph-Talk-0.png",
+      "speaki-morph-Talk-1.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      628,
+      222,
+      763,
+      410
+    ]
+  },
+  {
+    "character": "speaki",
+    "morph": "Smile",
+    "samples": [
+      "speaki-morph-Smile-0.png",
+      "speaki-morph-Smile-1.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      628,
+      251,
+      763,
+      410
+    ]
+  },
+  {
+    "character": "hachiware",
+    "clip": "Idle",
+    "samples": [
+      "hachiware-Idle-a.png",
+      "hachiware-Idle-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      473,
+      72,
+      807,
+      492
+    ]
+  },
+  {
+    "character": "hachiware",
+    "clip": "Wave",
+    "samples": [
+      "hachiware-Wave-a.png",
+      "hachiware-Wave-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      470,
+      66,
+      815,
+      492
+    ]
+  },
+  {
+    "character": "hachiware",
+    "clip": "Hop",
+    "samples": [
+      "hachiware-Hop-a.png",
+      "hachiware-Hop-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      473,
+      41,
+      807,
+      503
+    ]
+  },
+  {
+    "character": "hachiware",
+    "clip": "Listen",
+    "samples": [
+      "hachiware-Listen-a.png",
+      "hachiware-Listen-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      467,
+      71,
+      802,
+      492
+    ]
+  },
+  {
+    "character": "hachiware",
+    "clip": "Talk",
+    "samples": [
+      "hachiware-Talk-a.png",
+      "hachiware-Talk-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      473,
+      67,
+      807,
+      492
+    ]
+  },
+  {
+    "character": "hachiware",
+    "clip": "Sleep",
+    "samples": [
+      "hachiware-Sleep-a.png",
+      "hachiware-Sleep-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      471,
+      58,
+      809,
+      492
+    ]
+  },
+  {
+    "character": "hachiware",
+    "morph": "Blink",
+    "samples": [
+      "hachiware-morph-Blink-0.png",
+      "hachiware-morph-Blink-1.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      564,
+      188,
+      716,
+      238
+    ]
+  },
+  {
+    "character": "hachiware",
+    "morph": "Talk",
+    "samples": [
+      "hachiware-morph-Talk-0.png",
+      "hachiware-morph-Talk-1.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      610,
+      242,
+      670,
+      307
+    ]
+  },
+  {
+    "character": "hachiware",
+    "morph": "Smile",
+    "samples": [
+      "hachiware-morph-Smile-0.png",
+      "hachiware-morph-Smile-1.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      610,
+      258,
+      670,
+      293
+    ]
+  },
+  {
+    "character": "kurimanju",
+    "clip": "Idle",
+    "samples": [
+      "kurimanju-Idle-a.png",
+      "kurimanju-Idle-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      463,
+      71,
+      817,
+      482
+    ]
+  },
+  {
+    "character": "kurimanju",
+    "clip": "Wave",
+    "samples": [
+      "kurimanju-Wave-a.png",
+      "kurimanju-Wave-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      459,
+      71,
+      824,
+      481
+    ]
+  },
+  {
+    "character": "kurimanju",
+    "clip": "Hop",
+    "samples": [
+      "kurimanju-Hop-a.png",
+      "kurimanju-Hop-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      463,
+      38,
+      817,
+      503
+    ]
+  },
+  {
+    "character": "kurimanju",
+    "clip": "Listen",
+    "samples": [
+      "kurimanju-Listen-a.png",
+      "kurimanju-Listen-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      453,
+      70,
+      815,
+      482
+    ]
+  },
+  {
+    "character": "kurimanju",
+    "clip": "Talk",
+    "samples": [
+      "kurimanju-Talk-a.png",
+      "kurimanju-Talk-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      462,
+      69,
+      818,
+      482
+    ]
+  },
+  {
+    "character": "kurimanju",
+    "clip": "Sleep",
+    "samples": [
+      "kurimanju-Sleep-a.png",
+      "kurimanju-Sleep-b.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      460,
+      62,
+      820,
+      482
+    ]
+  },
+  {
+    "character": "kurimanju",
+    "morph": "Blink",
+    "samples": [
+      "kurimanju-morph-Blink-0.png",
+      "kurimanju-morph-Blink-1.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      562,
+      185,
+      718,
+      227
+    ]
+  },
+  {
+    "character": "kurimanju",
+    "morph": "Talk",
+    "samples": [
+      "kurimanju-morph-Talk-0.png",
+      "kurimanju-morph-Talk-1.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      613,
+      240,
+      667,
+      302
+    ]
+  },
+  {
+    "character": "kurimanju",
+    "morph": "Smile",
+    "samples": [
+      "kurimanju-morph-Smile-0.png",
+      "kurimanju-morph-Smile-1.png"
+    ],
+    "different_pixels": true,
+    "difference_bounds": [
+      613,
+      254,
+      667,
+      287
+    ]
+  }
+]

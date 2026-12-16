@@ -1,0 +1,105 @@
+{
+  "utc": "2026-11-25T19:29:50.403929+00:00",
+  "source": "3d04abe7d26379b4950c0d5f46993cdb784e747b",
+  "tracked_manifest": {
+    "sha256": "e49bcf14fa48363030fbc4d3289a8ff9e9badbb1ec90b9cacc8ffde8066f7d35",
+    "bytes": 16689
+  },
+  "tracked_files": 154,
+  "runtime_python": "3.13.5",
+  "kernel": "6.18.60+rpt-rpi-2712",
+  "arch": "aarch64",
+  "characters_on_disk": [
+    "chiikawa",
+    "hachiware",
+    "usagi"
+  ],
+  "originals": {
+    "README.txt": {
+      "sha256": "6b26192edc3bdb4e84b53ac3dc605f20e79391297bf3865af7046912a83fc6ea",
+      "bytes": 476
+    },
+    "ascii-meokjakgwi-code.zip": {
+      "sha256": "fa2c7ace7fdfc8a1847dfca605a9ff921c4ad04bf343961c49619750394d1809",
+      "bytes": 77203
+    },
+    "chiikawa/index.html": {
+      "sha256": "3b915a52de44358b72386b40adc281f95c15f9841336f4732df788338491a357",
+      "bytes": 168237
+    },
+    "hachiware/index.html": {
+      "sha256": "575baa94cd9c9f356df568d49c3d3ad4c558c09a5c030f0f06b933510812bbaa",
+      "bytes": 173657
+    },
+    "usagi/index.html": {
+      "sha256": "9a4cb077b4f5ff98209b6bb3827e34e021fc40a659094ac5c9819d03dd0116ce",
+      "bytes": 209206
+    }
+  },
+  "models": {
+    "chiikawa.glb": {
+      "sha256": "c152b9315aafc682dbfab7d3e8cc442fb2ce64ff4d34d81474536dd3a472bd71",
+      "bytes": 445016
+    },
+    "hachiware.glb": {
+      "sha256": "e135331f5a81dcb7e154d7df59ba03fa2df314dd8d2a47b0f9e5e7a7556013d6",
+      "bytes": 565908
+    },
+    "usagi.glb": {
+      "sha256": "79ac8c9a8a1f45527611234c3f306cd9748b2b10f12b36c41feb2e8b5410a7b3",
+      "bytes": 474784
+    },
+    "viewer/vendor/BufferGeometryUtils.js": {
+      "sha256": "c25b7930e570e9ec56173cd3b866ec8d2e10016630db3937efb439daf1cedbf6",
+      "bytes": 31768
+    },
+    "viewer/vendor/GLTFLoader.js": {
+      "sha256": "8a7db5a19d1018d79fb9a7a8b8372f317682027321a67d86023002e264ea479d",
+      "bytes": 110266
+    },
+    "viewer/vendor/three.module.js": {
+      "sha256": "ce1fa418de16a19495a9f72495580e3015d7745c296d3ce0485897f902ddedfb",
+      "bytes": 1314681
+    }
+  },
+  "local_model": {
+    "sha256": "d2387ca2dbfee2ffabce7120d3770dadca0b293052bc2f0e138fdc940d9bc7b5",
+    "bytes": 1282439264
+  },
+  "llama_server": {
+    "sha256": "335a93e5185572b9f067f4cd0fe5a4e815dceb03b5f3a89b8c73577c770bfed0",
+    "bytes": 72448
+  },
+  "fallback_index": {
+    "sha256": "bfc9c0cd5077f9fb6d6fa889eccd8738c66252a3de3192c6fab34b8599c7b95c",
+    "bytes": 69445
+  },
+  "public_configs": {
+    "software/pocket_pi/config/hdmi-local-chat.json": {
+      "sha256": "2508428c6aa776671ad7cfc7ba836f0d7fece22bd33c2063982f120b82d0753e",
+      "bytes": 315
+    },
+    "software/pocket_pi/config/personas.json": {
+      "sha256": "22a8e2ee08ba62bb1b08eeccc24346627b3272e39afeb09ba27f67344a75a175",
+      "bytes": 4887
+    }
+  },
+  "personas": [
+    "chiikawa",
+    "hachiware",
+    "usagi"
+  ],
+  "original_files": [
+    "chiikawa",
+    "hachiware",
+    "usagi"
+  ],
+  "original_desktop": {
+    "sha256": "c80ff373ad9db2937e70f00badda9bd9b35f40a7438967ecaaffb76cde159667",
+    "bytes": 979
+  },
+  "old_settings": {
+    "sha256": "bd10f073fbb068b82167a4cf68c3be41f531ad55f8d2b5fff93360622923ab91",
+    "bytes": 236
+  }
+}

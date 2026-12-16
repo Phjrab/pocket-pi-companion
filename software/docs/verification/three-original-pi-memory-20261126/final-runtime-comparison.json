@@ -1,0 +1,29 @@
+{
+  "source": "04fb1ab725f8cdd49af24f56bde22e2c7aab64f8",
+  "soak_source": "3d04abe7d26379b4950c0d5f46993cdb784e747b",
+  "core_file_count": 75,
+  "core_differences": [],
+  "changed_files": [
+    "software/scripts/check_reference_app_session.py",
+    "software/scripts/check_reference_hidden_frames.py",
+    "software/scripts/install_desktop_entry.py",
+    "software/scripts/measure_local_llm.py",
+    "software/scripts/reference_capture_evidence.py",
+    "software/scripts/run_local_chat.py",
+    "software/tests/test_ascii_cache.py",
+    "software/tests/test_desktop_entry.py",
+    "software/tests/test_llm_measurement.py",
+    "software/tests/test_local_chat_launcher.py",
+    "software/tests/test_reference_capture_evidence.py"
+  ],
+  "external_inputs_identical": {
+    "models": true,
+    "original_files": true,
+    "originals": true,
+    "local_model": true,
+    "llama_server": true,
+    "fallback_index": true,
+    "public_configs": true,
+    "personas": true
+  }
+}

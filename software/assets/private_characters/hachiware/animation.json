@@ -1,0 +1,119 @@
+{
+  "provenance": "Three downloaded Tenor web clips for user-approved private personal use, plus six previous Blender clips retained as explicit alternatives. See WEB_SOURCES.json. Rights unverified.",
+  "states": {
+    "idle": {
+      "frames": [
+        "web_flower.png"
+      ],
+      "frame_ms": 100
+    },
+    "wave": {
+      "frames": [
+        "web_flap.png"
+      ],
+      "frame_ms": 100
+    },
+    "hop": {
+      "frames": [
+        "web_bounce.png"
+      ],
+      "frame_ms": 100
+    },
+    "listen": {
+      "frames": [
+        "web_flower.png"
+      ],
+      "frame_ms": 100
+    },
+    "think": {
+      "frames": [
+        "web_flower.png"
+      ],
+      "frame_ms": 100
+    },
+    "speak": {
+      "frames": [
+        "web_flap.png"
+      ],
+      "frame_ms": 100
+    },
+    "sleep": {
+      "frames": [
+        "web_flower.png"
+      ],
+      "frame_ms": 100
+    },
+    "sleepy": {
+      "frames": [
+        "web_flower.png"
+      ],
+      "frame_ms": 100
+    },
+    "dark": {
+      "frames": [
+        "web_flower.png"
+      ],
+      "frame_ms": 100
+    },
+    "happy": {
+      "frames": [
+        "web_flap.png"
+      ],
+      "frame_ms": 100
+    },
+    "touch": {
+      "frames": [
+        "web_flap.png"
+      ],
+      "frame_ms": 100
+    },
+    "surprised": {
+      "frames": [
+        "web_bounce.png"
+      ],
+      "frame_ms": 100
+    },
+    "tilt": {
+      "frames": [
+        "web_bounce.png"
+      ],
+      "frame_ms": 100
+    },
+    "blender_idle": {
+      "frames": [
+        "idle.png"
+      ],
+      "frame_ms": 250
+    },
+    "blender_wave": {
+      "frames": [
+        "wave.png"
+      ],
+      "frame_ms": 250
+    },
+    "blender_hop": {
+      "frames": [
+        "hop.png"
+      ],
+      "frame_ms": 250
+    },
+    "blender_listen": {
+      "frames": [
+        "listen.png"
+      ],
+      "frame_ms": 250
+    },
+    "blender_talk": {
+      "frames": [
+        "talk.png"
+      ],
+      "frame_ms": 250
+    },
+    "blender_sleep": {
+      "frames": [
+        "sleep.png"
+      ],
+      "frame_ms": 250
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "source": "04fb1ab725f8cdd49af24f56bde22e2c7aab64f8",
+  "input": "XTest in actual IBus/Squeekboard/Tk; synthetic, no physical finger",
+  "status": "passed",
+  "checks": [
+    {
+      "name": "original stage ready",
+      "passed": true
+    },
+    {
+      "name": "desktop OSK initially hidden",
+      "passed": true
+    },
+    {
+      "name": "owned chat focus",
+      "passed": true
+    },
+    {
+      "name": "known keyboard layout",
+      "passed": true
+    },
+    {
+      "name": "real OSK shown",
+      "passed": true
+    },
+    {
+      "name": "input focus after OSK",
+      "passed": true
+    },
+    {
+      "name": "IBus produced composed Korean text",
+      "passed": true
+    },
+    {
+      "name": "IBus panel switched to us",
+      "passed": true
+    },
+    {
+      "name": "English follows the composed Korean text",
+      "passed": true
+    },
+    {
+      "name": "input and send control mapped",
+      "passed": true
+    },
+    {
+      "name": "focused owned chat before capture",
+      "passed": true
+    },
+    {
+      "name": "IBus panel switched to kr",
+      "passed": true
+    },
+    {
+      "name": "real OSK hidden",
+      "passed": true
+    },
+    {
+      "name": "current source restored after native chat",
+      "passed": true
+    },
+    {
+      "name": "no prompt sent",
+      "passed": true
+    }
+  ],
+  "engine_before": null,
+  "engine_after": "hangul",
+  "korean_result": "composed",
+  "dialog_rect": [
+    0,
+    62,
+    1280,
+    338
+  ],
+  "input_rect": [
+    226,
+    74
+  ],
+  "send_rect": [
+    306,
+    60
+  ]
+}

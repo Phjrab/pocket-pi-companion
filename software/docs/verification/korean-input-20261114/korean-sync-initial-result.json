@@ -1,0 +1,26 @@
+{
+  "passed": false,
+  "steps": [
+    {
+      "source": "[('xkb', 'us')]",
+      "text": "q "
+    },
+    {
+      "source": "[('xkb', 'kr')]",
+      "text": "q ㅂ "
+    },
+    {
+      "source": "[('xkb', 'us')]",
+      "text": "q ㅂ q "
+    },
+    {
+      "source": "[('xkb', 'kr')]",
+      "text": "q ㅂ q ㅂ "
+    },
+    {
+      "source": "[('xkb', 'us')]",
+      "text": "q ㅂ q ㅂ q "
+    }
+  ],
+  "method": "Actual Squeekboard button clicks through Wayland virtual pointer into isolated Tk/XIM field"
+}

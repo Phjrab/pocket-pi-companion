@@ -1,0 +1,14 @@
+[
+  "http://127.0.0.1:18082/",
+  "http://127.0.0.1:18082/benchmark.js",
+  "http://127.0.0.1:18082/vendor/three.module.js",
+  "http://127.0.0.1:18082/vendor/GLTFLoader.js",
+  "http://127.0.0.1:18082/vendor/BufferGeometryUtils.js",
+  "http://127.0.0.1:18082/manifest.json",
+  "http://127.0.0.1:18082/models/chiikawa.glb",
+  "http://127.0.0.1:18082/favicon.ico",
+  "http://127.0.0.1:18082/models/usagi.glb",
+  "http://127.0.0.1:18082/models/speaki.glb",
+  "http://127.0.0.1:18082/models/hachiware.glb",
+  "http://127.0.0.1:18082/models/kurimanju.glb"
+]

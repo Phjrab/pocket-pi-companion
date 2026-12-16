@@ -1,0 +1,248 @@
+.pocket-tools {
+    --tool-panel: var(--surface, var(--panel, #151e19));
+    --tool-line: var(--line, var(--border, #33443b));
+    --tool-ink: var(--ink, var(--text, #e6eee7));
+    --tool-muted: var(--muted, #a3b5a8);
+    --tool-accent: var(--accent, var(--green, #b9ee87));
+    --tool-clock: var(--mono, "Cascadia Mono", Consolas, monospace);
+    display: grid;
+    min-inline-size: 0;
+    gap: 10px;
+}
+
+.pocket-tools section,
+.pocket-tools form {
+    display: grid;
+    gap: 10px;
+}
+
+.pocket-tools p { margin: 0; }
+.pocket-tools p:empty, .pocket-tools output:empty { display: none; }
+
+.tool-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.pocket-tools label { color: var(--tool-muted); }
+.pocket-tools input,
+.pocket-tools select {
+    min-block-size: 44px;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    border: 1px solid var(--tool-line);
+    border-radius: 8px;
+    background: var(--tool-panel);
+    color: var(--tool-ink);
+    padding: 6px 9px;
+    font: inherit;
+}
+
+.pocket-tools input[type=number] { inline-size: 5rem; }
+.pocket-tools [data-time], .pocket-tools [data-focus-time] {
+    font-size: clamp(2rem, 7vw, 3rem);
+    line-height: 1.2;
+    font-family: var(--tool-clock);
+    font-variant-numeric: tabular-nums;
+}
+
+.tool-timing, .tool-calibration {
+    padding: 10px;
+    border: 1px solid var(--tool-line);
+    border-radius: 10px;
+    background: var(--tool-panel);
+}
+
+div.tool-timing { display: grid; gap: 10px; }
+.pocket-tools summary { cursor: pointer; color: var(--tool-ink); }
+.tool-timing[open] > :not(summary), .tool-calibration[open] > :not(summary) { margin-block-start: 8px; }
+.tool-calibration > label { display: grid; grid-template-columns: 3em 1fr minmax(4em, auto); align-items: center; gap: 8px; }
+.tool-calibration input[type=range] { width: 100%; accent-color: var(--tool-accent); }
+
+.pocket-tools [data-answer] { overflow-wrap: anywhere; }
+.pocket-tools [data-question] { font-size: 1.15rem; }
+.pocket-tools [data-score] { color: var(--muted, inherit); }
+
+.tool-piano-stage {
+    position: relative;
+    block-size: clamp(104px, 17vh, 154px);
+    border: 1px solid var(--line, currentColor);
+    border-radius: 10px;
+    overflow: clip;
+}
+
+.tool-keys {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.tool-keys button {
+    min-inline-size: 0;
+    padding: 4px;
+    overflow-wrap: anywhere;
+}
+
+.tool-keys[data-mode=quiz] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tool-keys[data-mode=piano] { grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); }
+.tool-keys[data-mode=piano] button { min-block-size: 56px; }
+
+.pocket-tools [data-target],
+.pocket-tools [data-hit],
+.pocket-tools button[data-mode][aria-pressed=true] {
+    background: var(--tool-accent);
+    border-color: var(--tool-accent);
+    color: var(--accent-ink, #1e281c);
+}
+
+.pocket-tools canvas {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 2 / 1;
+    background: #1a222c;
+    border: 1px solid var(--line, currentColor);
+    border-radius: 10px;
+}
+
+.tool-readings {
+    display: grid;
+    grid-template-columns: minmax(5.75rem, auto) 1fr;
+    gap: 7px 10px;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.tool-readings dd { margin: 0; color: var(--muted, inherit); }
+.pocket-tools .tool-error { color: #ffbaad; overflow-wrap: anywhere; }
+
+.tool-music-stage {
+    display: grid;
+    gap: .6rem;
+    min-inline-size: 0;
+    padding: .65rem;
+    border: 1px solid #53615b;
+    border-radius: 16px;
+    background: #13211e;
+    color: #f5f4e8;
+}
+.tool-music-stage[hidden] { display: none; }
+.music-stage-header, .music-stage-track {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    column-gap: .6rem;
+    overflow-wrap: anywhere;
+}
+.music-stage-header {
+    color: #a5d4c1;
+    font: .72rem var(--tool-clock);
+    letter-spacing: .07em;
+}
+.music-stage-track { font-size: .9rem; }
+.music-stage-track span { color: #b6c6be; font: .75rem var(--tool-clock); }
+.tool-music-stage progress { inline-size: 100%; block-size: .55rem; accent-color: #acdfab; }
+.music-stage-scene {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 3fr) 1fr;
+    place-items: center;
+    min-block-size: clamp(108px, 21vh, 168px);
+    overflow: hidden;
+    border-radius: 10px;
+    background: radial-gradient(ellipse at 50% 17%, #47554d, transparent 71%),
+        linear-gradient(175deg, #172a27 0 76%, #263d35 76% 100%);
+}
+.music-stage-cast { position: absolute; z-index: 1; inset: 0 17%; }
+.music-stage-cast :is(.pocket-character-stage, iframe) { border-radius: 10px; }
+.music-stage-note {
+    position: relative;
+    z-index: 2;
+    color: #c2e7c0;
+    font: 1.55rem var(--tool-clock);
+}
+.music-stage-note:last-child { grid-column: 3; }
+.music-stage-scene[data-playing="false"] .music-stage-note { opacity: .48; }
+.music-stage-scene[data-pulse="0"] :is(.music-stage-cast, .music-stage-note) {
+    animation: music-stage-left var(--music-pulse, 230ms) ease-out both;
+}
+.music-stage-scene[data-pulse="1"] :is(.music-stage-cast, .music-stage-note) {
+    animation: music-stage-right var(--music-pulse, 230ms) ease-out both;
+}
+@keyframes music-stage-left { 25% { transform: translate(-2px, -5px) rotate(-2deg); } }
+@keyframes music-stage-right { 25% { transform: translate(2px, -5px) rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) {
+    .music-stage-scene[data-pulse] :is(.music-stage-cast, .music-stage-note) { animation: none; }
+}
+.pocket-tools [data-score-file-panel]:not([hidden]) { display: grid; gap: .4rem; }
+.music-score-help { color: var(--tool-muted); font-size: .85rem; }
+
+/* An original, CSS-only mascot keeps this stage usable without a local ASCII pack. */
+.music-stage-cast { display: grid; place-items: center; }
+.music-stage-cast .pocket-character-stage { position: absolute !important; inset: 0; }
+.music-stage-cast .pocket-character-stage:not([data-stage-status="ready"]) { opacity: 0; }
+.music-stage-cast:has([data-stage-status="ready"]) .music-stage-mascot { display: none; }
+.music-stage-mascot {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: clamp(50px, 12vh, 76px);
+    aspect-ratio: 1.2;
+    margin-block-start: .55rem;
+    border: 2px solid #254631;
+    border-radius: 43% 43% 42% 42%;
+    background: #acdba7;
+    box-shadow: 0 6px 0 -2px #1a3934, 0 12px 24px #0e1d1b9c;
+}
+.music-stage-mascot::before {
+    content: "";
+    position: absolute;
+    inset: -12% 17% auto;
+    block-size: .92em;
+    border-radius: 50% 50% 0 0;
+    border: 3px solid #efc880;
+    border-block-end: 0;
+}
+.music-stage-mascot::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 35%;
+    inline-size: 5px;
+    block-size: 6px;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: .77em 0 #213c32, -.77em 0 #213c32;
+    transform: scaleX(.95);
+    clip-path: inset(0 -1em 0 -1em);
+}
+.music-stage-mascot > span {
+    inline-size: .87em;
+    block-size: .3em;
+    margin-block-start: 22%;
+    border-block-end: 2px solid #213c32;
+    border-radius: 50%;
+}
+
+.music-stage-ascii { display: block; width: 100%; height: auto; border-radius: 8px; }
+.music-stage-ascii[hidden] { display: none; }
+#main-music .tool-music-stage {
+    height: 100%;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    padding: var(--gap);
+    padding-bottom: var(--panel-bottom);
+    border: 0;
+    border-radius: 0;
+}
+#main-music .music-stage-scene { min-height: 0; }
+#main-music .music-stage-ascii { height: 100%; object-fit: contain; background: #f8f3e8; }
+@media (max-width: 700px) {
+    #main-music .tool-music-stage { padding: 4px var(--side-edge); gap: 2px; }
+    #main-music .music-stage-header { display: none; }
+    #main-music .tool-music-stage { grid-template-rows: minmax(0, 1fr) auto auto; }
+}
+.music-stage-scene[data-ascii="true"] { display: block; min-height: 0; overflow: hidden; }
+.music-stage-scene[data-ascii="true"] :is(.music-stage-cast,.music-stage-note) { display: none; }

@@ -1,0 +1,24 @@
+{
+  "status": "failed",
+  "profile": "smoke",
+  "duration_target_s": null,
+  "modes": [
+    "2d",
+    "ascii",
+    "3d"
+  ],
+  "backend": "owned_local_model",
+  "platform": "linux",
+  "source_commit": "70d43dcf265fba78287067136faee60d6d63b95f",
+  "cycles": 0,
+  "elapsed_s": 12.380034124000304,
+  "errors": [
+    "RuntimeError: Native send control did not submit: Usagi needs vocalizations followed by one parenthesized meaning"
+  ],
+  "request_limits": {
+    "model": "local",
+    "timeout": 90,
+    "max_tokens": 96
+  },
+  "failed_requests": 1
+}

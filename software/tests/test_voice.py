@@ -1,16 +1,19 @@
+import errno
 import io
 import json
 from pathlib import Path
 import queue
+import signal
 import sys
 import tempfile
 import threading
 import time
 import unittest
 from concurrent.futures import CancelledError
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 import wave
 
+from pocket_pi.persona_speech import USAGI_REPLY_GRAMMAR
 from pocket_pi.voice import (CancelToken, CommandRunner, CommandTTS, LocalLLM,
                              VoiceError, VoicePipeline, VoiceWorker, WhisperASR)
 
@@ -27,6 +30,72 @@ class VoiceTests(unittest.TestCase):
     def test_command_success(self):
         self.assertEqual(CommandRunner().run([sys.executable, "-c", "print('ok')"], CancelToken()).strip(), "ok")
 
+    def test_command_failure_is_not_replaced_by_cleanup_error(self):
+        with self.assertRaisesRegex(VoiceError, 'exit status 7'):
+            CommandRunner().run([sys.executable, '-c', 'raise SystemExit(7)'], CancelToken())
+
+    def test_group_permission_failure_requires_darwin_exit_proof(self):
+        for platform, error_number, proven in (
+                ('darwin', errno.EPERM, True), ('darwin', errno.EPERM, False),
+                ('darwin', errno.EACCES, True), ('linux', errno.EPERM, True)):
+            with self.subTest(platform=platform, errno=error_number, proven=proven):
+                runner = CommandRunner()
+                process = Mock(pid=42)
+                error = PermissionError(error_number, 'group signal denied')
+                with patch('pocket_pi.voice.sys.platform', platform), \
+                        patch('pocket_pi.voice.os.killpg', side_effect=error) as send, \
+                        patch.object(runner, '_darwin_group_has_only_exited_leader', return_value=proven) as verify:
+                    if platform == 'darwin' and error_number == errno.EPERM and proven:
+                        runner._stop(process)
+                        process.wait.assert_called_once()
+                    else:
+                        with self.assertRaises(PermissionError) as raised:
+                            runner._stop(process)
+                        self.assertIs(raised.exception, error)
+                        process.wait.assert_not_called()
+                    send.assert_called_once_with(42, signal.SIGTERM)
+                    if platform == 'darwin' and error_number == errno.EPERM:
+                        verify.assert_called_once_with(42)
+                    else:
+                        verify.assert_not_called()
+
+    def test_started_callback_is_inside_owned_process_cleanup(self):
+        runner = CommandRunner()
+        process = Mock()
+        with patch('pocket_pi.voice.subprocess.Popen', return_value=process) as launch, \
+                patch.object(runner, '_stop') as stop:
+            def started():
+                launch.assert_called_once()
+                stop.assert_not_called()
+                raise RuntimeError('callback failed')
+            callback = Mock(side_effect=started)
+            with self.assertRaisesRegex(RuntimeError, 'callback failed'):
+                runner.run(['player'], CancelToken(), on_started=callback)
+            callback.assert_called_once_with()
+            stop.assert_called_once_with(process)
+            process.stdout.close.assert_called_once_with()
+
+    def test_started_callback_is_skipped_on_spawn_failure_or_cancellation(self):
+        runner = CommandRunner()
+        callback = Mock()
+        with patch('pocket_pi.voice.subprocess.Popen', side_effect=OSError('failed spawn')):
+            with self.assertRaisesRegex(OSError, 'failed spawn'):
+                runner.run(['player'], CancelToken(), on_started=callback)
+
+        token = CancelToken()
+        process = Mock()
+
+        def spawn(*args, **kwargs):
+            token.cancel()
+            return process
+
+        with patch('pocket_pi.voice.subprocess.Popen', side_effect=spawn), \
+                patch.object(runner, '_stop') as stop:
+            with self.assertRaises(CancelledError):
+                runner.run(['player'], token, on_started=callback)
+            stop.assert_called_once_with(process)
+        callback.assert_not_called()
+
     def test_command_no_shell(self):
         with self.assertRaises(ValueError):
             CommandRunner().run("echo nope", CancelToken())
@@ -37,6 +106,10 @@ class VoiceTests(unittest.TestCase):
     def test_command_output_bounded(self):
         with self.assertRaises(VoiceError):
             CommandRunner(max_output_bytes=100).run([sys.executable, "-c", "print('x'*1000)"], CancelToken())
+
+    def test_local_default_timeout_and_output_limit(self):
+        llm = LocalLLM()
+        self.assertEqual((llm.timeout, llm.max_tokens), (90, 160))
 
     def test_command_timeout(self):
         start = time.monotonic()
@@ -70,6 +143,31 @@ class VoiceTests(unittest.TestCase):
             time.sleep(.8)
             self.assertFalse(marker.exists())
 
+    def test_exited_leader_still_cleans_up_a_live_descendant(self):
+        with tempfile.TemporaryDirectory() as temp:
+            ready = Path(temp) / 'ready'
+            survived = Path(temp) / 'survived'
+            grandchild = '''
+import pathlib, signal, sys, time
+signal.signal(signal.SIGTERM, signal.SIG_IGN)
+pathlib.Path(sys.argv[1]).touch()
+time.sleep(1)
+pathlib.Path(sys.argv[2]).touch()
+'''
+            child = '''
+import pathlib, subprocess, sys, time
+subprocess.Popen([sys.executable, '-c', *sys.argv[1:]],
+                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+while not pathlib.Path(sys.argv[2]).exists():
+    time.sleep(.01)
+'''
+            runner = CommandRunner(kill_grace=.03)
+            runner.run([sys.executable, '-c', child, grandchild, str(ready), str(survived)],
+                       CancelToken(), timeout=3)
+            self.assertTrue(ready.exists())
+            time.sleep(1.05)
+            self.assertFalse(survived.exists())
+
     def test_command_file_limit(self):
         with tempfile.TemporaryDirectory() as temp:
             file = Path(temp) / "large"
@@ -88,6 +186,42 @@ class VoiceTests(unittest.TestCase):
             make_wav(path)
             self.assertEqual(WhisperASR("whisper-cli", "/model.bin", runner).transcribe(path, CancelToken()), "안녕")
 
+    def test_whisper_thread_override_is_bounded(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'input.wav'
+            make_wav(path)
+            for value in ('3', '0', '8', '-t 99'):
+                with self.subTest(value=value), patch.dict('os.environ', POCKET_WHISPER_THREADS=value):
+                    def run(argv, token, **options):
+                        if value == '3':
+                            self.assertEqual(argv[argv.index('-t') + 1], value)
+                        else:
+                            self.assertNotIn('-t', argv)
+                        Path(argv[argv.index('-of') + 1] + '.txt').write_text('안녕', encoding='utf-8')
+                    asr = WhisperASR('whisper-cli', 'model.bin', Mock(run=run))
+                    self.assertEqual(asr.transcribe(path, CancelToken()), '안녕')
+
+    def test_whisper_vad_short_turn_rejects_noise_transcript(self):
+        runner = Mock()
+        result = [' ', 'PNNNNNNNNNNNNN', '비 오는 날 학교에 뭘 가져갈까?']
+
+        def transcribe(argv, token, **options):
+            self.assertEqual(argv[argv.index('-vm') + 1], 'silero.bin')
+            self.assertEqual(argv[argv.index('-ac') + 1], '320')
+            self.assertEqual(argv[argv.index('-vp') + 1], '700')
+            self.assertEqual(argv[argv.index('-bs') + 1], '2')
+            Path(argv[argv.index('-of') + 1] + '.txt').write_text(result.pop(0))
+
+        runner.run.side_effect = transcribe
+        asr = WhisperASR('whisper-cli', 'base.bin', runner, vad_model='silero.bin')
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / 'microphone.wav'
+            make_wav(path)
+            for _ in range(2):
+                with self.assertRaisesRegex(VoiceError, '말소리'):
+                    asr.transcribe(path, CancelToken())
+            self.assertIn('학교', asr.transcribe(path, CancelToken()))
+
     def test_whisper_rejects_wrong_audio(self):
         runner = Mock()
         with tempfile.TemporaryDirectory() as temp:
@@ -105,7 +239,7 @@ class VoiceTests(unittest.TestCase):
 
     def test_llm_request_and_response(self):
         response = Mock(status=200)
-        response.read.return_value = json.dumps({"choices": [{"message": {"content": "안녕!"}}]}).encode()
+        response.read.return_value = json.dumps({"choices": [{"finish_reason": "stop", "message": {"content": "안녕!"}}]}).encode()
         connection = Mock()
         connection.getresponse.return_value = response
         factory = Mock(return_value=connection)
@@ -115,6 +249,25 @@ class VoiceTests(unittest.TestCase):
         self.assertFalse(json.loads(request[2])["stream"])
         self.assertEqual(json.loads(request[2])["messages"][0]["content"], "custom persona")
         connection.close.assert_called_once()
+
+    def test_only_explicit_local_usagi_gets_response_grammar(self):
+        reply = "야하! 우라! 푸르르르!"
+        for character in (None, "chiikawa", "hachiware", "usagi"):
+            with self.subTest(character=character):
+                response = Mock(status=200)
+                response.read.return_value = json.dumps({
+                    "choices": [{"finish_reason": "stop", "message": {"content": reply}}],
+                }).encode()
+                connection = Mock()
+                connection.getresponse.return_value = response
+                client = LocalLLM(connection_factory=Mock(return_value=connection), character=character)
+                self.assertEqual(client.reply("안녕", CancelToken()), reply)
+                payload = json.loads(connection.request.call_args.args[2])
+                if character == "usagi":
+                    self.assertEqual(payload["grammar"], USAGI_REPLY_GRAMMAR)
+                else:
+                    self.assertNotIn("grammar", payload)
+                self.assertFalse(payload["stream"])
 
     def test_llm_rejects_redirect(self):
         connection = Mock()
@@ -148,6 +301,22 @@ class VoiceTests(unittest.TestCase):
             tts = CommandTTS(["tts", "{text_file}", "{output_wav}", "{voice}"], "licensed-korean-voice", runner=runner)
             self.assertEqual(tts.synthesize("안녕하세요", out, CancelToken()), out)
             self.assertTrue(out.is_file())
+            self.assertEqual(list(Path(temp).iterdir()), [out])
+
+    def test_tts_cancel_during_validation_preserves_existing_output(self):
+        token = CancelToken()
+        runner = Mock()
+        runner.run.side_effect = lambda argv, *_args, **_kwargs: make_wav(argv[2])
+        with tempfile.TemporaryDirectory() as temp:
+            out = Path(temp) / "reply.wav"
+            make_wav(out, rate=22050)
+            original = out.read_bytes()
+            tts = CommandTTS(["tts", "{text_file}", "{output_wav}", "{voice}"],
+                             "licensed-korean-voice", runner=runner)
+            with patch("pocket_pi.voice._validate_wav", side_effect=lambda *_: token.cancel()):
+                with self.assertRaises(CancelledError):
+                    tts.synthesize("안녕하세요", out, token)
+            self.assertEqual(out.read_bytes(), original)
             self.assertEqual(list(Path(temp).iterdir()), [out])
 
     def test_pipeline(self):

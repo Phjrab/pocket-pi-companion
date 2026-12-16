@@ -1,0 +1,338 @@
+test_alpha_timing_disposal (test_apng.APNGTest.test_alpha_timing_disposal) ... ok
+test_apng_default_poster_not_animation (test_apng.APNGTest.test_apng_default_poster_not_animation) ... ok
+test_cache_budget_eviction (test_apng.APNGTest.test_cache_budget_eviction) ... ok
+test_cli_preflight_precedes_hardware_creation (test_app_voice_safety.AppVoiceSafetyTests.test_cli_preflight_precedes_hardware_creation) ... usage: regression.py [-h] [--mode {desktop,demo,pi,hdmi}] [--config CONFIG]
+                     [--personas PERSONAS] [--settings SETTINGS]
+                     [--assets ASSETS]
+                     [--original-ascii-assets ORIGINAL_ASCII_ASSETS]
+                     [--three-d-assets THREE_D_ASSETS]
+                     [--ascii-cache ASCII_CACHE] [--output OUTPUT]
+                     [--fullscreen] [--window-size WINDOW_SIZE]
+                     [--hardware-confirmed]
+regression.py: error: voice.enabled must be a JSON boolean
+ok
+test_invalid_configuration_never_records (test_app_voice_safety.AppVoiceSafetyTests.test_invalid_configuration_never_records) ... ok
+test_normal_shutdown_is_idempotent (test_app_voice_safety.AppVoiceSafetyTests.test_normal_shutdown_is_idempotent) ... ok
+test_shutdown_timeout_reports_failure_and_releases_hardware (test_app_voice_safety.AppVoiceSafetyTests.test_shutdown_timeout_reports_failure_and_releases_hardware) ... ok
+test_invalid_paths_and_intervals_fall_back (test_ascii_cache.CacheTests.test_invalid_paths_and_intervals_fall_back) ... ok
+test_renderer_marks_missing_cache_and_does_not_enable_ascii_by_default (test_ascii_cache.CacheTests.test_renderer_marks_missing_cache_and_does_not_enable_ascii_by_default) ... ok
+test_all_five_timing_aliases_and_app_frames (test_ascii_cache.OfflineCompilerTests.test_all_five_timing_aliases_and_app_frames) ... ok
+test_native_2d_keeps_more_detail_without_breaking_cache_budget (test_ascii_volume.AsciiOverlayTests.test_native_2d_keeps_more_detail_without_breaking_cache_budget) ... ok
+test_overlay_preference_and_white_fallback_in_app (test_ascii_volume.AsciiOverlayTests.test_overlay_preference_and_white_fallback_in_app) ... ok
+test_procedural_hop_applies_once_and_honors_animation_toggle (test_ascii_volume.AsciiOverlayTests.test_procedural_hop_applies_once_and_honors_animation_toggle) ... ok
+test_supported_motions_require_files_and_keep_explicit_legacy_action (test_ascii_volume.AsciiOverlayTests.test_supported_motions_require_files_and_keep_explicit_legacy_action) ... ok
+test_bake_matches_live_poses_and_apps_pixels (test_ascii_volume.AuthorizedMasterTests.test_bake_matches_live_poses_and_apps_pixels) ... ok
+test_each_supported_address_is_used_and_stopped_before_bus_close (test_breadboard_safety.BreadboardSafetyTests.test_each_supported_address_is_used_and_stopped_before_bus_close) ... ok
+test_explicitly_disabled_devices_never_import_hardware (test_breadboard_safety.BreadboardSafetyTests.test_explicitly_disabled_devices_never_import_hardware) ... ok
+test_identity_mismatch_never_writes_and_other_sensor_survives (test_breadboard_safety.BreadboardSafetyTests.test_identity_mismatch_never_writes_and_other_sensor_survives) ... ok
+test_interrupt_during_startup_stops_and_closes_all_open_sensors (test_breadboard_safety.BreadboardSafetyTests.test_interrupt_during_startup_stops_and_closes_all_open_sensors) ... ok
+test_partial_button_failure_and_amp_runtime_failure_are_isolated (test_breadboard_safety.BreadboardSafetyTests.test_partial_button_failure_and_amp_runtime_failure_are_isolated) ... ok
+test_partial_initialization_stops_selected_sensor_then_releases_bus (test_breadboard_safety.BreadboardSafetyTests.test_partial_initialization_stops_selected_sensor_then_releases_bus) ... ok
+test_runtime_fault_stops_only_failed_sensor_without_fake_values (test_breadboard_safety.BreadboardSafetyTests.test_runtime_fault_stops_only_failed_sensor_without_fake_values) ... ok
+test_shutdown_failure_does_not_prevent_other_resources_closing (test_breadboard_safety.BreadboardSafetyTests.test_shutdown_failure_does_not_prevent_other_resources_closing) ... ok
+test_stalled_sensor_does_not_block_cancel_other_sensor_or_close (test_breadboard_safety.BreadboardSafetyTests.test_stalled_sensor_does_not_block_cancel_other_sensor_or_close) ... pocket-pi-adxl345 shutdown pending until I2C returns
+ok
+test_unsupported_addresses_rejected_before_any_device_opens (test_breadboard_safety.BreadboardSafetyTests.test_unsupported_addresses_rejected_before_any_device_opens) ... ok
+test_clean_countdown_area_not_over_character (test_character_layout.CharacterLayout.test_clean_countdown_area_not_over_character) ... ok
+test_dialogue_caption_kept (test_character_layout.CharacterLayout.test_dialogue_caption_kept) ... ok
+test_fixed_union_bounds (test_character_layout.CharacterLayout.test_fixed_union_bounds) ... ok
+test_large_layout_and_no_labels (test_character_layout.CharacterLayout.test_large_layout_and_no_labels) ... ok
+test_multifile_union_stable (test_character_layout.CharacterLayout.test_multifile_union_stable) ... ok
+test_app_opt_in_missing_key_persistence_and_removal (test_chat_provider.ProviderTests.test_app_opt_in_missing_key_persistence_and_removal) ... ok
+test_app_provider_switch_cancels_and_sanitizes_unexpected_errors (test_chat_provider.ProviderTests.test_app_provider_switch_cancels_and_sanitizes_unexpected_errors) ... ok
+test_cancel_and_deadline_interrupt_blocked_read (test_chat_provider.ProviderTests.test_cancel_and_deadline_interrupt_blocked_read) ... ok
+test_errors_and_redirects_do_not_expose_body (test_chat_provider.ProviderTests.test_errors_and_redirects_do_not_expose_body) ... ok
+test_fixed_tls_endpoint_auth_payload_and_parse (test_chat_provider.ProviderTests.test_fixed_tls_endpoint_auth_payload_and_parse) ... ok
+test_precancelled_makes_no_connection (test_chat_provider.ProviderTests.test_precancelled_makes_no_connection) ... ok
+test_private_atomic_key_and_nonsensitive_selection (test_chat_provider.ProviderTests.test_private_atomic_key_and_nonsensitive_selection) ... ok
+test_response_bytes_bounded (test_chat_provider.ProviderTests.test_response_bytes_bounded) ... ok
+test_slow_connect_timeout_never_sends_key (test_chat_provider.ProviderTests.test_slow_connect_timeout_never_sends_key) ... ok
+test_terra_default_disables_reasoning_only_for_exact_model (test_chat_provider.ProviderTests.test_terra_default_disables_reasoning_only_for_exact_model) ... ok
+test_unsafe_permissions_and_symlink_rejected (test_chat_provider.ProviderTests.test_unsafe_permissions_and_symlink_rejected) ... ok
+test_mapping_cancel_timeout_and_character_change (test_cleaning_asset.CleaningAsset.test_mapping_cancel_timeout_and_character_change) ... ok
+test_original_timing_hash_and_cache (test_cleaning_asset.CleaningAsset.test_original_timing_hash_and_cache) ... ok
+test_close_clears_all_characters_and_rejects_late_work (test_conversation_memory.AppMemoryTests.test_close_clears_all_characters_and_rejects_late_work) ... ok
+test_completed_audio_turn_is_used_by_next_turn (test_conversation_memory.AppMemoryTests.test_completed_audio_turn_is_used_by_next_turn) ... ok
+test_failure_and_cancellation_do_not_commit (test_conversation_memory.AppMemoryTests.test_failure_and_cancellation_do_not_commit) ... ok
+test_generation_duplicates_character_isolation_and_clear (test_conversation_memory.AppMemoryTests.test_generation_duplicates_character_isolation_and_clear) ... ok
+test_immediate_restart_drains_completed_turn_before_snapshot (test_conversation_memory.AppMemoryTests.test_immediate_restart_drains_completed_turn_before_snapshot) ... ok
+test_talk_captures_immutable_history (test_conversation_memory.AppMemoryTests.test_talk_captures_immutable_history) ... ok
+test_empty_and_invalid_turns_not_stored (test_conversation_memory.MemoryTests.test_empty_and_invalid_turns_not_stored) ... ok
+test_history_order_and_no_system_role_injection (test_conversation_memory.MemoryTests.test_history_order_and_no_system_role_injection) ... ok
+test_turn_and_byte_limits_independently (test_conversation_memory.MemoryTests.test_turn_and_byte_limits_independently) ... ok
+test_utf8_budget_and_atomic_turn_eviction (test_conversation_memory.MemoryTests.test_utf8_budget_and_atomic_turn_eviction) ... ok
+test_assets (test_core.CoreTest.test_assets) ... ok
+test_atomic_save_failure (test_core.CoreTest.test_atomic_save_failure) ... ok
+test_audio_ack_and_stale_results (test_core.CoreTest.test_audio_ack_and_stale_results) ... ok
+test_calibration (test_core.CoreTest.test_calibration) ... ok
+test_light_does_not_overwrite_other_reactions (test_core.CoreTest.test_light_does_not_overwrite_other_reactions) ... ok
+test_manifest_symlink_escape (test_core.CoreTest.test_manifest_symlink_escape) ... ok
+test_menu_persistence (test_core.CoreTest.test_menu_persistence) ... ok
+test_multiline_response_render (test_core.CoreTest.test_multiline_response_render) ... ok
+test_original_animation_manifest (test_core.CoreTest.test_original_animation_manifest) ... ok
+test_original_asset_path_escape (test_core.CoreTest.test_original_asset_path_escape) ... ok
+test_original_gif_timing (test_core.CoreTest.test_original_gif_timing) ... ok
+test_pinmap_reve (test_core.CoreTest.test_pinmap_reve) ... ok
+test_reject_settings (test_core.CoreTest.test_reject_settings) ... ok
+test_render_all (test_core.CoreTest.test_render_all) ... ok
+test_rgb565 (test_core.CoreTest.test_rgb565) ... ok
+test_settings_roundtrip (test_core.CoreTest.test_settings_roundtrip) ... ok
+test_spi_contract (test_core.CoreTest.test_spi_contract) ... ok
+test_states (test_core.CoreTest.test_states) ... ok
+test_exec_spaces_quotes_percent_and_metacharacters (test_desktop_entry.DesktopEntryTests.test_exec_spaces_quotes_percent_and_metacharacters) ... ok
+test_install_idempotent_and_refuse_unrelated_or_symlink (test_desktop_entry.DesktopEntryTests.test_install_idempotent_and_refuse_unrelated_or_symlink) ... ok
+test_private_group_writable_desktop_accepted (test_desktop_entry.DesktopEntryTests.test_private_group_writable_desktop_accepted) ... ok
+test_shared_group_writable_desktop_refused (test_desktop_entry.DesktopEntryTests.test_shared_group_writable_desktop_refused) ... ok
+test_advice_fiction_weather_and_history_still_go_to_model (test_device_facts.DeviceFactTests.test_advice_fiction_weather_and_history_still_go_to_model) ... ok
+test_direct_requests_without_evidence_get_an_app_fact (test_device_facts.DeviceFactTests.test_direct_requests_without_evidence_get_an_app_fact) ... ok
+test_unknown_or_missing_subject_is_not_a_device_claim (test_device_facts.DeviceFactTests.test_unknown_or_missing_subject_is_not_a_device_claim) ... ok
+test_auto_sleep_reuses_existing_idle_art (test_five_character_2d.FiveWebClipTests.test_auto_sleep_reuses_existing_idle_art) ... ok
+test_source_hash_frames_timing_and_decoded_pixels (test_five_character_2d.FiveWebClipTests.test_source_hash_frames_timing_and_decoded_pixels) ... ok
+test_four_character_cycle (test_hachiware.HachiwareTests.test_four_character_cycle) ... ok
+test_full_text_voice (test_hachiware.HachiwareTests.test_full_text_voice) ... ok
+test_menu_and_button_cycle (test_hachiware.HachiwareTests.test_menu_and_button_cycle) ... ok
+test_rendered_assets (test_hachiware.HachiwareTests.test_rendered_assets) ... ok
+test_settings_and_favorites (test_hachiware.HachiwareTests.test_settings_and_favorites) ... ok
+test_bad_window_size (test_hdmi.EntryTests.test_bad_window_size) ... ok
+test_enabled_hardware_needs_confirmation (test_hdmi.EntryTests.test_enabled_hardware_needs_confirmation) ... ok
+test_failed_display_closes_hardware (test_hdmi.EntryTests.test_failed_display_closes_hardware) ... ok
+test_hdmi_brightness_is_monitor_control (test_hdmi.EntryTests.test_hdmi_brightness_is_monitor_control) ... ok
+test_hdmi_no_hardware_legacy_defaults_ignored (test_hdmi.EntryTests.test_hdmi_no_hardware_legacy_defaults_ignored) ... ok
+test_legacy_pi_still_requires_confirmation (test_hdmi.EntryTests.test_legacy_pi_still_requires_confirmation) ... ok
+test_amp_starts_off_and_closes (test_hdmi.PeripheralTests.test_amp_starts_off_and_closes) ... ok
+test_empty_imports_no_hardware (test_hdmi.PeripheralTests.test_empty_imports_no_hardware) ... ok
+test_independent_startup_failure_and_cleanup (test_hdmi.PeripheralTests.test_independent_startup_failure_and_cleanup) ... ok
+test_real_adapter_calls_using_fake_modules (test_hdmi.PeripheralTests.test_real_adapter_calls_using_fake_modules) ... ok
+test_sensor_runtime_fault_isolated (test_hdmi.PeripheralTests.test_sensor_runtime_fault_isolated) ... ok
+test_validation (test_hdmi.PeripheralTests.test_validation) ... ok
+test_close_and_callback_error (test_hdmi.ViewportTests.test_close_and_callback_error) ... ok
+test_escape_cancels_drag_and_exits_fullscreen (test_hdmi.ViewportTests.test_escape_cancels_drag_and_exits_fullscreen) ... ok
+test_letterbox_and_center (test_hdmi.ViewportTests.test_letterbox_and_center) ... ok
+test_new_press_in_margin_rejects_stale_drag (test_hdmi.ViewportTests.test_new_press_in_margin_rejects_stale_drag) ... ok
+test_partial_window_initialization_destroys_root (test_hdmi.ViewportTests.test_partial_window_initialization_destroys_root) ... ok
+test_pointer_ignores_margin_and_releases_outside (test_hdmi.ViewportTests.test_pointer_ignores_margin_and_releases_outside) ... ok
+test_portrait_and_legacy_size (test_hdmi.ViewportTests.test_portrait_and_legacy_size) ... ok
+test_ai_settings_mask_keep_and_delete_key_without_request (test_hdmi_chat.ChatUITests.test_ai_settings_mask_keep_and_delete_key_without_request) ... ok
+test_ai_settings_provider_defaults_warning_and_rejected_save (test_hdmi_chat.ChatUITests.test_ai_settings_provider_defaults_warning_and_rejected_save) ... ok
+test_chat_provider_label_is_not_local_for_openai (test_hdmi_chat.ChatUITests.test_chat_provider_label_is_not_local_for_openai) ... ok
+test_close_cancels_pending_and_timers_preserves_memory (test_hdmi_chat.ChatUITests.test_close_cancels_pending_and_timers_preserves_memory) ... ok
+test_close_hides_keyboard_even_before_poll_accepts_result (test_hdmi_chat.ChatUITests.test_close_hides_keyboard_even_before_poll_accepts_result) ... ok
+test_compact_chat_action_exists_before_provider_is_enabled (test_hdmi_chat.ChatUITests.test_compact_chat_action_exists_before_provider_is_enabled) ... ok
+test_compact_enter_routes_chat_and_animation_stays_available (test_hdmi_chat.ChatUITests.test_compact_enter_routes_chat_and_animation_stays_available) ... ok
+test_controls_remain_fixed_while_history_can_shrink (test_hdmi_chat.ChatUITests.test_controls_remain_fixed_while_history_can_shrink) ... ok
+test_dialog_follows_root_workarea_and_restores_after_keyboard (test_hdmi_chat.ChatUITests.test_dialog_follows_root_workarea_and_restores_after_keyboard) ... ok
+test_failed_osk_open_restores_window_and_negative_origin_is_valid (test_hdmi_chat.ChatUITests.test_failed_osk_open_restores_window_and_negative_origin_is_valid) ... ok
+test_keyboard_command_is_session_scoped_and_bounded (test_hdmi_chat.ChatUITests.test_keyboard_command_is_session_scoped_and_bounded) ... ok
+test_keyboard_failure_is_reported_without_tk_in_worker (test_hdmi_chat.ChatUITests.test_keyboard_failure_is_reported_without_tk_in_worker) ... ok
+test_osk_preserves_preexisting_maximize_and_hide_failure (test_hdmi_chat.ChatUITests.test_osk_preserves_preexisting_maximize_and_hide_failure) ... ok
+test_osk_uses_wm_maximize_and_restores_exact_previous_window (test_hdmi_chat.ChatUITests.test_osk_uses_wm_maximize_and_restores_exact_previous_window) ... ok
+test_poll_history_and_character_separation (test_hdmi_chat.ChatUITests.test_poll_history_and_character_separation) ... ok
+test_send_is_async_acceptance_and_return_is_consumed (test_hdmi_chat.ChatUITests.test_send_is_async_acceptance_and_return_is_consumed) ... ok
+test_crossing_to_another_row_and_returning_cancels_click (test_hdmi_menu.HDMIMenuTests.test_crossing_to_another_row_and_returning_cancels_click) ... ok
+test_display_actions_are_absent_from_legacy_menu (test_hdmi_menu.HDMIMenuTests.test_display_actions_are_absent_from_legacy_menu) ... ok
+test_display_menu_wrap_and_empty_row (test_hdmi_menu.HDMIMenuTests.test_display_menu_wrap_and_empty_row) ... ok
+test_menu_drag_and_cancel_do_not_activate_row (test_hdmi_menu.HDMIMenuTests.test_menu_drag_and_cancel_do_not_activate_row) ... ok
+test_missing_file_does_not_hide_unsafe_or_invalid_manifest (test_hdmi_menu.HDMIMenuTests.test_missing_file_does_not_hide_unsafe_or_invalid_manifest) ... ok
+test_missing_single_and_sequence_frames_show_text (test_hdmi_menu.HDMIMenuTests.test_missing_single_and_sequence_frames_show_text) ... ok
+test_rapid_same_and_adjacent_rows_are_independent (test_hdmi_menu.HDMIMenuTests.test_rapid_same_and_adjacent_rows_are_independent) ... ok
+test_release_on_another_menu_target_does_not_activate (test_hdmi_menu.HDMIMenuTests.test_release_on_another_menu_target_does_not_activate) ... ok
+test_touch_only_windowed_and_quit_through_hdmi_viewport (test_hdmi_menu.HDMIMenuTests.test_touch_only_windowed_and_quit_through_hdmi_viewport) ... ok
+test_visible_arrow_rectangle_advances_and_wraps (test_hdmi_menu.HDMIMenuTests.test_visible_arrow_rectangle_advances_and_wraps) ... ok
+test_all_five_bound_buttons_persist_and_restore (test_hdmi_native.NativeTouchTests.test_all_five_bound_buttons_persist_and_restore) ... ok
+test_bound_shortcuts_respect_native_focus_and_keep_safety_keys (test_hdmi_native.NativeTouchTests.test_bound_shortcuts_respect_native_focus_and_keep_safety_keys) ... ok
+test_changed_values_and_rebuilt_buttons_are_applied (test_hdmi_native.NativeTouchTests.test_changed_values_and_rebuilt_buttons_are_applied) ... ok
+test_home_has_only_primary_controls_and_routes_to_existing_actions (test_hdmi_native.NativeTouchTests.test_home_has_only_primary_controls_and_routes_to_existing_actions) ... ok
+test_native_2d_frame_receives_fitted_viewport_size (test_hdmi_native.NativeTouchTests.test_native_2d_frame_receives_fitted_viewport_size) ... ok
+test_native_focus_does_not_run_toplevel_shortcuts (test_hdmi_native.NativeTouchTests.test_native_focus_does_not_run_toplevel_shortcuts) ... ok
+test_native_geometry_and_compact_fallback (test_hdmi_native.NativeTouchTests.test_native_geometry_and_compact_fallback) ... ok
+test_reference_loop_names_source_and_does_not_offer_unavailable_motions (test_hdmi_native.NativeTouchTests.test_reference_loop_names_source_and_does_not_offer_unavailable_motions) ... ok
+test_scene_only_omits_bitmap_menu_and_caption (test_hdmi_native.NativeTouchTests.test_scene_only_omits_bitmap_menu_and_caption) ... ok
+test_settings_pagination_and_scene_does_not_receive_menu_taps (test_hdmi_native.NativeTouchTests.test_settings_pagination_and_scene_does_not_receive_menu_taps) ... ok
+test_sleep_wakes_and_cleaning_blocks_selection (test_hdmi_native.NativeTouchTests.test_sleep_wakes_and_cleaning_blocks_selection) ... ok
+test_space_on_setting_button_changes_only_once (test_hdmi_native.NativeTouchTests.test_space_on_setting_button_changes_only_once) ... ok
+test_unchanged_refresh_skips_tk_updates_and_resize_repositions (test_hdmi_native.NativeTouchTests.test_unchanged_refresh_skips_tk_updates_and_resize_repositions) ... ok
+test_voice_demo_and_text_request_statuses_are_distinct (test_hdmi_native.NativeTouchTests.test_voice_demo_and_text_request_statuses_are_distinct) ... ok
+test_character_change_releases_reference_before_returning (test_hdmi_reference.ReferenceDisplayTests.test_character_change_releases_reference_before_returning) ... ok
+test_chat_actions_and_compact_canvas_temporarily_hide_reference (test_hdmi_reference.ReferenceDisplayTests.test_chat_actions_and_compact_canvas_temporarily_hide_reference) ... ok
+test_deferred_reference_chat_event_is_discarded_after_character_switch (test_hdmi_reference.ReferenceDisplayTests.test_deferred_reference_chat_event_is_discarded_after_character_switch) ... ok
+test_frame_uses_cached_renderer_until_reference_is_ready (test_hdmi_reference.ReferenceDisplayTests.test_frame_uses_cached_renderer_until_reference_is_ready) ... ok
+test_retains_cached_ascii_after_reference_failure_without_relaunch_loop (test_hdmi_reference.ReferenceDisplayTests.test_retains_cached_ascii_after_reference_failure_without_relaunch_loop) ... ok
+test_starts_original_for_chiikawa_with_only_visual_state (test_hdmi_reference.ReferenceDisplayTests.test_starts_original_for_chiikawa_with_only_visual_state) ... ok
+test_switch_waits_for_browser_exit_in_both_directions (test_hdmi_reference.ReferenceDisplayTests.test_switch_waits_for_browser_exit_in_both_directions) ... ok
+test_visible_reference_keeps_native_events_except_unsupported_favorite (test_hdmi_reference.ReferenceDisplayTests.test_visible_reference_keeps_native_events_except_unsupported_favorite) ... ok
+test_explicit_hangul_and_latin_states (test_ibus_layout_panel.LayoutModeTests.test_explicit_hangul_and_latin_states) ... ok
+test_unrelated_and_inconsistent_properties_do_not_change_layout (test_ibus_layout_panel.LayoutModeTests.test_unrelated_and_inconsistent_properties_do_not_change_layout) ... ok
+test_cache_resizes_without_changing_source (test_interactions.Interactions.test_cache_resizes_without_changing_source) ... ok
+test_decay_priority_cancel (test_interactions.Interactions.test_decay_priority_cancel) ... ok
+test_menu_reaction_and_demo (test_interactions.Interactions.test_menu_reaction_and_demo) ... ok
+test_persona_mapping_and_busy (test_interactions.Interactions.test_persona_mapping_and_busy) ... ok
+test_tap_double_long_pet (test_interactions.Interactions.test_tap_double_long_pet) ... ok
+test_cycle_five_characters (test_kurimanju.KurimanjuTests.test_cycle_five_characters) ... ok
+test_settings_label_and_memory (test_kurimanju.KurimanjuTests.test_settings_label_and_memory) ... ok
+test_voice_not_usagi_filter (test_kurimanju.KurimanjuTests.test_voice_not_usagi_filter) ... ok
+test_web_asset_manifest_and_source (test_kurimanju.KurimanjuTests.test_web_asset_manifest_and_source) ... ok
+test_partial_line_trickle_is_bounded (test_llm_measurement.DeadlineTests.test_partial_line_trickle_is_bounded) ... ok
+test_app_exception_cleanup (test_local_chat_launcher.LauncherTests.test_app_exception_cleanup) ... Loading local model (up to 120 seconds). Voice and sensors are disabled.
+Local model ready. Opening HDMI app.
+ok
+test_duplicate_lock_and_release (test_local_chat_launcher.LauncherTests.test_duplicate_lock_and_release) ... ok
+test_endpoint_validation_before_port_or_spawn (test_local_chat_launcher.LauncherTests.test_endpoint_validation_before_port_or_spawn) ... ok
+test_interrupt_cleanup (test_local_chat_launcher.LauncherTests.test_interrupt_cleanup) ... Loading local model (up to 120 seconds). Voice and sensors are disabled.
+Local model ready. Opening HDMI app.
+ok
+test_invalid_numeric_config_before_spawn (test_local_chat_launcher.LauncherTests.test_invalid_numeric_config_before_spawn) ... ok
+test_lock_released_on_exception (test_local_chat_launcher.LauncherTests.test_lock_released_on_exception) ... ok
+test_occupied_port_does_not_spawn (test_local_chat_launcher.LauncherTests.test_occupied_port_does_not_spawn) ... ok
+test_readiness_failure_cleanup (test_local_chat_launcher.LauncherTests.test_readiness_failure_cleanup) ... Loading local model (up to 120 seconds). Voice and sensors are disabled.
+ok
+test_readiness_rejects_dead_server (test_local_chat_launcher.LauncherTests.test_readiness_rejects_dead_server) ... ok
+test_release_specific_cache (test_local_chat_launcher.LauncherTests.test_release_specific_cache) ... Loading local model (up to 120 seconds). Voice and sensors are disabled.
+Local model ready. Opening HDMI app.
+ok
+test_success (test_local_chat_launcher.LauncherTests.test_success) ... Loading local model (up to 120 seconds). Voice and sensors are disabled.
+Local model ready. Opening HDMI app.
+ok
+test_term_then_kill (test_local_chat_launcher.LauncherTests.test_term_then_kill) ... ok
+test_authored_preset_takes_precedence (test_motions.MotionsTest.test_authored_preset_takes_precedence) ... ok
+test_bounded_and_closed (test_motions.MotionsTest.test_bounded_and_closed) ... ok
+test_each_preset_changes_frame_and_stays_in_area (test_motions.MotionsTest.test_each_preset_changes_frame_and_stays_in_area) ... ok
+test_eighteen_presets (test_motions.MotionsTest.test_eighteen_presets) ... ok
+test_idle_rotation_and_quiet_gap (test_motions.MotionsTest.test_idle_rotation_and_quiet_gap) ... ok
+test_missing_assets_do_not_advertise_presets (test_motions.MotionsTest.test_missing_assets_do_not_advertise_presets) ... ok
+test_no_override_voice_sleep_or_authored_emotion (test_motions.MotionsTest.test_no_override_voice_sleep_or_authored_emotion) ... ok
+test_unreviewed_archive_cannot_create_installation (test_original_ascii.OriginalAsciiTests.test_unreviewed_archive_cannot_create_installation) ... ok
+test_verified_runtime_has_only_chiikawa_and_rejects_mutated_files (test_original_ascii.OriginalAsciiTests.test_verified_runtime_has_only_chiikawa_and_rejects_mutated_files) ... ok
+test_tts_receives_only_usagi_calls (test_persona_speech.AppSpeechRoutingTest.test_tts_receives_only_usagi_calls) ... ok
+test_combinations (test_persona_speech.SpeechTextTest.test_combinations) ... ok
+test_malformed_fails_before_tts (test_persona_speech.SpeechTextTest.test_malformed_fails_before_tts) ... ok
+test_other_characters_unchanged (test_persona_speech.SpeechTextTest.test_other_characters_unchanged) ... ok
+test_usagi_display_kept_speech_stripped (test_persona_speech.SpeechTextTest.test_usagi_display_kept_speech_stripped) ... ok
+test_all_five_personas_and_memories_in_both_text_providers (test_persona_validation.PersonaValidationTests.test_all_five_personas_and_memories_in_both_text_providers) ... ok
+test_all_five_voice_display_memory_and_tts_routing (test_persona_validation.PersonaValidationTests.test_all_five_voice_display_memory_and_tts_routing) ... ok
+test_cancelled_voice_reply_does_not_start_tts (test_persona_validation.PersonaValidationTests.test_cancelled_voice_reply_does_not_start_tts) ... ok
+test_every_prompt_rejects_unprovided_sensor_action_and_memory_claims (test_persona_validation.PersonaValidationTests.test_every_prompt_rejects_unprovided_sensor_action_and_memory_claims) ... ok
+test_incomplete_model_reply_never_reaches_memory_display_or_playback (test_persona_validation.PersonaValidationTests.test_incomplete_model_reply_never_reaches_memory_display_or_playback) ... ok
+test_late_events_cannot_cross_any_character_or_generation (test_persona_validation.PersonaValidationTests.test_late_events_cannot_cross_any_character_or_generation) ... ok
+test_usagi_malformed_text_never_reaches_display_or_memory (test_persona_validation.PersonaValidationTests.test_usagi_malformed_text_never_reaches_display_or_memory) ... ok
+test_character_switch_passes_actual_preset_and_isolated_history (test_personas.PersonaTests.test_character_switch_passes_actual_preset_and_isolated_history) ... ok
+test_compact_distinct_source_labeled_adaptations (test_personas.PersonaTests.test_compact_distinct_source_labeled_adaptations) ... ok
+test_only_selected_prompt_enters_system_message (test_personas.PersonaTests.test_only_selected_prompt_enters_system_message) ... ok
+test_packaged_and_editable_defaults_identical (test_personas.PersonaTests.test_packaged_and_editable_defaults_identical) ... ok
+test_initial_embed_is_hidden_until_ready (test_reference_view.ReferenceViewTests.test_initial_embed_is_hidden_until_ready) ... ok
+test_local_token_state_status_and_stale_input (test_reference_view.ReferenceViewTests.test_local_token_state_status_and_stale_input) ... ok
+test_routes_reuse_a5_asset_loader_and_local_bridge (test_reference_view.ReferenceViewTests.test_routes_reuse_a5_asset_loader_and_local_bridge) ... ok
+test_same_view_launches_once_and_close_cannot_reopen (test_reference_view.ReferenceViewTests.test_same_view_launches_once_and_close_cannot_reopen) ... ok
+test_shutdown_waits_for_both_owned_workers (test_reference_view.ReferenceViewTests.test_shutdown_waits_for_both_owned_workers) ... ok
+test_archive_revision_and_explicit_override (test_soak_local_dialogue.SoakMeasurementsTests.test_archive_revision_and_explicit_override) ... ok
+test_cancelled_widget_requires_own_terminal_text (test_soak_local_dialogue.SoakMeasurementsTests.test_cancelled_widget_requires_own_terminal_text) ... ok
+test_frame_phases_reject_old_and_duplicate_browser_reports (test_soak_local_dialogue.SoakMeasurementsTests.test_frame_phases_reject_old_and_duplicate_browser_reports) ... ok
+test_next_request_waits_for_rendered_error_and_enabled_button (test_soak_local_dialogue.SoakMeasurementsTests.test_next_request_waits_for_rendered_error_and_enabled_button) ... ok
+test_owned_backend_cleanup_and_environment_isolation (test_soak_local_dialogue.SoakMeasurementsTests.test_owned_backend_cleanup_and_environment_isolation) ... ok
+test_proc_scope_and_missing_values (test_soak_local_dialogue.SoakMeasurementsTests.test_proc_scope_and_missing_values) ... ok
+test_active_cancellation_blocks_uncooperative_reply (test_text_chat.TextChatTests.test_active_cancellation_blocks_uncooperative_reply) ... ok
+test_bounded_submission_and_shared_voice_worker (test_text_chat.TextChatTests.test_bounded_submission_and_shared_voice_worker) ... ok
+test_cancel_switch_clear_close_reject_late_results (test_text_chat.TextChatTests.test_cancel_switch_clear_close_reject_late_results) ... ok
+test_closing_settings_before_first_question_keeps_chat_ready (test_text_chat.TextChatTests.test_closing_settings_before_first_question_keeps_chat_ready) ... ok
+test_default_disabled_and_packaged_config (test_text_chat.TextChatTests.test_default_disabled_and_packaged_config) ... ok
+test_immediate_next_request_uses_completion_before_ui_tick (test_text_chat.TextChatTests.test_immediate_next_request_uses_completion_before_ui_tick) ... ok
+test_input_and_modes_reject_without_worker (test_text_chat.TextChatTests.test_input_and_modes_reject_without_worker) ... ok
+test_offline_error_visible_no_memory_and_retry (test_text_chat.TextChatTests.test_offline_error_visible_no_memory_and_retry) ... ok
+test_preflight_rejects_before_cli_hardware (test_text_chat.TextChatTests.test_preflight_rejects_before_cli_hardware) ... usage: regression.py [-h] [--mode {desktop,demo,pi,hdmi}] [--config CONFIG]
+                     [--personas PERSONAS] [--settings SETTINGS]
+                     [--assets ASSETS]
+                     [--original-ascii-assets ORIGINAL_ASCII_ASSETS]
+                     [--three-d-assets THREE_D_ASSETS]
+                     [--ascii-cache ASCII_CACHE] [--output OUTPUT]
+                     [--fullscreen] [--window-size WINDOW_SIZE]
+                     [--hardware-confirmed]
+regression.py: error: text_chat.enabled must be a JSON boolean in an object
+ok
+test_success_context_and_no_audio (test_text_chat.TextChatTests.test_success_context_and_no_audio) ... ok
+test_switch_preserves_isolated_histories_and_disabling_cancels (test_text_chat.TextChatTests.test_switch_preserves_isolated_histories_and_disabling_cancels) ... ok
+test_validation_no_io_and_limits (test_text_chat.TextChatTests.test_validation_no_io_and_limits) ... ok
+test_assets_allowlist_and_escape (test_three_d.ThreeDTests.test_assets_allowlist_and_escape) ... ok
+test_close_before_process_creation_prevents_spawn (test_three_d.ThreeDTests.test_close_before_process_creation_prevents_spawn) ... ok
+test_close_during_process_creation_signals_new_process (test_three_d.ThreeDTests.test_close_during_process_creation_signals_new_process) ... ok
+test_close_signals_process_before_return (test_three_d.ThreeDTests.test_close_signals_process_before_return) ... ok
+test_diagnostics_validation_and_copy (test_three_d.ThreeDTests.test_diagnostics_validation_and_copy) ... ok
+test_http_boundary_and_main_thread_callback (test_three_d.ThreeDTests.test_http_boundary_and_main_thread_callback) ... ok
+test_lost_parent_after_ready_closes_for_fallback (test_three_d.ThreeDTests.test_lost_parent_after_ready_closes_for_fallback) ... ok
+test_parent_change_during_map_closes_for_fallback (test_three_d.ThreeDTests.test_parent_change_during_map_closes_for_fallback) ... ok
+test_parent_verification_rejects_root (test_three_d.ThreeDTests.test_parent_verification_rejects_root) ... ok
+test_startup_timeout (test_three_d.ThreeDTests.test_startup_timeout) ... ok
+test_unsupported_platform_fails_safely (test_three_d.ThreeDTests.test_unsupported_platform_fails_safely) ... ok
+test_visual_snapshot_distinguishes_explicit_actions_from_emotion (test_three_d.ThreeDTests.test_visual_snapshot_distinguishes_explicit_actions_from_emotion) ... ok
+test_x11_selects_normal_app_not_same_pid_ipc (test_three_d.ThreeDTests.test_x11_selects_normal_app_not_same_pid_ipc) ... ok
+test_bad_settings (test_utilities.Utilities.test_bad_settings) ... ok
+test_blank_menu_rows_and_cancel_clean_emotion (test_utilities.Utilities.test_blank_menu_rows_and_cancel_clean_emotion) ... ok
+test_clean_blocks_touch_expires_cancel (test_utilities.Utilities.test_clean_blocks_touch_expires_cancel) ... ok
+test_dialogue_prevents_sleep_and_disabled (test_utilities.Utilities.test_dialogue_prevents_sleep_and_disabled) ... ok
+test_favorites_persist_and_missing_fallback (test_utilities.Utilities.test_favorites_persist_and_missing_fallback) ... ok
+test_sleep_first_contact_only_wakes (test_utilities.Utilities.test_sleep_first_contact_only_wakes) ... ok
+test_ascii_favorites_follow_loaded_cache_and_do_not_offer_2d_cleaning (test_visual_switch.VisualSwitchTests.test_ascii_favorites_follow_loaded_cache_and_do_not_offer_2d_cleaning) ... ok
+test_browser_shortcuts_use_native_app_actions (test_visual_switch.VisualSwitchTests.test_browser_shortcuts_use_native_app_actions) ... ok
+test_cleaning_intent_in_3d_uses_2d_asset_then_restores (test_visual_switch.VisualSwitchTests.test_cleaning_intent_in_3d_uses_2d_asset_then_restores) ... ok
+test_late_browser_event_ignored_after_switch (test_visual_switch.VisualSwitchTests.test_late_browser_event_ignored_after_switch) ... ok
+test_legacy_default_enum_and_persisted_switch (test_visual_switch.VisualSwitchTests.test_legacy_default_enum_and_persisted_switch) ... ok
+test_missing_assets_falls_back_without_cancelling_chat (test_visual_switch.VisualSwitchTests.test_missing_assets_falls_back_without_cancelling_chat) ... ok
+test_mode_specific_favorites_keep_original_selection (test_visual_switch.VisualSwitchTests.test_mode_specific_favorites_keep_original_selection) ... ok
+test_old_shared_favorite_migrates_and_ascii_edits_are_independent (test_visual_switch.VisualSwitchTests.test_old_shared_favorite_migrates_and_ascii_edits_are_independent) ... ok
+test_only_explicit_3d_actions_are_sent_with_occurrence (test_visual_switch.VisualSwitchTests.test_only_explicit_3d_actions_are_sent_with_occurrence) ... ok
+test_renderer_cleanup_error_does_not_skip_app_close (test_visual_switch.VisualSwitchTests.test_renderer_cleanup_error_does_not_skip_app_close) ... ok
+test_runtime_failure_closes_view_and_persists_recovery (test_visual_switch.VisualSwitchTests.test_runtime_failure_closes_view_and_persists_recovery) ... ok
+test_switch_back_closes_once_and_preserves_conversation (test_visual_switch.VisualSwitchTests.test_switch_back_closes_once_and_preserves_conversation) ... ok
+test_visual_state_excludes_dialogue_and_private_data (test_visual_switch.VisualSwitchTests.test_visual_state_excludes_dialogue_and_private_data) ... ok
+test_cancel_kills_descendants (test_voice.VoiceTests.test_cancel_kills_descendants) ... ok
+test_command_cancellation (test_voice.VoiceTests.test_command_cancellation) ... ok
+test_command_failure_is_not_replaced_by_cleanup_error (test_voice.VoiceTests.test_command_failure_is_not_replaced_by_cleanup_error) ... ok
+test_command_file_limit (test_voice.VoiceTests.test_command_file_limit) ... ok
+test_command_no_shell (test_voice.VoiceTests.test_command_no_shell) ... ok
+test_command_output_bounded (test_voice.VoiceTests.test_command_output_bounded) ... ok
+test_command_success (test_voice.VoiceTests.test_command_success) ... ok
+test_command_timeout (test_voice.VoiceTests.test_command_timeout) ... ok
+test_exited_leader_still_cleans_up_a_live_descendant (test_voice.VoiceTests.test_exited_leader_still_cleans_up_a_live_descendant) ... ok
+test_group_permission_failure_requires_darwin_exit_proof (test_voice.VoiceTests.test_group_permission_failure_requires_darwin_exit_proof) ... ok
+test_llm_bounded_response (test_voice.VoiceTests.test_llm_bounded_response) ... ok
+test_llm_rejects_nonlocal_and_redirectable_urls (test_voice.VoiceTests.test_llm_rejects_nonlocal_and_redirectable_urls) ... ok
+test_llm_rejects_redirect (test_voice.VoiceTests.test_llm_rejects_redirect) ... ok
+test_llm_request_and_response (test_voice.VoiceTests.test_llm_request_and_response) ... ok
+test_local_default_timeout_and_output_limit (test_voice.VoiceTests.test_local_default_timeout_and_output_limit) ... ok
+test_only_explicit_local_usagi_gets_response_grammar (test_voice.VoiceTests.test_only_explicit_local_usagi_gets_response_grammar) ... ok
+test_pipeline (test_voice.VoiceTests.test_pipeline) ... ok
+test_started_callback_is_inside_owned_process_cleanup (test_voice.VoiceTests.test_started_callback_is_inside_owned_process_cleanup) ... ok
+test_started_callback_is_skipped_on_spawn_failure_or_cancellation (test_voice.VoiceTests.test_started_callback_is_skipped_on_spawn_failure_or_cancellation) ... ok
+test_tts_cancel_during_validation_preserves_existing_output (test_voice.VoiceTests.test_tts_cancel_during_validation_preserves_existing_output) ... ok
+test_tts_contract (test_voice.VoiceTests.test_tts_contract) ... ok
+test_tts_explicit_voice (test_voice.VoiceTests.test_tts_explicit_voice) ... ok
+test_whisper_cli_contract (test_voice.VoiceTests.test_whisper_cli_contract) ... ok
+test_whisper_rejects_wrong_audio (test_voice.VoiceTests.test_whisper_rejects_wrong_audio) ... ok
+test_worker_bounded_queue_and_cancel (test_voice.VoiceTests.test_worker_bounded_queue_and_cancel) ... ok
+test_audio_types_and_boundaries (test_voice_config.VoiceConfigTests.test_audio_types_and_boundaries) ... ok
+test_command_structure_and_placeholders (test_voice_config.VoiceConfigTests.test_command_structure_and_placeholders) ... ok
+test_disabled_needs_no_models (test_voice_config.VoiceConfigTests.test_disabled_needs_no_models) ... ok
+test_empty_format_spec_matches_adapter_and_formats_paths (test_voice_config.VoiceConfigTests.test_empty_format_spec_matches_adapter_and_formats_paths) ... ok
+test_enabled_is_strict_boolean (test_voice_config.VoiceConfigTests.test_enabled_is_strict_boolean) ... ok
+test_endpoint_restrictions_and_ipv6 (test_voice_config.VoiceConfigTests.test_endpoint_restrictions_and_ipv6) ... ok
+test_objects_required (test_voice_config.VoiceConfigTests.test_objects_required) ... ok
+test_required_strings (test_voice_config.VoiceConfigTests.test_required_strings) ... ok
+test_valid_defaults_no_io_or_mutation (test_voice_config.VoiceConfigTests.test_valid_defaults_no_io_or_mutation) ... ok
+test_cancel_interrupts_headers_and_all_body_framings (test_voice_http_lifecycle.HTTPVoiceLifecycleTests.test_cancel_interrupts_headers_and_all_body_framings) ... ok
+test_cancelled_token_makes_no_connection (test_voice_http_lifecycle.HTTPVoiceLifecycleTests.test_cancelled_token_makes_no_connection) ... ok
+test_connection_failure_is_sanitized_and_closed (test_voice_http_lifecycle.HTTPVoiceLifecycleTests.test_connection_failure_is_sanitized_and_closed) ... ok
+test_normal_request_after_timeout_and_no_thread_leak (test_voice_http_lifecycle.HTTPVoiceLifecycleTests.test_normal_request_after_timeout_and_no_thread_leak) ... ok
+test_wall_clock_deadline_stops_trickle_and_header_stall (test_voice_http_lifecycle.HTTPVoiceLifecycleTests.test_wall_clock_deadline_stops_trickle_and_header_stall) ... ok
+test_worker_close_interrupts_http_without_starting_tts (test_voice_http_lifecycle.HTTPVoiceLifecycleTests.test_worker_close_interrupts_http_without_starting_tts) ... ok
+test_cancel_character_mismatch_and_recognition_failure (test_voice_motion.VoiceMotion.test_cancel_character_mismatch_and_recognition_failure) ... ok
+test_captured_character_asset_lookup (test_voice_motion.VoiceMotion.test_captured_character_asset_lookup) ... ok
+test_exact_intents (test_voice_motion.VoiceMotion.test_exact_intents) ... ok
+test_gesture_repeat_and_animation_clock (test_voice_motion.VoiceMotion.test_gesture_repeat_and_animation_clock) ... ok
+test_injected_asr_routes_before_llm_without_touch_lock (test_voice_motion.VoiceMotion.test_injected_asr_routes_before_llm_without_touch_lock) ... ok
+test_no_asset_cooldown_priority (test_voice_motion.VoiceMotion.test_no_asset_cooldown_priority) ... ok
+test_queue_duplicate_and_mismatch_preserve_reaction (test_voice_motion.VoiceMotion.test_queue_duplicate_and_mismatch_preserve_reaction) ... ok
+test_unsupported_request_keeps_llm_path (test_voice_motion.VoiceMotion.test_unsupported_request_keeps_llm_path) ... ok
+
+----------------------------------------------------------------------
+Ran 304 tests in 25.046s
+
+OK
+PASS=304 FAIL=0 ERROR=0 SKIP=0 TOTAL=304

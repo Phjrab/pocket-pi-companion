@@ -1,0 +1,52 @@
+{
+  "model": "Raspberry Pi 5 Model B Rev 1.0",
+  "architecture": "aarch64",
+  "python": "3.13.5",
+  "os_release": "PRETTY_NAME=\"Debian GNU/Linux 13 (trixie)\"\nNAME=\"Debian GNU/Linux\"\nVERSION_ID=\"13\"\nVERSION=\"13 (trixie)\"\nVERSION_CODENAME=trixie\nDEBIAN_VERSION_FULL=13.7\nID=debian\nHOME_URL=\"https://www.debian.org/\"\nSUPPORT_URL=\"https://www.debian.org/support\"\nBUG_REPORT_URL=\"https://bugs.debian.org/\"\n",
+  "memory": "total        used        free      shared  buff/cache   available\nMem:           7.9Gi       550Mi       3.5Gi        26Mi       3.9Gi       7.3Gi\nSwap:          2.0Gi          0B       2.0Gi",
+  "storage": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/mmcblk0p2   57G  9.3G   46G  17% /",
+  "governor": "ondemand",
+  "display": [
+    {
+      "name": "HDMI-A-2",
+      "description": "Mediatrix Peripherals Inc MPI107 0x88888800 (HDMI-A-2)",
+      "make": "Mediatrix Peripherals Inc",
+      "model": "MPI107",
+      "serial": "0x88888800",
+      "physical_size": {
+        "width": 0,
+        "height": 0
+      },
+      "enabled": true,
+      "modes": [
+        {
+          "width": 1280,
+          "height": 800,
+          "refresh": 63.592999,
+          "preferred": true,
+          "current": true
+        },
+        {
+          "width": 1920,
+          "height": 1080,
+          "refresh": 60.0,
+          "preferred": false,
+          "current": false
+        }
+      ],
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "transform": "normal",
+      "scale": 1.0,
+      "adaptive_sync": false
+    }
+  ],
+  "audio_playback": "**** List of PLAYBACK Hardware Devices ****\ncard 0: vc4hdmi0 [vc4-hdmi-0], device 0: MAI PCM i2s-hifi-0 [MAI PCM i2s-hifi-0]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0\ncard 1: vc4hdmi1 [vc4-hdmi-1], device 0: MAI PCM i2s-hifi-0 [MAI PCM i2s-hifi-0]\n  Subdevices: 1/1\n  Subdevice #0: subdevice #0",
+  "audio_capture": "**** List of CAPTURE Hardware Devices ****",
+  "temperature_after": "temp=46.6'C",
+  "throttled_after": "throttled=0x0",
+  "software_only": "no GPIO/peripheral activation, no reboot/display-server change",
+  "llama_version": ""
+}

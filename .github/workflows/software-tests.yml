@@ -1,0 +1,39 @@
+name: Software regression tests
+
+on:
+  # Manual only: routine acceptance uses local and Raspberry Pi validation.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install software
+        run: python -m pip install -e "./software[web]" -r training/persona/requirements-review.txt
+      - name: Test persona data tools offline
+        run: python -m unittest discover -s training/persona/tests -v
+      - name: Run Node unit tests
+        run: node --test software/tests/*.mjs software/tests/test_*.cjs
+      - name: Run all regression tests with original assets
+        working-directory: software
+        run: python -m unittest discover -s tests -v
+      - name: Compile and export sensor-free demo
+        working-directory: software
+        run: |
+          python -m compileall -q pocket_pi tests
+          python -m pocket_pi.app --mode demo --config config/hdmi.json --assets assets/private_characters --settings "$RUNNER_TEMP/pocket-pi-settings.json" --output "$RUNNER_TEMP/pocket-pi-demo"

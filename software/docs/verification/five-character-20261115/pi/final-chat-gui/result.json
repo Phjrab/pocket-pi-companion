@@ -1,0 +1,137 @@
+{
+  "status": "passed",
+  "input": "synthetic Tk input, not physical touch",
+  "openai": "mocked: no external request",
+  "steps": [
+    {
+      "name": "local chat dialog",
+      "passed": true
+    },
+    {
+      "name": "nonblocking send",
+      "passed": true
+    },
+    {
+      "name": "real local response",
+      "passed": true,
+      "seconds": 12.843,
+      "reply": "야하! (하루에 하나씩 꾸준히 즐길 수 있어!)"
+    },
+    {
+      "name": "completed memory",
+      "passed": true
+    },
+    {
+      "name": "local-reply capture inside display",
+      "passed": true
+    },
+    {
+      "name": "session keyboard opened",
+      "passed": true
+    },
+    {
+      "name": "chat uses compositor work area with keyboard",
+      "passed": true,
+      "window": [
+        0,
+        62,
+        1280,
+        338
+      ]
+    },
+    {
+      "name": "chat controls visible with keyboard",
+      "passed": true,
+      "window": [
+        1280,
+        338
+      ]
+    },
+    {
+      "name": "chat-with-keyboard capture inside display",
+      "passed": true
+    },
+    {
+      "name": "cancel discards local answer",
+      "passed": true
+    },
+    {
+      "name": "key masked",
+      "passed": true
+    },
+    {
+      "name": "OpenAI selection and private key save",
+      "passed": true
+    },
+    {
+      "name": "provider switch clears local history",
+      "passed": true
+    },
+    {
+      "name": "key input cleared after save",
+      "passed": true
+    },
+    {
+      "name": "private file permissions",
+      "passed": true
+    },
+    {
+      "name": "openai-settings-no-key-visible capture inside display",
+      "passed": true
+    },
+    {
+      "name": "settings uses compositor work area with keyboard",
+      "passed": true
+    },
+    {
+      "name": "settings controls visible with keyboard",
+      "passed": true,
+      "window": [
+        1280,
+        338
+      ]
+    },
+    {
+      "name": "settings-with-keyboard capture inside display",
+      "passed": true
+    },
+    {
+      "name": "key removed",
+      "passed": true
+    },
+    {
+      "name": "local provider restored",
+      "passed": true
+    },
+    {
+      "name": "app cleanup",
+      "passed": true
+    },
+    {
+      "name": "no external API request",
+      "passed": true
+    },
+    {
+      "name": "owned model server stopped",
+      "passed": true
+    }
+  ],
+  "captures": [
+    {
+      "name": "local-reply",
+      "region": "230,62 820x640"
+    },
+    {
+      "name": "chat-with-keyboard",
+      "region": "0,62 1280x338"
+    },
+    {
+      "name": "openai-settings-no-key-visible",
+      "region": "260,62 760x430"
+    },
+    {
+      "name": "settings-with-keyboard",
+      "region": "0,62 1280x338"
+    }
+  ]
+}

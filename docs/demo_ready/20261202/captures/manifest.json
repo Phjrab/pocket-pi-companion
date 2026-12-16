@@ -1,0 +1,140 @@
+{
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "cases": {
+    "environment": {
+      "passed": true,
+      "lightSamples": [
+        8,
+        50,
+        92
+      ],
+      "staleFallback": true,
+      "climate": {
+        "temperature_c": 23.5,
+        "humidity_percent": 46
+      },
+      "contrast": [
+        {
+          "meanLeafGreen": 142.2,
+          "warmLampPixels": 1647
+        },
+        {
+          "meanLeafGreen": 188.9,
+          "warmLampPixels": 581
+        },
+        {
+          "meanLeafGreen": 235.2,
+          "warmLampPixels": 43
+        }
+      ],
+      "blockedRequests": 0,
+      "pageErrors": 0
+    },
+    "study": {
+      "passed": true,
+      "syntheticRequests": [
+        "ocr",
+        "solve",
+        "follow-up"
+      ],
+      "blockedRequests": 0,
+      "pageErrors": 0
+    },
+    "study-without-ocr": {
+      "passed": true,
+      "syntheticRequests": [
+        "solve"
+      ],
+      "blockedRequests": 0,
+      "pageErrors": 0
+    }
+  },
+  "captures": [
+    {
+      "file": "tree-normal-climate.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "at": "2026-12-02T14:17:08.180+09:00",
+      "sha256": "1b6bd4f8c28eff5371268331c0e46479391c7aa9cdf0f3e3070b53459063d67a"
+    },
+    {
+      "file": "tree-dark.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "at": "2026-12-02T14:17:08.580+09:00",
+      "sha256": "aed88fe0605fa1a454dba67726c61c52ecb737506fe29c793da2c24ed594f417"
+    },
+    {
+      "file": "tree-bright.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "at": "2026-12-02T14:17:08.924+09:00",
+      "sha256": "e60a66b9773a2aacc395c282214d5a4a8762250b8eeef2bafd17a76f000308c9"
+    },
+    {
+      "file": "tree-stale-fallback.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "at": "2026-12-02T14:17:09.277+09:00",
+      "sha256": "5529c03e7e7a554cd70a8c13c91a6777531e89d0a87417c9b71ea7f9656b2652"
+    },
+    {
+      "file": "study-ocr.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "at": "2026-12-02T14:17:10.261+09:00",
+      "sha256": "957e314ea8ed96bf759ae4b44f02a4fb9532e4e0bb335bdc0b12e4617f303ada"
+    },
+    {
+      "file": "study-follow-up.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "at": "2026-12-02T14:17:10.709+09:00",
+      "sha256": "ad718a0181bcb7488579130365ccc3798af9d09fe22ae63584983929dad3d623"
+    },
+    {
+      "file": "study-without-ocr.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "at": "2026-12-02T14:17:11.642+09:00",
+      "sha256": "ae77d452f0abe90369097797181c5584a82701ccfed4126e8ee6de64408186da"
+    }
+  ],
+  "browser": "151.0.7922.34",
+  "host": "macOS arm64, headless Chromium, local loopback",
+  "device_fixture": "live status with simulated hardware readings",
+  "study_transport": "Chromium route fulfillment only",
+  "external_study_requests": 0,
+  "source_files_sha256": {
+    "software/pocket_pi/web/templates/index.html": "3b626dd87d13acacd90bf25a5f4db6b1f4a606a469255ad6e95fd22bea656429",
+    "software/pocket_pi/web/static/ui/ambient.mjs": "244615d21dc3e7b04d8a286b35f49df7804eb209e405ea05db0f5635f760d5e4",
+    "software/pocket_pi/web/static/ui/desk.mjs": "0448d2a7afa65c27996b03c510db0f2a22abaa0f91acab9bec050a08f37c5a9b",
+    "software/pocket_pi/web/static/ui/desk.css": "25124cb0f53c0563c276913b08afb3e8f76fe0d3cec557ef84b4229be3fafe5f",
+    "software/pocket_pi/web/static/tools/tools.mjs": "8f4f2eb24a0487c7f27476ad1e882c64c69826466c292fed0fe8378a2c5c466e",
+    "software/pocket_pi/web/static/characters/ambient-visuals.mjs": "d9a8f08a473f5bed6de5a9a88e4d34c08631876a1bccec71472d2ec644122815",
+    "software/pocket_pi/web/static/characters/exhibit-frame.mjs": "b5cc4c1fe8d88f29bf6df42a980a514c97faa16c08104c66af4132d65574efd7",
+    "software/pocket_pi/web/static/characters/exhibit.html": "87c2d6a3175907c93cbd6af2435bd502b81f55e88e3c073fcf2b7c92445b237a",
+    "software/pocket_pi/web/static/characters/exhibit.mjs": "45723a6356fea4071e1403f64a6b0d31f8960a9f196551623dfeafb6f3d610bf",
+    "software/pocket_pi/web/static/characters/stage.mjs": "3891b05406a6aa037ef706e555bbf0c03d7ae1f024b1a807c35e63554b6de172",
+    "software/pocket_pi/web/static/study/study.mjs": "05bbef71086dcd4a1e619f7e86df6b426e389f66e3a88faa118ce0eb0376b4c8",
+    "software/tests/web_environment_study_browser.cjs": "1f0d1ddea8f8d28b100c5a88d92c169630781c650c78eea046613bfdd4e881a4",
+    "software/pocket_pi/web/study.py": "97910357d0fd9931addc830aa86d35f7ad481ec0d7a6460881f57d02e5a248a0"
+  }
+}

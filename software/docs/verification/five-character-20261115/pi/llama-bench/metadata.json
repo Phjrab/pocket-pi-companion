@@ -1,0 +1,1159 @@
+{
+  "command": [
+    "/home/pi/pocket-pi-validation-20261114/local-ai/llama-b12375/llama-bench",
+    "-m",
+    "/home/pi/pocket-pi-validation-20261114/local-ai/Qwen3-1.7B-Q4_K_M.gguf",
+    "-p",
+    "128",
+    "-n",
+    "64",
+    "-r",
+    "3",
+    "-t",
+    "3",
+    "-ngl",
+    "0",
+    "-o",
+    "json"
+  ],
+  "exit_code": 0,
+  "seconds": 41.35147211700678,
+  "model_sha256": "d2387ca2dbfee2ffabce7120d3770dadca0b293052bc2f0e138fdc940d9bc7b5",
+  "samples": [
+    {
+      "monotonic_seconds": 72112.322292786,
+      "temperature_c": 52.35,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "5856832 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "3680 kB",
+        "VmRSS": "3680 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72112.824490705,
+      "temperature_c": 52.35,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "5702032 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "1396736 kB",
+        "VmRSS": "1396736 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72113.328070565,
+      "temperature_c": 52.9,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "5516704 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "1570224 kB",
+        "VmRSS": "1570224 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72113.830573931,
+      "temperature_c": 52.35,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "5332352 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "1742608 kB",
+        "VmRSS": "1742608 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72114.334092685,
+      "temperature_c": 54.0,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "5135216 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "1900800 kB",
+        "VmRSS": "1900800 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72114.836633333,
+      "temperature_c": 53.45,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "5013904 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2072528 kB",
+        "VmRSS": "2072528 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72115.339896055,
+      "temperature_c": 54.0,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4839728 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2244960 kB",
+        "VmRSS": "2244960 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72115.848065109,
+      "temperature_c": 54.55,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4650288 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2164336 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72116.353311068,
+      "temperature_c": 56.75,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4646432 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2170864 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72116.858366936,
+      "temperature_c": 56.75,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4642528 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2170864 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72117.372060288,
+      "temperature_c": 59.5,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4645248 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2170864 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72117.87605824,
+      "temperature_c": 58.95,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4646224 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2170864 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72118.383511642,
+      "temperature_c": 58.95,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4643888 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2170864 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72118.890552882,
+      "temperature_c": 60.6,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4643024 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2170864 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72119.396677239,
+      "temperature_c": 61.15,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4642016 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2170864 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72119.902420099,
+      "temperature_c": 60.6,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4644416 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2170864 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72120.41010164,
+      "temperature_c": 62.25,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4650240 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2170864 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72120.916898982,
+      "temperature_c": 60.6,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4651168 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2170864 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72121.5230388,
+      "temperature_c": 62.8,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4651280 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2170864 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72122.02903417,
+      "temperature_c": 61.7,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4650272 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2170864 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72122.539853261,
+      "temperature_c": 61.15,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4649936 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2170864 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72123.046263337,
+      "temperature_c": 60.6,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4650256 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2170864 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72123.550352758,
+      "temperature_c": 61.7,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4649296 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2170864 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72124.054306386,
+      "temperature_c": 61.7,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4650928 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2170864 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72124.558323423,
+      "temperature_c": 62.25,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4650688 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2170864 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72125.064961636,
+      "temperature_c": 61.15,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4653296 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2170864 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72125.572058182,
+      "temperature_c": 61.7,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4650752 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2170864 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72126.080822058,
+      "temperature_c": 60.6,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4655568 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2170864 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72126.586448041,
+      "temperature_c": 61.7,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4650128 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2170864 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72127.090245072,
+      "temperature_c": 62.25,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4651616 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2170864 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72127.594288066,
+      "temperature_c": 61.15,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4651712 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2170864 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72128.100070279,
+      "temperature_c": 61.7,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4653184 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2170864 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72128.607500837,
+      "temperature_c": 62.25,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4651264 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2170864 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72129.116835242,
+      "temperature_c": 61.7,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4654416 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2170864 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72129.624913154,
+      "temperature_c": 62.25,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4679584 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2157904 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72130.129289029,
+      "temperature_c": 62.25,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4677408 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72130.640122137,
+      "temperature_c": 60.05,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4677280 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72131.144823737,
+      "temperature_c": 61.15,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4678240 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72131.660575847,
+      "temperature_c": 61.15,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4678000 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72132.168110792,
+      "temperature_c": 60.6,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4676512 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72132.673064952,
+      "temperature_c": 61.7,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4676320 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72133.179295796,
+      "temperature_c": 62.25,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4674848 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72133.687401911,
+      "temperature_c": 61.7,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4675488 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72134.19473931,
+      "temperature_c": 61.7,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4676848 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72134.709116642,
+      "temperature_c": 62.25,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4676272 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72135.216926655,
+      "temperature_c": 62.25,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4675856 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72135.720824018,
+      "temperature_c": 61.7,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4673376 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72136.224891847,
+      "temperature_c": 60.6,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4676160 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72136.732876123,
+      "temperature_c": 61.15,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4675472 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72137.240833292,
+      "temperature_c": 60.6,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4675936 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72137.745082866,
+      "temperature_c": 62.8,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4675456 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72138.256098101,
+      "temperature_c": 61.15,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4678736 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72138.76352624,
+      "temperature_c": 62.25,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4678624 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72139.269242927,
+      "temperature_c": 61.7,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4678080 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72139.872923777,
+      "temperature_c": 61.15,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4681488 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72140.377046883,
+      "temperature_c": 62.25,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4683536 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72140.880818436,
+      "temperature_c": 62.8,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4687440 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72141.388934288,
+      "temperature_c": 62.25,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4685552 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72141.903182857,
+      "temperature_c": 60.6,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4688032 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72142.410527106,
+      "temperature_c": 61.15,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4685408 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72142.917403636,
+      "temperature_c": 62.25,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4684544 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72143.420808498,
+      "temperature_c": 60.6,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4684128 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72143.928103808,
+      "temperature_c": 62.25,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4686944 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72144.437074022,
+      "temperature_c": 60.6,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4687696 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72144.943723747,
+      "temperature_c": 62.25,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4690720 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72145.451705228,
+      "temperature_c": 61.7,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4689440 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72145.960921021,
+      "temperature_c": 62.25,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4689056 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72146.473305673,
+      "temperature_c": 61.7,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4689360 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72146.981110365,
+      "temperature_c": 60.05,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4690032 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72147.483900172,
+      "temperature_c": 62.25,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4690000 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72148.093147634,
+      "temperature_c": 62.8,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4691952 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72148.601622626,
+      "temperature_c": 60.6,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4683680 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72149.1063031,
+      "temperature_c": 61.15,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4684592 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72149.613580545,
+      "temperature_c": 62.25,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4682912 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72150.120457477,
+      "temperature_c": 61.15,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4686320 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72150.623874294,
+      "temperature_c": 61.7,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4685920 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72151.129097996,
+      "temperature_c": 61.7,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4685456 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72151.636855282,
+      "temperature_c": 63.35,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4687008 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72152.145405937,
+      "temperature_c": 61.15,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4687664 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72152.653175616,
+      "temperature_c": 61.7,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4685872 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    },
+    {
+      "monotonic_seconds": 72153.160820298,
+      "temperature_c": 62.25,
+      "cpu0_frequency_khz": 2400000,
+      "throttled": "throttled=0x0",
+      "memory": {
+        "MemAvailable": "4686544 kB",
+        "SwapFree": "2097136 kB"
+      },
+      "process": {
+        "VmHWM": "2393040 kB",
+        "VmRSS": "2158480 kB"
+      }
+    }
+  ],
+  "cache_note": "Warm-up enabled; existing user app/model idle. No OS cache flush."
+}

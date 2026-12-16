@@ -1,0 +1,28 @@
+{
+  "status": "passed",
+  "profile": "30m",
+  "duration_target_s": 1800,
+  "modes": [
+    "2d",
+    "ascii",
+    "3d"
+  ],
+  "backend": "owned_local_model",
+  "platform": "linux",
+  "source_commit": "3d04abe7d26379b4950c0d5f46993cdb784e747b",
+  "cycles": 26,
+  "elapsed_s": 1800.0101783600003,
+  "errors": [],
+  "request_limits": {
+    "model": "local",
+    "timeout": 90,
+    "max_tokens": 96
+  },
+  "characters": [
+    "chiikawa",
+    "hachiware",
+    "usagi"
+  ],
+  "duration_reached": true,
+  "failed_requests": 0
+}

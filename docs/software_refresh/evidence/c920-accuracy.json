@@ -1,0 +1,43 @@
+{
+  "paired_mic_turns": [
+    {
+      "reference": "비 오는 날 학교에 뭘 가져갈까",
+      "clip_percent_before": 0.722,
+      "before": "아니, 학교에 내가 하자, 뵐까?",
+      "after": "비 오는 날, 학교에 뭘 가져갈까?",
+      "cli_seconds": 9.54202
+    },
+    {
+      "reference": "오늘 저녁에는 같이 산책하자",
+      "clip_percent_before": 0.704,
+      "before": "오늘 저녁이면 같이 상체하자",
+      "after": "오늘 저녁에는 같이 산책하자.",
+      "cli_seconds": 9.46327
+    }
+  ],
+  "model": "ggml-large-v3-turbo-q5_0",
+  "old_gain_db": 50,
+  "new_gain_db": 44,
+  "fixed_input_seconds": 6,
+  "zeroth_test_rows_offset": 10,
+  "zeroth_control": [
+    {
+      "row": "public-0",
+      "characters": 31,
+      "base_edits": 9,
+      "final_edits": 1
+    },
+    {
+      "row": "public-7",
+      "characters": 36,
+      "base_edits": 8,
+      "final_edits": 4
+    },
+    {
+      "row": "public-9",
+      "characters": 40,
+      "base_edits": 1,
+      "final_edits": 0
+    }
+  ]
+}

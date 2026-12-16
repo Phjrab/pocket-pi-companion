@@ -1,0 +1,4854 @@
+{
+  "status": "incomplete",
+  "date_utc": "2026-11-25T16:48:20.455256+00:00",
+  "checks": [
+    {
+      "name": "selected display mode ascii",
+      "status": "passed"
+    },
+    {
+      "name": "selected character chiikawa",
+      "status": "passed"
+    },
+    {
+      "name": "original_ascii web frame for chiikawa",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "X11 embed is hidden before first verified show",
+      "status": "passed",
+      "observations": [
+        {
+          "event": "hide",
+          "window": 10485763,
+          "parent": 6291468,
+          "map_state": 0,
+          "bounds": [
+            0,
+            0,
+            1050,
+            738
+          ],
+          "web_ready": false
+        },
+        {
+          "event": "show",
+          "window": 10485763,
+          "parent": 6291468,
+          "map_state": 2,
+          "bounds": [
+            0,
+            0,
+            1232,
+            534
+          ],
+          "web_ready": true
+        }
+      ]
+    },
+    {
+      "name": "actual browser host serves original ZIP bytes",
+      "status": "passed",
+      "character": "chiikawa",
+      "served_sha256": "3b915a52de44358b72386b40adc281f95c15f9841336f4732df788338491a357"
+    },
+    {
+      "name": "capture original-chiikawa",
+      "status": "unverified",
+      "reason": "Verified app-only capture unavailable",
+      "capture_error": "focus_lost",
+      "output_size": [
+        1280,
+        800
+      ],
+      "window_bounds": [
+        0,
+        62,
+        1280,
+        738
+      ],
+      "window_viewable": true
+    },
+    {
+      "name": "original motion list exposes blink, hop and turn",
+      "status": "passed",
+      "character": "chiikawa"
+    },
+    {
+      "name": "motion control is mapped and enabled",
+      "status": "passed"
+    },
+    {
+      "name": "reaction panel opens with original favorite controls",
+      "status": "passed",
+      "character": "chiikawa"
+    },
+    {
+      "name": "X11 canvas child hidden",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 0,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "original reaction panel offers authored favorites only",
+      "status": "passed"
+    },
+    {
+      "name": "motion control is mapped and enabled",
+      "status": "passed"
+    },
+    {
+      "name": "native selection saves the selected original favorite",
+      "status": "passed",
+      "character": "chiikawa",
+      "action": "blink"
+    },
+    {
+      "name": "motion control is mapped and enabled",
+      "status": "passed"
+    },
+    {
+      "name": "product favorite drives the original JS track and returns to idle",
+      "status": "passed",
+      "character": "chiikawa",
+      "action": "blink",
+      "input": "XTest reaction buttons",
+      "action_id_observed": true,
+      "rendered_source_frames": [
+        84,
+        88,
+        92,
+        96,
+        99,
+        103,
+        105
+      ],
+      "first_returned_source_frame": 0
+    },
+    {
+      "name": "original_ascii web frame for chiikawa",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "motion control is mapped and enabled",
+      "status": "passed"
+    },
+    {
+      "name": "reaction panel opens with original favorite controls",
+      "status": "passed",
+      "character": "chiikawa"
+    },
+    {
+      "name": "X11 canvas child hidden",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 0,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "original reaction panel offers authored favorites only",
+      "status": "passed"
+    },
+    {
+      "name": "motion control is mapped and enabled",
+      "status": "passed"
+    },
+    {
+      "name": "native selection saves the selected original favorite",
+      "status": "passed",
+      "character": "chiikawa",
+      "action": "hop"
+    },
+    {
+      "name": "motion control is mapped and enabled",
+      "status": "passed"
+    },
+    {
+      "name": "product favorite drives the original JS track and returns to idle",
+      "status": "passed",
+      "character": "chiikawa",
+      "action": "hop",
+      "input": "XTest reaction buttons",
+      "action_id_observed": true,
+      "rendered_source_frames": [
+        224,
+        227,
+        230,
+        234,
+        237,
+        241,
+        244,
+        247,
+        249
+      ],
+      "first_returned_source_frame": 0
+    },
+    {
+      "name": "original_ascii web frame for chiikawa",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "motion control is mapped and enabled",
+      "status": "passed"
+    },
+    {
+      "name": "reaction panel opens with original favorite controls",
+      "status": "passed",
+      "character": "chiikawa"
+    },
+    {
+      "name": "X11 canvas child hidden",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 0,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "original reaction panel offers authored favorites only",
+      "status": "passed"
+    },
+    {
+      "name": "motion control is mapped and enabled",
+      "status": "passed"
+    },
+    {
+      "name": "native selection saves the selected original favorite",
+      "status": "passed",
+      "character": "chiikawa",
+      "action": "turn"
+    },
+    {
+      "name": "motion control is mapped and enabled",
+      "status": "passed"
+    },
+    {
+      "name": "product favorite drives the original JS track and returns to idle",
+      "status": "passed",
+      "character": "chiikawa",
+      "action": "turn",
+      "input": "XTest reaction buttons",
+      "action_id_observed": true,
+      "rendered_source_frames": [
+        132,
+        134,
+        138,
+        141,
+        144,
+        147,
+        150,
+        153,
+        156,
+        159,
+        162,
+        165,
+        167,
+        170,
+        173,
+        176,
+        180,
+        183,
+        186,
+        189,
+        191,
+        194,
+        197,
+        200,
+        203,
+        206,
+        209,
+        212,
+        215,
+        216
+      ],
+      "first_returned_source_frame": 0
+    },
+    {
+      "name": "original_ascii web frame for chiikawa",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "selected character hachiware",
+      "status": "passed"
+    },
+    {
+      "name": "original_ascii web frame for hachiware",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "X11 embed is hidden before first verified show",
+      "status": "passed",
+      "observations": [
+        {
+          "event": "hide",
+          "window": 10485763,
+          "parent": 6291468,
+          "map_state": 0,
+          "bounds": [
+            0,
+            0,
+            1050,
+            738
+          ],
+          "web_ready": false
+        },
+        {
+          "event": "show",
+          "window": 10485763,
+          "parent": 6291468,
+          "map_state": 2,
+          "bounds": [
+            0,
+            0,
+            1232,
+            534
+          ],
+          "web_ready": true
+        }
+      ]
+    },
+    {
+      "name": "actual browser host serves original ZIP bytes",
+      "status": "passed",
+      "character": "hachiware",
+      "served_sha256": "575baa94cd9c9f356df568d49c3d3ad4c558c09a5c030f0f06b933510812bbaa"
+    },
+    {
+      "name": "capture original-hachiware",
+      "status": "unverified",
+      "reason": "Verified app-only capture unavailable",
+      "capture_error": "focus_lost",
+      "output_size": [
+        1280,
+        800
+      ],
+      "window_bounds": [
+        0,
+        62,
+        1280,
+        738
+      ],
+      "window_viewable": true
+    },
+    {
+      "name": "original motion list exposes blink, hop and turn",
+      "status": "passed",
+      "character": "hachiware"
+    },
+    {
+      "name": "motion control is mapped and enabled",
+      "status": "passed"
+    },
+    {
+      "name": "reaction panel opens with original favorite controls",
+      "status": "passed",
+      "character": "hachiware"
+    },
+    {
+      "name": "X11 canvas child hidden",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 0,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "original reaction panel offers authored favorites only",
+      "status": "passed"
+    },
+    {
+      "name": "motion control is mapped and enabled",
+      "status": "passed"
+    },
+    {
+      "name": "native selection saves the selected original favorite",
+      "status": "passed",
+      "character": "hachiware",
+      "action": "blink"
+    },
+    {
+      "name": "motion control is mapped and enabled",
+      "status": "passed"
+    },
+    {
+      "name": "product favorite drives the original JS track and returns to idle",
+      "status": "passed",
+      "character": "hachiware",
+      "action": "blink",
+      "input": "XTest reaction buttons",
+      "action_id_observed": true,
+      "rendered_source_frames": [
+        84,
+        87,
+        91,
+        94,
+        98,
+        101,
+        105
+      ],
+      "first_returned_source_frame": 0
+    },
+    {
+      "name": "original_ascii web frame for hachiware",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "motion control is mapped and enabled",
+      "status": "passed"
+    },
+    {
+      "name": "reaction panel opens with original favorite controls",
+      "status": "passed",
+      "character": "hachiware"
+    },
+    {
+      "name": "X11 canvas child hidden",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 0,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "original reaction panel offers authored favorites only",
+      "status": "passed"
+    },
+    {
+      "name": "motion control is mapped and enabled",
+      "status": "passed"
+    },
+    {
+      "name": "native selection saves the selected original favorite",
+      "status": "passed",
+      "character": "hachiware",
+      "action": "hop"
+    },
+    {
+      "name": "motion control is mapped and enabled",
+      "status": "passed"
+    },
+    {
+      "name": "product favorite drives the original JS track and returns to idle",
+      "status": "passed",
+      "character": "hachiware",
+      "action": "hop",
+      "input": "XTest reaction buttons",
+      "action_id_observed": true,
+      "rendered_source_frames": [
+        224,
+        227,
+        230,
+        233,
+        237,
+        240,
+        243,
+        245,
+        248,
+        249
+      ],
+      "first_returned_source_frame": 0
+    },
+    {
+      "name": "original_ascii web frame for hachiware",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "motion control is mapped and enabled",
+      "status": "passed"
+    },
+    {
+      "name": "reaction panel opens with original favorite controls",
+      "status": "passed",
+      "character": "hachiware"
+    },
+    {
+      "name": "X11 canvas child hidden",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 0,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "original reaction panel offers authored favorites only",
+      "status": "passed"
+    },
+    {
+      "name": "motion control is mapped and enabled",
+      "status": "passed"
+    },
+    {
+      "name": "native selection saves the selected original favorite",
+      "status": "passed",
+      "character": "hachiware",
+      "action": "turn"
+    },
+    {
+      "name": "motion control is mapped and enabled",
+      "status": "passed"
+    },
+    {
+      "name": "product favorite drives the original JS track and returns to idle",
+      "status": "passed",
+      "character": "hachiware",
+      "action": "turn",
+      "input": "XTest reaction buttons",
+      "action_id_observed": true,
+      "rendered_source_frames": [
+        132,
+        134,
+        137,
+        140,
+        143,
+        146,
+        149,
+        151,
+        154,
+        157,
+        160,
+        162,
+        166,
+        168,
+        171,
+        174,
+        177,
+        180,
+        183,
+        186,
+        188,
+        191,
+        194,
+        197,
+        200,
+        203,
+        205,
+        209,
+        212,
+        214,
+        216
+      ],
+      "first_returned_source_frame": 0
+    },
+    {
+      "name": "original_ascii web frame for hachiware",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "selected character usagi",
+      "status": "passed"
+    },
+    {
+      "name": "original_ascii web frame for usagi",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "X11 embed is hidden before first verified show",
+      "status": "passed",
+      "observations": [
+        {
+          "event": "hide",
+          "window": 10485763,
+          "parent": 6291468,
+          "map_state": 0,
+          "bounds": [
+            0,
+            0,
+            1050,
+            738
+          ],
+          "web_ready": false
+        },
+        {
+          "event": "show",
+          "window": 10485763,
+          "parent": 6291468,
+          "map_state": 2,
+          "bounds": [
+            0,
+            0,
+            1232,
+            534
+          ],
+          "web_ready": true
+        }
+      ]
+    },
+    {
+      "name": "actual browser host serves original ZIP bytes",
+      "status": "passed",
+      "character": "usagi",
+      "served_sha256": "9a4cb077b4f5ff98209b6bb3827e34e021fc40a659094ac5c9819d03dd0116ce"
+    },
+    {
+      "name": "capture original-usagi",
+      "status": "unverified",
+      "reason": "Verified app-only capture unavailable",
+      "capture_error": "focus_lost",
+      "output_size": [
+        1280,
+        800
+      ],
+      "window_bounds": [
+        0,
+        62,
+        1280,
+        738
+      ],
+      "window_viewable": true
+    },
+    {
+      "name": "original motion list exposes blink, hop and turn",
+      "status": "passed",
+      "character": "usagi"
+    },
+    {
+      "name": "motion control is mapped and enabled",
+      "status": "passed"
+    },
+    {
+      "name": "reaction panel opens with original favorite controls",
+      "status": "passed",
+      "character": "usagi"
+    },
+    {
+      "name": "X11 canvas child hidden",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 0,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "original reaction panel offers authored favorites only",
+      "status": "passed"
+    },
+    {
+      "name": "motion control is mapped and enabled",
+      "status": "passed"
+    },
+    {
+      "name": "native selection saves the selected original favorite",
+      "status": "passed",
+      "character": "usagi",
+      "action": "blink"
+    },
+    {
+      "name": "motion control is mapped and enabled",
+      "status": "passed"
+    },
+    {
+      "name": "product favorite drives the original JS track and returns to idle",
+      "status": "passed",
+      "character": "usagi",
+      "action": "blink",
+      "input": "XTest reaction buttons",
+      "action_id_observed": true,
+      "rendered_source_frames": [
+        84,
+        87,
+        92,
+        96,
+        100,
+        104,
+        105
+      ],
+      "first_returned_source_frame": 0
+    },
+    {
+      "name": "original_ascii web frame for usagi",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "motion control is mapped and enabled",
+      "status": "passed"
+    },
+    {
+      "name": "reaction panel opens with original favorite controls",
+      "status": "passed",
+      "character": "usagi"
+    },
+    {
+      "name": "X11 canvas child hidden",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 0,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "original reaction panel offers authored favorites only",
+      "status": "passed"
+    },
+    {
+      "name": "motion control is mapped and enabled",
+      "status": "passed"
+    },
+    {
+      "name": "native selection saves the selected original favorite",
+      "status": "passed",
+      "character": "usagi",
+      "action": "hop"
+    },
+    {
+      "name": "motion control is mapped and enabled",
+      "status": "passed"
+    },
+    {
+      "name": "product favorite drives the original JS track and returns to idle",
+      "status": "passed",
+      "character": "usagi",
+      "action": "hop",
+      "input": "XTest reaction buttons",
+      "action_id_observed": true,
+      "rendered_source_frames": [
+        224,
+        227,
+        231,
+        235,
+        238,
+        242,
+        245,
+        248,
+        249
+      ],
+      "first_returned_source_frame": 0
+    },
+    {
+      "name": "original_ascii web frame for usagi",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "motion control is mapped and enabled",
+      "status": "passed"
+    },
+    {
+      "name": "reaction panel opens with original favorite controls",
+      "status": "passed",
+      "character": "usagi"
+    },
+    {
+      "name": "X11 canvas child hidden",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 0,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "original reaction panel offers authored favorites only",
+      "status": "passed"
+    },
+    {
+      "name": "motion control is mapped and enabled",
+      "status": "passed"
+    },
+    {
+      "name": "native selection saves the selected original favorite",
+      "status": "passed",
+      "character": "usagi",
+      "action": "turn"
+    },
+    {
+      "name": "motion control is mapped and enabled",
+      "status": "passed"
+    },
+    {
+      "name": "product favorite drives the original JS track and returns to idle",
+      "status": "passed",
+      "character": "usagi",
+      "action": "turn",
+      "input": "XTest reaction buttons",
+      "action_id_observed": true,
+      "rendered_source_frames": [
+        132,
+        134,
+        138,
+        141,
+        144,
+        147,
+        151,
+        154,
+        157,
+        160,
+        163,
+        166,
+        170,
+        173,
+        176,
+        179,
+        183,
+        186,
+        189,
+        192,
+        195,
+        199,
+        202,
+        205,
+        208,
+        212,
+        215,
+        216
+      ],
+      "first_returned_source_frame": 0
+    },
+    {
+      "name": "original_ascii web frame for usagi",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "selected character chiikawa",
+      "status": "passed"
+    },
+    {
+      "name": "original_ascii web frame for chiikawa",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "selected character hachiware",
+      "status": "passed"
+    },
+    {
+      "name": "middle character begins loading before returning to first",
+      "status": "passed",
+      "sequence": [
+        "chiikawa",
+        "hachiware",
+        "chiikawa"
+      ]
+    },
+    {
+      "name": "middle view has not published a frame",
+      "status": "passed"
+    },
+    {
+      "name": "selected character chiikawa",
+      "status": "passed"
+    },
+    {
+      "name": "original_ascii web frame for chiikawa",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "X11 embed is hidden before first verified show",
+      "status": "passed",
+      "observations": [
+        {
+          "event": "hide",
+          "window": 10485763,
+          "parent": 6291468,
+          "map_state": 0,
+          "bounds": [
+            0,
+            0,
+            1050,
+            738
+          ],
+          "web_ready": false
+        },
+        {
+          "event": "show",
+          "window": 10485763,
+          "parent": 6291468,
+          "map_state": 2,
+          "bounds": [
+            0,
+            0,
+            1232,
+            534
+          ],
+          "web_ready": true
+        }
+      ]
+    },
+    {
+      "name": "rapid A→B→A retires earlier view generations",
+      "status": "passed",
+      "sequence": [
+        "chiikawa",
+        "hachiware",
+        "chiikawa"
+      ]
+    },
+    {
+      "name": "previous generation no longer accepts late status or input",
+      "status": "passed"
+    },
+    {
+      "name": "new generation rejects status from the prior live view",
+      "status": "passed"
+    },
+    {
+      "name": "actual browser host serves original ZIP bytes",
+      "status": "passed",
+      "character": "chiikawa",
+      "served_sha256": "3b915a52de44358b72386b40adc281f95c15f9841336f4732df788338491a357"
+    },
+    {
+      "name": "selected character hachiware",
+      "status": "passed"
+    },
+    {
+      "name": "original_ascii web frame for hachiware",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "selected character usagi",
+      "status": "passed"
+    },
+    {
+      "name": "middle character begins loading before returning to first",
+      "status": "passed",
+      "sequence": [
+        "hachiware",
+        "usagi",
+        "hachiware"
+      ]
+    },
+    {
+      "name": "middle view has not published a frame",
+      "status": "passed"
+    },
+    {
+      "name": "selected character hachiware",
+      "status": "passed"
+    },
+    {
+      "name": "original_ascii web frame for hachiware",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "X11 embed is hidden before first verified show",
+      "status": "passed",
+      "observations": [
+        {
+          "event": "hide",
+          "window": 10485763,
+          "parent": 6291468,
+          "map_state": 0,
+          "bounds": [
+            0,
+            0,
+            1050,
+            738
+          ],
+          "web_ready": false
+        },
+        {
+          "event": "show",
+          "window": 10485763,
+          "parent": 6291468,
+          "map_state": 2,
+          "bounds": [
+            0,
+            0,
+            1232,
+            534
+          ],
+          "web_ready": true
+        }
+      ]
+    },
+    {
+      "name": "rapid A→B→A retires earlier view generations",
+      "status": "passed",
+      "sequence": [
+        "hachiware",
+        "usagi",
+        "hachiware"
+      ]
+    },
+    {
+      "name": "previous generation no longer accepts late status or input",
+      "status": "passed"
+    },
+    {
+      "name": "new generation rejects status from the prior live view",
+      "status": "passed"
+    },
+    {
+      "name": "actual browser host serves original ZIP bytes",
+      "status": "passed",
+      "character": "hachiware",
+      "served_sha256": "575baa94cd9c9f356df568d49c3d3ad4c558c09a5c030f0f06b933510812bbaa"
+    },
+    {
+      "name": "selected character usagi",
+      "status": "passed"
+    },
+    {
+      "name": "original_ascii web frame for usagi",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "selected character chiikawa",
+      "status": "passed"
+    },
+    {
+      "name": "middle character begins loading before returning to first",
+      "status": "passed",
+      "sequence": [
+        "usagi",
+        "chiikawa",
+        "usagi"
+      ]
+    },
+    {
+      "name": "middle view has not published a frame",
+      "status": "passed"
+    },
+    {
+      "name": "selected character usagi",
+      "status": "passed"
+    },
+    {
+      "name": "original_ascii web frame for usagi",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "X11 embed is hidden before first verified show",
+      "status": "passed",
+      "observations": [
+        {
+          "event": "hide",
+          "window": 10485763,
+          "parent": 6291468,
+          "map_state": 0,
+          "bounds": [
+            0,
+            0,
+            1050,
+            738
+          ],
+          "web_ready": false
+        },
+        {
+          "event": "show",
+          "window": 10485763,
+          "parent": 6291468,
+          "map_state": 2,
+          "bounds": [
+            0,
+            0,
+            1232,
+            534
+          ],
+          "web_ready": true
+        }
+      ]
+    },
+    {
+      "name": "rapid A→B→A retires earlier view generations",
+      "status": "passed",
+      "sequence": [
+        "usagi",
+        "chiikawa",
+        "usagi"
+      ]
+    },
+    {
+      "name": "previous generation no longer accepts late status or input",
+      "status": "passed"
+    },
+    {
+      "name": "new generation rejects status from the prior live view",
+      "status": "passed"
+    },
+    {
+      "name": "actual browser host serves original ZIP bytes",
+      "status": "passed",
+      "character": "usagi",
+      "served_sha256": "9a4cb077b4f5ff98209b6bb3827e34e021fc40a659094ac5c9819d03dd0116ce"
+    },
+    {
+      "name": "selected character chiikawa",
+      "status": "passed"
+    },
+    {
+      "name": "original_ascii web frame for chiikawa",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "app video",
+      "status": "unverified",
+      "reason": "Verified app-only capture unavailable",
+      "capture_error": "focus_lost",
+      "output_size": [
+        1280,
+        800
+      ],
+      "window_bounds": [
+        0,
+        62,
+        1280,
+        738
+      ],
+      "window_viewable": true
+    },
+    {
+      "name": "XTest center click reaches product pointer queue",
+      "status": "passed"
+    },
+    {
+      "name": "letterbox margin does not dispatch a character pointer",
+      "status": "passed"
+    },
+    {
+      "name": "browser F11 reaches product fullscreen",
+      "status": "passed"
+    },
+    {
+      "name": "original_ascii web frame for chiikawa",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "capture fullscreen",
+      "status": "unverified",
+      "reason": "Verified app-only capture unavailable",
+      "capture_error": "focus_lost",
+      "output_size": [
+        1280,
+        800
+      ],
+      "window_bounds": [
+        0,
+        0,
+        1280,
+        800
+      ],
+      "window_viewable": true
+    },
+    {
+      "name": "browser Escape returns to windowed",
+      "status": "passed"
+    },
+    {
+      "name": "windowed size restored after fullscreen",
+      "status": "passed",
+      "before": [
+        0,
+        62,
+        1280,
+        738
+      ],
+      "after": [
+        0,
+        62,
+        1280,
+        738
+      ]
+    },
+    {
+      "name": "original_ascii web frame for chiikawa",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "browser Enter opens actual chat",
+      "status": "passed"
+    },
+    {
+      "name": "X11 canvas child hidden",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 0,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "native Tk child owns keyboard focus",
+      "status": "passed"
+    },
+    {
+      "name": "text keystrokes remain in chat input",
+      "status": "passed"
+    },
+    {
+      "name": "local prompt starts while chat owns focus",
+      "status": "passed"
+    },
+    {
+      "name": "X11 canvas child hidden",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 0,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "synthetic local response completed",
+      "status": "passed",
+      "elapsed_s": 6.456
+    },
+    {
+      "name": "cancel drains local request without committing memory",
+      "status": "passed"
+    },
+    {
+      "name": "original_ascii web frame for chiikawa",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "same reference resumes after chat",
+      "status": "passed"
+    },
+    {
+      "name": "local request submitted with visible original",
+      "status": "passed"
+    },
+    {
+      "name": "local request completed with original still embedded",
+      "status": "passed",
+      "elapsed_s": 4.369
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "original completed visible draws during local generation",
+      "status": "passed",
+      "first": 57,
+      "last": 57
+    },
+    {
+      "name": "X11 canvas child hidden",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 0,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "native Tk child owns keyboard focus",
+      "status": "passed"
+    },
+    {
+      "name": "original_ascii web frame for chiikawa",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "same reference resumes after AI settings",
+      "status": "passed"
+    },
+    {
+      "name": "native Tk child owns keyboard focus",
+      "status": "passed"
+    },
+    {
+      "name": "X11 canvas child hidden",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 0,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "original_ascii web frame for chiikawa",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "same reference resumes after another modal",
+      "status": "passed"
+    },
+    {
+      "name": "X11 canvas child hidden",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 0,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "old epoch input is rejected while menu owns the window",
+      "status": "passed"
+    },
+    {
+      "name": "original_ascii web frame for chiikawa",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "late event cannot select another character after resume",
+      "status": "passed"
+    },
+    {
+      "name": "live host refuses status for a different generation",
+      "status": "passed"
+    },
+    {
+      "name": "animation-off diagnostic acknowledgement",
+      "status": "passed"
+    },
+    {
+      "name": "static original frame capture",
+      "status": "unverified",
+      "reason": "Verified app-only capture unavailable",
+      "capture_error": "focus_lost",
+      "output_size": [
+        1280,
+        800
+      ],
+      "window_bounds": [
+        0,
+        62,
+        1280,
+        738
+      ],
+      "window_viewable": true
+    },
+    {
+      "name": "full original/embedded frame pixel parity and hidden render counters",
+      "status": "unverified",
+      "reason": "Requires publisher export comparison and a browser-side counter; X11 unmapping is verified separately"
+    },
+    {
+      "name": "original_ascii web frame for chiikawa",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "selected display mode 2d",
+      "status": "passed"
+    },
+    {
+      "name": "2D clears the original browser",
+      "status": "passed"
+    },
+    {
+      "name": "selected display mode 3d",
+      "status": "passed"
+    },
+    {
+      "name": "three_d web frame for chiikawa",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "selected display mode ascii",
+      "status": "passed"
+    },
+    {
+      "name": "original_ascii web frame for chiikawa",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "X11 embed is hidden before first verified show",
+      "status": "passed",
+      "observations": [
+        {
+          "event": "hide",
+          "window": 10485763,
+          "parent": 6291468,
+          "map_state": 0,
+          "bounds": [
+            0,
+            0,
+            1050,
+            738
+          ],
+          "web_ready": false
+        },
+        {
+          "event": "show",
+          "window": 10485763,
+          "parent": 6291468,
+          "map_state": 2,
+          "bounds": [
+            0,
+            0,
+            1232,
+            534
+          ],
+          "web_ready": true
+        }
+      ]
+    },
+    {
+      "name": "3D-to-ASCII closes the previous process",
+      "status": "passed"
+    },
+    {
+      "name": "owned browser SIGKILL shows reason and retains selected character",
+      "status": "passed"
+    },
+    {
+      "name": "selected display mode 2d",
+      "status": "passed"
+    },
+    {
+      "name": "selected display mode ascii",
+      "status": "passed"
+    },
+    {
+      "name": "original_ascii web frame for chiikawa",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "X11 embed is hidden before first verified show",
+      "status": "passed",
+      "observations": [
+        {
+          "event": "hide",
+          "window": 10485763,
+          "parent": 6291468,
+          "map_state": 0,
+          "bounds": [
+            0,
+            0,
+            1050,
+            738
+          ],
+          "web_ready": false
+        },
+        {
+          "event": "show",
+          "window": 10485763,
+          "parent": 6291468,
+          "map_state": 2,
+          "bounds": [
+            0,
+            0,
+            1232,
+            534
+          ],
+          "web_ready": true
+        }
+      ]
+    },
+    {
+      "name": "selected display mode 2d",
+      "status": "passed"
+    },
+    {
+      "name": "selected character chiikawa",
+      "status": "passed"
+    },
+    {
+      "name": "selected display mode ascii",
+      "status": "passed"
+    },
+    {
+      "name": "missing private source reports fallback",
+      "status": "passed"
+    },
+    {
+      "name": "selected character hachiware",
+      "status": "passed"
+    },
+    {
+      "name": "original_ascii web frame for hachiware",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "X11 embed is hidden before first verified show",
+      "status": "passed",
+      "observations": [
+        {
+          "event": "hide",
+          "window": 10485763,
+          "parent": 6291468,
+          "map_state": 0,
+          "bounds": [
+            0,
+            0,
+            1050,
+            738
+          ],
+          "web_ready": false
+        },
+        {
+          "event": "show",
+          "window": 10485763,
+          "parent": 6291468,
+          "map_state": 2,
+          "bounds": [
+            0,
+            0,
+            1232,
+            534
+          ],
+          "web_ready": true
+        }
+      ]
+    },
+    {
+      "name": "actual browser host serves original ZIP bytes",
+      "status": "passed",
+      "character": "hachiware",
+      "served_sha256": "575baa94cd9c9f356df568d49c3d3ad4c558c09a5c030f0f06b933510812bbaa"
+    },
+    {
+      "name": "missing source affects only its own character",
+      "status": "passed"
+    },
+    {
+      "name": "selected display mode 2d",
+      "status": "passed"
+    },
+    {
+      "name": "selected character chiikawa",
+      "status": "passed"
+    },
+    {
+      "name": "selected display mode ascii",
+      "status": "passed"
+    },
+    {
+      "name": "original_ascii web frame for chiikawa",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "X11 embed is hidden before first verified show",
+      "status": "passed",
+      "observations": [
+        {
+          "event": "hide",
+          "window": 10485763,
+          "parent": 6291468,
+          "map_state": 0,
+          "bounds": [
+            0,
+            0,
+            1050,
+            738
+          ],
+          "web_ready": false
+        },
+        {
+          "event": "show",
+          "window": 10485763,
+          "parent": 6291468,
+          "map_state": 2,
+          "bounds": [
+            0,
+            0,
+            1232,
+            534
+          ],
+          "web_ready": true
+        }
+      ]
+    },
+    {
+      "name": "selected display mode 2d",
+      "status": "passed"
+    },
+    {
+      "name": "2D produced a raster before testing the pending original",
+      "status": "passed"
+    },
+    {
+      "name": "selected display mode ascii",
+      "status": "passed"
+    },
+    {
+      "name": "real launch worker reached private asset loading",
+      "status": "passed"
+    },
+    {
+      "name": "pending original view is not visible",
+      "status": "passed"
+    },
+    {
+      "name": "pending original has a neutral stage and a loading notice",
+      "status": "passed"
+    },
+    {
+      "name": "selected display mode 2d",
+      "status": "passed"
+    },
+    {
+      "name": "blocked launch cancels and disposes",
+      "status": "passed"
+    },
+    {
+      "name": "selected display mode ascii",
+      "status": "passed"
+    },
+    {
+      "name": "original_ascii web frame for chiikawa",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "X11 embed is hidden before first verified show",
+      "status": "passed",
+      "observations": [
+        {
+          "event": "hide",
+          "window": 10485763,
+          "parent": 6291468,
+          "map_state": 0,
+          "bounds": [
+            0,
+            0,
+            1050,
+            738
+          ],
+          "web_ready": false
+        },
+        {
+          "event": "show",
+          "window": 10485763,
+          "parent": 6291468,
+          "map_state": 2,
+          "bounds": [
+            0,
+            0,
+            1232,
+            534
+          ],
+          "web_ready": true
+        }
+      ]
+    },
+    {
+      "name": "original_ascii web frame for chiikawa",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6291468,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 121841,
+      "residual_profile_pids": [],
+      "restart_cycle": 1
+    },
+    {
+      "name": "selected display mode ascii",
+      "status": "passed"
+    },
+    {
+      "name": "original_ascii web frame for chiikawa",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6293975,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "X11 embed is hidden before first verified show",
+      "status": "passed",
+      "observations": [
+        {
+          "event": "hide",
+          "window": 10485763,
+          "parent": 6293975,
+          "map_state": 0,
+          "bounds": [
+            0,
+            0,
+            1050,
+            738
+          ],
+          "web_ready": false
+        },
+        {
+          "event": "show",
+          "window": 10485763,
+          "parent": 6293975,
+          "map_state": 2,
+          "bounds": [
+            0,
+            0,
+            1232,
+            534
+          ],
+          "web_ready": true
+        }
+      ]
+    },
+    {
+      "name": "original_ascii web frame for chiikawa",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6293975,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 122007,
+      "residual_profile_pids": [],
+      "restart_cycle": 2
+    },
+    {
+      "name": "selected display mode ascii",
+      "status": "passed"
+    },
+    {
+      "name": "original_ascii web frame for chiikawa",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6294105,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "X11 embed is hidden before first verified show",
+      "status": "passed",
+      "observations": [
+        {
+          "event": "hide",
+          "window": 10485763,
+          "parent": 6294105,
+          "map_state": 0,
+          "bounds": [
+            0,
+            0,
+            1050,
+            738
+          ],
+          "web_ready": false
+        },
+        {
+          "event": "show",
+          "window": 10485763,
+          "parent": 6294105,
+          "map_state": 2,
+          "bounds": [
+            0,
+            0,
+            1232,
+            534
+          ],
+          "web_ready": true
+        }
+      ]
+    },
+    {
+      "name": "original_ascii web frame for chiikawa",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6294105,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 122171,
+      "residual_profile_pids": [],
+      "restart_cycle": 3
+    },
+    {
+      "name": "selected display mode ascii",
+      "status": "passed"
+    },
+    {
+      "name": "original_ascii web frame for chiikawa",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6294236,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "X11 embed is hidden before first verified show",
+      "status": "passed",
+      "observations": [
+        {
+          "event": "hide",
+          "window": 10485763,
+          "parent": 6294236,
+          "map_state": 0,
+          "bounds": [
+            0,
+            0,
+            1050,
+            738
+          ],
+          "web_ready": false
+        },
+        {
+          "event": "show",
+          "window": 10485763,
+          "parent": 6294236,
+          "map_state": 2,
+          "bounds": [
+            0,
+            0,
+            1232,
+            534
+          ],
+          "web_ready": true
+        }
+      ]
+    },
+    {
+      "name": "selected display mode 2d",
+      "status": "passed"
+    },
+    {
+      "name": "selected character chiikawa",
+      "status": "passed"
+    },
+    {
+      "name": "2D sample uses Tk only",
+      "status": "passed"
+    },
+    {
+      "name": "selected character hachiware",
+      "status": "passed"
+    },
+    {
+      "name": "2D sample uses Tk only",
+      "status": "passed"
+    },
+    {
+      "name": "selected character usagi",
+      "status": "passed"
+    },
+    {
+      "name": "2D sample uses Tk only",
+      "status": "passed"
+    },
+    {
+      "name": "selected display mode ascii",
+      "status": "passed"
+    },
+    {
+      "name": "selected character chiikawa",
+      "status": "passed"
+    },
+    {
+      "name": "original_ascii web frame for chiikawa",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6294236,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6294236,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "selected character hachiware",
+      "status": "passed"
+    },
+    {
+      "name": "original_ascii web frame for hachiware",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6294236,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6294236,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "selected character usagi",
+      "status": "passed"
+    },
+    {
+      "name": "original_ascii web frame for usagi",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6294236,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6294236,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "selected display mode 3d",
+      "status": "passed"
+    },
+    {
+      "name": "selected character chiikawa",
+      "status": "passed"
+    },
+    {
+      "name": "three_d web frame for chiikawa",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6294236,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6294236,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "selected character hachiware",
+      "status": "passed"
+    },
+    {
+      "name": "three_d web frame for hachiware",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6294236,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6294236,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "selected character usagi",
+      "status": "passed"
+    },
+    {
+      "name": "three_d web frame for usagi",
+      "status": "passed",
+      "startup_errors": []
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6294236,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "X11 canvas child mapped",
+      "status": "passed",
+      "x11": {
+        "window": 10485763,
+        "parent": 6294236,
+        "map_state": 2,
+        "bounds": [
+          0,
+          0,
+          1232,
+          534
+        ]
+      },
+      "canvas": [
+        0,
+        0,
+        1232,
+        534
+      ]
+    },
+    {
+      "name": "only one owned browser active",
+      "status": "passed"
+    },
+    {
+      "name": "selected display mode 2d",
+      "status": "passed"
+    },
+    {
+      "name": "2D produced a raster before testing the pending original",
+      "status": "passed"
+    },
+    {
+      "name": "selected display mode ascii",
+      "status": "passed"
+    },
+    {
+      "name": "real launch worker reached private asset loading",
+      "status": "passed"
+    },
+    {
+      "name": "pending original view is not visible",
+      "status": "passed"
+    },
+    {
+      "name": "pending original has a neutral stage and a loading notice",
+      "status": "passed"
+    },
+    {
+      "name": "blocked launch cancels and disposes",
+      "status": "passed"
+    },
+    {
+      "name": "product and HDMI roster contain exactly the three originals",
+      "status": "passed"
+    },
+    {
+      "name": "legacy setting restores supported selection and preferences",
+      "status": "passed",
+      "legacy_character": "speaki",
+      "restart": false
+    },
+    {
+      "name": "legacy setting restores supported selection and preferences",
+      "status": "passed",
+      "legacy_character": "speaki",
+      "restart": true
+    },
+    {
+      "name": "legacy setting restores supported selection and preferences",
+      "status": "passed",
+      "legacy_character": "kurimanju",
+      "restart": false
+    },
+    {
+      "name": "legacy setting restores supported selection and preferences",
+      "status": "passed",
+      "legacy_character": "kurimanju",
+      "restart": true
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 118958,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 119192,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 119426,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 119662,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": null,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 119830,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 119997,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": null,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 120167,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 120336,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": null,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 120503,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 120669,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 120989,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 121166,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 121330,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": null,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 121501,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 121671,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": null,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 121841,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 122007,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 122171,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 122338,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 122536,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 122762,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 122987,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 123205,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": null,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 123631,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 123706,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 123792,
+      "residual_profile_pids": []
+    },
+    {
+      "name": "owned Chromium, server and profile cleaned",
+      "status": "passed",
+      "browser_pid": 123867,
+      "residual_profile_pids": []
+    }
+  ],
+  "captures": [
+    {
+      "file": "chat.png",
+      "region": [
+        230,
+        66,
+        820,
+        640
+      ],
+      "subject": "app dialog"
+    },
+    {
+      "file": "ai-settings.png",
+      "region": [
+        260,
+        66,
+        760,
+        430
+      ],
+      "subject": "app dialog"
+    },
+    {
+      "file": "menu.png",
+      "region": [
+        0,
+        62,
+        1280,
+        738
+      ],
+      "subject": "app root"
+    },
+    {
+      "file": "2d.png",
+      "region": [
+        0,
+        62,
+        1280,
+        738
+      ],
+      "subject": "app root"
+    },
+    {
+      "file": "3d.png",
+      "region": [
+        0,
+        62,
+        1280,
+        738
+      ],
+      "subject": "app root"
+    },
+    {
+      "file": "browser-crash-fallback.png",
+      "region": [
+        0,
+        62,
+        1280,
+        738
+      ],
+      "subject": "app root"
+    },
+    {
+      "file": "missing-source-fallback.png",
+      "region": [
+        0,
+        62,
+        1280,
+        738
+      ],
+      "subject": "app root"
+    },
+    {
+      "file": "pending-original-switch.png",
+      "region": [
+        0,
+        62,
+        1280,
+        738
+      ],
+      "subject": "app root"
+    },
+    {
+      "file": "pending-original-exit.png",
+      "region": [
+        0,
+        62,
+        1280,
+        738
+      ],
+      "subject": "app root"
+    }
+  ],
+  "frames": [
+    {},
+    {
+      "character": "chiikawa",
+      "animation": true,
+      "animationTime": 2.8,
+      "frames": 22,
+      "frameTiming": null,
+      "renderSize": [
+        1080,
+        1152
+      ]
+    },
+    {
+      "character": "chiikawa",
+      "animation": true,
+      "animationTime": 7.466666666666667,
+      "frames": 40,
+      "frameTiming": null,
+      "renderSize": [
+        1080,
+        1152
+      ]
+    },
+    {
+      "character": "chiikawa",
+      "animation": true,
+      "animationTime": 6.566666666666666,
+      "frames": 80,
+      "frameTiming": {
+        "count": 11,
+        "p50Ms": 99.69999999925494,
+        "p95Ms": 103,
+        "maxMs": 103
+      },
+      "renderSize": [
+        1080,
+        1152
+      ]
+    },
+    {},
+    {
+      "character": "hachiware",
+      "animation": true,
+      "animationTime": 2.8,
+      "frames": 22,
+      "frameTiming": null,
+      "renderSize": [
+        1080,
+        1152
+      ]
+    },
+    {
+      "character": "hachiware",
+      "animation": true,
+      "animationTime": 7.466666666666667,
+      "frames": 41,
+      "frameTiming": null,
+      "renderSize": [
+        1080,
+        1152
+      ]
+    },
+    {
+      "character": "hachiware",
+      "animation": true,
+      "animationTime": 6.466666666666667,
+      "frames": 82,
+      "frameTiming": {
+        "count": 11,
+        "p50Ms": 96.10000000149012,
+        "p95Ms": 97.30000000074506,
+        "maxMs": 97.30000000074506
+      },
+      "renderSize": [
+        1080,
+        1152
+      ]
+    },
+    {},
+    {
+      "character": "usagi",
+      "animation": true,
+      "animationTime": 2.8,
+      "frames": 27,
+      "frameTiming": null,
+      "renderSize": [
+        1080,
+        1152
+      ]
+    },
+    {
+      "character": "usagi",
+      "animation": true,
+      "animationTime": 7.466666666666667,
+      "frames": 45,
+      "frameTiming": null,
+      "renderSize": [
+        1080,
+        1152
+      ]
+    },
+    {
+      "character": "usagi",
+      "animation": true,
+      "animationTime": 6.5,
+      "frames": 83,
+      "frameTiming": {
+        "count": 10,
+        "p50Ms": 106.20000000298023,
+        "p95Ms": 109.09999999776483,
+        "maxMs": 109.09999999776483
+      },
+      "renderSize": [
+        1080,
+        1152
+      ]
+    },
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "character": "chiikawa",
+      "animation": true,
+      "animationTime": 0,
+      "frames": 43,
+      "frameTiming": null,
+      "renderSize": [
+        1080,
+        1152
+      ]
+    },
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "character": "chiikawa",
+      "animation": true,
+      "animationTime": 0.7344000000000002,
+      "frames": 16,
+      "frameTiming": {
+        "count": 13,
+        "p50Ms": 43.900000002235174,
+        "p95Ms": 51.80000000074506,
+        "maxMs": 51.80000000074506
+      },
+      "renderSize": [
+        1232,
+        534
+      ],
+      "clip": "Idle"
+    },
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {
+      "character": "chiikawa",
+      "animation": true,
+      "animationTime": 0.705,
+      "frames": 16,
+      "frameTiming": {
+        "count": 13,
+        "p50Ms": 46.19999999925494,
+        "p95Ms": 51.19999999925494,
+        "maxMs": 51.19999999925494
+      },
+      "renderSize": [
+        1232,
+        534
+      ],
+      "clip": "Idle"
+    },
+    {
+      "character": "hachiware",
+      "animation": true,
+      "animationTime": 0.9322999999999994,
+      "frames": 276,
+      "frameTiming": {
+        "count": 21,
+        "p50Ms": 36.400000002235174,
+        "p95Ms": 50.30000000074506,
+        "maxMs": 50.599999997764826
+      },
+      "renderSize": [
+        1232,
+        534
+      ],
+      "clip": "Idle"
+    },
+    {
+      "character": "usagi",
+      "animation": true,
+      "animationTime": 0.9325999999999985,
+      "frames": 538,
+      "frameTiming": {
+        "count": 21,
+        "p50Ms": 36.5,
+        "p95Ms": 50.80000000074506,
+        "maxMs": 51
+      },
+      "renderSize": [
+        1232,
+        534
+      ],
+      "clip": "Idle"
+    }
+  ],
+  "characters": [
+    "chiikawa",
+    "hachiware",
+    "usagi"
+  ],
+  "measurements": [
+    {
+      "phase": "idle:chiikawa:2d",
+      "character": "chiikawa",
+      "mode": "2d",
+      "workload": "idle-no-input",
+      "target_s": 8,
+      "elapsed_s": 8.1,
+      "canvas_size": [
+        1232,
+        534
+      ],
+      "cadence": {
+        "tk_image_updates": 112,
+        "tk_image_intervals": {
+          "count": 111,
+          "p50_ms": 71.81805900108884,
+          "p95_ms": 76.57028799803811,
+          "max_ms": 78.35190100013278
+        },
+        "browser_windows": []
+      },
+      "resources": {
+        "app": {
+          "cpu_median_percent": 26.996877703150286,
+          "cpu_windows": 7,
+          "peak_rss_kib": 89200
+        },
+        "chromium_tree": {
+          "cpu_median_percent": null,
+          "cpu_windows": 0,
+          "peak_rss_kib": null
+        },
+        "llm": {
+          "cpu_median_percent": 0.0,
+          "cpu_windows": 7,
+          "peak_rss_kib": 2382096
+        }
+      },
+      "resource_samples": 8
+    },
+    {
+      "phase": "idle:hachiware:2d",
+      "character": "hachiware",
+      "mode": "2d",
+      "workload": "idle-no-input",
+      "target_s": 8,
+      "elapsed_s": 8.107,
+      "canvas_size": [
+        1232,
+        534
+      ],
+      "cadence": {
+        "tk_image_updates": 114,
+        "tk_image_intervals": {
+          "count": 113,
+          "p50_ms": 71.05803900049068,
+          "p95_ms": 72.47670799915795,
+          "max_ms": 75.27410100010457
+        },
+        "browser_windows": []
+      },
+      "resources": {
+        "app": {
+          "cpu_median_percent": 25.997636034962756,
+          "cpu_windows": 7,
+          "peak_rss_kib": 90736
+        },
+        "chromium_tree": {
+          "cpu_median_percent": null,
+          "cpu_windows": 0,
+          "peak_rss_kib": null
+        },
+        "llm": {
+          "cpu_median_percent": 0.0,
+          "cpu_windows": 7,
+          "peak_rss_kib": 2382096
+        }
+      },
+      "resource_samples": 8
+    },
+    {
+      "phase": "idle:usagi:2d",
+      "character": "usagi",
+      "mode": "2d",
+      "workload": "idle-no-input",
+      "target_s": 8,
+      "elapsed_s": 8.092,
+      "canvas_size": [
+        1232,
+        534
+      ],
+      "cadence": {
+        "tk_image_updates": 113,
+        "tk_image_intervals": {
+          "count": 112,
+          "p50_ms": 70.537798001169,
+          "p95_ms": 76.3506020011846,
+          "max_ms": 146.12812099949224
+        },
+        "browser_windows": []
+      },
+      "resources": {
+        "app": {
+          "cpu_median_percent": 24.995656729689948,
+          "cpu_windows": 7,
+          "peak_rss_kib": 92272
+        },
+        "chromium_tree": {
+          "cpu_median_percent": null,
+          "cpu_windows": 0,
+          "peak_rss_kib": null
+        },
+        "llm": {
+          "cpu_median_percent": 0.0,
+          "cpu_windows": 7,
+          "peak_rss_kib": 2382096
+        }
+      },
+      "resource_samples": 8
+    },
+    {
+      "phase": "idle:chiikawa:ascii",
+      "character": "chiikawa",
+      "mode": "ascii",
+      "workload": "idle-no-input",
+      "target_s": 8,
+      "elapsed_s": 8.001,
+      "canvas_size": [
+        1232,
+        534
+      ],
+      "cadence": {
+        "tk_image_updates": 0,
+        "tk_image_intervals": null,
+        "browser_windows": [
+          {
+            "count": 9,
+            "p50Ms": 120.59999999776483,
+            "p95Ms": 121.5,
+            "maxMs": 121.5
+          },
+          {
+            "count": 9,
+            "p50Ms": 122.5,
+            "p95Ms": 124.59999999776483,
+            "maxMs": 124.59999999776483
+          },
+          {
+            "count": 9,
+            "p50Ms": 120.09999999776483,
+            "p95Ms": 121,
+            "maxMs": 121
+          },
+          {
+            "count": 9,
+            "p50Ms": 120.40000000223517,
+            "p95Ms": 125.30000000074506,
+            "maxMs": 125.30000000074506
+          },
+          {
+            "count": 9,
+            "p50Ms": 118.19999999925494,
+            "p95Ms": 121.10000000149012,
+            "maxMs": 121.10000000149012
+          },
+          {
+            "count": 9,
+            "p50Ms": 118.29999999701977,
+            "p95Ms": 120.89999999850988,
+            "maxMs": 120.89999999850988
+          },
+          {
+            "count": 11,
+            "p50Ms": 98.19999999925494,
+            "p95Ms": 100.59999999776483,
+            "maxMs": 100.59999999776483
+          },
+          {
+            "count": 11,
+            "p50Ms": 99.09999999776483,
+            "p95Ms": 104.19999999925494,
+            "maxMs": 104.19999999925494
+          }
+        ]
+      },
+      "resources": {
+        "app": {
+          "cpu_median_percent": 2.9997515725709447,
+          "cpu_windows": 7,
+          "peak_rss_kib": 83952
+        },
+        "chromium_tree": {
+          "cpu_median_percent": 122.98981447540874,
+          "cpu_windows": 7,
+          "peak_rss_kib": 1136944
+        },
+        "llm": {
+          "cpu_median_percent": 0.0,
+          "cpu_windows": 7,
+          "peak_rss_kib": 2382096
+        }
+      },
+      "resource_samples": 8
+    },
+    {
+      "phase": "idle:hachiware:ascii",
+      "character": "hachiware",
+      "mode": "ascii",
+      "workload": "idle-no-input",
+      "target_s": 8,
+      "elapsed_s": 8.1,
+      "canvas_size": [
+        1232,
+        534
+      ],
+      "cadence": {
+        "tk_image_updates": 0,
+        "tk_image_intervals": null,
+        "browser_windows": [
+          {
+            "count": 9,
+            "p50Ms": 118.80000000074506,
+            "p95Ms": 120.5,
+            "maxMs": 120.5
+          },
+          {
+            "count": 9,
+            "p50Ms": 119.30000000074506,
+            "p95Ms": 141.09999999776483,
+            "maxMs": 141.09999999776483
+          },
+          {
+            "count": 9,
+            "p50Ms": 118.39999999850988,
+            "p95Ms": 119.39999999850988,
+            "maxMs": 119.39999999850988
+          },
+          {
+            "count": 9,
+            "p50Ms": 118.5,
+            "p95Ms": 120.39999999850988,
+            "maxMs": 120.39999999850988
+          },
+          {
+            "count": 9,
+            "p50Ms": 117.5,
+            "p95Ms": 123.90000000223517,
+            "maxMs": 123.90000000223517
+          },
+          {
+            "count": 9,
+            "p50Ms": 117.39999999850988,
+            "p95Ms": 121.09999999776483,
+            "maxMs": 121.09999999776483
+          },
+          {
+            "count": 11,
+            "p50Ms": 97.80000000074506,
+            "p95Ms": 101.60000000149012,
+            "maxMs": 101.60000000149012
+          },
+          {
+            "count": 11,
+            "p50Ms": 98.20000000298023,
+            "p95Ms": 100.39999999850988,
+            "maxMs": 100.39999999850988
+          }
+        ]
+      },
+      "resources": {
+        "app": {
+          "cpu_median_percent": 2.9997470823239007,
+          "cpu_windows": 7,
+          "peak_rss_kib": 83952
+        },
+        "chromium_tree": {
+          "cpu_median_percent": 121.98971468117196,
+          "cpu_windows": 7,
+          "peak_rss_kib": 1135872
+        },
+        "llm": {
+          "cpu_median_percent": 0.0,
+          "cpu_windows": 7,
+          "peak_rss_kib": 2382096
+        }
+      },
+      "resource_samples": 8
+    },
+    {
+      "phase": "idle:usagi:ascii",
+      "character": "usagi",
+      "mode": "ascii",
+      "workload": "idle-no-input",
+      "target_s": 8,
+      "elapsed_s": 8.001,
+      "canvas_size": [
+        1232,
+        534
+      ],
+      "cadence": {
+        "tk_image_updates": 0,
+        "tk_image_intervals": null,
+        "browser_windows": [
+          {
+            "count": 8,
+            "p50Ms": 136.69999999925494,
+            "p95Ms": 138.69999999925494,
+            "maxMs": 138.69999999925494
+          },
+          {
+            "count": 8,
+            "p50Ms": 137.40000000223517,
+            "p95Ms": 139.60000000149012,
+            "maxMs": 139.60000000149012
+          },
+          {
+            "count": 8,
+            "p50Ms": 136.29999999701977,
+            "p95Ms": 137,
+            "maxMs": 137
+          },
+          {
+            "count": 8,
+            "p50Ms": 135.90000000223517,
+            "p95Ms": 138.80000000074506,
+            "maxMs": 138.80000000074506
+          },
+          {
+            "count": 8,
+            "p50Ms": 135.60000000149012,
+            "p95Ms": 151.89999999850988,
+            "maxMs": 151.89999999850988
+          },
+          {
+            "count": 8,
+            "p50Ms": 127.79999999701977,
+            "p95Ms": 136.59999999776483,
+            "maxMs": 136.59999999776483
+          },
+          {
+            "count": 10,
+            "p50Ms": 109.80000000074506,
+            "p95Ms": 113.69999999925494,
+            "maxMs": 113.69999999925494
+          },
+          {
+            "count": 10,
+            "p50Ms": 111.59999999776483,
+            "p95Ms": 114.30000000074506,
+            "maxMs": 114.30000000074506
+          }
+        ]
+      },
+      "resources": {
+        "app": {
+          "cpu_median_percent": 2.999767527017644,
+          "cpu_windows": 7,
+          "peak_rss_kib": 83952
+        },
+        "chromium_tree": {
+          "cpu_median_percent": 121.98792124391643,
+          "cpu_windows": 7,
+          "peak_rss_kib": 1139056
+        },
+        "llm": {
+          "cpu_median_percent": 0.0,
+          "cpu_windows": 7,
+          "peak_rss_kib": 2382096
+        }
+      },
+      "resource_samples": 8
+    },
+    {
+      "phase": "idle:chiikawa:3d",
+      "character": "chiikawa",
+      "mode": "3d",
+      "workload": "idle-no-input",
+      "target_s": 8,
+      "elapsed_s": 8.092,
+      "canvas_size": [
+        1232,
+        534
+      ],
+      "cadence": {
+        "tk_image_updates": 0,
+        "tk_image_intervals": null,
+        "browser_windows": [
+          {
+            "count": 23,
+            "p50Ms": 47.5,
+            "p95Ms": 51.399999998509884,
+            "maxMs": 51.399999998509884
+          },
+          {
+            "count": 23,
+            "p50Ms": 47.100000001490116,
+            "p95Ms": 51.30000000074506,
+            "maxMs": 51.80000000074506
+          },
+          {
+            "count": 23,
+            "p50Ms": 47.19999999925494,
+            "p95Ms": 50.80000000074506,
+            "maxMs": 51
+          },
+          {
+            "count": 23,
+            "p50Ms": 46.19999999925494,
+            "p95Ms": 52.400000002235174,
+            "maxMs": 52.69999999925494
+          },
+          {
+            "count": 24,
+            "p50Ms": 42.70000000298023,
+            "p95Ms": 50.80000000074506,
+            "maxMs": 52.19999999925494
+          },
+          {
+            "count": 25,
+            "p50Ms": 37.80000000074506,
+            "p95Ms": 47.30000000074506,
+            "maxMs": 51.100000001490116
+          },
+          {
+            "count": 24,
+            "p50Ms": 47,
+            "p95Ms": 51.600000001490116,
+            "maxMs": 51.69999999925494
+          },
+          {
+            "count": 24,
+            "p50Ms": 37.600000001490116,
+            "p95Ms": 50.899999998509884,
+            "maxMs": 52.5
+          }
+        ]
+      },
+      "resources": {
+        "app": {
+          "cpu_median_percent": 3.999641976047606,
+          "cpu_windows": 7,
+          "peak_rss_kib": 94192
+        },
+        "chromium_tree": {
+          "cpu_median_percent": 14.99870349707942,
+          "cpu_windows": 7,
+          "peak_rss_kib": 1024736
+        },
+        "llm": {
+          "cpu_median_percent": 0.0,
+          "cpu_windows": 7,
+          "peak_rss_kib": 2382096
+        }
+      },
+      "resource_samples": 8
+    },
+    {
+      "phase": "idle:hachiware:3d",
+      "character": "hachiware",
+      "mode": "3d",
+      "workload": "idle-no-input",
+      "target_s": 8,
+      "elapsed_s": 8.062,
+      "canvas_size": [
+        1232,
+        534
+      ],
+      "cadence": {
+        "tk_image_updates": 0,
+        "tk_image_intervals": null,
+        "browser_windows": [
+          {
+            "count": 24,
+            "p50Ms": 46.599999997764826,
+            "p95Ms": 50.899999998509884,
+            "maxMs": 52.30000000074506
+          },
+          {
+            "count": 24,
+            "p50Ms": 46.5,
+            "p95Ms": 51.400000002235174,
+            "maxMs": 53.20000000298023
+          },
+          {
+            "count": 24,
+            "p50Ms": 46.70000000298023,
+            "p95Ms": 51,
+            "maxMs": 51.399999998509884
+          },
+          {
+            "count": 24,
+            "p50Ms": 46.400000002235174,
+            "p95Ms": 51.400000002235174,
+            "maxMs": 52
+          },
+          {
+            "count": 24,
+            "p50Ms": 46.30000000074506,
+            "p95Ms": 51.100000001490116,
+            "maxMs": 51.5
+          },
+          {
+            "count": 23,
+            "p50Ms": 46.899999998509884,
+            "p95Ms": 51.600000001490116,
+            "maxMs": 51.69999999925494
+          },
+          {
+            "count": 24,
+            "p50Ms": 46.099999997764826,
+            "p95Ms": 51.5,
+            "maxMs": 51.600000001490116
+          },
+          {
+            "count": 24,
+            "p50Ms": 45.19999999925494,
+            "p95Ms": 51.399999998509884,
+            "maxMs": 51.80000000074506
+          }
+        ]
+      },
+      "resources": {
+        "app": {
+          "cpu_median_percent": 3.9996429478690287,
+          "cpu_windows": 7,
+          "peak_rss_kib": 94192
+        },
+        "chromium_tree": {
+          "cpu_median_percent": 14.998815468586614,
+          "cpu_windows": 7,
+          "peak_rss_kib": 1029504
+        },
+        "llm": {
+          "cpu_median_percent": 0.0,
+          "cpu_windows": 7,
+          "peak_rss_kib": 2382096
+        }
+      },
+      "resource_samples": 8
+    },
+    {
+      "phase": "idle:usagi:3d",
+      "character": "usagi",
+      "mode": "3d",
+      "workload": "idle-no-input",
+      "target_s": 8,
+      "elapsed_s": 8.062,
+      "canvas_size": [
+        1232,
+        534
+      ],
+      "cadence": {
+        "tk_image_updates": 0,
+        "tk_image_intervals": null,
+        "browser_windows": [
+          {
+            "count": 24,
+            "p50Ms": 47.899999998509884,
+            "p95Ms": 51.5,
+            "maxMs": 52.5
+          },
+          {
+            "count": 24,
+            "p50Ms": 47.69999999925494,
+            "p95Ms": 51.79999999701977,
+            "maxMs": 52.30000000074506
+          },
+          {
+            "count": 24,
+            "p50Ms": 46.899999998509884,
+            "p95Ms": 50.899999998509884,
+            "maxMs": 52.399999998509884
+          },
+          {
+            "count": 25,
+            "p50Ms": 44.900000002235174,
+            "p95Ms": 51.19999999925494,
+            "maxMs": 52.19999999925494
+          },
+          {
+            "count": 24,
+            "p50Ms": 36.5,
+            "p95Ms": 51.19999999925494,
+            "maxMs": 52.5
+          },
+          {
+            "count": 24,
+            "p50Ms": 38.30000000074506,
+            "p95Ms": 50.70000000298023,
+            "maxMs": 52.400000002235174
+          },
+          {
+            "count": 24,
+            "p50Ms": 36.899999998509884,
+            "p95Ms": 50.80000000074506,
+            "maxMs": 51.399999998509884
+          },
+          {
+            "count": 24,
+            "p50Ms": 46.899999998509884,
+            "p95Ms": 50.80000000074506,
+            "maxMs": 51
+          }
+        ]
+      },
+      "resources": {
+        "app": {
+          "cpu_median_percent": 3.9996489468089487,
+          "cpu_windows": 7,
+          "peak_rss_kib": 94704
+        },
+        "chromium_tree": {
+          "cpu_median_percent": 15.998175440118318,
+          "cpu_windows": 7,
+          "peak_rss_kib": 929248
+        },
+        "llm": {
+          "cpu_median_percent": 0.0,
+          "cpu_windows": 7,
+          "peak_rss_kib": 2382096
+        }
+      },
+      "resource_samples": 8
+    }
+  ],
+  "harness_sha256": "2b8bd565e4a1395d597dd13fe56bf968ff1fe496d419ce21c68c9bd81e636b72",
+  "input": "XTest keyboard and mouse plus programmatic Korean input",
+  "unverified": [
+    "physical touchscreen and Korean IME composition",
+    "microphone, TTS and sensors",
+    "performance under sustained load and visible scanout cadence"
+  ],
+  "source": "e4fcfeb670b8d8a4a6ad24fc5ae32c3188c54ed5",
+  "tracked_changes": null,
+  "source_provenance": "SOURCE_COMMIT",
+  "original_sha256": {
+    "README.txt": "6b26192edc3bdb4e84b53ac3dc605f20e79391297bf3865af7046912a83fc6ea",
+    "chiikawa/build.mjs": "a6aa76459bbcb7ca41f3e6f98563246531dfe1753ce5aeab9404b4637a12cd86",
+    "chiikawa/chiikawa.js": "44637099da9ec62b8724e59ab7da8fb0c7eee027b9679458aeaf7b7172d7b272",
+    "chiikawa/drawing.js": "056ad0ca854cacd435aaa834f8050205fbef9b5697bffc7287de91d745e39d8c",
+    "chiikawa/index.html": "3b915a52de44358b72386b40adc281f95c15f9841336f4732df788338491a357",
+    "chiikawa/template.html": "7c0f1be2bfdc6749612b20ffdb06abbac671486432bea60341eb7817e73f0696",
+    "hachiware/build.mjs": "2b48a52acd2ad9fc8ad4a366eac0a2210403123c5e0c46badfd5af6723fa0cbd",
+    "hachiware/drawing.js": "ae3a2c5f32bb22fade5b19ed0e6a2818c190b028500222fb84274000b2c69389",
+    "hachiware/hachiware.js": "e7f5aef9cc6d48c86e1ff3b5a6132db1774871c78193d084163d6341db0b7b88",
+    "hachiware/index.html": "575baa94cd9c9f356df568d49c3d3ad4c558c09a5c030f0f06b933510812bbaa",
+    "hachiware/template.html": "2c0135e80a4a8640fca7c51812755d3bab81b67e87152a79099c87176d7d4440",
+    "usagi/build.mjs": "ad8ba93ede60dfba21f1157b83416f91205b38f4a2bb40a73d1962dce3bfa60c",
+    "usagi/drawing.js": "bdcc6b35b2a270637315e39dfd5eb220ac59e2b409564a87800d03cf913f8487",
+    "usagi/index.html": "9a4cb077b4f5ff98209b6bb3827e34e021fc40a659094ac5c9819d03dd0116ce",
+    "usagi/template.html": "2f1141f547b00b4232cd447a81a7239fe9753324df18ae90df1f08c8fc8faa44",
+    "usagi/usagi.js": "83f892a2582bb508234dfb20833bc92be545335ad9573669f1019d5e97e8447c"
+  },
+  "archive_sha256": "fa2c7ace7fdfc8a1847dfca605a9ff921c4ad04bf343961c49619750394d1809",
+  "measurement_protocol": "reference-idle-tk-install-and-browser-completion-v1",
+  "measurement_environment": {
+    "os": "Linux",
+    "kernel": "6.18.60+rpt-rpi-2712",
+    "machine": "aarch64",
+    "device_model": "Raspberry Pi 5 Model B Rev 1.0",
+    "desktop_session_type": "wayland"
+  },
+  "resources_file": "resources.jsonl",
+  "original_composition": {
+    "status": "unverified",
+    "verified": [],
+    "missing": [
+      "original-chiikawa.png",
+      "original-hachiware.png",
+      "original-usagi.png"
+    ]
+  },
+  "original_motion_proof": {
+    "status": "verified",
+    "verified": [
+      [
+        "chiikawa",
+        "blink"
+      ],
+      [
+        "chiikawa",
+        "hop"
+      ],
+      [
+        "chiikawa",
+        "turn"
+      ],
+      [
+        "hachiware",
+        "blink"
+      ],
+      [
+        "hachiware",
+        "hop"
+      ],
+      [
+        "hachiware",
+        "turn"
+      ],
+      [
+        "usagi",
+        "blink"
+      ],
+      [
+        "usagi",
+        "hop"
+      ],
+      [
+        "usagi",
+        "turn"
+      ]
+    ],
+    "missing": []
+  }
+}

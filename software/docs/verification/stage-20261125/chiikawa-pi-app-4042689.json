@@ -1,0 +1,67 @@
+{
+  "source": "4042689e9298aafa3fc8cbe5f12c4e568837ba79",
+  "utc": "2026-11-25T13:10:32.007329+00:00",
+  "checks": [
+    [
+      "ready current first frame",
+      true
+    ],
+    [
+      "actual X11 parent",
+      true
+    ],
+    [
+      "mapped exact canvas",
+      true
+    ],
+    [
+      "source presentation",
+      true
+    ],
+    [
+      "actual advancing",
+      true
+    ],
+    [
+      "capture belongs to focused fullscreen",
+      true
+    ],
+    [
+      "chat hides child",
+      true
+    ],
+    [
+      "stage restores",
+      true
+    ]
+  ],
+  "first_visible_seconds": 1.4237863759990432,
+  "parent": 4194316,
+  "canvas": 4194316,
+  "bounds": [
+    0,
+    0,
+    1232,
+    596
+  ],
+  "diagnostics": {
+    "character": "chiikawa",
+    "presentation": "companion",
+    "mood": "idle",
+    "animation": true,
+    "animationTime": 2.4,
+    "renderSize": [
+      1080,
+      1152
+    ],
+    "visible": true,
+    "frames": 19,
+    "frameTiming": {
+      "count": 9,
+      "p50Ms": 122,
+      "p95Ms": 125.70000000111759,
+      "maxMs": 125.70000000111759
+    }
+  },
+  "status": "passed"
+}

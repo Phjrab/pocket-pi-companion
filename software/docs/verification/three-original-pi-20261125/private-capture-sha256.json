@@ -1,0 +1,22 @@
+{
+  "final-e4fcfeb670b8-01/compositor/0-chiikawa.png": "14f80b56b0b6eedfa5a3ad4c9af683d4cac3011a377530385f8e21766f75e580",
+  "final-e4fcfeb670b8-01/compositor/1-hachiware.png": "32f5d9f940bcab3c6d25ad9496b4faebde941993536dd89cb2a544e0927f727b",
+  "final-e4fcfeb670b8-01/compositor/2-usagi.png": "820c2c117e3356e97530d85b33c79e6f6f85c300b0ad9b3f2bd7e07e85a962cd",
+  "final-e4fcfeb670b8-01/compositor/3-chiikawa.png": "aebd3fe65299243674767588ac8b13cef60b7fa1d56d845fc5ed71ea52ea3fb4",
+  "final-e4fcfeb670b8-01/layouts/1280x800.png": "fb21adaa02baf4e3ed322cd35075c26e5a244a594ffa5197069076323894174c",
+  "final-e4fcfeb670b8-01/layouts/800x600.png": "6a2b077a2545482f1a13d1a3eba44bf891a36595b27991d45d1ec743b8d41bfe",
+  "final-e4fcfeb670b8-01/layouts/960x720.png": "cc4d8dddadf7b8fca8541c42b73a22d41fba9cf8649a137b046209e8db0cb923",
+  "final-e4fcfeb670b8-01/ui/2d.png": "4a3ea22336525025e917dbc9a4feb4d11c5b7f26719e494565f305f6c8827032",
+  "final-e4fcfeb670b8-01/ui/3d.png": "926afde5baf16eb92b5ecf1333497bc936f54717c7a3d2fb5dabdc6e44be720b",
+  "final-e4fcfeb670b8-01/ui/ai-settings.png": "8b46e75f4875fdd43be6dd39694d3df02d5e08fa7013941fbde5997d1aefecb5",
+  "final-e4fcfeb670b8-01/ui/browser-crash-fallback.png": "f11e32d244fe9e7390021a2a4e5bd92b56eefc5ead4fd8f4741f234f953385cb",
+  "final-e4fcfeb670b8-01/ui/chat.png": "c29259789ec8e0661b8e37fee2d7fe91cef76209b30ff7c26046987dc1b591ad",
+  "final-e4fcfeb670b8-01/ui/menu.png": "fa20f0142f1b57c4e7ceae76925f92c90551a0f807c944bcf12e0d995e81354c",
+  "final-e4fcfeb670b8-01/ui/missing-source-fallback.png": "a5201add4eef8d1dea84f45e0715f382a965567dace069f07a4360f788388a50",
+  "final-e4fcfeb670b8-01/ui/pending-original-exit.png": "92daedd989ab8b9e0df316f2221d94de18614fe9738a08f0bfbca9441a2a71c9",
+  "final-e4fcfeb670b8-01/ui/pending-original-switch.png": "11b7be5de0f4ff48ea452b697ae5e3bcfb19451667a6fb3b9fbdb381c70caa4f",
+  "panels-e4fcfeb670b8/before-after-1280x800.png": "91bee8b0d8d2533fa61d5e8bb7ec526f127b3fa8087d738a71f3b863627ff52a",
+  "panels-e4fcfeb670b8/before-after-800x600.png": "3f73a5f65894bbf1071968f7d807b9bf10596c679cd119b86c7f440d6763149f",
+  "panels-e4fcfeb670b8/before-after-960x720.png": "c10a66f60042e5cfd3fefc70c09d3b3ca5cee7bad561c469f772f863787b352d",
+  "panels-e4fcfeb670b8/originals-hdmi.png": "cb7a67b27913caf23b30ae776c862200382addb7a8de6ee544b9566a0c9d933a"
+}

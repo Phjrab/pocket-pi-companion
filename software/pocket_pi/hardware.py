@@ -3,8 +3,6 @@
 Pi5 uses lgpio via gpiozero; actual RP1 chip selection follows gpiozero detection.
 No RPi.GPIO, pigpio, remote GPIO, motor or robot interfaces are used.
 """
-import math
-import struct
 import time
 from .render import rgb565
 
@@ -50,7 +48,6 @@ class PiHardware:
             from gpiozero import Button, DigitalOutputDevice, PWMOutputDevice
             from gpiozero.pins.lgpio import LGPIOFactory
             import spidev
-            from smbus2 import SMBus
             factory=LGPIOFactory();self.resources.append(factory)
             def output(pin):
                 r=DigitalOutputDevice(pin,initial_value=False,pin_factory=factory);self.resources.append(r);return r
@@ -65,12 +62,13 @@ class PiHardware:
             spi=spidev.SpiDev();self.resources.append(spi);spi.open(0,0);spi.max_speed_hz=int(config.get('spi_hz',16000000));spi.mode=0
             self.display=ILI9341(spi,dc,reset,bl)
             touch=spidev.SpiDev();self.resources.append(touch);touch.open(0,1);touch.max_speed_hz=1000000;touch.mode=0;self.touch=touch
-            bus=SMBus(1);self.resources.append(bus);self.bus=bus
-            self.accel=int(config.get('accel_address',0x53));self.light=int(config.get('light_address',0x23))
-            if bus.read_byte_data(self.accel,0x00)!=0xE5:raise RuntimeError('ADXL345 identity mismatch')
-            bus.write_byte_data(self.accel,0x31,0x08);bus.write_byte_data(self.accel,0x2D,0x08)
-            bus.write_byte(self.light,0x10) #continuous high resolution;first reading after180ms
-            self.sensor_ready=time.monotonic()+.18
+            from .peripherals import BreadboardHardware
+            self.sensors = BreadboardHardware({
+                'adxl345': {'enabled': True, 'address': int(config.get('accel_address', 0x53))},
+                'bh1750': {'enabled': True, 'address': int(config.get('light_address', 0x23))},
+            })
+            if any(status != 'ready' for status in self.sensors.status.values()):
+                raise RuntimeError('Configured SPI companion sensors could not be initialized')
         except BaseException:
             self.close();raise
     def poll(self,now):
@@ -97,14 +95,7 @@ class PiHardware:
                     events.append(('pointer_move' if self.touch_down else 'pointer_down',self.touch_position));self.touch_down=True
                 else: events.append(('touch','Touch: calibrate for menu coordinates'))
             self.last_touch=now
-        if now>=self.sensor_ready and now-self.last_sensor>.25:
-            data=bytes(self.bus.read_i2c_block_data(self.accel,0x32,6));x,y,z=struct.unpack('<hhh',data)
-            tilt=math.degrees(math.atan2(x,math.sqrt(y*y+z*z)))
-            #BH1750 is raw two-byte I2C read, not an SMBus register read.
-            from smbus2 import i2c_msg
-            m=i2c_msg.read(self.light,2);self.bus.i2c_rdwr(m);a=list(m)
-            events.extend([('light',((a[0]<<8)|a[1])/1.2),('tilt',tilt)])
-            self.last_sensor=now
+        events.extend(self.sensors.poll(now))
         return events
     def show(self,im):self.display.show(im)
     def brightness(self,value):
@@ -115,6 +106,8 @@ class PiHardware:
         if self.amp:
             try:self.amp.off()
             except Exception:pass
+        if getattr(self, 'sensors', None):
+            self.sensors.close()
         if self.display:
             try:self.display.close()
             except Exception:pass

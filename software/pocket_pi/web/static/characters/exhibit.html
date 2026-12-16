@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Desk Mate 무대</title>
+  <style>
+    :root { color-scheme: dark; color: #e6eef1; font: 15px system-ui, sans-serif; background: transparent; }
+    * { box-sizing: border-box; }
+    body { margin: 0; overflow: hidden; background: transparent; }
+    #surface { position: absolute; inset: 0; overflow: hidden; display: grid; place-items: center; }
+    #surface[data-winter] { background: radial-gradient(ellipse at 50% 80%, #233843, #101923 75%); }
+    #surface[data-scene="evergreen"][data-tree-ambient="dark"] {
+      background: radial-gradient(ellipse at 50% 75%, #182b37, #0a101b 74%);
+    }
+    #surface[data-scene="evergreen"][data-tree-ambient="normal"] {
+      background: radial-gradient(ellipse at 52% 58%, #344d57, #1b2a38 76%);
+    }
+    #surface[data-scene="evergreen"][data-tree-ambient="bright"] {
+      background: radial-gradient(ellipse at 49% 27%, #647f8c, #304a59 80%);
+    }
+    #room { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    #grid { position: relative; container-type: inline-size; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+    #winter { cursor: grab; }
+    #winter:active { cursor: grabbing; }
+    #companion { transform-origin: 50% 87.9032258%; }
+    #surface[data-pet-mood="happy"] #companion { filter: saturate(1.24) brightness(1.14); }
+    #surface[data-winter] #companion { pointer-events: none; }
+    #text-art { position: absolute; inset: 0 0 12.0967742%; display: grid; place-items: end center;
+                transform-origin: 50% 100%; pointer-events: none; }
+    .sprite {
+      --shade: #b86b45; --fur: #ef9b63; --light: #ffc681; --cream: #ffe5b8;
+      --pink: #ff8297; --ink: #272329; --spark: #ffe594; --accent: #8ed2ab;
+      --sky: #79aa92; --leaf: #5bbc89; --wood: #e0a478; --berry: #ff7999;
+      white-space: pre; color: var(--sky); margin: 0; font: 750 3.2cqw/.91 'Cascadia Mono', Consolas, monospace;
+      font-variant-ligatures: none;
+    }
+    [data-pet-lighting="evening"] .sprite { --shade: #8c72c5; --fur: #ae90e2; --light: #d2b9ff; --cream: #e5d7fa;
+                                     --accent: #6574bd; --sky: #869be1; }
+    [data-pet-mood="happy"] .sprite { --light: #ffd59b; --cream: #fff0c8; --pink: #ff91b7; }
+    [data-pet="rabbit"] .sprite { --cream: #ffe1da; --pink: #fe83a8; }
+    [data-pet="bear"] .sprite { --fur: #d9965f; --accent: #92cfab; }
+    [data-pet="penguin"] .sprite { --accent: #75a4d9; --cream: #e2edf9; --light: #ffbf63; }
+    .shade { color: var(--shade); } .fur { color: var(--fur); } .light { color: var(--light); }
+    .cream { color: var(--cream); } .pink { color: var(--pink); } .ink { color: var(--ink); }
+    .spark { color: var(--spark); text-shadow: 0 0 .5em var(--spark); }
+    .accent { color: var(--accent); } .sky { color: var(--sky); } .leaf { color: var(--leaf); }
+    .wood { color: var(--wood); } .berry { color: var(--berry); }
+    .sprite-row { display: block; height: .91em; }
+    .build-row { animation: build-row .58s cubic-bezier(.55,.03,.94,.55) backwards; }
+    @keyframes build-row {
+      0% { opacity: 0; transform: translateY(-24vh); } 18% { opacity: 1; }
+      82% { transform: translateY(0); } 91% { transform: translateY(-.24em); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) { .build-row { animation-name: reveal-row; } }
+    @keyframes reveal-row { from { opacity: 0; } to { opacity: 1; } }
+    #status { position: fixed; inset: 45% 0 auto; padding: 14px; text-align: center; }
+    [hidden] { display: none !important; }
+  </style>
+  <script type="module" src="exhibit-frame.mjs"></script>
+</head>
+<body>
+  <p id="status" role="status">Desk Mate 무대를 불러오는 중입니다.</p>
+  <div id="surface" hidden>
+    <img id="room" alt="" hidden>
+    <div id="grid">
+      <canvas id="winter" width="672" height="620" aria-hidden="true" hidden></canvas>
+      <canvas id="companion" width="672" height="620" role="img" hidden></canvas>
+      <div id="text-art" role="img" hidden><pre class="sprite"></pre></div>
+    </div>
+  </div>
+</body>
+</html>

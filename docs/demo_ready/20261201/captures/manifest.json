@@ -1,0 +1,97 @@
+{
+  "baseline_commit": "159c215066d812282360358cac0a3abf8ee37ac8",
+  "code_source": "capture snapshot matched 96 committed application and browser-test files",
+  "input_ui_sha256": "e5c1907992191fa335cb16745782c52e8438d813904dae9a2036d2794b0a051b",
+  "input_ui_sha256_method": "SHA-256 over listed paths in order, each UTF-8 path + NUL + raw bytes + NUL, relative to software/pocket_pi",
+  "input_ui_paths": [
+    "web/static/ui/desk.mjs",
+    "web/static/ui/desk.css",
+    "web/static/ui/joystick.mjs",
+    "web/static/tools/tools.mjs",
+    "web/templates/index.html",
+    "web/devices.py",
+    "web/hardware/input.py",
+    "web/hardware/joystick.py"
+  ],
+  "host": "macOS 26.3 arm64",
+  "display": "headless Chromium, screenshots from assembled Flask app",
+  "input": "Y-only and button samples injected through fake device API",
+  "study": "Chromium intercept serves a synthetic Study status and reply; no provider credentials",
+  "browser": "151.0.7922.34",
+  "mode": "fake",
+  "checks": [
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "captures": [
+        {
+          "filename": "joystick-menu.png",
+          "captured_at": "2026-12-01T16:07:38+09:00",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "sha256": "f27810de99ea1f6984a553a8370d53d10f25cb3bcbc56984fe5c9612e4a0529c"
+        },
+        {
+          "filename": "joystick-timer.png",
+          "captured_at": "2026-12-01T16:07:39+09:00",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "sha256": "d32d82f49d32411b9ce85b7b4587e7d1fcfda9aaaffe7b7fab5b5d1647a77638"
+        }
+      ],
+      "unexpectedGenerationRequests": 0,
+      "syntheticStudySubmissions": 1,
+      "externalRequests": 0,
+      "pageErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 700
+      },
+      "captures": [],
+      "unexpectedGenerationRequests": 0,
+      "syntheticStudySubmissions": 1,
+      "externalRequests": 0,
+      "pageErrors": 0
+    }
+  ],
+  "product_commit": "79ede7e1a5b4a6fcc5338858e94512d3d1a78b42",
+  "existing_browser_acceptance": {
+    "passed": true,
+    "study_touch_viewports": [
+      [
+        1280,
+        800
+      ],
+      [
+        800,
+        600
+      ],
+      [
+        390,
+        700
+      ],
+      [
+        390,
+        420
+      ],
+      [
+        390,
+        254
+      ]
+    ],
+    "character_touch_posts": 10,
+    "winter_combinations": 18,
+    "synthetic_study_transport_requests": 2,
+    "browser_page_errors": 0,
+    "browser_external_origins": 0,
+    "blocked_python_connection_attempts": 0
+  }
+}

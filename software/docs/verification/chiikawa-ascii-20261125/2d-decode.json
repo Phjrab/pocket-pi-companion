@@ -1,0 +1,20 @@
+{
+  "asset": "chiikawa/standing.png",
+  "source_px": [
+    247,
+    310
+  ],
+  "output_px": [
+    768,
+    576
+  ],
+  "before_decoded_px": [
+    116,
+    131
+  ],
+  "after_decoded_px": [
+    247,
+    273
+  ],
+  "changed": true
+}

@@ -1,0 +1,2 @@
+load_backend: loaded RPC backend from /home/pi/pocket-pi-validation-20261114/local-ai/llama-b12375/libggml-rpc.so
+load_backend: loaded CPU backend from /home/pi/pocket-pi-validation-20261114/local-ai/llama-b12375/libggml-cpu-armv8.2_2.so

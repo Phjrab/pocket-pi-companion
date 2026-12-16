@@ -1,0 +1,367 @@
+{
+  "status": "captured",
+  "scope": "30 clip pairs + 15 morph pairs; pixel/visual interpretation required",
+  "records": [
+    {
+      "character": "chiikawa",
+      "clip": "Idle",
+      "samples": [
+        "chiikawa-Idle-a.png",
+        "chiikawa-Idle-b.png"
+      ]
+    },
+    {
+      "character": "chiikawa",
+      "clip": "Wave",
+      "samples": [
+        "chiikawa-Wave-a.png",
+        "chiikawa-Wave-b.png"
+      ]
+    },
+    {
+      "character": "chiikawa",
+      "clip": "Hop",
+      "samples": [
+        "chiikawa-Hop-a.png",
+        "chiikawa-Hop-b.png"
+      ]
+    },
+    {
+      "character": "chiikawa",
+      "clip": "Listen",
+      "samples": [
+        "chiikawa-Listen-a.png",
+        "chiikawa-Listen-b.png"
+      ]
+    },
+    {
+      "character": "chiikawa",
+      "clip": "Talk",
+      "samples": [
+        "chiikawa-Talk-a.png",
+        "chiikawa-Talk-b.png"
+      ]
+    },
+    {
+      "character": "chiikawa",
+      "clip": "Sleep",
+      "samples": [
+        "chiikawa-Sleep-a.png",
+        "chiikawa-Sleep-b.png"
+      ]
+    },
+    {
+      "character": "chiikawa",
+      "morph": "Blink",
+      "samples": [
+        "chiikawa-morph-Blink-0.png",
+        "chiikawa-morph-Blink-1.png"
+      ]
+    },
+    {
+      "character": "chiikawa",
+      "morph": "Talk",
+      "samples": [
+        "chiikawa-morph-Talk-0.png",
+        "chiikawa-morph-Talk-1.png"
+      ]
+    },
+    {
+      "character": "chiikawa",
+      "morph": "Smile",
+      "samples": [
+        "chiikawa-morph-Smile-0.png",
+        "chiikawa-morph-Smile-1.png"
+      ]
+    },
+    {
+      "character": "usagi",
+      "clip": "Idle",
+      "samples": [
+        "usagi-Idle-a.png",
+        "usagi-Idle-b.png"
+      ]
+    },
+    {
+      "character": "usagi",
+      "clip": "Wave",
+      "samples": [
+        "usagi-Wave-a.png",
+        "usagi-Wave-b.png"
+      ]
+    },
+    {
+      "character": "usagi",
+      "clip": "Hop",
+      "samples": [
+        "usagi-Hop-a.png",
+        "usagi-Hop-b.png"
+      ]
+    },
+    {
+      "character": "usagi",
+      "clip": "Listen",
+      "samples": [
+        "usagi-Listen-a.png",
+        "usagi-Listen-b.png"
+      ]
+    },
+    {
+      "character": "usagi",
+      "clip": "Talk",
+      "samples": [
+        "usagi-Talk-a.png",
+        "usagi-Talk-b.png"
+      ]
+    },
+    {
+      "character": "usagi",
+      "clip": "Sleep",
+      "samples": [
+        "usagi-Sleep-a.png",
+        "usagi-Sleep-b.png"
+      ]
+    },
+    {
+      "character": "usagi",
+      "morph": "Blink",
+      "samples": [
+        "usagi-morph-Blink-0.png",
+        "usagi-morph-Blink-1.png"
+      ]
+    },
+    {
+      "character": "usagi",
+      "morph": "Talk",
+      "samples": [
+        "usagi-morph-Talk-0.png",
+        "usagi-morph-Talk-1.png"
+      ]
+    },
+    {
+      "character": "usagi",
+      "morph": "Smile",
+      "samples": [
+        "usagi-morph-Smile-0.png",
+        "usagi-morph-Smile-1.png"
+      ]
+    },
+    {
+      "character": "speaki",
+      "clip": "Idle",
+      "samples": [
+        "speaki-Idle-a.png",
+        "speaki-Idle-b.png"
+      ]
+    },
+    {
+      "character": "speaki",
+      "clip": "Wave",
+      "samples": [
+        "speaki-Wave-a.png",
+        "speaki-Wave-b.png"
+      ]
+    },
+    {
+      "character": "speaki",
+      "clip": "Hop",
+      "samples": [
+        "speaki-Hop-a.png",
+        "speaki-Hop-b.png"
+      ]
+    },
+    {
+      "character": "speaki",
+      "clip": "Listen",
+      "samples": [
+        "speaki-Listen-a.png",
+        "speaki-Listen-b.png"
+      ]
+    },
+    {
+      "character": "speaki",
+      "clip": "Talk",
+      "samples": [
+        "speaki-Talk-a.png",
+        "speaki-Talk-b.png"
+      ]
+    },
+    {
+      "character": "speaki",
+      "clip": "Sleep",
+      "samples": [
+        "speaki-Sleep-a.png",
+        "speaki-Sleep-b.png"
+      ]
+    },
+    {
+      "character": "speaki",
+      "morph": "Blink",
+      "samples": [
+        "speaki-morph-Blink-0.png",
+        "speaki-morph-Blink-1.png"
+      ]
+    },
+    {
+      "character": "speaki",
+      "morph": "Talk",
+      "samples": [
+        "speaki-morph-Talk-0.png",
+        "speaki-morph-Talk-1.png"
+      ]
+    },
+    {
+      "character": "speaki",
+      "morph": "Smile",
+      "samples": [
+        "speaki-morph-Smile-0.png",
+        "speaki-morph-Smile-1.png"
+      ]
+    },
+    {
+      "character": "hachiware",
+      "clip": "Idle",
+      "samples": [
+        "hachiware-Idle-a.png",
+        "hachiware-Idle-b.png"
+      ]
+    },
+    {
+      "character": "hachiware",
+      "clip": "Wave",
+      "samples": [
+        "hachiware-Wave-a.png",
+        "hachiware-Wave-b.png"
+      ]
+    },
+    {
+      "character": "hachiware",
+      "clip": "Hop",
+      "samples": [
+        "hachiware-Hop-a.png",
+        "hachiware-Hop-b.png"
+      ]
+    },
+    {
+      "character": "hachiware",
+      "clip": "Listen",
+      "samples": [
+        "hachiware-Listen-a.png",
+        "hachiware-Listen-b.png"
+      ]
+    },
+    {
+      "character": "hachiware",
+      "clip": "Talk",
+      "samples": [
+        "hachiware-Talk-a.png",
+        "hachiware-Talk-b.png"
+      ]
+    },
+    {
+      "character": "hachiware",
+      "clip": "Sleep",
+      "samples": [
+        "hachiware-Sleep-a.png",
+        "hachiware-Sleep-b.png"
+      ]
+    },
+    {
+      "character": "hachiware",
+      "morph": "Blink",
+      "samples": [
+        "hachiware-morph-Blink-0.png",
+        "hachiware-morph-Blink-1.png"
+      ]
+    },
+    {
+      "character": "hachiware",
+      "morph": "Talk",
+      "samples": [
+        "hachiware-morph-Talk-0.png",
+        "hachiware-morph-Talk-1.png"
+      ]
+    },
+    {
+      "character": "hachiware",
+      "morph": "Smile",
+      "samples": [
+        "hachiware-morph-Smile-0.png",
+        "hachiware-morph-Smile-1.png"
+      ]
+    },
+    {
+      "character": "kurimanju",
+      "clip": "Idle",
+      "samples": [
+        "kurimanju-Idle-a.png",
+        "kurimanju-Idle-b.png"
+      ]
+    },
+    {
+      "character": "kurimanju",
+      "clip": "Wave",
+      "samples": [
+        "kurimanju-Wave-a.png",
+        "kurimanju-Wave-b.png"
+      ]
+    },
+    {
+      "character": "kurimanju",
+      "clip": "Hop",
+      "samples": [
+        "kurimanju-Hop-a.png",
+        "kurimanju-Hop-b.png"
+      ]
+    },
+    {
+      "character": "kurimanju",
+      "clip": "Listen",
+      "samples": [
+        "kurimanju-Listen-a.png",
+        "kurimanju-Listen-b.png"
+      ]
+    },
+    {
+      "character": "kurimanju",
+      "clip": "Talk",
+      "samples": [
+        "kurimanju-Talk-a.png",
+        "kurimanju-Talk-b.png"
+      ]
+    },
+    {
+      "character": "kurimanju",
+      "clip": "Sleep",
+      "samples": [
+        "kurimanju-Sleep-a.png",
+        "kurimanju-Sleep-b.png"
+      ]
+    },
+    {
+      "character": "kurimanju",
+      "morph": "Blink",
+      "samples": [
+        "kurimanju-morph-Blink-0.png",
+        "kurimanju-morph-Blink-1.png"
+      ]
+    },
+    {
+      "character": "kurimanju",
+      "morph": "Talk",
+      "samples": [
+        "kurimanju-morph-Talk-0.png",
+        "kurimanju-morph-Talk-1.png"
+      ]
+    },
+    {
+      "character": "kurimanju",
+      "morph": "Smile",
+      "samples": [
+        "kurimanju-morph-Smile-0.png",
+        "kurimanju-morph-Smile-1.png"
+      ]
+    }
+  ],
+  "exceptions": []
+}

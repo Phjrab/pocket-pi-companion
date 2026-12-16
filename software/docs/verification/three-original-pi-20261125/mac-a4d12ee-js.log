@@ -1,0 +1,10 @@
+software/scripts/three_d/test_benchmark_state.cjs: 0
+PASS mocked rAF state checks: 3-model batch, first interval exclusion, statistics, hidden/resize/clip/morph invalidation. No GPU performance measured.
+software/tests/test_reference_bridge.cjs: 0
+PASS original ASCII bridge state, input, draw timing, pause and cleanup
+software/tests/test_three_d_animation.cjs: 0
+PASS 3D transitions: looping, interrupted fades, one-shot completion, cancellation, static pose and missing clips
+software/tests/test_three_d_diagnostics.cjs: 0
+PASS diagnostics: completed-render gaps, bounded windows, reset boundaries, static pose and optional timing
+software/tests/test_three_d_shortcuts.cjs: 0
+PASS browser shortcuts preserve Enter, Shift+Enter, fullscreen, cancellation and app quit

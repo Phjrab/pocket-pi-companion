@@ -1,0 +1,50 @@
+{
+  "source": "04fb1ab725f8cdd49af24f56bde22e2c7aab64f8",
+  "launch": "gio launch candidate desktop entry",
+  "status": "passed",
+  "previous_files_before": {
+    "Desktop/pocket-pi-local-chat.desktop": "c80ff373ad9db2937e70f00badda9bd9b35f40a7438967ecaaffb76cde159667",
+    ".local/share/applications/pocket-pi-local-chat.desktop": "c80ff373ad9db2937e70f00badda9bd9b35f40a7438967ecaaffb76cde159667",
+    "pocket-pi-app-3d-20261115/touch-settings.json": "bd10f073fbb068b82167a4cf68c3be41f531ad55f8d2b5fff93360622923ab91"
+  },
+  "entry_sha256": "c944cc764d52b758156814989cafe5abd2f51ee56c9f6fa0041317ba9cdb220f",
+  "input_before": {
+    "bus": false,
+    "engine": null,
+    "xim": false,
+    "daemon_pids": []
+  },
+  "window": {
+    "procs": [
+      231419
+    ],
+    "active_candidate": true,
+    "window": 4194351,
+    "size": [
+      1280,
+      738
+    ]
+  },
+  "window_ready_seconds": 4.964,
+  "on_open": {
+    "bus": true,
+    "engine": "hangul",
+    "xim": true,
+    "daemon_pids": [
+      "231470"
+    ]
+  },
+  "after_ten_seconds": {
+    "bus": true,
+    "engine": "hangul",
+    "xim": true,
+    "daemon_pids": [
+      "231470"
+    ]
+  },
+  "previous_files_after": {
+    "Desktop/pocket-pi-local-chat.desktop": "c80ff373ad9db2937e70f00badda9bd9b35f40a7438967ecaaffb76cde159667",
+    ".local/share/applications/pocket-pi-local-chat.desktop": "c80ff373ad9db2937e70f00badda9bd9b35f40a7438967ecaaffb76cde159667",
+    "pocket-pi-app-3d-20261115/touch-settings.json": "bd10f073fbb068b82167a4cf68c3be41f531ad55f8d2b5fff93360622923ab91"
+  }
+}

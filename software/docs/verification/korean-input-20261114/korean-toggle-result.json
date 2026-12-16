@@ -1,0 +1,6 @@
+{
+  "method": "Wayland pointer clicks on real Squeekboard buttons into isolated Tk/XIM entry",
+  "text": "ㅂ q ㅂ ",
+  "passed": true,
+  "toggle_signal": "F12"
+}

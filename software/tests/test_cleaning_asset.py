@@ -1,30 +1,66 @@
-import json,tempfile,unittest,hashlib
+"""Screen cleaning is a timed touch lock with no required animation asset."""
+import tempfile
+import unittest
 from pathlib import Path
 from unittest.mock import patch
-from PIL import Image
+
 from pocket_pi.app import App
 from pocket_pi.render import Renderer
 from pocket_pi.settings import Settings
-ROOT=Path(__file__).resolve().parents[1]/'assets/private_characters'
-@unittest.skipUnless((ROOT/'speaki/cleaning.png').exists(),'Private cleaning pack not installed')
-class CleaningAsset(unittest.TestCase):
-    def test_original_timing_hash_and_cache(self):
-        credits=json.loads((ROOT/'speaki/CLEANING_SOURCE_CREDITS.json').read_text())
-        p=ROOT/'speaki/cleaning.png'
-        self.assertEqual(hashlib.sha256(p.read_bytes()).hexdigest(),credits['output_sha256'])
-        self.assertEqual(hashlib.sha256((ROOT/'speaki/cleaning-original.gif').read_bytes()).hexdigest(),credits['raw_sha256'])
-        with Image.open(p) as im:
-            self.assertEqual(im.n_frames,87);dur=[]
-            for i in range(im.n_frames):im.seek(i);dur.append(im.info['duration'])
-            self.assertEqual(dur,credits['durations_ms']);self.assertEqual(sum(dur),2910)
-        r=Renderer(ROOT);r.load_frame(p,.5);self.assertLessEqual(r.cached_bytes,32*1024*1024)
-    def test_mapping_cancel_timeout_and_character_change(self):
-        for c in ('usagi','chiikawa'):
-            self.assertNotIn('cleaning',json.loads((ROOT/c/'animation.json').read_text())['states'])
-        with tempfile.TemporaryDirectory() as d,patch('pocket_pi.app.time.monotonic',return_value=100) as clock:
-            st=Settings(Path(d)/'settings');st.update(character='speaki',favorites={'speaki':'cleaning'})
-            a=App(st,{}, {},Renderer(ROOT));a.event('favorite');self.assertEqual(a.state.emotion,'cleaning')
-            a.event('next');self.assertEqual(a.state.character,'usagi');self.assertEqual(a.state.emotion,'neutral')
-            st.update(character='speaki');a.apply_settings();a.event('clean');self.assertEqual(a.state.emotion,'cleaning')
-            a.event('cancel');self.assertEqual(a.state.emotion,'neutral');self.assertEqual(a.clean_until,0)
-            a.event('clean');clock.return_value=116;a.tick();self.assertEqual(a.clean_until,0);self.assertEqual(a.state.emotion,'neutral')
+
+
+class ScreenCleaningTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        clock = patch('pocket_pi.app.time.monotonic', return_value=100)
+        self.clock = clock.start()
+        self.addCleanup(clock.stop)
+        settings = Settings(Path(folder.name) / 'settings.json')
+        settings.update(character='chiikawa', sleep_seconds=0)
+        self.app = App(settings, {}, {}, Renderer())
+        self.addCleanup(self.app.close)
+
+    def tap(self):
+        self.app.event('pointer_down', (150, 100))
+        self.app.event('pointer_up', (150, 100))
+
+    def test_clean_blocks_touch_and_controls_then_cancel_restores_input(self):
+        self.tap()  # Starting the lock must discard a tap already in flight.
+        self.app.event('clean')
+        self.assertEqual(self.app.clean_until, 115)
+        self.assertEqual(self.app.state.emotion, 'neutral')
+        with patch.object(self.app, 'talk') as talk:
+            self.tap()
+            for event in ('menu', 'next', 'favorite', 'listen'):
+                self.app.event(event)
+            self.clock.return_value = 101
+            self.app.tick()
+            talk.assert_not_called()
+        self.assertEqual(self.app.state.character, 'chiikawa')
+        self.assertFalse(self.app.menu)
+        self.assertEqual(self.app.state.emotion, 'neutral')
+
+        self.app.event('cancel')
+        self.assertEqual(self.app.clean_until, 0)
+        self.app.tick()
+        self.assertEqual(self.app.state.emotion, 'neutral')
+        self.tap()
+        self.clock.return_value = 101.5
+        self.app.tick()
+        self.assertEqual(self.app.state.emotion, 'happy')
+
+    def test_clean_countdown_renders_without_asset_and_expires(self):
+        self.app.event('clean')
+        self.clock.return_value = 100.25
+        with patch('pocket_pi.app.ImageDraw.Draw') as draw:
+            self.app.frame(0)
+        self.assertIn('15초', draw.return_value.text.call_args.args[1])
+        self.assertIn('취소', draw.return_value.text.call_args.args[1])
+
+        self.clock.return_value = 115
+        self.app.tick()
+        self.assertEqual(self.app.clean_until, 0)
+        self.assertEqual(self.app.state.emotion, 'neutral')
+        self.app.event('menu')
+        self.assertTrue(self.app.menu)

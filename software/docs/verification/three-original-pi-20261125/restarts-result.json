@@ -1,0 +1,60 @@
+{
+  "source": "e4fcfeb670b8d8a4a6ad24fc5ae32c3188c54ed5",
+  "utc": "2026-11-25T16:47:04.894090+00:00",
+  "trials": [
+    {
+      "launch": 1,
+      "window_ready_s": 4.6883634779987915,
+      "owned_app_pid": 117145,
+      "preferences": {
+        "character": "chiikawa",
+        "visual_mode": "ascii",
+        "animation": true
+      },
+      "observed_processes": 6,
+      "app_and_server_closed": true,
+      "observed_descendants_closed": true
+    },
+    {
+      "launch": 2,
+      "start_after_previous_exit_s": 6.592999852728099e-06,
+      "window_ready_s": 4.678544811999018,
+      "owned_app_pid": 117300,
+      "preferences": {
+        "character": "chiikawa",
+        "visual_mode": "ascii",
+        "animation": true
+      },
+      "observed_processes": 6,
+      "app_and_server_closed": true,
+      "observed_descendants_closed": true
+    },
+    {
+      "launch": 3,
+      "start_after_previous_exit_s": 4.018002073280513e-06,
+      "window_ready_s": 4.679252436999377,
+      "owned_app_pid": 117449,
+      "preferences": {
+        "character": "chiikawa",
+        "visual_mode": "ascii",
+        "animation": true
+      },
+      "observed_processes": 6,
+      "app_and_server_closed": true,
+      "observed_descendants_closed": true
+    }
+  ],
+  "status": "passed",
+  "old_files_before": {
+    "pocket-pi-local-chat.desktop@Desktop": "c80ff373ad9db2937e70f00badda9bd9b35f40a7438967ecaaffb76cde159667",
+    "pocket-pi-local-chat.desktop@applications": "c80ff373ad9db2937e70f00badda9bd9b35f40a7438967ecaaffb76cde159667",
+    "touch-settings.json@pocket-pi-app-3d-20261115": "bd10f073fbb068b82167a4cf68c3be41f531ad55f8d2b5fff93360622923ab91"
+  },
+  "candidate_entry_sha256": "8b6ad543e9998ee334bae4792260f13815b3209e63745f8dcc402ef30189862f",
+  "old_files_after": {
+    "pocket-pi-local-chat.desktop@Desktop": "c80ff373ad9db2937e70f00badda9bd9b35f40a7438967ecaaffb76cde159667",
+    "pocket-pi-local-chat.desktop@applications": "c80ff373ad9db2937e70f00badda9bd9b35f40a7438967ecaaffb76cde159667",
+    "touch-settings.json@pocket-pi-app-3d-20261115": "bd10f073fbb068b82167a4cf68c3be41f531ad55f8d2b5fff93360622923ab91"
+  },
+  "old_files_unchanged": true
+}

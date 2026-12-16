@@ -1,0 +1,5 @@
+{
+  "peripherals": {},
+  "audio": {"capture_device": "default", "playback_device": "default", "record_seconds": 5},
+  "voice": {"enabled": false, "note": "HDMI and breadboard baseline: no GPIO/I2C accessed. Configure local voice separately."}
+}

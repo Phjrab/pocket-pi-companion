@@ -1,0 +1,167 @@
+{
+  "source": "3d04abe7d26379b4950c0d5f46993cdb784e747b",
+  "utc": "2026-11-25T19:31:49.465821+00:00",
+  "trials": [
+    {
+      "character": "chiikawa",
+      "first_observed_s": 2.426620333993924,
+      "dark_fraction": 0.8335725725616665,
+      "bright_fraction": 0.06292082498038874,
+      "top_left": [
+        6,
+        7,
+        11
+      ],
+      "capture": "0-chiikawa.png",
+      "sha256": "e807890ac6ed5ce5557f0c3009cf90abcbe966f57dd4fe3db851356b9b1306f4",
+      "stage_bounds": [
+        24,
+        78,
+        1232,
+        596
+      ],
+      "parent": 6291468,
+      "canvas": 6291468,
+      "diagnostics": {
+        "character": "chiikawa",
+        "presentation": "companion",
+        "mood": "idle",
+        "animation": true,
+        "animationTime": 2.466666666666667,
+        "renderSize": [
+          1080,
+          1152
+        ],
+        "visible": true,
+        "frames": 20,
+        "frameTiming": {
+          "count": 9,
+          "p50Ms": 120.59999999403954,
+          "p95Ms": 123.89999999850988,
+          "maxMs": 123.89999999850988
+        }
+      }
+    },
+    {
+      "character": "hachiware",
+      "first_observed_s": 2.790802169998642,
+      "dark_fraction": 0.8441830820186524,
+      "bright_fraction": 0.053849254772073564,
+      "top_left": [
+        6,
+        7,
+        11
+      ],
+      "capture": "1-hachiware.png",
+      "sha256": "63f610d9821bf3a9dbfc0f930a588907ea7a73eeeeb04ebb66f1a911a4328dc0",
+      "stage_bounds": [
+        24,
+        78,
+        1232,
+        596
+      ],
+      "parent": 6291468,
+      "canvas": 6291468,
+      "diagnostics": {
+        "character": "hachiware",
+        "presentation": "companion",
+        "mood": "idle",
+        "animation": true,
+        "animationTime": 2.2,
+        "renderSize": [
+          1080,
+          1152
+        ],
+        "visible": true,
+        "frames": 20,
+        "frameTiming": {
+          "count": 9,
+          "p50Ms": 116.79999999701977,
+          "p95Ms": 118.20000000298023,
+          "maxMs": 118.20000000298023
+        }
+      }
+    },
+    {
+      "character": "usagi",
+      "first_observed_s": 2.764312074003101,
+      "dark_fraction": 0.8735645646300009,
+      "bright_fraction": 0.050061829948574915,
+      "top_left": [
+        6,
+        7,
+        11
+      ],
+      "capture": "2-usagi.png",
+      "sha256": "81321721e004cb681b99ac0a49715cb534b7168eb5339ad3b6cfd9093c16e73f",
+      "stage_bounds": [
+        24,
+        78,
+        1232,
+        596
+      ],
+      "parent": 6291468,
+      "canvas": 6291468,
+      "diagnostics": {
+        "character": "usagi",
+        "presentation": "companion",
+        "mood": "idle",
+        "animation": true,
+        "animationTime": 2.3333333333333335,
+        "renderSize": [
+          1080,
+          1152
+        ],
+        "visible": true,
+        "frames": 16,
+        "frameTiming": {
+          "count": 7,
+          "p50Ms": 140.40000000596046,
+          "p95Ms": 159.20000000298023,
+          "maxMs": 159.20000000298023
+        }
+      }
+    },
+    {
+      "character": "chiikawa",
+      "first_observed_s": 2.8410054740015767,
+      "dark_fraction": 0.8333505839797786,
+      "bright_fraction": 0.06318230846334873,
+      "top_left": [
+        6,
+        7,
+        11
+      ],
+      "capture": "3-chiikawa.png",
+      "sha256": "721e929ff54c38141f448b5ce78523a0a87ea5a95d74433cc66a9ebe1456252a",
+      "stage_bounds": [
+        24,
+        78,
+        1232,
+        596
+      ],
+      "parent": 6291468,
+      "canvas": 6291468,
+      "diagnostics": {
+        "character": "chiikawa",
+        "presentation": "companion",
+        "mood": "idle",
+        "animation": true,
+        "animationTime": 2.466666666666667,
+        "renderSize": [
+          1080,
+          1152
+        ],
+        "visible": true,
+        "frames": 19,
+        "frameTiming": {
+          "count": 9,
+          "p50Ms": 124.10000000149012,
+          "p95Ms": 126.80000000447035,
+          "maxMs": 126.80000000447035
+        }
+      }
+    }
+  ],
+  "status": "passed"
+}

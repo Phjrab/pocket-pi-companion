@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "steps_checked": 5,
+  "criterion": "Every actual layout matches its typed character and alternates after toggle; either initial language is valid.",
+  "initial_harness_failure": "Expected Korean first, but existing session was Latin. Original evidence preserved.",
+  "physical_user_confirmation": "자판 표시와 입력 모두 정상"
+}

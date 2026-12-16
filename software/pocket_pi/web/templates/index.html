@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="theme-color" content="#0e1512">
+    <title>Desk Mate · Pocket Pi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='ui/desk.css') }}">
+    <script type="module" src="{{ url_for('static', filename='ui/desk.mjs') }}"></script>
+</head>
+<body>
+    <div class="desk" id="desk" data-panel="none">
+        <span class="hand-cursor" id="hand-cursor" aria-hidden="true" hidden></span>
+        <main class="desk-area">
+            <h1 class="visually-hidden">Desk Mate</h1>
+            <section class="scene" aria-label="캐릭터 무대">
+                <div id="character-stage" class="scene-stage">
+                </div>
+                <div class="scene-stage" id="main-music">
+                    <div class="tool-music-stage" data-music-stage hidden>
+                        <div class="music-stage-header"><span>POCKET PI · LIVE ROOM</span><span data-music-source></span></div>
+                        <div class="music-stage-scene" data-music-scene aria-hidden="true">
+                            <canvas class="music-stage-ascii" data-music-ascii hidden></canvas>
+                            <span class="music-stage-note">♪</span>
+                            <div class="music-stage-cast" data-music-cast>
+                                <span class="music-stage-mascot"><span></span></span>
+                            </div>
+                            <span class="music-stage-note">♫</span>
+                        </div>
+                        <div class="music-stage-track"><strong data-music-title></strong><span data-music-time></span></div>
+                        <progress data-music-progress aria-label="곡 재생 진행률" value="0" max="1"></progress>
+                    </div>
+                </div>
+                <video class="hand-capture" id="hand-camera" autoplay muted playsinline aria-hidden="true"></video>
+                <p class="scene-reaction" id="character-reaction" hidden><span id="reaction-text"></span><small id="reaction-reason" hidden></small></p>
+                <p class="scene-notice" id="stage-notice" role="status" hidden></p>
+                <div class="scene-controls">
+                    <div class="scene-caption">
+                        <span id="character-name">캐릭터</span>
+                        <span id="character-activity">연결 중</span>
+                    </div>
+                    <div class="scene-settings">
+                        <label class="visually-hidden" for="character-choice">캐릭터</label>
+                        <select class="desk-button" id="character-choice" disabled>
+                            <optgroup id="pocket-characters" label="Pocket Pi">
+                                <option value="chiikawa">치이카와</option>
+                                <option value="hachiware">하치와레</option>
+                                <option value="usagi">우사기</option>
+                            </optgroup>
+                            <optgroup label="Desk Mate">
+                                <option value="robot">레트로 로봇</option>
+                                <option value="astronaut">별빛 우주인</option>
+                                <option value="sprout">새싹 화분</option>
+                                <option value="cat">살구 고양이</option>
+                                <option value="rabbit">딸기 토끼</option>
+                                <option value="bear">꿀밤 곰</option>
+                                <option value="penguin">빙하 펭귄</option>
+                            </optgroup>
+                        </select>
+                        <label class="visually-hidden" for="theme-choice">배경</label>
+                        <select class="desk-button" id="theme-choice" disabled>
+                            <option value="auto">기본 · 시간에 따라</option>
+                            <optgroup label="Pocket Pi">
+                                <option value="classic">기본 배경</option>
+                                <option value="attic">다락방</option>
+                                <option value="garden">봄 정원</option>
+                                <option value="seaside">노을 바닷가</option>
+                                <option value="christmas">크리스마스 방</option>
+                            </optgroup>
+                            <optgroup label="Desk Mate">
+                                <option value="neutral">Desk Mate 기본</option>
+                                <option value="morning">아침</option>
+                                <option value="evening">저녁</option>
+                                <option value="evergreen">크리스마스 트리</option>
+                                <option value="tree">스노우볼</option>
+                            </optgroup>
+                        </select>
+                        <button class="desk-button" type="button" id="animation-choice" aria-label="애니메이션" aria-pressed="true" disabled>동작</button>
+                        <button class="desk-button" type="button" id="hand-toggle" aria-pressed="false" aria-describedby="hand-status" disabled>손동작</button>
+                    </div>
+                    <label class="music-volume" for="music-volume">음악 부저
+                        <input id="music-volume" type="range" min="0" max="100" value="100" disabled>
+                        <output for="music-volume" id="music-volume-value">100%</output>
+                    </label>
+                </div>
+            </section>
+
+            <aside class="desk-panel chat-panel" id="chat-panel" aria-labelledby="chat-title" hidden>
+                <header class="desk-panel-head">
+                    <div class="desk-panel-heading">
+                        <h2 id="chat-title" tabindex="-1">대화</h2>
+                        <p class="joystick-hint" id="chat-joystick-hint">↑↓ 기록 · 클릭 선택 · 길게 접기</p>
+                    </div>
+                    <button class="desk-button" type="button" id="collapse-chat">접기</button>
+                </header>
+                <div class="chat-history" id="chat-history" role="region" aria-label="대화 기록" tabindex="0">
+                    <p class="chat-empty" id="chat-empty">캐릭터에게 말을 걸어 보세요.</p>
+                    <ol class="chat-turns" id="chat-turns" aria-label="메시지"></ol>
+                </div>
+                <form class="chat-form" id="chat-form">
+                    <p class="chat-status" id="chat-status" role="status"></p>
+                    <p class="visually-hidden" id="chat-announcement" role="status"></p>
+                    <label class="visually-hidden" for="chat-input">메시지 입력</label>
+                    <textarea id="chat-input" rows="2" placeholder="메시지를 입력하세요" enterkeyhint="send" spellcheck="false" maxlength="2048"></textarea>
+                    <div class="chat-actions">
+                        <button class="desk-button" id="chat-mic" type="button" disabled>마이크</button>
+                        <button class="desk-button" id="chat-cancel" type="button" disabled>취소</button>
+                        <button class="desk-button desk-primary" id="chat-send" type="submit" disabled>보내기</button>
+                    </div>
+                </form>
+            </aside>
+
+            <aside class="desk-panel tools-panel" id="tools-panel" aria-labelledby="tools-title" hidden>
+                <header class="desk-panel-head">
+                    <div class="desk-panel-heading">
+                        <h2 id="tools-title" tabindex="-1">Desk Mate 메뉴</h2>
+                        <p class="joystick-hint" id="tools-joystick-hint">↑↓ 이동 · 클릭 열기 · 길게 닫기</p>
+                    </div>
+                    <button class="desk-button" type="button" id="back-tools" hidden>목록</button>
+                    <button class="desk-button" type="button" id="collapse-tools">접기</button>
+                </header>
+                <div class="tools-scroll" id="tools-scroll">
+                    <nav class="tools-list" id="tools-list" aria-label="도구 목록">
+                        <section class="tool-group" aria-labelledby="study-tools-title">
+                            <h3 id="study-tools-title">대화와 공부</h3>
+                            <button class="desk-button" type="button" data-quick-chat aria-controls="chat-panel">대화</button>
+                            <button class="desk-button desk-primary" type="button" data-tool="study">문제 모드</button>
+                            <button class="desk-button" type="button" data-tool="timer">집중 시간</button>
+                            <button class="desk-button" type="button" data-tool="calculator">계산기</button>
+                        </section>
+                        <section class="tool-group" aria-labelledby="play-tools-title">
+                            <h3 id="play-tools-title">놀이</h3>
+                            <button class="desk-button" type="button" data-tool="keypad">피아노</button>
+                            <button class="desk-button" type="button" data-tool="games">게임 모드</button>
+                            <button class="desk-button" type="button" data-hand-game aria-describedby="hand-status">가위바위보</button>
+                            <button class="desk-button" type="button" data-tool="drawing">그림</button>
+                            <button class="desk-button" type="button" data-tool="music">음악 · 미니 무대</button>
+                        </section>
+                        <section class="tool-group" aria-labelledby="stage-tools-title">
+                            <h3 id="stage-tools-title">무대</h3>
+                            <button class="desk-button" type="button" data-stage-action="tree-mode" aria-pressed="false">트리 모드</button>
+                            <button class="desk-button" type="button" data-stage-action="tree-event">트리 이벤트</button>
+                            <button class="desk-button" type="button" data-stage-action="tree-stop">트리 이벤트 중단</button>
+                            <button class="desk-button" type="button" data-stage-action="snow-globe" aria-pressed="false">스노우볼</button>
+                            <button class="desk-button" type="button" data-stage-action="rebuild">다시 쌓기</button>
+                        </section>
+                        <section class="tool-group" aria-labelledby="room-tools-title">
+                            <h3 id="room-tools-title">책상 환경</h3>
+                            <button class="desk-button" type="button" data-tool="sensors">센서</button>
+                            <button class="desk-button" type="button" data-tool="oled">OLED 화면</button>
+                            <a class="desk-button" href="/selftest">하드웨어 자가진단</a>
+                            <button class="desk-button" type="button" data-tool="lighting">조명 보정</button>
+                        </section>
+                    </nav>
+                    <p class="tool-notice" id="tool-notice" role="status" hidden></p>
+                    <div id="study-slot" hidden></div>
+                    <template id="installed-scores">{% for key, label in installed_scores %}<option value="{{ key }}" data-score-url="{{ url_for('installed_score', key=key) }}">{{ label }}</option>{% endfor %}</template>
+                    <div id="tools-slot" hidden></div>
+                </div>
+            </aside>
+        </main>
+        <nav class="desk-dock" aria-label="책상 바로가기">
+            <div class="desk-nav">
+                <button class="desk-button" id="open-tools" type="button" aria-controls="tools-panel" aria-expanded="false">메뉴</button>
+                <button class="desk-button" id="open-chat" type="button" aria-controls="chat-panel" aria-expanded="false">대화<span class="dock-chat-target" id="dock-chat-target" hidden></span></button>
+            </div>
+            <div class="dock-shortcuts" id="dock-shortcuts">
+                <button class="desk-button desk-primary" type="button" data-dock-tool="study" aria-controls="tools-panel">문제 모드</button>
+                <button class="desk-button" type="button" data-dock-tool="keypad" aria-controls="tools-panel">피아노</button>
+                <button class="desk-button" type="button" data-dock-tool="games" aria-controls="tools-panel">게임 모드</button>
+                <button class="desk-button" type="button" data-dock-tool="timer" aria-controls="tools-panel">집중 시간</button>
+                <button class="desk-button" type="button" data-dock-action="tree-mode" aria-controls="character-stage" aria-pressed="false">트리 모드</button>
+                <button class="desk-button" type="button" data-dock-action="tree-event" aria-controls="character-stage">트리 이벤트</button>
+                <button class="desk-button" type="button" data-dock-action="snow-globe" aria-controls="character-stage" aria-pressed="false">스노우볼</button>
+                <button class="desk-button" type="button" data-dock-action="rebuild" aria-controls="character-stage">다시 쌓기</button>
+                <button class="desk-button" type="button" data-dock-tool="sensors" aria-controls="tools-panel">센서</button>
+            </div>
+        </nav>
+        <div class="home-overlays">
+            <aside class="light-advice" id="light-advice" aria-label="조명 안내" hidden>
+                <p id="light-advice-message" role="status" aria-live="polite"></p>
+                <div class="light-advice-actions">
+                    <button class="desk-button" id="light-advice-adjust" type="button" aria-controls="tools-panel">조명 조절</button>
+                    <button class="desk-button" id="light-advice-dismiss" type="button">닫기</button>
+                </div>
+            </aside>
+            <div class="home-status">
+                <details class="hand-guide" id="hand-guide">
+                    <summary aria-label="손동작 안내"><span id="hand-status" role="status" hidden></span><strong>손동작 안내</strong></summary>
+                    <div class="hand-guide-list" tabindex="0" role="region" aria-label="손동작과 캐릭터 반응">
+                        <dl>
+                            <dt>쓰다듬기</dt><dd>손을 펴고 캐릭터 위에 잠시 머물거나 살살 쓸어 보세요. 애정을 표현해요.</dd>
+                            <dt>손 흔들기</dt><dd>손바닥을 펴고 좌우로 흔들면 반갑게 인사해요.</dd>
+                            <dt>주먹 쥐었다 펴기</dt><dd>주먹을 잠깐 쥐었다 활짝 펴면 깜짝 놀라요.</dd>
+                            <dt>검지로 콕</dt><dd>검지만 펴서 캐릭터 위에 잠깐 멈추면 궁금해해요. 5초 안에 세 번 콕 하면 답답해하고, 치이카와는 수줍어해요.</dd>
+                            <dt>엄지 척 · 브이</dt><dd>엄지만 올리면 칭찬받아 뿌듯해해요. 검지와 중지로 브이를 만들면 장난스러워져요.</dd>
+                            <dt>하이파이브</dt><dd>편 손바닥을 카메라 쪽으로 빠르게 내밀면 신이 나요.</dd>
+                            <dt>잡고 흔들기</dt><dd>캐릭터 위에서 엄지와 검지를 모아 잡으세요. 잡은 채 좌우나 위아래로 여러 번 흔들면 어지러워하며 걱정스러운 표정을 지어요.</dd>
+                            <dt>던지기</dt><dd>잡은 손을 빠르게 옮기며 손가락을 펴면 캐릭터가 미끄러지며 놀라요. 우사기는 장난스럽게 반응해요.</dd>
+                            <dt>손 다시 보여 주기</dt><dd>손을 화면 밖으로 2초 넘게 뺐다가 다시 보여 주면 호기심을 보여요.</dd>
+                            <dt>가위바위보</dt><dd>가위바위보를 열고 카운트에 맞춰 손 모양을 내세요. 캐릭터가 이기면 뿌듯해하고 비기면 놀라요. 지면 치이카와는 슬퍼하고 하치와레와 우사기는 아쉬워해요.</dd>
+                        </dl>
+                    </div>
+                </details>
+                <dl class="home-environment" id="home-environment" aria-label="책상 환경">
+                    <div><dt>밝기</dt><dd data-environment-light>—</dd></div>
+                    <div><dt>온도</dt><dd data-environment-temperature>—</dd></div>
+                    <div><dt>습도</dt><dd data-environment-humidity>—</dd></div>
+                    <div class="home-environment-mood" id="home-environment-mood" hidden>
+                        <dt class="visually-hidden">캐릭터 상태</dt><dd></dd>
+                    </div>
+                </dl>
+                <p class="joystick-hint scene-joystick-hint" id="home-joystick-hint">↑↓ 캐릭터 · ←→ 배경 · 클릭 반응 · 길게 메뉴</p>
+            </div>
+        </div>
+        <p class="desk-error" id="desk-error" role="status" hidden></p>
+    </div>
+</body>
+</html>
